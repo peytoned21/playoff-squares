@@ -12,10 +12,10 @@
   },
   "points": {
     "_note": "Points per payout moment: [end of Q1, halftime, end of Q3, final (overtime counts)]. Round 1 = first round, 2 = quarterfinals, 3 = semifinals, 4 = title game. 800 total.",
-    "1": [10, 15, 10, 15],
-    "2": [10, 15, 10, 15],
-    "3": [20, 30, 20, 30],
-    "4": [40, 60, 40, 60]
+    "1": [5, 10, 5, 30],
+    "2": [5, 10, 5, 30],
+    "3": [10, 20, 10, 60],
+    "4": [20, 40, 20, 120]
   },
   "slush_cup": {
     "weighting": "inverse",

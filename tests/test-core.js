@@ -168,10 +168,11 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.deepStrictEqual([tx3.score, tx3.cell], [[24, 13], 43]);
   });
 
-  await t('every round totals: 800 points over 11 games', () => {
-    const pts = { 1: [10, 15, 10, 15], 2: [10, 15, 10, 15], 3: [20, 30, 20, 30], 4: [40, 60, 40, 60] };
+  await t('pool.json: 800 points over 11 games, final pays most', () => {
+    const pool = JSON.parse(fs.readFileSync(path.join(root, 'pool.json'), 'utf8')); const pts = pool.points;
+    for (const r of [1, 2, 3, 4]) assert.ok(pts[r][3] > Math.max(...pts[r].slice(0, 3)), 'final pays most');
     const games = { 1: 4, 2: 4, 3: 2, 4: 1 };
-    const sum = Object.keys(pts).reduce((a, r) => a + games[r] * pts[r].reduce((x, y) => x + y, 0), 0);
+    const sum = [1, 2, 3, 4].reduce((a, r) => a + games[r] * pts[r].reduce((x, y) => x + y, 0), 0);
     assert.strictEqual(sum, 800);
   });
 

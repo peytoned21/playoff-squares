@@ -5,7 +5,7 @@
   "site_url": "https://peytoned21.github.io/playoff-squares/",
   "headcount_deadline": "2026-12-11",
   "draw": { "lock": "2026-12-12T12:00:00-05:00", "round": 6722126, "round_time_utc": "2026-12-12T17:00:00Z", "randomness": null },
-  "points": { "1": [10, 15, 10, 15] },
+  "points": { "1": [5, 10, 5, 30] },
   "slush_cup": { "weighting": "inverse", "round": null, "randomness": null },
   "players": [
     { "id": "peyton", "name": "Peyton", "initials": "PE" },
