@@ -6,17 +6,32 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Playoff Squares</title>
 <meta name="description" content="Free, points-only squares for the 12-team College Football Playoff. One grid, eleven games, live scores.">
+<link rel="canonical" href="https://peytoned21.github.io/playoff-squares/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Playoff Squares">
 <meta property="og:title" content="Playoff Squares">
 <meta property="og:description" content="One grid, eleven games, all the way to Las Vegas. Live scores, automatic payouts, points only.">
 <meta property="og:url" content="https://peytoned21.github.io/playoff-squares/">
 <meta property="og:image" content="https://peytoned21.github.io/playoff-squares/og.png">
+<meta property="og:image:secure_url" content="https://peytoned21.github.io/playoff-squares/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Playoff Squares: a 10 by 10 squares grid with one winning square lit in orange">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playoff Squares">
+<meta name="twitter:description" content="One grid, eleven games, all the way to Las Vegas. Live scores, automatic payouts, points only.">
+<meta name="twitter:image" content="https://peytoned21.github.io/playoff-squares/og.png">
 <meta name="theme-color" content="#f6f0e3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1b2d" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b2d'/%3E%3Cpath d='M8 8h16v16H8z' fill='none' stroke='%23b8963e' stroke-width='2'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='%23b8963e' stroke-width='2'/%3E%3Crect x='16' y='8' width='8' height='8' fill='%23e8641b'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squares">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Bowlby+One&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -155,6 +170,17 @@ details { margin: 10px 0; } summary { min-height: 44px; display: flex; align-ite
 .admin pre { white-space: pre-wrap; font-size: .75rem; }
 footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
+
+/* home-screen app: draw under the status bar, keep a navy strip behind it */
+@media (display-mode: standalone) {
+  body { padding-top: env(safe-area-inset-top); }
+  body::before { content: ''; position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--navy); }
+}
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a, select { touch-action: manipulation; }
+.cell { -webkit-user-select: none; user-select: none; }
+.installtip { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.installtip .mini { flex: none; }
 @media (max-width: 860px) {
   .bracket { grid-template-columns: 1fr 1fr; }
 }
@@ -622,6 +648,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
       bits.push(nx ? `Live scores start at kickoff (next in ${until(kick(nx))})` : 'All games final');
     }
     const ov = S.overrides.length; if (ov) bits.push(`<span class="ast">${ov} manual fix${ov > 1 ? 'es' : ''} active *</span>`);
+    if (!REPLAY.on) bits.push('<button class="mini" data-act="refresh">Refresh</button>');
     if (TEST) bits.push('<b class="rp">Test pool</b>');
     if (S.drawSource === 'test-seed') bits.push('<b class="rp">Test seed, not the real draw</b>');
     if (REC.on) bits.push(`<span class="rec">● Recording ${REC.count}</span> <button class="mini" data-act="rec-dl">Download</button><button class="mini" data-act="rec-clear">Clear</button>`);
@@ -670,7 +697,19 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
-    return `${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+    return `${installTip()}${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+  }
+
+  // "Add to Home Screen" tip: iPhone Safari gets instructions; Android Chrome gets an Install button.
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function installTip() {
+    if (standalone() || localStorage.getItem('sq-tip-off')) return '';
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
+    if (installEvt) return `<div class="note installtip"><span>Put Squares on your home screen for one-tap scores.</span><span><button class="mini" data-act="install">Install</button><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></span></div>`;
+    if (ios) return `<div class="note installtip"><span>Put Squares on your home screen: tap Share <svg aria-hidden="true" width="14" height="17" viewBox="0 0 14 17" style="vertical-align:-3px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4.5 7H2v9h10V7H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></div>`;
+    return '';
   }
 
   function drawBanner() {
@@ -856,6 +895,9 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     if (a === 'cell') { const i = Number(b.dataset.i); S.ui.sel = S.ui.sel === i ? null : i; render(); }
     else if (a === 'hl') { S.hl = S.hl === b.dataset.id ? '' : b.dataset.id; render(); }
     else if (a === 'hl-clear') { S.hl = ''; render(); }
+    else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
+    else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
     else if (a === 'rec-dl') REC.download();
@@ -877,6 +919,8 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // ---------- start ----------
   (async () => {

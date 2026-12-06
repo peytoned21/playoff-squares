@@ -219,6 +219,7 @@
       bits.push(nx ? `Live scores start at kickoff (next in ${until(kick(nx))})` : 'All games final');
     }
     const ov = S.overrides.length; if (ov) bits.push(`<span class="ast">${ov} manual fix${ov > 1 ? 'es' : ''} active *</span>`);
+    if (!REPLAY.on) bits.push('<button class="mini" data-act="refresh">Refresh</button>');
     if (TEST) bits.push('<b class="rp">Test pool</b>');
     if (S.drawSource === 'test-seed') bits.push('<b class="rp">Test seed, not the real draw</b>');
     if (REC.on) bits.push(`<span class="rec">● Recording ${REC.count}</span> <button class="mini" data-act="rec-dl">Download</button><button class="mini" data-act="rec-clear">Clear</button>`);
@@ -267,7 +268,19 @@
     const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
-    return `${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+    return `${installTip()}${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+  }
+
+  // "Add to Home Screen" tip: iPhone Safari gets instructions; Android Chrome gets an Install button.
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function installTip() {
+    if (standalone() || localStorage.getItem('sq-tip-off')) return '';
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
+    if (installEvt) return `<div class="note installtip"><span>Put Squares on your home screen for one-tap scores.</span><span><button class="mini" data-act="install">Install</button><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></span></div>`;
+    if (ios) return `<div class="note installtip"><span>Put Squares on your home screen: tap Share <svg aria-hidden="true" width="14" height="17" viewBox="0 0 14 17" style="vertical-align:-3px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4.5 7H2v9h10V7H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></div>`;
+    return '';
   }
 
   function drawBanner() {
@@ -453,6 +466,9 @@
     if (a === 'cell') { const i = Number(b.dataset.i); S.ui.sel = S.ui.sel === i ? null : i; render(); }
     else if (a === 'hl') { S.hl = S.hl === b.dataset.id ? '' : b.dataset.id; render(); }
     else if (a === 'hl-clear') { S.hl = ''; render(); }
+    else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
+    else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
     else if (a === 'rec-dl') REC.download();
@@ -474,6 +490,8 @@
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // ---------- start ----------
   (async () => {

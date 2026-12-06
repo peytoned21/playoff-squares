@@ -6,17 +6,32 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Playoff Squares</title>
 <meta name="description" content="Free, points-only squares for the 12-team College Football Playoff. One grid, eleven games, live scores.">
+<link rel="canonical" href="https://peytoned21.github.io/playoff-squares/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Playoff Squares">
 <meta property="og:title" content="Playoff Squares">
 <meta property="og:description" content="One grid, eleven games, all the way to Las Vegas. Live scores, automatic payouts, points only.">
 <meta property="og:url" content="https://peytoned21.github.io/playoff-squares/">
 <meta property="og:image" content="https://peytoned21.github.io/playoff-squares/og.png">
+<meta property="og:image:secure_url" content="https://peytoned21.github.io/playoff-squares/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Playoff Squares: a 10 by 10 squares grid with one winning square lit in orange">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playoff Squares">
+<meta name="twitter:description" content="One grid, eleven games, all the way to Las Vegas. Live scores, automatic payouts, points only.">
+<meta name="twitter:image" content="https://peytoned21.github.io/playoff-squares/og.png">
 <meta name="theme-color" content="#f6f0e3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1b2d" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b2d'/%3E%3Cpath d='M8 8h16v16H8z' fill='none' stroke='%23b8963e' stroke-width='2'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='%23b8963e' stroke-width='2'/%3E%3Crect x='16' y='8' width='8' height='8' fill='%23e8641b'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squares">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Bowlby+One&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -155,6 +170,17 @@ details { margin: 10px 0; } summary { min-height: 44px; display: flex; align-ite
 .admin pre { white-space: pre-wrap; font-size: .75rem; }
 footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
+
+/* home-screen app: draw under the status bar, keep a navy strip behind it */
+@media (display-mode: standalone) {
+  body { padding-top: env(safe-area-inset-top); }
+  body::before { content: ''; position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--navy); }
+}
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a, select { touch-action: manipulation; }
+.cell { -webkit-user-select: none; user-select: none; }
+.installtip { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.installtip .mini { flex: none; }
 @media (max-width: 860px) {
   .bracket { grid-template-columns: 1fr 1fr; }
 }

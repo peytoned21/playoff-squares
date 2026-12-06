@@ -48,6 +48,13 @@ Live site: https://peytoned21.github.io/playoff-squares/
 3. On one device that stays awake, keep `?pool=test&record=1` open all game, with the tab in front.
 4. Afterward, download the recording and run `node tests/replay-check.js espn-recording-....json 401862844 2426`. Navy (2426) is on the rows.
 
+## Phones: link previews and home screen
+
+- Texting the link shows a large preview card: `og.png` (1200x630), the title and the description, from the tags in `src/template.html`. iMessage caches a preview the first time a link is sent; to force a new one after changing the image, send the link with something added, such as `?v=2`.
+- **Add to Home Screen** opens the site full screen with its own icon (`icons/`, drawn by `tools/make_icons.py`) and the name "Squares". iPhone Safari users see a one-time tip; Android Chrome users get an Install button.
+- `sw.js` lets the home-screen app open with no signal. It always tries the network first for the page and JSON files, and it never touches ESPN or drand, so scores are never stale. If you change `sw.js`, bump `CACHE` in it.
+- A home-screen app has no pull-to-refresh, so the status line has a **Refresh** button. "This is me" is saved separately in the home-screen app and in Safari, so people pick their name once in each.
+
 ## Building
 
 The page is a single `index.html` assembled from `src/` (`python3 tools/build.py`). `tools/make_og.py` draws the link-preview image. `tools/make_synthetic_replay.py` makes the made-up test games in `tests/fixtures/`.

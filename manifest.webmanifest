@@ -1,0 +1,17 @@
+{
+  "name": "Playoff Squares",
+  "short_name": "Squares",
+  "description": "Free, points-only squares for the College Football Playoff. Live scores, automatic payouts.",
+  "id": "/playoff-squares/",
+  "start_url": "/playoff-squares/?source=homescreen",
+  "scope": "/playoff-squares/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1b2d",
+  "theme_color": "#0f1b2d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
