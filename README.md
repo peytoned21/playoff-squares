@@ -48,6 +48,15 @@ Live site: https://peytoned21.github.io/playoff-squares/
 3. On one device that stays awake, keep `?pool=test&record=1` open all game, with the tab in front.
 4. Afterward, download the recording and run `node tests/replay-check.js espn-recording-....json 401862844 2426`. Navy (2426) is on the rows.
 
+## Visual moments (display only; scoring never depends on them)
+
+- **Draw reveal:** the first time someone opens the site after the draw, the drand value types out, squares fill in draw order and the next game's digits spin onto the axes. People with the site open at the lock see it live. Rules page: "Watch the draw again".
+- **Payout moment:** when a quarter, halftime or final pays out while the page is open, a message pops up ("+30 Sam · Final · BYU 25, IU 17"), the winning row and column sweep to the square on that game's grid, and confetti flies for finals and for your own wins (your phone buzzes too, where supported). Nothing fires for payouts that happened before you opened the page.
+- **Glow tiers:** squares glow brighter the more they win across the playoff (1 to 5+). Standings has "The board", all 100 squares with win counts.
+- **Team colors:** color stripes on bracket cards and on each grid's axes, from `bracket.json`.
+- Every animation is off for people with Reduce Motion turned on.
+- To preview the payout moment: `?pool=test&seed=<64 hex>&replay=tests/fixtures/replay-synthetic.json&speed=4&from=2026-12-12T20:40:40Z#/game/TEST`
+
 ## Phones: link previews and home screen
 
 - Texting the link shows a large preview card: `og.png` (1200x630), the title and the description, from the tags in `src/template.html`. iMessage caches a preview the first time a link is sent; to force a new one after changing the image, send the link with something added, such as `?v=2`.

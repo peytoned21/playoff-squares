@@ -101,6 +101,9 @@
     }
     S.games = G;
     S.payouts = payouts;
+    S.cellWins = {};
+    for (const p of payouts) S.cellWins[p.cell] = (S.cellWins[p.cell] || 0) + 1;
+    FX.track(payouts);
     S.remaining = remaining;
     S.standings = S.players.length ? C.standings(S.players.map(p => p.id), payouts) : null;
     if (S.standings) {
@@ -147,8 +150,8 @@
       }
       const active = S.bracket.slots.some(s => inWindow(s, now()) && !lockedFinal(s));
       if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
-      if (!S.randomness) await ensureDraw();
-      compute(); render();
+      if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
+      compute(); FX.ready = true; render();
       const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       timer = setTimeout(() => tick(false), wait);
     } finally { busy = false; }
@@ -195,14 +198,19 @@
         if (sn.status === 200) { try { ingest(typeof sn.body === 'string' ? JSON.parse(sn.body) : sn.body); S.lastOk = Date.now(); fed = true; } catch (e) { /* bad snapshot */ } }
         else { S.lastErr = Date.now(); S.errMsg = `ESPN ${sn.status} (recorded)`; }
       }
-      if (fed || this.i === 0) compute();
-      render();
+      const before = this.sig;
+      if (fed || this.i === 0) { compute(); FX.ready = true; this.sig = Object.values(S.games).map(g => g.parsed ? `${g.parsed.live}|${C.liveLabel(g.parsed)}` : '').join() + S.payouts.length; }
+      if (this.sig !== before) render();
+      else { const st = document.querySelector('.status'); if (st) st.innerHTML = statusLine(); }
     },
-    toggle() { if (this.paused) { this.real0 += Date.now() - this.pausedAt; this.paused = false; } else { this.pausedAt = Date.now(); this.paused = true; } render(); },
-    faster() { const t = now(); this.speed = this.speed >= 240 ? 10 : this.speed * 2; this.t0 = t; this.real0 = this.paused ? this.pausedAt : Date.now(); render(); },
+    toggle() { if (this.paused) { this.real0 += Date.now() - this.pausedAt; this.paused = false; } else { this.pausedAt = Date.now(); this.paused = true; } const st = document.querySelector('.status'); if (st) st.innerHTML = statusLine(); },
+    faster() { const t = now(); this.speed = this.speed >= 240 ? 10 : this.speed * 2; this.t0 = t; this.real0 = this.paused ? this.pausedAt : Date.now(); const st = document.querySelector('.status'); if (st) st.innerHTML = statusLine(); },
   };
 
+  /*FX*/
+
   // ---------- rendering ----------
+  function tcolor(name) { const t = name && team(name); return t && t.color ? '#' + t.color : 'transparent'; }
   function colorOf(id) { const p = player(id); return (p && p.color) || '#888'; }
   function initials(id) { const p = player(id); return p ? p.initials : ''; }
   function nameOf(id) { const p = player(id); return p ? p.name : 'Blank (slush)'; }
@@ -252,7 +260,7 @@
     const row = (i) => {
       const n = i ? g.colsName : g.rowsName, lab = g.labels[i];
       const won = g.winner && g.winner === n;
-      return `<div class="tm${won ? ' won' : ''}${g.winner && !won ? ' lost' : ''}"><span class="seed mono">${n ? seedOf(n) : ''}</span><span class="nm">${esc(n || lab)}</span><span class="sc mono">${sc ? sc[i] : ''}</span></div>`;
+      return `<div class="tm${won ? ' won' : ''}${g.winner && !won ? ' lost' : ''}" style="--tc:${tcolor(n)}"><span class="seed mono">${n ? seedOf(n) : ''}</span><span class="nm">${esc(n || lab)}</span><span class="sc mono">${sc ? sc[i] : ''}</span></div>`;
     };
     const lbl = gameLabel(g);
     return `<a class="game${g.live ? ' live' : ''}" href="#/game/${s.id}"><div class="gmeta"><span>${esc(s.bowl || ('at ' + (s.host || '')))}</span><span class="mono">${s.id}</span></div>${row(0)}${row(1)}<div class="gfoot mono${g.live ? ' livetxt' : ''}">${esc(lbl)}${!g.live && !g.final ? ' · ' + esc(s.tv) : ''}</div></a>`;
@@ -287,6 +295,7 @@
     if (S.randomness) return '';
     const t = C.drandTimeOf(S.pool.draw.round) * 1000;
     if (!S.players.length) return `<div class="note">The player list goes up after the headcount deadline (${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { month: 'short', day: 'numeric' }))}). Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
+    if (t > Date.now()) return `<div class="note"><b>The draw is in ${until(t)}.</b> Squares and digits come from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET. Come back then to watch it. <a href="#/rules">How the draw works</a></div>`;
     return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
   }
 
@@ -317,8 +326,20 @@
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
     return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play. Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+      ${board()}
       <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
   }
+  // The 100 fixed squares, glowing by how many payouts each has won across the playoff.
+  function board() {
+    if (!S.sq) return '';
+    let h = '<section class="boardsec"><h2>The board</h2><p class="sub">Your squares stay put all playoff. The more a square wins, the brighter it glows.</p><div class="bgrid">';
+    for (let i = 0; i < 100; i++) {
+      const o = S.sq.owners[i], n = S.cellWins[i] || 0;
+      h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc(C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
+    }
+    return h + '</div></section>';
+  }
+
   function slushResult() {
     const sc = S.pool.slush_cup;
     if (!sc.randomness || !S.slushWinner) return sc.round ? `<p class="muted">Raffle uses drand round ${sc.round}.</p>` : '';
@@ -360,23 +381,26 @@
   }
 
   function grid(g, d, owners, wins, lead) {
+    const fr = FX.sweepFor(g.slot.id).pop();
+    const sweep = fr ? { r: Math.floor(fr.cell / 10), c: fr.cell % 10 } : null;
     if (!owners) return `<div class="note">${S.players.length ? 'The grid appears after the draw.' : 'The grid appears after the headcount closes and the draw runs.'}</div>`;
     const ra = g.rowsName ? (team(g.rowsName) || {}).abbr || g.rowsName : 'TBD';
     const rowsLabel = g.rowsName || g.labels[0], colsLabel = g.colsName || g.labels[1];
-    let h = `<div class="gridwrap"><div class="axtop">${esc(colsLabel)} <span aria-hidden="true">→</span></div><div class="gridrow"><div class="axleft"><span>${esc(rowsLabel)} <span aria-hidden="true">→</span></span></div>
+    let h = `<div class="gridwrap"><div class="axtop"><i class="tbar" style="--tc:${tcolor(g.colsName)}"></i>${esc(colsLabel)} <span aria-hidden="true">→</span></div><div class="gridrow"><div class="axleft" style="--tc:${tcolor(g.rowsName)}"><span>${esc(rowsLabel)} <span aria-hidden="true">→</span></span></div>
       <table class="grid" aria-label="Squares grid: rows ${esc(rowsLabel)}, columns ${esc(colsLabel)}"><thead><tr><th class="corner mono" title="Row team">${esc(ra)}</th>${d.cols.map(x => `<th class="dig mono" scope="col">${x}</th>`).join('')}</tr></thead><tbody>`;
     for (let r = 0; r < 10; r++) {
       h += `<tr><th class="dig mono" scope="row">${d.rows[r]}</th>`;
       for (let c = 0; c < 10; c++) {
         const i = r * 10 + c, o = owners[i], w = wins[i];
-        const cls = ['cell', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
+        const tw = S.cellWins[i] || 0, sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
+        const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const aria = `${C.cellName(i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}`;
-        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${o ? esc(initials(o)) : ''}${badge}</button></td>`;
+        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${o ? esc(initials(o)) : ''}${badge}</button></td>`;
       }
       h += '</tr>';
     }
-    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span><span><i class="lg lg-blank"></i>blank → slush</span></div></div>`;
+    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span><span><i class="lg lg-blank"></i>blank → slush</span><span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
     return h;
   }
 
@@ -416,7 +440,7 @@
       <li>Squares: players sorted by id; cells 0-99 shuffled with label <code>squares</code>; the first ${k || 'k'} cells go to the first player, the next ${k || 'k'} to the second, and so on. Cell = row x 10 + column (A1 is top left).</li>
       <li>Digits: for each game, 0-9 shuffled with label <code>&lt;game id&gt;:rows</code> and again with <code>&lt;game id&gt;:cols</code>. Game ids run R1-G1 to CHAMP, so the digits are set at the lock, before any matchup is known.</li></ol>
       <div class="verify mono">${S.randomness ? `Randomness (${esc(S.drawSource)}): <span class="wrap">${esc(S.randomness)}</span>` : 'Not drawn yet.'}<br>Beacon: <a href="${C.DRAND.url}${d.round}" rel="noopener">${C.DRAND.url}${d.round}</a></div>
-      ${S.randomness ? `<p><button class="btn" data-act="verify">Re-run the draw in this browser</button> <span id="vres" class="mono"></span></p>` : ''}
+      ${S.randomness ? `<p><button class="btn" data-act="verify">Re-run the draw in this browser</button> <button class="btn ghost" data-act="reveal">Watch the draw again</button> <span id="vres" class="mono"></span></p>` : ''}
       ${players.length ? `<details><summary>Players in draw order (${players.length})</summary><ol class="mono">${players.map(p => `<li>${esc(p.id)} — ${esc(p.name)} (${esc(p.initials)})</li>`).join('')}</ol></details>` : ''}
       ${digitsRows ? `<details><summary>Digits for every game</summary><table class="st plain"><thead><tr><th>Game</th><th>Rows (higher seed)</th><th>Columns (lower seed)</th></tr></thead><tbody>${digitsRows}</tbody></table></details>` : ''}
       <p class="muted">A second, independent version of the draw in Python is in the repo (tests/verify_draw.py).</p>
@@ -466,6 +490,8 @@
     if (a === 'cell') { const i = Number(b.dataset.i); S.ui.sel = S.ui.sel === i ? null : i; render(); }
     else if (a === 'hl') { S.hl = S.hl === b.dataset.id ? '' : b.dataset.id; render(); }
     else if (a === 'hl-clear') { S.hl = ''; render(); }
+    else if (a === 'rv-close') { FX.closeReveal(); location.hash = '#/'; }
+    else if (a === 'reveal') FX.reveal(true);
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
@@ -509,6 +535,7 @@
     if (S.pool.slush_cup.randomness && S.players.length) { compute(); S.slushWinner = await C.drawSlush(S.pool.slush_cup.randomness, C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting)); }
     if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
     compute(); render();
+    if (S.sq && !/^#\/rules/.test(location.hash)) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
 })();
