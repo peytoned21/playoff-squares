@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:QF-3-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270101T170000Z
+DTEND:20270101T203000Z
+SUMMARY:🏈 Cotton Bowl: 3 Notre Dame vs 6 Tennessee/11 Iowa winner
+LOCATION:Cotton Bowl (Goodyear)
+DESCRIPTION:CFP Quarterfinal on TNT/HBO Max. Your squares and live payouts:
+  https://peytoned21.github.io/playoff-squares/#/game/QF-3
+URL:https://peytoned21.github.io/playoff-squares/#/game/QF-3
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Cotton Bowl: 3 Notre Dame vs 6 Tennessee/11 Iowa winner in 30 m
+ inutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -57,6 +57,11 @@ Live site: https://peytoned21.github.io/playoff-squares/
 - Every animation is off for people with Reduce Motion turned on.
 - To preview the payout moment: `?pool=test&seed=<64 hex>&replay=tests/fixtures/replay-synthetic.json&speed=4&from=2026-12-12T20:40:40Z#/game/TEST`
 
+## Right now card and calendar
+
+- The home page opens with a **Right now** card. During a game it shows the score, the next payout, who leads it, and (once you pick your name) which next score would put you in front. Between games it shows the next kickoff and your digit pairs for it.
+- **Calendar:** `calendar/all.ics` (all 11 games, 30-minute alert) and `calendar/<game>.ics`. The home page offers "Subscribe" (webcal, so later rounds update) and "Download once"; each upcoming game page has "Add this game to my calendar". After each round, run `python3 tools/make_calendar.py` and commit, so subscribers see the real matchups.
+
 ## Phones: link previews and home screen
 
 - Texting the link shows a large preview card: `og.png` (1200x630), the title and the description, from the tags in `src/template.html`. iMessage caches a preview the first time a link is sent; to force a new one after changing the image, send the link with something added, such as `?v=2`.

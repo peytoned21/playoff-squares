@@ -275,7 +275,7 @@
     const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
-    return `${installTip()}${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+    return `${installTip()}${drawNote}${rightNow()}${facts}<div class="bracket">${cols}</div>${miniStandings()}${calLinks()}`;
   }
 
   // "Add to Home Screen" tip: iPhone Safari gets instructions; Android Chrome gets an Install button.
@@ -296,6 +296,61 @@
     if (!S.players.length) return `<div class="note">The player list goes up after the headcount deadline (${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { month: 'short', day: 'numeric' }))}). Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
     if (t > Date.now()) return `<div class="note"><b>The draw is in ${until(t)}.</b> Squares and digits come from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET. Come back then to watch it. <a href="#/rules">How the draw works</a></div>`;
     return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
+  }
+
+  // "Right now": the live game(s) and who leads the next payout, or else the next kickoff and your numbers for it.
+  function rightNow() {
+    const games = Object.values(S.games), owners = S.sq ? S.sq.owners : null;
+    const abbr = n => (team(n) || {}).abbr || n;
+    const byKick = games.slice().sort((a, b) => kick(a.slot) - kick(b.slot));
+    let last = null;
+    for (const g of byKick) for (const p of g.payouts) last = { p, g };
+    const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${last.p.points}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${esc(abbr(last.g.rowsName))} ${last.p.rows}-${last.p.cols} ${esc(abbr(last.g.colsName))}</span></div>` : '';
+    const live = byKick.filter(g => g.live);
+    if (live.length) return live.map(g => {
+      const [r, c] = g.parsed.live, d = S.digits[g.slot.id];
+      let lead = '', me = '';
+      if (owners && d && g.next) {
+        const cell = C.cellFor(d, r, c), o = owners[cell];
+        const pts = g.pts[C.MOMENTS.indexOf(g.next)];
+        lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${pts} pts. Leading: <span class="mono">${C.cellName(cell)}</span> ${pTag(o)}</div>`;
+        if (S.me) {
+          if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
+          else {
+            const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} +${x.delta}`);
+            me = `<div class="rn-me">${mine.length ? `You take the lead if: <b>${mine.join(', ')}</b>` : 'None of your squares is one score away.'}</div>`;
+          }
+        }
+      }
+      return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
+        <div class="rn-score mono">${esc(abbr(g.rowsName))} ${r} · ${esc(abbr(g.colsName))} ${c} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${lead}${me}${lastLine}</a>`;
+    }).join('');
+    const nx = byKick.find(g => !g.final);
+    if (!nx) {
+      const top = S.standings && S.standings.rows[0];
+      return top ? `<div class="rn"><div class="rn-k">Final standings</div><div class="rn-score">${esc(nameOf(top.id))} wins with ${top.points} points</div>${lastLine}</div>` : '';
+    }
+    const s = nx.slot, started = kick(s) <= now();
+    let nums = '';
+    if (owners && S.digits[s.id] && nx.ready) {
+      if (S.me) {
+        const d = S.digits[s.id];
+        const pairs = owners.map((o, i) => o === S.me ? `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` : null).filter(Boolean);
+        nums = `<div class="rn-me">Your numbers (${esc(abbr(nx.rowsName))}-${esc(abbr(nx.colsName))}): <span class="mono">${pairs.join('  ')}</span></div>`;
+      } else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
+    }
+    return `<a class="rn" href="#/game/${s.id}"><div class="rn-k">${started ? 'Kickoff' : 'Next up'}</div>
+      <div class="rn-score">${s.host ? `${esc(nx.labels[1])} at ${esc(nx.labels[0])}` : `${esc(nx.labels[0])} vs ${esc(nx.labels[1])}`}</div>
+      <div class="muted">${esc(s.bowl || ROUND_NAME[s.round])} · ${esc(when(s))} · ${esc(s.tv)}${started ? '' : ` · <b class="mono">in ${until(kick(s))}</b>`}</div>${nums}${lastLine}</a>`;
+  }
+
+  function calLinks(slotId) {
+    const base = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+    const file = `calendar/${slotId || 'all'}.ics`;
+    const sub = (base + file).replace(/^https?:/, 'webcal:');
+    return slotId
+      ? `<p><a class="btn ghost" href="${file}">Add this game to my calendar</a></p>`
+      : `<section class="cal"><h2>Calendar</h2><p class="sub">All 11 games with a 30-minute heads-up. Subscribe and later rounds fill in the matchups automatically.</p><p><a class="btn" href="${sub}">Subscribe to all games</a> <a class="btn ghost" href="${file}">Download once</a></p></section>`;
   }
 
   function miniStandings() {
@@ -376,7 +431,7 @@
       <div class="moments">${strip}</div>${warn}
       ${grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${cellInfo(g, d, owners, wins)}${foot}`;
+      ${cellInfo(g, d, owners, wins)}${foot}${g.final ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {

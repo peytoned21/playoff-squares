@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:CHAMP-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270126T003000Z
+DTEND:20270126T040000Z
+SUMMARY:🏈 Title game: Orange Bowl winner vs Sugar Bowl winner
+LOCATION:Allegiant Stadium\, Las Vegas
+DESCRIPTION:CFP National Championship on ABC/ESPN. Your squares and live pa
+ youts: https://peytoned21.github.io/playoff-squares/#/game/CHAMP
+URL:https://peytoned21.github.io/playoff-squares/#/game/CHAMP
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Title game: Orange Bowl winner vs Sugar Bowl winner in 30 minut
+ es
+END:VALARM
+END:VEVENT
+END:VCALENDAR

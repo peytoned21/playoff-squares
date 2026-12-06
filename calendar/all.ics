@@ -1,0 +1,192 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:R1-G4-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20261219T010000Z
+DTEND:20261219T043000Z
+SUMMARY:🏈 9 Indiana at 8 BYU
+LOCATION:at BYU
+DESCRIPTION:CFP First Round on ESPN. Your squares and live payouts: https:/
+ /peytoned21.github.io/playoff-squares/#/game/R1-G4
+URL:https://peytoned21.github.io/playoff-squares/#/game/R1-G4
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:9 Indiana at 8 BYU in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:R1-G2-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20261219T170000Z
+DTEND:20261219T203000Z
+SUMMARY:🏈 11 Iowa at 6 Tennessee
+LOCATION:at Tennessee
+DESCRIPTION:CFP First Round on ABC/ESPN. Your squares and live payouts: htt
+ ps://peytoned21.github.io/playoff-squares/#/game/R1-G2
+URL:https://peytoned21.github.io/playoff-squares/#/game/R1-G2
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:11 Iowa at 6 Tennessee in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:R1-G1-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20261219T203000Z
+DTEND:20261220T000000Z
+SUMMARY:🏈 12 Boise State at 5 Texas
+LOCATION:at Texas
+DESCRIPTION:CFP First Round on TNT/HBO Max. Your squares and live payouts: 
+ https://peytoned21.github.io/playoff-squares/#/game/R1-G1
+URL:https://peytoned21.github.io/playoff-squares/#/game/R1-G1
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:12 Boise State at 5 Texas in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:R1-G3-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20261220T003000Z
+DTEND:20261220T040000Z
+SUMMARY:🏈 10 Texas Tech at 7 Miami
+LOCATION:at Miami
+DESCRIPTION:CFP First Round on TNT/HBO Max. Your squares and live payouts: 
+ https://peytoned21.github.io/playoff-squares/#/game/R1-G3
+URL:https://peytoned21.github.io/playoff-squares/#/game/R1-G3
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:10 Texas Tech at 7 Miami in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:QF-2-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20261231T003000Z
+DTEND:20261231T040000Z
+SUMMARY:🏈 Fiesta Bowl: 2 Utah vs 7 Miami/10 Texas Tech winner
+LOCATION:Fiesta Bowl (VRBO)
+DESCRIPTION:CFP Quarterfinal on TNT/HBO Max. Your squares and live payouts:
+  https://peytoned21.github.io/playoff-squares/#/game/QF-2
+URL:https://peytoned21.github.io/playoff-squares/#/game/QF-2
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Fiesta Bowl: 2 Utah vs 7 Miami/10 Texas Tech winner in 30 minut
+ es
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:QF-3-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270101T170000Z
+DTEND:20270101T203000Z
+SUMMARY:🏈 Cotton Bowl: 3 Notre Dame vs 6 Tennessee/11 Iowa winner
+LOCATION:Cotton Bowl (Goodyear)
+DESCRIPTION:CFP Quarterfinal on TNT/HBO Max. Your squares and live payouts:
+  https://peytoned21.github.io/playoff-squares/#/game/QF-3
+URL:https://peytoned21.github.io/playoff-squares/#/game/QF-3
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Cotton Bowl: 3 Notre Dame vs 6 Tennessee/11 Iowa winner in 30 m
+ inutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:QF-1-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270101T210000Z
+DTEND:20270102T003000Z
+SUMMARY:🏈 Peach Bowl: 1 Georgia vs 8 BYU/9 Indiana winner
+LOCATION:Peach Bowl (Chick-fil-A)
+DESCRIPTION:CFP Quarterfinal on ABC/ESPN. Your squares and live payouts: ht
+ tps://peytoned21.github.io/playoff-squares/#/game/QF-1
+URL:https://peytoned21.github.io/playoff-squares/#/game/QF-1
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Peach Bowl: 1 Georgia vs 8 BYU/9 Indiana winner in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:QF-4-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270102T010000Z
+DTEND:20270102T043000Z
+SUMMARY:🏈 Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner
+LOCATION:Rose Bowl (Prudential)
+DESCRIPTION:CFP Quarterfinal on ESPN. Your squares and live payouts: https:
+ //peytoned21.github.io/playoff-squares/#/game/QF-4
+URL:https://peytoned21.github.io/playoff-squares/#/game/QF-4
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner in 30
+  minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SF-1-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270115T003000Z
+DTEND:20270115T040000Z
+SUMMARY:🏈 Orange Bowl: Rose Bowl winner vs Peach Bowl winner
+LOCATION:Orange Bowl (Capital One)
+DESCRIPTION:CFP Semifinal on TNT/HBO Max. Your squares and live payouts: ht
+ tps://peytoned21.github.io/playoff-squares/#/game/SF-1
+URL:https://peytoned21.github.io/playoff-squares/#/game/SF-1
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Orange Bowl: Rose Bowl winner vs Peach Bowl winner in 30 minute
+ s
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SF-2-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270116T003000Z
+DTEND:20270116T040000Z
+SUMMARY:🏈 Sugar Bowl: Cotton Bowl winner vs Fiesta Bowl winner
+LOCATION:Sugar Bowl (Allstate)
+DESCRIPTION:CFP Semifinal on ABC/ESPN. Your squares and live payouts: https
+ ://peytoned21.github.io/playoff-squares/#/game/SF-2
+URL:https://peytoned21.github.io/playoff-squares/#/game/SF-2
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Sugar Bowl: Cotton Bowl winner vs Fiesta Bowl winner in 30 minu
+ tes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CHAMP-2026-27@playoff-squares
+DTSTAMP:20261206T221422Z
+DTSTART:20270126T003000Z
+DTEND:20270126T040000Z
+SUMMARY:🏈 Title game: Orange Bowl winner vs Sugar Bowl winner
+LOCATION:Allegiant Stadium\, Las Vegas
+DESCRIPTION:CFP National Championship on ABC/ESPN. Your squares and live pa
+ youts: https://peytoned21.github.io/playoff-squares/#/game/CHAMP
+URL:https://peytoned21.github.io/playoff-squares/#/game/CHAMP
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Title game: Orange Bowl winner vs Sugar Bowl winner in 30 minut
+ es
+END:VALARM
+END:VEVENT
+END:VCALENDAR

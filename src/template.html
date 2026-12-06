@@ -229,6 +229,24 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 /* the board (standings) */
 .bgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 520px; }
 
+/* right now card */
+.rn { display: block; margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--navy); color: var(--ivory); text-decoration: none; border: 2px solid var(--gold); line-height: 1.5; }
+.rn.live { border-color: var(--orange); }
+.rn .muted { color: #b9c1cf; }
+.rn .livetxt { display: block; color: var(--orange); font-size: .85rem; }
+.rn-k { font-family: var(--head); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); font-size: .85rem; display: flex; align-items: center; gap: 8px; }
+.rn.live .rn-k { color: var(--orange); }
+.rn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.rn-score { font-family: var(--head); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; letter-spacing: .02em; }
+.rn-score.mono { font-family: var(--mono); font-size: 1.35rem; }
+.rn-me { margin-top: 4px; color: var(--gold); }
+.rn-me.muted { color: #b9c1cf; }
+.rn-last { margin-top: 6px; font-size: .88rem; border-top: 1px solid #2c3d57; padding-top: 6px; }
+@media (prefers-color-scheme: dark) { .rn { background: var(--card); } }
+.cal .btn { display: inline-flex; align-items: center; text-decoration: none; margin: 0 6px 8px 0; }
+.btn.ghost { display: inline-flex; align-items: center; text-decoration: none; }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
