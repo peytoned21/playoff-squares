@@ -75,7 +75,9 @@ h1 { font-size: 2rem; margin: .4em 0 .2em; } h2 { font-size: 1.35rem; margin: 1.
 .mepick select { min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; max-width: 46vw; }
 .hlbar { margin-top: 8px; font-size: .9rem; }
 button { font: inherit; color: inherit; }
-.mini { min-height: 32px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; font-size: .78rem; }
+.mini { position: relative; min-height: 32px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; font-size: .78rem; }
+/* 44px touch area around the small pill buttons without making them look bigger */
+.mini::after { content: ''; position: absolute; left: -3px; right: -3px; top: -7px; bottom: -7px; }
 .btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--orange); color: #fff; font-weight: 600; cursor: pointer; }
 .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 8px; margin: 12px 0; }
 .sub, .hint { color: var(--muted); }

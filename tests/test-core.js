@@ -134,6 +134,23 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.strictEqual(C.liveLabel(C.parseEvent(e, '61')), 'Live - Q2 4:12');
   });
 
+  await t('game matching: event id first, then team names on the right date', () => {
+    const evs = fx.events;
+    const ga = { name: 'Georgia', abbr: 'UGA', espn_id: '61' }, tx = { name: 'Texas', abbr: 'TEX', espn_id: '251' };
+    assert.deepStrictEqual((({ how, rowsId }) => ({ how, rowsId }))(C.matchEvent(evs, '401869545', [ga, tx], '2026-12-05T12:00:00-05:00')), { how: 'id', rowsId: '61' });
+    // wrong/missing id -> falls back to names
+    const m = C.matchEvent(evs, '999', [tx, ga], '2026-12-05T12:00:00-05:00');
+    assert.deepStrictEqual([m.how, m.ev.id, m.rowsId], ['name', '401869545', '251']);
+    // ESPN team id changed but names still match
+    const m2 = C.matchEvent(evs, null, [{ name: 'Georgia', abbr: 'UGA', espn_id: 'x' }, { name: 'Texas', abbr: 'TEX', espn_id: 'y' }], '2026-12-05T12:00:00-05:00');
+    assert.deepStrictEqual([m2.how, m2.rowsId], ['name', '61']);
+    // "Wake Forest" matches by name; a different date does not match
+    assert.strictEqual(C.matchEvent(evs, null, [{ name: 'Wake Forest' }, { name: 'Miami' }], '2026-12-05T12:00:00-05:00').ev.id, '401858318');
+    assert.strictEqual(C.matchEvent(evs, null, [ga, tx], '2026-12-19T12:00:00-05:00'), null);
+    // only one team matches -> no match
+    assert.strictEqual(C.matchEvent(evs, null, [ga, { name: 'Iowa', abbr: 'IOWA' }], '2026-12-05T12:00:00-05:00'), null);
+  });
+
   await t('override beats results beats ESPN', () => {
     const g = C.parseEvent(ev('401869545'), '61');
     const res = { 'R1-G1': { moments: { Q1: [7, 3] } } };

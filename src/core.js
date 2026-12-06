@@ -208,7 +208,29 @@ const SquaresCore = (() => {
     return out;
   }
 
-  return { MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  // Find a bracket game in ESPN events: by event id first; if that fails, by both team names
+  // (normalized: location, short name, full name or abbreviation), on the scheduled date +-1 day.
+  // teams: [{ name, abbr, espn_id }, ...] rows team first. Returns { ev, rowsId, how } or null.
+  function matchEvent(events, eventId, teams, dateISO) {
+    const list = Array.isArray(events) ? events : Object.values(events || {});
+    const byId = eventId && list.find(e => String(e.id) === String(eventId));
+    const rowsIn = ev => { const c = ev.competitions[0].competitors.find(c => String(c.team.id) === String(teams[0].espn_id)); return c ? String(c.team.id) : null; };
+    if (byId) { const r = rowsIn(byId) || nameSide(byId, teams[0]); if (r) return { ev: byId, rowsId: r, how: 'id' }; }
+    const day = Date.parse(dateISO);
+    for (const ev of list) {
+      if (Number.isFinite(day) && Math.abs(Date.parse(ev.date) - day) > 36 * 3600e3) continue;
+      const a = nameSide(ev, teams[0]), b = nameSide(ev, teams[1]);
+      if (a && b && a !== b) return { ev, rowsId: a, how: 'name' };
+    }
+    return null;
+  }
+  function nameSide(ev, t) {
+    const want = new Set([norm(t.name), norm(t.abbr)].filter(Boolean));
+    const c = ev.competitions[0].competitors.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName, c.team.abbreviation, c.team.name].some(n => n && want.has(norm(n))));
+    return c ? String(c.team.id) : null;
+  }
+
+  return { matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==

@@ -75,7 +75,9 @@ h1 { font-size: 2rem; margin: .4em 0 .2em; } h2 { font-size: 1.35rem; margin: 1.
 .mepick select { min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; max-width: 46vw; }
 .hlbar { margin-top: 8px; font-size: .9rem; }
 button { font: inherit; color: inherit; }
-.mini { min-height: 32px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; font-size: .78rem; }
+.mini { position: relative; min-height: 32px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; font-size: .78rem; }
+/* 44px touch area around the small pill buttons without making them look bigger */
+.mini::after { content: ''; position: absolute; left: -3px; right: -3px; top: -7px; bottom: -7px; }
 .btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--orange); color: #fff; font-weight: 600; cursor: pointer; }
 .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 8px; margin: 12px 0; }
 .sub, .hint { color: var(--muted); }
@@ -476,7 +478,29 @@ const SquaresCore = (() => {
     return out;
   }
 
-  return { MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  // Find a bracket game in ESPN events: by event id first; if that fails, by both team names
+  // (normalized: location, short name, full name or abbreviation), on the scheduled date +-1 day.
+  // teams: [{ name, abbr, espn_id }, ...] rows team first. Returns { ev, rowsId, how } or null.
+  function matchEvent(events, eventId, teams, dateISO) {
+    const list = Array.isArray(events) ? events : Object.values(events || {});
+    const byId = eventId && list.find(e => String(e.id) === String(eventId));
+    const rowsIn = ev => { const c = ev.competitions[0].competitors.find(c => String(c.team.id) === String(teams[0].espn_id)); return c ? String(c.team.id) : null; };
+    if (byId) { const r = rowsIn(byId) || nameSide(byId, teams[0]); if (r) return { ev: byId, rowsId: r, how: 'id' }; }
+    const day = Date.parse(dateISO);
+    for (const ev of list) {
+      if (Number.isFinite(day) && Math.abs(Date.parse(ev.date) - day) > 36 * 3600e3) continue;
+      const a = nameSide(ev, teams[0]), b = nameSide(ev, teams[1]);
+      if (a && b && a !== b) return { ev, rowsId: a, how: 'name' };
+    }
+    return null;
+  }
+  function nameSide(ev, t) {
+    const want = new Set([norm(t.name), norm(t.abbr)].filter(Boolean));
+    const c = ev.competitions[0].competitors.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName, c.team.abbreviation, c.team.name].some(n => n && want.has(norm(n))));
+    return c ? String(c.team.id) : null;
+  }
+
+  return { matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==
@@ -566,14 +590,13 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
       if (names[0] && names[1] && seedOf(names[1]) < seedOf(names[0])) { names.reverse(); labels.reverse(); }
       g.rowsName = names[0]; g.colsName = names[1]; g.labels = labels;
       g.ready = !!(names[0] && names[1]);
-      // ESPN event: by event id, else by both team ids.
-      let ev = S.events[s.espn_event_id];
-      if (!ev && g.ready) {
-        const ids = [team(names[0]).espn_id, team(names[1]).espn_id];
-        ev = Object.values(S.events).find(e => { const t = e.competitions[0].competitors.map(c => String(c.team.id)); return ids.every(i => t.includes(i)); });
+      // ESPN event: by event id, else by both team names (C.matchEvent).
+      g.parsed = null; g.parseError = null; g.matchedBy = null;
+      if (g.ready) {
+        const tm = names.map(n => ({ name: n, abbr: (team(n) || {}).abbr, espn_id: (team(n) || {}).espn_id }));
+        const m = C.matchEvent(S.events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
+        if (m) { g.matchedBy = m.how; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.parseError = e.message; } }
       }
-      g.parsed = null; g.parseError = null;
-      if (ev && g.ready) { try { g.parsed = C.parseEvent(ev, team(names[0]).espn_id); } catch (e) { g.parseError = e.message; } }
       g.moments = C.resolveMoments(s.id, { results: S.results, overrides: S.overrides, parsed: g.parsed });
       g.final = g.moments.FINAL ? g.moments.FINAL.score : null;
       g.winner = g.final ? (g.final[0] > g.final[1] ? names[0] : names[1]) : null;

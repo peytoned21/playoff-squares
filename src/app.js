@@ -81,14 +81,13 @@
       if (names[0] && names[1] && seedOf(names[1]) < seedOf(names[0])) { names.reverse(); labels.reverse(); }
       g.rowsName = names[0]; g.colsName = names[1]; g.labels = labels;
       g.ready = !!(names[0] && names[1]);
-      // ESPN event: by event id, else by both team ids.
-      let ev = S.events[s.espn_event_id];
-      if (!ev && g.ready) {
-        const ids = [team(names[0]).espn_id, team(names[1]).espn_id];
-        ev = Object.values(S.events).find(e => { const t = e.competitions[0].competitors.map(c => String(c.team.id)); return ids.every(i => t.includes(i)); });
+      // ESPN event: by event id, else by both team names (C.matchEvent).
+      g.parsed = null; g.parseError = null; g.matchedBy = null;
+      if (g.ready) {
+        const tm = names.map(n => ({ name: n, abbr: (team(n) || {}).abbr, espn_id: (team(n) || {}).espn_id }));
+        const m = C.matchEvent(S.events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
+        if (m) { g.matchedBy = m.how; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.parseError = e.message; } }
       }
-      g.parsed = null; g.parseError = null;
-      if (ev && g.ready) { try { g.parsed = C.parseEvent(ev, team(names[0]).espn_id); } catch (e) { g.parseError = e.message; } }
       g.moments = C.resolveMoments(s.id, { results: S.results, overrides: S.overrides, parsed: g.parsed });
       g.final = g.moments.FINAL ? g.moments.FINAL.score : null;
       g.winner = g.final ? (g.final[0] > g.final[1] ? names[0] : names[1]) : null;
