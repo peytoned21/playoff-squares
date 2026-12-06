@@ -1,0 +1,151 @@
+{
+  "_note": "Built Dec 6, 2026 from the CFP selection show bracket graphic (photo of the broadcast). Verify ESPN event IDs once ESPN lists the games. Rows = higher seed, columns = lower seed (first round and later; for QF-SF use the higher seed number). R1 ESPN event IDs matched by kickoff time from an October stored copy of ESPN's scoreboard (teams were still TBD there); reconfirm once ESPN shows the teams.",
+  "seeds": {
+    "1": "Georgia",
+    "2": "Utah",
+    "3": "Notre Dame",
+    "4": "Wake Forest",
+    "5": "Texas",
+    "6": "Tennessee",
+    "7": "Miami",
+    "8": "BYU",
+    "9": "Indiana",
+    "10": "Texas Tech",
+    "11": "Iowa",
+    "12": "Boise State"
+  },
+  "first_teams_out": [
+    "USC",
+    "Alabama"
+  ],
+  "slots": [
+    {
+      "id": "R1-G1",
+      "round": 1,
+      "rows": "5 Texas",
+      "cols": "12 Boise State",
+      "host": "Texas",
+      "date": "2026-12-19",
+      "kickoff_et": "15:30",
+      "tv": "TNT/HBO Max",
+      "espn_event_id": "401874297"
+    },
+    {
+      "id": "R1-G2",
+      "round": 1,
+      "rows": "6 Tennessee",
+      "cols": "11 Iowa",
+      "host": "Tennessee",
+      "date": "2026-12-19",
+      "kickoff_et": "12:00",
+      "tv": "ABC/ESPN",
+      "espn_event_id": "401874296"
+    },
+    {
+      "id": "R1-G3",
+      "round": 1,
+      "rows": "7 Miami",
+      "cols": "10 Texas Tech",
+      "host": "Miami",
+      "date": "2026-12-19",
+      "kickoff_et": "19:30",
+      "tv": "TNT/HBO Max",
+      "espn_event_id": "401874298"
+    },
+    {
+      "id": "R1-G4",
+      "round": 1,
+      "rows": "8 BYU",
+      "cols": "9 Indiana",
+      "host": "BYU",
+      "date": "2026-12-18",
+      "kickoff_et": "20:00",
+      "tv": "ESPN",
+      "espn_event_id": "401874295"
+    },
+    {
+      "id": "QF-1",
+      "round": 2,
+      "bowl": "Peach Bowl (Chick-fil-A)",
+      "date": "2027-01-01",
+      "kickoff_et": "16:00",
+      "tv": "ABC/ESPN",
+      "from": [
+        "1 Georgia",
+        "winner R1-G4"
+      ]
+    },
+    {
+      "id": "QF-2",
+      "round": 2,
+      "bowl": "Fiesta Bowl (VRBO)",
+      "date": "2026-12-30",
+      "kickoff_et": "19:30",
+      "tv": "TNT/HBO Max",
+      "from": [
+        "2 Utah",
+        "winner R1-G3"
+      ]
+    },
+    {
+      "id": "QF-3",
+      "round": 2,
+      "bowl": "Cotton Bowl (Goodyear)",
+      "date": "2027-01-01",
+      "kickoff_et": "12:00",
+      "tv": "TNT/HBO Max",
+      "from": [
+        "3 Notre Dame",
+        "winner R1-G2"
+      ]
+    },
+    {
+      "id": "QF-4",
+      "round": 2,
+      "bowl": "Rose Bowl (Prudential)",
+      "date": "2027-01-01",
+      "kickoff_et": "20:00",
+      "tv": "ESPN",
+      "from": [
+        "4 Wake Forest",
+        "winner R1-G1"
+      ]
+    },
+    {
+      "id": "SF-1",
+      "round": 3,
+      "bowl": "Orange Bowl (Capital One)",
+      "date": "2027-01-14",
+      "kickoff_et": "19:30",
+      "tv": "TNT/HBO Max",
+      "from": [
+        "winner QF-4",
+        "winner QF-1"
+      ]
+    },
+    {
+      "id": "SF-2",
+      "round": 3,
+      "bowl": "Sugar Bowl (Allstate)",
+      "date": "2027-01-15",
+      "kickoff_et": "19:30",
+      "tv": "ABC/ESPN",
+      "from": [
+        "winner QF-3",
+        "winner QF-2"
+      ]
+    },
+    {
+      "id": "CHAMP",
+      "round": 4,
+      "venue": "Allegiant Stadium, Las Vegas",
+      "date": "2027-01-25",
+      "kickoff_et": "19:30",
+      "tv": "ABC/ESPN",
+      "from": [
+        "winner SF-1",
+        "winner SF-2"
+      ]
+    }
+  ]
+}

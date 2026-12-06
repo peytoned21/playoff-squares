@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Squares live test</title>
+<style>
+:root{--navy:#0b1730;--card:#13264a;--ivory:#f6f0e1;--orange:#f26a1b;--gold:#d4a937;--mute:#8fa0c0}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--ivory);font:15px/1.4 system-ui,sans-serif;padding:12px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+button{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;margin:0 6px 8px 0;min-height:44px}
+.g{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.t{display:flex;justify-content:space-between;font-weight:700}.m{font-family:ui-monospace,Menlo,monospace}
+.st{color:var(--gold);font-size:12px;margin:2px 0 8px}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+td,th{padding:4px 6px;text-align:left;border-top:1px solid #243a66}th{color:var(--mute);font-weight:400}
+.lk{color:#6fdc8c}.pd{color:var(--mute)}.w{color:var(--gold);font-weight:700}
+.err{color:#ff8a8a}
+</style></head><body>
+<h1>Squares live test (NFL)</h1>
+<div class="sub" id="status">Starting...</div>
+<button onclick="poll()">Refresh now</button><button onclick="dl()">Download recording</button>
+<div id="out"></div>
+<script>
+const URL_='https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+const NAMES='Ava,Ben,Cal,Dee,Eli,Fay,Gus,Hal,Ivy,Jon,Kit,Lou,Meg,Ned,Oli,Pam,Quin,Ray,Sue,Tom'.split(',');
+const rec=[];let last=null;
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+// Fixed square ownership (same for every game), digits redrawn per game
+const owners=shuffle(Array.from({length:100},(_,i)=>NAMES[i%20]),rng('squares-test'));
+function digits(id){const r=rng('rows-'+id),c=rng('cols-'+id);const d=()=>[0,1,2,3,4,5,6,7,8,9];return{rows:shuffle(d(),r),cols:shuffle(d(),c)}}
+function owner(id,rowScore,colScore){const D=digits(id);const ri=D.rows.indexOf(rowScore%10),ci=D.cols.indexOf(colScore%10);return owners[ri*10+ci]}
+function moments(ev){
+  const c=ev.competitions[0],st=c.status,state=st.type.state,p=st.period||0;
+  const home=c.competitors.find(x=>x.homeAway==='home'),away=c.competitors.find(x=>x.homeAway==='away');
+  const ls=t=>(t.linescores||[]).map(x=>+x.value||0);
+  const hs=ls(home),as=ls(away),sum=(a,n)=>a.slice(0,n).reduce((x,y)=>x+y,0);
+  const done=state==='post';
+  const lock={Q1:done||p>=2,Half:done||p>=3||st.type.name==='STATUS_HALFTIME',Q3:done||p>=4,Final:done};
+  const n={Q1:1,Half:2,Q3:3};
+  const rows=[];
+  for(const k of ['Q1','Half','Q3','Final']){
+    const h=k==='Final'?+home.score:sum(hs,n[k]),a=k==='Final'?+away.score:sum(as,n[k]);
+    // rows = home (higher seed stand-in), cols = away
+    rows.push({k,h,a,locked:lock[k],who:lock[k]?owner(ev.id,h,a):null});
+  }
+  return{home,away,st,rows,hs,as};
+}
+function render(data){
+  const evs=data.events||[];let html='';
+  if(!evs.length)html='<div class="g">No games on the feed right now.</div>';
+  for(const ev of evs){
+    const m=moments(ev);
+    html+=`<div class="g"><div class="t"><span>${m.away.team.abbreviation} ${m.away.score}</span><span>@</span><span>${m.home.team.abbreviation} ${m.home.score}</span></div>
+    <div class="st">${m.st.type.shortDetail} &middot; state ${m.st.type.state} &middot; period ${m.st.period} &middot; ${m.st.displayClock}</div>
+    <div class="m" style="font-size:12px;color:var(--mute)">Qtr scores: ${m.away.team.abbreviation} [${m.as.join(', ')}] ${m.home.team.abbreviation} [${m.hs.join(', ')}]</div>
+    <table><tr><th>Moment</th><th>Score</th><th>Square owner</th></tr>`+
+    m.rows.map(r=>`<tr class="${r.locked?'lk':'pd'}"><td>${r.k}</td><td>${r.h}-${r.a}</td><td class="${r.locked?'w':''}">${r.locked?r.who+' (locked)':'pending'}</td></tr>`).join('')+
+    `</table></div>`;
+  }
+  document.getElementById('out').innerHTML=html;
+}
+async function poll(){
+  const s=document.getElementById('status');
+  try{
+    const res=await fetch(URL_+'?_='+Date.now());
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    rec.push({t:new Date().toISOString(),data});last=data;render(data);
+    s.textContent='Updated '+new Date().toLocaleTimeString()+' - '+rec.length+' snapshots recorded';s.className='sub';
+  }catch(e){s.textContent='Feed error: '+e.message;s.className='sub err'}
+}
+function dl(){const b=new Blob([JSON.stringify(rec)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nfl-recording.json';a.click()}
+poll();setInterval(()=>{if(!document.hidden)poll()},30000+Math.floor(Math.random()*3000));
+</script></body></html>
