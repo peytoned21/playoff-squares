@@ -1,0 +1,214 @@
+// ==CORE==
+// Pure squares logic: draw, ESPN parsing, payouts, standings. No DOM, no network.
+// Runs in the browser and in Node 18+ (uses globalThis.crypto.subtle).
+const SquaresCore = (() => {
+  const MOMENTS = ['Q1', 'HALF', 'Q3', 'FINAL'];
+  const MOMENT_LABEL = { Q1: 'End of Q1', HALF: 'Halftime', Q3: 'End of Q3', FINAL: 'Final' };
+  const MOMENT_PERIOD = { Q1: 1, HALF: 2, Q3: 3 };
+
+  // ---------- Randomness (verifiable) ----------
+  // Stream of 32-bit integers: SHA-256 of the ASCII text "<randomness>:<label>:<counter>",
+  // counter = 0, 1, 2 ..., each hash read as eight big-endian unsigned 32-bit integers.
+  async function sha256Bytes(text) {
+    const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return new Uint8Array(buf);
+  }
+  async function sha256Hex(text) {
+    return [...(await sha256Bytes(text))].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function makeStream(randomness, label) {
+    let counter = 0, words = [];
+    return async function next() {
+      if (!words.length) {
+        const b = await sha256Bytes(`${randomness}:${label}:${counter++}`);
+        for (let i = 0; i < 32; i += 4) words.push(((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3]);
+      }
+      return words.shift();
+    };
+  }
+  // Unbiased integer in [0, bound) by rejection sampling.
+  async function randInt(next, bound) {
+    const limit = Math.floor(0x100000000 / bound) * bound;
+    for (;;) { const x = await next(); if (x < limit) return x % bound; }
+  }
+  // Fisher-Yates from the end: for i = n-1 down to 1, swap a[i] with a[randInt(i+1)].
+  async function shuffle(arr, randomness, label) {
+    const a = arr.slice(), next = makeStream(randomness, label);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = await randInt(next, i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // drand mainnet (League of Entropy "default" chain): 30-second rounds.
+  const DRAND = { genesis: 1595431050, period: 30, url: 'https://api.drand.sh/public/' };
+  function drandRoundAt(unixSeconds) { return Math.floor((unixSeconds - DRAND.genesis) / DRAND.period) + 1; }
+  function drandTimeOf(round) { return DRAND.genesis + (round - 1) * DRAND.period; }
+
+  // Players sorted by id (canonical order, published before the lock).
+  // Shuffle cells 0..99 with label "squares"; first k cells go to player 1, next k to player 2, ...
+  // k = floor(100 / players); leftover cells are blank (null). Cell index = row*10 + col.
+  async function assignSquares(randomness, playerIds) {
+    const ids = [...new Set(playerIds)].sort();
+    if (!ids.length) throw new Error('no players');
+    const k = Math.floor(100 / ids.length);
+    const order = await shuffle([...Array(100).keys()], randomness, 'squares');
+    const owners = Array(100).fill(null);
+    ids.forEach((id, p) => { for (let s = 0; s < k; s++) owners[order[p * k + s]] = id; });
+    return { owners, perPlayer: k, blanks: 100 - k * ids.length, order: ids };
+  }
+  // Row digits (higher seed) and column digits (lower seed) for one bracket slot.
+  async function drawDigits(randomness, slotId) {
+    const d = [...Array(10).keys()];
+    return { rows: await shuffle(d, randomness, `${slotId}:rows`), cols: await shuffle(d, randomness, `${slotId}:cols`) };
+  }
+
+  // ---------- Grid ----------
+  function cellFor(digits, rowsScore, colsScore) {
+    const r = digits.rows.indexOf(((rowsScore % 10) + 10) % 10), c = digits.cols.indexOf(((colsScore % 10) + 10) % 10);
+    return r * 10 + c;
+  }
+  function cellName(cell) { return 'ABCDEFGHIJ'[Math.floor(cell / 10)] + (cell % 10 + 1); }
+
+  // ---------- ESPN parsing ----------
+  const norm = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\bst\b\.?/g, 'state').replace(/[^a-z0-9]/g, '');
+
+  // Decide whether the payout moment is over, from status only (never the clock).
+  function momentDone(status, moment) {
+    const t = status.type || {};
+    const final = t.name === 'STATUS_FINAL' && t.completed === true;
+    if (moment === 'FINAL') return final;
+    if (final) return true;
+    if (t.state !== 'in') return false;                 // pre-game, postponed, canceled, suspended-as-post
+    const p = MOMENT_PERIOD[moment];
+    if (status.period > p) return true;
+    return status.period === p && (t.name === 'STATUS_END_PERIOD' || t.name === 'STATUS_HALFTIME');
+  }
+
+  // Parse one ESPN scoreboard event. rowsTeamId = ESPN team id of the row (higher-seed) team.
+  function parseEvent(ev, rowsTeamId) {
+    const comp = ev.competitions[0], status = ev.status || comp.status;
+    const teams = comp.competitors.map(c => {
+      const periods = [];
+      (c.linescores || []).forEach((l, i) => { periods[(l.period || i + 1) - 1] = Number(l.value); });
+      return { id: String(c.team.id), name: c.team.location || c.team.shortDisplayName, abbr: c.team.abbreviation, color: c.team.color, score: Number(c.score || 0), periods, homeAway: c.homeAway };
+    });
+    let rows = teams.find(t => t.id === String(rowsTeamId));
+    if (!rows) throw new Error(`event ${ev.id}: rows team ${rowsTeamId} not found`);
+    const cols = teams.find(t => t !== rows);
+    const t = status.type;
+    const out = {
+      eventId: String(ev.id), state: t.state, statusName: t.name, completed: !!t.completed,
+      period: status.period, clock: status.displayClock, detail: t.shortDetail || t.detail,
+      rows, cols, live: [rows.score, cols.score], moments: {}, warnings: [],
+    };
+    for (const m of MOMENTS) {
+      if (!momentDone(status, m)) { out.moments[m] = null; continue; }
+      if (m === 'FINAL') {
+        const sr = rows.periods.reduce((a, b) => a + (b || 0), 0), sc = cols.periods.reduce((a, b) => a + (b || 0), 0);
+        if (rows.periods.length && (sr !== rows.score || sc !== cols.score)) out.warnings.push(`FINAL: linescores add to ${sr}-${sc} but score is ${rows.score}-${cols.score}; using score`);
+        out.moments.FINAL = [rows.score, cols.score];
+        continue;
+      }
+      const p = MOMENT_PERIOD[m];
+      const have = k => k.periods.slice(0, p).filter(v => Number.isFinite(v)).length === p;
+      if (!have(rows) || !have(cols)) { out.moments[m] = null; out.warnings.push(`${m}: status says over but linescores incomplete; waiting`); continue; }
+      const sum = k => k.periods.slice(0, p).reduce((a, b) => a + b, 0);
+      out.moments[m] = [sum(rows), sum(cols)];
+    }
+    return out;
+  }
+
+  function liveLabel(g) {
+    if (!g) return '';
+    if (g.statusName === 'STATUS_FINAL') return g.period > 4 ? (g.detail || 'Final/OT') : 'Final';
+    if (g.state === 'pre') return 'Not started';
+    if (g.statusName === 'STATUS_HALFTIME') return 'Live - Halftime';
+    if (g.state === 'in') {
+      const q = g.period > 4 ? (g.period === 5 ? 'OT' : `${g.period - 4}OT`) : `Q${g.period}`;
+      return g.statusName === 'STATUS_END_PERIOD' ? `Live - End of ${q}` : `Live - ${q} ${g.clock}`;
+    }
+    return g.detail || g.statusName;
+  }
+  // The next payout moment still open, given which moments are done.
+  function nextMoment(moments) { return MOMENTS.find(m => !moments || !moments[m]) || null; }
+
+  // ---------- Resolving scores per moment ----------
+  // Precedence: override > results.json > live ESPN (only moments whose period is over).
+  function resolveMoments(slotId, { results, overrides, parsed }) {
+    const out = {};
+    const res = results && results[slotId];
+    for (const m of MOMENTS) {
+      const ov = (overrides || []).filter(o => o.slot === slotId && o.moment === m).pop();
+      if (ov) { out[m] = { score: [ov.rows, ov.cols], source: 'override', reason: ov.reason, at: ov.at }; continue; }
+      if (res && res.moments && res.moments[m]) { out[m] = { score: res.moments[m], source: 'results' }; continue; }
+      if (parsed && parsed.moments[m]) { out[m] = { score: parsed.moments[m], source: 'espn' }; continue; }
+      out[m] = null;
+    }
+    return out;
+  }
+
+  // ---------- Payouts ----------
+  // points: [Q1, HALF, Q3, FINAL] for this game's round.
+  function payoutsForGame({ slotId, round, digits, owners, moments, points }) {
+    const list = [];
+    MOMENTS.forEach((m, i) => {
+      const mm = moments[m];
+      if (!mm) return;
+      const [r, c] = mm.score, cell = cellFor(digits, r, c);
+      list.push({ slot: slotId, round, moment: m, rows: r, cols: c, rowDigit: r % 10, colDigit: c % 10, cell, owner: owners[cell], points: points[i], source: mm.source, reason: mm.reason || null });
+    });
+    return list;
+  }
+
+  // ---------- Standings ----------
+  // Sort: total points, then championship points, then semifinal points, then final-score wins; equal on all four = shared rank.
+  function standings(playerIds, payouts) {
+    const rows = playerIds.map(id => ({ id, points: 0, champ: 0, semi: 0, finalWins: 0, wins: 0, byRound: { 1: 0, 2: 0, 3: 0, 4: 0 } }));
+    const by = Object.fromEntries(rows.map(r => [r.id, r]));
+    let slush = 0;
+    for (const p of payouts) {
+      const r = by[p.owner];
+      if (!r) { slush += p.points; continue; }
+      r.points += p.points; r.wins++; r.byRound[p.round] += p.points;
+      if (p.round === 4) r.champ += p.points;
+      if (p.round === 3) r.semi += p.points;
+      if (p.moment === 'FINAL') r.finalWins++;
+    }
+    const key = r => [r.points, r.champ, r.semi, r.finalWins];
+    const cmp = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 4; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; };
+    rows.sort((a, b) => cmp(a, b) || String(a.id).localeCompare(String(b.id)));
+    rows.forEach((r, i) => { r.rank = i && cmp(rows[i - 1], r) === 0 ? rows[i - 1].rank : i + 1; });
+    return { rows, slush };
+  }
+
+  // ---------- Slush Cup ----------
+  // inverse: 1 base ticket + one extra per place from the top (last place gets the most).
+  // points: 1 base ticket + 1 per point.
+  function slushTickets(standingRows, mode) {
+    return standingRows.map(r => ({ id: r.id, tickets: mode === 'points' ? 1 + r.points : r.rank }));
+  }
+  async function drawSlush(randomness, tickets) {
+    const list = tickets.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    const total = list.reduce((a, t) => a + t.tickets, 0);
+    const pick = await randInt(makeStream(randomness, 'slush-cup'), total);
+    let acc = 0;
+    for (const t of list) { acc += t.tickets; if (pick < acc) return { winner: t.id, pick, total }; }
+  }
+
+  // ---------- "Next score" chips ----------
+  function nextScoreChips(digits, owners, r, c, deltas = [3, 7, 6, 2, 8]) {
+    const out = [];
+    for (const side of ['rows', 'cols']) for (const d of deltas) {
+      const nr = side === 'rows' ? r + d : r, nc = side === 'cols' ? c + d : c;
+      const cell = cellFor(digits, nr, nc);
+      out.push({ side, delta: d, score: [nr, nc], cell, owner: owners[cell] });
+    }
+    return out;
+  }
+
+  return { MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+})();
+if (typeof module !== 'undefined') module.exports = SquaresCore;
+// ==END CORE==

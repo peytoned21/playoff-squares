@@ -1,1 +1,53 @@
-# playoff-squares
+# Playoff Squares
+
+Free, points-only squares for the 2026-27 College Football Playoff. One static page on GitHub Pages: no logins, no database, no money.
+Live site: https://peytoned21.github.io/playoff-squares/
+
+## Files you edit
+
+| File | What it holds |
+| --- | --- |
+| `pool.json` | Title, players (first names or nicknames, initials), point values, drand round for the draw, Slush Cup setting |
+| `bracket.json` | Seeds, ESPN team ids, the 11 slots (R1-G1 to CHAMP) with kickoff times and ESPN event ids |
+| `results.json` | Locked scores for finished games (copied from the site, see below). Beats the live feed |
+| `overrides.json` | Manual fixes. Beats everything, and shows an asterisk with the reason |
+
+`*-test.json` versions drive the Army-Navy dress rehearsal (`?pool=test`).
+
+## Commissioner checklist
+
+1. **By Dec. 14:** add players to `pool.json`, e.g. `{ "id": "peyton", "name": "Peyton", "initials": "PE" }`. Ids are permanent once locked. Squares per player = floor(100 / players); the rest are blank.
+2. **Lock (Dec. 15, 8:00 PM ET):** freeze the player list. drand round `6731726` is published at that moment. The site fetches it itself and draws squares and all 11 games' digits. Afterward, paste the round's `randomness` (from https://api.drand.sh/public/6731726) into `pool.json` → `draw.randomness` so the site no longer depends on drand. To lock at a different time, change `draw.lock` and `draw.round` before announcing (`round = floor((unix_time - 1595431050) / 30) + 1`).
+3. **After each game:** open `https://peytoned21.github.io/playoff-squares/?admin=1#/rules`. Copy the text box into `results.json` and commit. The audit line flags any difference between `results.json` and ESPN.
+4. **If ESPN is wrong:** add an entry to `overrides.json`:
+   `{ "slot": "R1-G1", "moment": "Q3", "rows": 21, "cols": 14, "reason": "ESPN showed the wrong Q3 score", "at": "2026-12-19T17:40" }`
+   `moment` is Q1, HALF, Q3 or FINAL. Scores are cumulative: rows = the higher seed, cols = the lower seed. Open phones pick up the change within about 2 minutes, plus GitHub Pages' cache delay.
+5. **Slush Cup (after Jan. 25):** set `slush_cup.round` to a future drand round, announce it, then paste that round's randomness into `slush_cup.randomness`. The Standings page shows the winner.
+
+## How scoring works
+
+- Payout moments: end of Q1, halftime, end of Q3, final (overtime counts toward the final). Points per moment are in `pool.json`.
+- ESPN `linescores` are points scored in each period. The code adds them up for each moment. Final = the game score.
+- A moment locks only when ESPN's status says the period is over (`STATUS_END_PERIOD`, `STATUS_HALFTIME`, a later period, or `STATUS_FINAL` with `completed: true`). The clock alone never locks a moment. A postponed or canceled game pays nothing until it is actually played.
+- Payouts are recomputed from the scores on every refresh, so a missed poll never loses a payout.
+
+## Testing
+
+- `node tests/test-core.js` checks the draw, the payouts, overtime, the locking rules, tiebreakers and the Slush Cup. It uses ESPN data from Dec. 5 (Georgia-Texas, Miami-Wake Forest and UTSA-North Texas in overtime).
+- `python3 tests/verify_draw.py` is a second, independent version of the draw in Python. The JS tests compare against it.
+- `?now=2026-12-19T13:10:00-05:00` sets the site's clock for window, countdown and polling logic (scores stay real).
+- `?seed=<64 hex chars>` draws with a test seed (the page marks it as not real).
+- `?record=1` saves every raw ESPN response in the browser. Use **Download** on the status line to get the file.
+- `?replay=<file>&speed=30[&from=<ISO time>]` plays a recording through the site.
+- `node tests/replay-check.js <recording.json> <event id> <rows team id>` replays a recording through the payout code. It prints when each moment locked and fails if a locked score ever changes.
+
+### Army-Navy dress rehearsal (Sat. Dec. 12, 3:00 PM ET, ESPN event 401862844)
+
+1. Put the testers in `pool-test.json` before noon (the draw uses drand round 6722126, at noon ET).
+2. Send `https://peytoned21.github.io/playoff-squares/?pool=test` to testers.
+3. On one device that stays awake, keep `?pool=test&record=1` open all game, with the tab in front.
+4. Afterward, download the recording and run `node tests/replay-check.js espn-recording-....json 401862844 2426`. Navy (2426) is on the rows.
+
+## Building
+
+The page is a single `index.html` assembled from `src/` (`python3 tools/build.py`). `tools/make_og.py` draws the link-preview image. `tools/make_synthetic_replay.py` makes the made-up test games in `tests/fixtures/`.

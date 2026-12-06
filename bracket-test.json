@@ -1,0 +1,10 @@
+{
+  "_note": "Dress-rehearsal bracket for Army-Navy, Sat Dec. 12, 2026 (open the site with ?pool=test). ESPN event 401862844 confirmed Dec 6. Navy is on rows (listed as seed 1 for the test only).",
+  "teams": {
+    "Navy": { "seed": 1, "espn_id": "2426", "abbr": "NAVY", "color": "00225b" },
+    "Army": { "seed": 2, "espn_id": "349", "abbr": "ARMY", "color": "000000" }
+  },
+  "slots": [
+    { "id": "TEST", "round": 1, "rows": "1 Navy", "cols": "2 Army", "bowl": "Army-Navy Game (dress rehearsal)", "date": "2026-12-12", "kickoff_et": "15:00", "tv": "CBS", "espn_event_id": "401862844" }
+  ]
+}

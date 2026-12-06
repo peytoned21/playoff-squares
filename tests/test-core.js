@@ -1,0 +1,179 @@
+// Run: node tests/test-core.js   (Node 18+). Tests the core code inside index.html.
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '..');
+const html = fs.existsSync(path.join(root, 'index.html')) ? fs.readFileSync(path.join(root, 'index.html'), 'utf8') : '';
+const m = html.match(/\/\/ ==CORE==[\s\S]*?\/\/ ==END CORE==/);
+const src = m ? m[0] : fs.readFileSync(path.join(root, 'src/core.js'), 'utf8');
+const C = new Function('module', src + '\nreturn SquaresCore;')({});
+const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/espn-20261205.json'), 'utf8'));
+const ev = id => JSON.parse(JSON.stringify(fx.events.find(e => e.id === id)));
+
+let n = 0;
+const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
+
+(async () => {
+  const R = 'c414f9c128c4ff7b72b65825ad6f47bb95059a02d65fb084075184e03c0d1e74'; // a real drand round (6705259), used as a test seed
+
+  await t('drand round formula matches observed round', () => {
+    assert.strictEqual(C.drandRoundAt(1796588804), 6705259);
+    assert.ok(C.drandTimeOf(6705259) <= 1796588804 && C.drandTimeOf(6705260) > 1796588804);
+  });
+
+  await t('digits are permutations of 0-9, deterministic, differ by slot', async () => {
+    const a = await C.drawDigits(R, 'R1-G1'), b = await C.drawDigits(R, 'R1-G1'), c = await C.drawDigits(R, 'R1-G2');
+    for (const d of [a.rows, a.cols, c.rows, c.cols]) assert.deepStrictEqual(d.slice().sort(), [0,1,2,3,4,5,6,7,8,9]);
+    assert.deepStrictEqual(a, b);
+    assert.notDeepStrictEqual(a, c);
+  });
+
+  await t('square assignment: equal counts, remainder blank, order-independent', async () => {
+    const ids = Array.from({ length: 13 }, (_, i) => 'p' + String(i).padStart(2, '0'));
+    const s = await C.assignSquares(R, ids), s2 = await C.assignSquares(R, ids.slice().reverse());
+    assert.deepStrictEqual(s.owners, s2.owners);
+    assert.strictEqual(s.perPlayer, 7); assert.strictEqual(s.blanks, 9);
+    const counts = {}; s.owners.forEach(o => { counts[o] = (counts[o] || 0) + 1; });
+    assert.strictEqual(counts.null, 9);
+    ids.forEach(id => assert.strictEqual(counts[id], 7));
+  });
+
+  await t('matches the independent Python verifier (tests/expected-draw.json)', async () => {
+    const p = path.join(__dirname, 'expected-draw.json');
+    if (!fs.existsSync(p)) { console.log('   (skipped: run python3 tests/verify_draw.py first)'); return; }
+    const exp = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const s = await C.assignSquares(exp.randomness, exp.players);
+    assert.deepStrictEqual(s.owners, exp.owners);
+    for (const [slot, d] of Object.entries(exp.digits)) assert.deepStrictEqual(await C.drawDigits(exp.randomness, slot), d);
+  });
+
+  // Identity digits make the hand check obvious: cell = (rows%10)*10 + (cols%10).
+  const ID = { rows: [0,1,2,3,4,5,6,7,8,9], cols: [0,1,2,3,4,5,6,7,8,9] };
+
+  await t('Georgia 34, Texas 17: per-moment cumulative scores (hand check)', () => {
+    const g = C.parseEvent(ev('401869545'), '61');
+    // Georgia 10/14/0/10, Texas 3/7/0/7
+    assert.deepStrictEqual(g.moments, { Q1: [10, 3], HALF: [24, 10], Q3: [24, 10], FINAL: [34, 17] });
+    assert.strictEqual(C.liveLabel(g), 'Final');
+    assert.deepStrictEqual(g.warnings, []);
+  });
+
+  await t('rows team follows seed, not home/away (Texas as rows)', () => {
+    const g = C.parseEvent(ev('401869545'), '251');
+    assert.deepStrictEqual(g.moments.FINAL, [17, 34]);
+  });
+
+  await t('overtime: UTSA 39, North Texas 38 final includes OT period', () => {
+    const g = C.parseEvent(ev('401869532'), '2636');
+    // UTSA 7/7/7/10/8, UNT 7/3/18/3/7
+    assert.deepStrictEqual(g.moments, { Q1: [7, 7], HALF: [14, 10], Q3: [21, 28], FINAL: [39, 38] });
+    assert.strictEqual(C.liveLabel(g), 'Final/OT');
+  });
+
+  await t('payouts for a first-round game (10/15/10/15) on identity digits', () => {
+    const owners = Array(100).fill(null); owners[3] = 'ann'; owners[40] = 'bo'; owners[47] = 'cy';
+    const g = C.parseEvent(ev('401869545'), '61');
+    const moments = C.resolveMoments('R1-G1', { parsed: g });
+    const pay = C.payoutsForGame({ slotId: 'R1-G1', round: 1, digits: ID, owners, moments, points: [10, 15, 10, 15] });
+    // Q1 10-3 -> cell 03 (ann); HALF 24-10 -> 40 (bo); Q3 24-10 -> 40 (bo); FINAL 34-17 -> 47 (cy)
+    assert.deepStrictEqual(pay.map(p => [p.moment, p.cell, p.owner, p.points]),
+      [['Q1', 3, 'ann', 10], ['HALF', 40, 'bo', 15], ['Q3', 40, 'bo', 10], ['FINAL', 47, 'cy', 15]]);
+    const st = C.standings(['ann', 'bo', 'cy', 'di'], pay);
+    assert.deepStrictEqual(st.rows.map(r => [r.id, r.points, r.rank]), [['bo', 25, 1], ['cy', 15, 2], ['ann', 10, 3], ['di', 0, 4]]);
+    assert.strictEqual(st.slush, 0);
+  });
+
+  await t('payouts with drawn digits land where indexOf says (hand check printed)', async () => {
+    const d = await C.drawDigits(R, 'R1-G1');
+    const g = C.parseEvent(ev('401869545'), '61');
+    const owners = Array(100).fill(null).map((_, i) => 'c' + i);
+    const pay = C.payoutsForGame({ slotId: 'R1-G1', round: 1, digits: d, owners, moments: C.resolveMoments('R1-G1', { parsed: g }), points: [10, 15, 10, 15] });
+    console.log('   rows digits', d.rows.join(''), ' cols digits', d.cols.join(''));
+    for (const p of pay) {
+      const r = d.rows.indexOf(p.rows % 10), c = d.cols.indexOf(p.cols % 10);
+      console.log(`   ${p.moment}: ${p.rows}-${p.cols} -> row ${r} col ${c} = ${C.cellName(p.cell)}`);
+      assert.strictEqual(p.cell, r * 10 + c);
+    }
+  });
+
+  await t('blank squares go to the slush fund', () => {
+    const g = C.parseEvent(ev('401869545'), '61');
+    const owners = Array(100).fill('ann'); owners[47] = null;
+    const pay = C.payoutsForGame({ slotId: 'R1-G1', round: 1, digits: ID, owners, moments: C.resolveMoments('R1-G1', { parsed: g }), points: [10, 15, 10, 15] });
+    const st = C.standings(['ann'], pay);
+    assert.strictEqual(st.slush, 15); assert.strictEqual(st.rows[0].points, 35);
+  });
+
+  await t('moment locks only on status, never clock', () => {
+    const base = (name, state, period, clock = '0:00') => ({ period, displayClock: clock, type: { name, state, completed: name === 'STATUS_FINAL' } });
+    const S = C.momentDone;
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 1, '0:00'), 'Q1'), false, 'clock 0:00 in Q1 is not enough');
+    assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 1), 'Q1'), true);
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 2, '14:52'), 'Q1'), true);
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 2, '0:00'), 'HALF'), false);
+    assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 2), 'HALF'), true);
+    assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 2), 'Q3'), false);
+    assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 4), 'FINAL'), false, 'end of regulation before OT');
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 5), 'Q3'), true);
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 5), 'FINAL'), false);
+    assert.strictEqual(S({ period: 2, type: { name: 'STATUS_POSTPONED', state: 'post', completed: false } }, 'Q1'), false, 'postponed pays nothing');
+    assert.strictEqual(S({ period: 3, type: { name: 'STATUS_DELAYED', state: 'in', completed: false } }, 'HALF'), true);
+  });
+
+  await t('mid-game: halftime parse, missing linescore waits', () => {
+    const e = ev('401869545');
+    e.status = { period: 2, displayClock: '0:00', type: { name: 'STATUS_HALFTIME', state: 'in', completed: false, shortDetail: 'Halftime' } };
+    e.competitions[0].competitors.forEach(c => { c.linescores = c.linescores.slice(0, 2); c.score = String(c.linescores.reduce((a, l) => a + l.value, 0)); });
+    let g = C.parseEvent(e, '61');
+    assert.deepStrictEqual(g.moments, { Q1: [10, 3], HALF: [24, 10], Q3: null, FINAL: null });
+    assert.strictEqual(C.liveLabel(g), 'Live - Halftime');
+    assert.strictEqual(C.nextMoment(g.moments), 'Q3');
+    e.competitions[0].competitors[1].linescores = e.competitions[0].competitors[1].linescores.slice(0, 1);
+    g = C.parseEvent(e, '61');
+    assert.strictEqual(g.moments.HALF, null);
+    assert.ok(g.warnings.length);
+    e.status = { period: 2, displayClock: '4:12', type: { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false } };
+    assert.strictEqual(C.liveLabel(C.parseEvent(e, '61')), 'Live - Q2 4:12');
+  });
+
+  await t('override beats results beats ESPN', () => {
+    const g = C.parseEvent(ev('401869545'), '61');
+    const res = { 'R1-G1': { moments: { Q1: [7, 3] } } };
+    const ov = [{ slot: 'R1-G1', moment: 'FINAL', rows: 35, cols: 17, reason: 'stat correction', at: '2026-12-19T20:00:00-05:00' }];
+    const mm = C.resolveMoments('R1-G1', { results: res, overrides: ov, parsed: g });
+    assert.deepStrictEqual([mm.Q1.score, mm.Q1.source], [[7, 3], 'results']);
+    assert.deepStrictEqual([mm.HALF.score, mm.HALF.source], [[24, 10], 'espn']);
+    assert.deepStrictEqual([mm.FINAL.score, mm.FINAL.source, mm.FINAL.reason], [[35, 17], 'override', 'stat correction']);
+  });
+
+  await t('tiebreakers: champ, then semis, then final wins, then shared rank', () => {
+    const P = (owner, round, moment, points) => ({ owner, round, moment, points });
+    const pay = [P('a', 1, 'Q1', 40), P('b', 4, 'Q1', 40), P('c', 3, 'HALF', 40), P('d', 1, 'FINAL', 40), P('e', 1, 'Q3', 40)];
+    const st = C.standings(['a', 'b', 'c', 'd', 'e'], pay);
+    assert.deepStrictEqual(st.rows.map(r => [r.id, r.rank]), [['b', 1], ['c', 2], ['d', 3], ['a', 4], ['e', 4]]);
+  });
+
+  await t('Slush Cup tickets: inverse and points modes; draw is deterministic', async () => {
+    const st = C.standings(['a', 'b', 'c'], [{ owner: 'a', round: 1, moment: 'Q1', points: 30 }, { owner: 'b', round: 1, moment: 'Q1', points: 10 }]);
+    assert.deepStrictEqual(C.slushTickets(st.rows, 'inverse').map(x => [x.id, x.tickets]), [['a', 1], ['b', 2], ['c', 3]]);
+    assert.deepStrictEqual(C.slushTickets(st.rows, 'points').map(x => [x.id, x.tickets]), [['a', 31], ['b', 11], ['c', 1]]);
+    const t1 = C.slushTickets(st.rows, 'inverse');
+    assert.deepStrictEqual(await C.drawSlush(R, t1), await C.drawSlush(R, t1));
+  });
+
+  await t('next-score chips', () => {
+    const owners = Array(100).fill(null).map((_, i) => 'c' + i);
+    const chips = C.nextScoreChips(ID, owners, 24, 10);
+    const ga7 = chips.find(x => x.side === 'rows' && x.delta === 7);
+    assert.deepStrictEqual([ga7.score, ga7.cell], [[31, 10], 10]);
+    const tx3 = chips.find(x => x.side === 'cols' && x.delta === 3);
+    assert.deepStrictEqual([tx3.score, tx3.cell], [[24, 13], 43]);
+  });
+
+  await t('every round totals: 800 points over 11 games', () => {
+    const pts = { 1: [10, 15, 10, 15], 2: [10, 15, 10, 15], 3: [20, 30, 20, 30], 4: [40, 60, 40, 60] };
+    const games = { 1: 4, 2: 4, 3: 2, 4: 1 };
+    const sum = Object.keys(pts).reduce((a, r) => a + games[r] * pts[r].reduce((x, y) => x + y, 0), 0);
+    assert.strictEqual(sum, 800);
+  });
+
+  console.log(`\n${n} tests passed`);
+})().catch(e => { console.error('FAIL:', e.message); process.exit(1); });

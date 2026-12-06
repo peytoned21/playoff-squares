@@ -1,0 +1,497 @@
+// ==APP==
+(() => {
+  const C = SquaresCore;
+  const Q = new URLSearchParams(location.search);
+  const TEST = Q.get('pool') === 'test';
+  const F = TEST
+    ? { pool: 'pool-test.json', bracket: 'bracket-test.json', results: 'results-test.json', overrides: 'overrides-test.json' }
+    : { pool: 'pool.json', bracket: 'bracket.json', results: 'results.json', overrides: 'overrides.json' };
+  const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
+  const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
+  const ROUND_NAME = { 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
+  const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
+  const BADGE = { Q1: '1', HALF: 'H', Q3: '3', FINAL: 'F' };
+  const PALETTE = ['#e8641b', '#2a7fb8', '#3a9a5b', '#b8963e', '#a2457e', '#5b5fc7', '#c23b3b', '#1f9e9e', '#7a8f2a', '#d0782a', '#6d4fa3', '#2f8f6f', '#b5527a', '#4a7fa8', '#8f6a2a', '#3d8fc4', '#c45a5a', '#5a9a3a', '#9a4ab0', '#c08a1a', '#2a6f9a', '#a86a4a', '#4aa08a', '#8a3a6a', '#6a8ac4'];
+
+  // ---------- clock: ?now= override, or replay clock ----------
+  const LOAD = Date.now();
+  const NOW0 = Q.get('now') ? Date.parse(Q.get('now')) : null;
+  let replayClock = null;
+  const now = () => replayClock ? replayClock() : (Number.isFinite(NOW0) ? NOW0 + (Date.now() - LOAD) : Date.now());
+
+  const S = {
+    pool: null, bracket: null, results: {}, overrides: [], events: {}, lastOk: null, lastErr: null, errMsg: '',
+    randomness: null, drawSource: null, drawError: null, sq: null, digits: {}, players: [], byId: {},
+    games: {}, order: [], standings: null, remaining: 0, ui: { sel: null },
+    me: localStorage.getItem('sq-me' + (TEST ? '-test' : '')) || '', hl: '',
+  };
+
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kick = s => Date.parse(`${s.date}T${s.kickoff_et}:00-05:00`); // All playoff dates fall in Eastern Standard Time.
+  const fmtET = (ms, opt) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, opt)).format(new Date(ms));
+  const when = s => `${fmtET(kick(s), { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtET(kick(s), { hour: 'numeric', minute: '2-digit' })} ET`;
+  const teamName = str => str.replace(/^\d+\s+/, '');
+  const team = name => (S.bracket.teams || {})[name];
+  const seedOf = name => (team(name) || {}).seed;
+  const player = id => S.byId[id];
+  const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
+  const until = ms => { let s = Math.max(0, Math.round((ms - now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
+
+  async function getJSON(file, fallback) {
+    try {
+      const r = await fetch(`${file}?v=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } catch (e) { if (fallback !== undefined) return fallback; throw e; }
+  }
+
+  // ---------- draw ----------
+  async function ensureDraw() {
+    const d = S.pool.draw;
+    let rnd = Q.get('seed') || d.randomness;
+    S.drawSource = Q.get('seed') ? 'test-seed' : d.randomness ? 'pool.json' : null;
+    if (!rnd && Date.now() / 1000 >= C.drandTimeOf(d.round)) {
+      try {
+        const j = await (await fetch(C.DRAND.url + d.round)).json();
+        if (j.round === d.round && /^[0-9a-f]{64}$/.test(j.randomness)) { rnd = j.randomness; S.drawSource = 'drand'; }
+      } catch (e) { S.drawError = 'Could not reach drand; will retry.'; }
+    }
+    if (!rnd || !S.players.length) return;
+    S.randomness = rnd;
+    S.sq = await C.assignSquares(rnd, S.players.map(p => p.id));
+    for (const s of S.bracket.slots) S.digits[s.id] = await C.drawDigits(rnd, s.id);
+  }
+
+  // ---------- compute every game, in bracket order ----------
+  function compute() {
+    const G = {};
+    const payouts = [];
+    let remaining = 0;
+    for (const s of S.bracket.slots) {
+      const g = { slot: s, round: s.round, pts: S.pool.points[s.round] };
+      let names, labels;
+      if (s.rows) { names = [teamName(s.rows), teamName(s.cols)]; labels = names.slice(); }
+      else {
+        names = s.from.map(f => f.startsWith('winner ') ? (G[f.slice(7)] || {}).winner || null : teamName(f));
+        labels = s.from.map((f, i) => names[i] || (() => { const p = G[f.slice(7)]; if (!p) return f; return p.rowsName && p.colsName ? `Winner of ${p.rowsName}/${p.colsName}` : `${(p.slot.bowl || p.slot.id).replace(/\s*\(.*\)/, '')} winner`; })());
+      }
+      // Rows = higher seed (lower number) once both teams are known; until then keep bracket order.
+      if (names[0] && names[1] && seedOf(names[1]) < seedOf(names[0])) { names.reverse(); labels.reverse(); }
+      g.rowsName = names[0]; g.colsName = names[1]; g.labels = labels;
+      g.ready = !!(names[0] && names[1]);
+      // ESPN event: by event id, else by both team ids.
+      let ev = S.events[s.espn_event_id];
+      if (!ev && g.ready) {
+        const ids = [team(names[0]).espn_id, team(names[1]).espn_id];
+        ev = Object.values(S.events).find(e => { const t = e.competitions[0].competitors.map(c => String(c.team.id)); return ids.every(i => t.includes(i)); });
+      }
+      g.parsed = null; g.parseError = null;
+      if (ev && g.ready) { try { g.parsed = C.parseEvent(ev, team(names[0]).espn_id); } catch (e) { g.parseError = e.message; } }
+      g.moments = C.resolveMoments(s.id, { results: S.results, overrides: S.overrides, parsed: g.parsed });
+      g.final = g.moments.FINAL ? g.moments.FINAL.score : null;
+      g.winner = g.final ? (g.final[0] > g.final[1] ? names[0] : names[1]) : null;
+      g.next = C.nextMoment(g.moments);
+      g.live = g.parsed && g.parsed.state === 'in';
+      g.payouts = (S.sq && g.ready) ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: S.digits[s.id], owners: S.sq.owners, moments: g.moments, points: g.pts }) : [];
+      C.MOMENTS.forEach((m, i) => { if (!g.moments[m]) remaining += g.pts[i]; });
+      payouts.push(...g.payouts);
+      G[s.id] = g;
+    }
+    S.games = G;
+    S.payouts = payouts;
+    S.remaining = remaining;
+    S.standings = S.players.length ? C.standings(S.players.map(p => p.id), payouts) : null;
+    if (S.standings) {
+      const best = {};
+      for (const p of payouts) if (p.owner) { const k = p.owner + '|' + p.slot; best[k] = (best[k] || 0) + p.points; }
+      for (const r of S.standings.rows) r.best = Math.max(0, ...Object.entries(best).filter(([k]) => k.startsWith(r.id + '|')).map(([, v]) => v));
+    }
+  }
+
+  // ---------- ESPN polling ----------
+  const inWindow = (s, t) => t >= kick(s) - PRE_MS && t <= kick(s) + WINDOW_MS;
+  const lockedFinal = s => !!(S.results[s.id] && S.results[s.id].moments && S.results[s.id].moments.FINAL);
+  function datesNeeded(initial) {
+    const t = now(), out = new Set();
+    for (const s of S.bracket.slots) {
+      if (lockedFinal(s)) continue;
+      const g = S.games[s.id];
+      const espnFinal = g && g.parsed && g.parsed.statusName === 'STATUS_FINAL';
+      if (initial ? t >= kick(s) - PRE_MS : (inWindow(s, t) && !espnFinal)) out.add(s.date.replace(/-/g, ''));
+    }
+    return [...out];
+  }
+  async function fetchDate(d) {
+    const url = ESPN + d;
+    const r = await fetch(url);
+    const text = await r.text();
+    if (REC.on) REC.save({ t: new Date().toISOString(), url, status: r.status, body: text });
+    if (!r.ok) throw new Error(`ESPN ${r.status}`);
+    ingest(JSON.parse(text));
+  }
+  function ingest(sb) { for (const e of sb.events || []) S.events[String(e.id)] = e; }
+
+  let timer = null, backoff = 0, lastFiles = 0, busy = false;
+  async function tick(initial) {
+    clearTimeout(timer);
+    if (REPLAY.on) return;
+    if (document.hidden && !initial) return; // resumes on visibilitychange
+    if (busy) return; busy = true;
+    try {
+      const dates = datesNeeded(initial);
+      if (dates.length) {
+        try { for (const d of dates) await fetchDate(d); S.lastOk = Date.now(); backoff = 0; }
+        catch (e) { S.lastErr = Date.now(); S.errMsg = e.message; backoff = Math.min(backoff ? backoff * 2 : 30000, 300000); }
+      }
+      const active = S.bracket.slots.some(s => inWindow(s, now()) && !lockedFinal(s));
+      if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
+      if (!S.randomness) await ensureDraw();
+      compute(); render();
+      const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
+      timer = setTimeout(() => tick(false), wait);
+    } finally { busy = false; }
+  }
+  async function reloadFiles() {
+    lastFiles = Date.now();
+    S.results = await getJSON(F.results, S.results);
+    S.overrides = await getJSON(F.overrides, S.overrides);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(false); });
+
+  // ---------- record mode (?record=1): every raw ESPN response, saved in this browser ----------
+  const REC = {
+    on: Q.get('record') === '1', db: null, count: 0,
+    async open() {
+      this.db = await new Promise((res, rej) => { const q = indexedDB.open('squares-recorder', 1); q.onupgradeneeded = () => q.result.createObjectStore('snaps', { autoIncrement: true }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      this.count = await this.tx('readonly', st => st.count());
+    },
+    tx(mode, fn) { return new Promise((res, rej) => { const t = this.db.transaction('snaps', mode); const q = fn(t.objectStore('snaps')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); },
+    async save(snap) { if (!this.db) return; await this.tx('readwrite', st => st.add(snap)); this.count++; },
+    async download() {
+      const snaps = await this.tx('readonly', st => st.getAll());
+      const blob = new Blob([JSON.stringify({ recordedWith: 'playoff-squares', pool: TEST ? 'test' : 'main', snapshots: snaps })], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `espn-recording-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`; a.click();
+    },
+    async clear() { if (confirmText('Delete all recorded snapshots in this browser?')) { await this.tx('readwrite', st => st.clear()); this.count = 0; render(); } },
+  };
+  const confirmText = msg => window.confirm(msg); // only used by the recorder's explicit clear button
+
+  // ---------- replay mode (?replay=file.json&speed=30) ----------
+  const REPLAY = {
+    on: !!Q.get('replay'), snaps: [], i: 0, speed: Number(Q.get('speed')) || 30, t0: 0, real0: 0, paused: false, pausedAt: 0,
+    async start() {
+      const rec = await getJSON(Q.get('replay'));
+      this.snaps = rec.snapshots.slice().sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+      this.t0 = Date.parse(Q.get('from') || this.snaps[0].t); this.real0 = Date.now();
+      replayClock = () => this.t0 + ((this.paused ? this.pausedAt : Date.now()) - this.real0) * this.speed;
+      setInterval(() => this.step(), 1000); this.step();
+    },
+    step() {
+      const t = now(); let fed = false;
+      while (this.i < this.snaps.length && Date.parse(this.snaps[this.i].t) <= t) {
+        const sn = this.snaps[this.i++];
+        if (sn.status === 200) { try { ingest(typeof sn.body === 'string' ? JSON.parse(sn.body) : sn.body); S.lastOk = Date.now(); fed = true; } catch (e) { /* bad snapshot */ } }
+        else { S.lastErr = Date.now(); S.errMsg = `ESPN ${sn.status} (recorded)`; }
+      }
+      if (fed || this.i === 0) compute();
+      render();
+    },
+    toggle() { if (this.paused) { this.real0 += Date.now() - this.pausedAt; this.paused = false; } else { this.pausedAt = Date.now(); this.paused = true; } render(); },
+    faster() { const t = now(); this.speed = this.speed >= 240 ? 10 : this.speed * 2; this.t0 = t; this.real0 = this.paused ? this.pausedAt : Date.now(); render(); },
+  };
+
+  // ---------- rendering ----------
+  function colorOf(id) { const p = player(id); return (p && p.color) || '#888'; }
+  function initials(id) { const p = player(id); return p ? p.initials : ''; }
+  function nameOf(id) { const p = player(id); return p ? p.name : 'Blank (slush)'; }
+  function pTag(id) { return id ? `<span class="pdot" style="--pc:${colorOf(id)}"></span>${esc(nameOf(id))}` : '<span class="muted">Blank → slush</span>'; }
+
+  function statusLine() {
+    const bits = [];
+    if (REPLAY.on) bits.push(`<b class="rp">Replay ${REPLAY.speed}x${REPLAY.paused ? ' (paused)' : ''}</b> · ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} ET <button class="mini" data-act="rp-toggle">${REPLAY.paused ? 'Play' : 'Pause'}</button><button class="mini" data-act="rp-faster">Faster</button>`);
+    else if (Number.isFinite(NOW0)) bits.push(`<b class="rp">Clock set to ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</b>`);
+    if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad">ESPN not responding (${esc(S.errMsg)}), retrying</span>`);
+    else if (S.lastOk) bits.push(`Updated ${ago(S.lastOk)} ago from ESPN`);
+    else {
+      const nx = S.bracket.slots.filter(s => kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
+      bits.push(nx ? `Live scores start at kickoff (next in ${until(kick(nx))})` : 'All games final');
+    }
+    const ov = S.overrides.length; if (ov) bits.push(`<span class="ast">${ov} manual fix${ov > 1 ? 'es' : ''} active *</span>`);
+    if (TEST) bits.push('<b class="rp">Test pool</b>');
+    if (S.drawSource === 'test-seed') bits.push('<b class="rp">Test seed, not the real draw</b>');
+    if (REC.on) bits.push(`<span class="rec">● Recording ${REC.count}</span> <button class="mini" data-act="rec-dl">Download</button><button class="mini" data-act="rec-clear">Clear</button>`);
+    return bits.join(' · ');
+  }
+
+  function header() {
+    const opts = S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}"${p.id === S.me ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+    const route = (location.hash || '#/').split('/')[1] || '';
+    const tab = (h, l) => `<a href="#/${h}" class="tab${route === h ? ' on' : ''}">${l}</a>`;
+    return `<header class="top"><a href="#/" class="brand"><span class="t1">${esc(S.pool.title)}</span></a>
+      <div class="status mono" aria-live="polite">${statusLine()}</div>
+      <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${tab('rules', 'Rules')}
+        <label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label></nav>
+      ${S.hl ? `<div class="hlbar">Highlighting <b>${esc(nameOf(S.hl))}</b> <button class="mini" data-act="hl-clear">Clear</button></div>` : ''}</header>`;
+  }
+
+  function scoreOf(g) {
+    if (g.parsed && g.parsed.state !== 'pre') return g.parsed.live;
+    return g.final || null;
+  }
+  function gameLabel(g) {
+    if (g.moments.FINAL && (!g.parsed || g.parsed.state !== 'in')) return g.moments.FINAL.source === 'override' ? 'Final *' : (g.parsed ? C.liveLabel(g.parsed) : 'Final');
+    if (g.parsed) return C.liveLabel(g.parsed);
+    return when(g.slot);
+  }
+
+  function gameCard(g) {
+    const sc = scoreOf(g), s = g.slot;
+    const row = (i) => {
+      const n = i ? g.colsName : g.rowsName, lab = g.labels[i];
+      const won = g.winner && g.winner === n;
+      return `<div class="tm${won ? ' won' : ''}${g.winner && !won ? ' lost' : ''}"><span class="seed mono">${n ? seedOf(n) : ''}</span><span class="nm">${esc(n || lab)}</span><span class="sc mono">${sc ? sc[i] : ''}</span></div>`;
+    };
+    const lbl = gameLabel(g);
+    return `<a class="game${g.live ? ' live' : ''}" href="#/game/${s.id}"><div class="gmeta"><span>${esc(s.bowl || ('at ' + (s.host || '')))}</span><span class="mono">${s.id}</span></div>${row(0)}${row(1)}<div class="gfoot mono${g.live ? ' livetxt' : ''}">${esc(lbl)}${!g.live && !g.final ? ' · ' + esc(s.tv) : ''}</div></a>`;
+  }
+
+  function viewHome() {
+    const rounds = [1, 2, 3, 4].filter(r => S.bracket.slots.some(s => s.round === r));
+    const done = S.bracket.slots.filter(s => S.games[s.id].final).length;
+    const pts = S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
+    const leader = S.standings && S.standings.rows[0] && S.standings.rows[0].points ? S.standings.rows[0] : null;
+    const nx = S.bracket.slots.filter(s => !S.games[s.id].final && kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
+    const liveG = Object.values(S.games).filter(g => g.live);
+    const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
+    const drawNote = drawBanner();
+    const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
+    return `${drawNote}${liveG.length ? `<div class="livebar">${liveG.map(g => `<a href="#/game/${g.slot.id}">● ${esc(g.rowsName)} ${g.parsed.live[0]}, ${esc(g.colsName)} ${g.parsed.live[1]} · ${esc(C.liveLabel(g.parsed))}</a>`).join('')}</div>` : ''}${facts}<div class="bracket">${cols}</div>${miniStandings()}`;
+  }
+
+  function drawBanner() {
+    if (S.randomness) return '';
+    const t = C.drandTimeOf(S.pool.draw.round) * 1000;
+    if (!S.players.length) return `<div class="note">The player list goes up after the headcount deadline (${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { month: 'short', day: 'numeric' }))}). Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
+    return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
+  }
+
+  function miniStandings() {
+    if (!S.standings) return '';
+    const rows = S.standings.rows.slice(0, 5);
+    return `<section class="mini-st"><h2>Standings</h2>${standTable(rows, true)}<a class="more" href="#/standings">Full standings →</a></section>`;
+  }
+
+  function standTable(rows, compact) {
+    const lead = S.standings.rows[0] ? S.standings.rows[0].points : 0;
+    const head = compact ? '<tr><th>#</th><th>Player</th><th>Pts</th><th>Wins</th></tr>'
+      : '<tr><th>#</th><th>Player</th><th>Pts</th><th>R1</th><th>QF</th><th>SF</th><th>Title</th><th>Wins</th><th>Final wins</th><th>Best game</th><th>Behind</th></tr>';
+    const body = rows.map(r => {
+      const out = r.points + S.remaining < lead;
+      const cls = (r.id === S.me ? ' me' : '') + (r.id === S.hl ? ' hl' : '');
+      const nm = `<button class="pname" data-act="hl" data-id="${esc(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</button>`;
+      if (compact) return `<tr class="${cls}"><td data-l="#" class="mono">${r.rank}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b">${r.points}</td><td data-l="Wins" class="mono">${r.wins}</td></tr>`;
+      return `<tr class="${cls}"><td data-l="Rank" class="mono">${r.rank}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b">${r.points}</td>${[1, 2, 3, 4].map(k => `<td data-l="${['', 'R1', 'QF', 'SF', 'Title'][k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
+    }).join('');
+    return `<table class="st${compact ? ' compact' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  }
+
+  function viewStandings() {
+    if (!S.standings) return `<h1>Standings</h1>${drawBanner() || '<p class="note">No players yet.</p>'}`;
+    const tk = C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting);
+    const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
+    const totalT = tk.reduce((a, x) => a + x.tickets, 0);
+    const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
+    return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play. Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+      <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
+  }
+  function slushResult() {
+    const sc = S.pool.slush_cup;
+    if (!sc.randomness || !S.slushWinner) return sc.round ? `<p class="muted">Raffle uses drand round ${sc.round}.</p>` : '';
+    return `<p>Winner: <b>${esc(nameOf(S.slushWinner.winner))}</b> (ticket ${S.slushWinner.pick + 1} of ${S.slushWinner.total}, drand round ${sc.round}).</p>`;
+  }
+
+  function viewGame(id) {
+    const g = S.games[id];
+    if (!g) return '<p>Game not found. <a href="#/">Back to the bracket</a></p>';
+    const s = g.slot, d = S.digits[id], owners = S.sq ? S.sq.owners : null;
+    const sc = scoreOf(g);
+    const title = `${g.rowsName ? `<span class="seed">${seedOf(g.rowsName)}</span> ${esc(g.rowsName)}` : esc(g.labels[0])} <span class="vs">vs</span> ${g.colsName ? `<span class="seed">${seedOf(g.colsName)}</span> ${esc(g.colsName)}` : esc(g.labels[1])}`;
+    const lbl = gameLabel(g);
+    // Win marks per cell for this game
+    const wins = {};
+    for (const p of g.payouts) (wins[p.cell] = wins[p.cell] || []).push(p);
+    // Leading square for the next payout moment, from the live score
+    let lead = null;
+    if (g.live && g.next && d && owners) { const [r, c] = g.parsed.live; lead = C.cellFor(d, r, c); }
+    const strip = C.MOMENTS.map((m, i) => {
+      const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
+      let body;
+      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `<span class="mono">${C.cellName(p.cell)}</span> ${pTag(p.owner)}` : ''}`;
+      else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${C.cellName(lead)}</span> ${pTag(owners[lead])}</span>`;
+      else body = '<span class="muted">Open</span>';
+      return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
+    }).join('');
+    const ovs = S.overrides.filter(o => o.slot === id);
+    const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(C.MOMENT_LABEL[o.moment])} set by hand to ${o.rows}-${o.cols}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
+    const warn = g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '';
+    return `<p class="back"><a href="#/">← Bracket</a></p>
+      <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
+      <h1 class="gtitle">${title}</h1>
+      <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
+      <div class="moments">${strip}</div>${warn}
+      ${grid(g, d, owners, wins, lead)}
+      ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
+      ${cellInfo(g, d, owners, wins)}${foot}`;
+  }
+
+  function grid(g, d, owners, wins, lead) {
+    if (!owners) return `<div class="note">${S.players.length ? 'The grid appears after the draw.' : 'The grid appears after the headcount closes and the draw runs.'}</div>`;
+    const ra = g.rowsName ? (team(g.rowsName) || {}).abbr || g.rowsName : 'TBD';
+    const rowsLabel = g.rowsName || g.labels[0], colsLabel = g.colsName || g.labels[1];
+    let h = `<div class="gridwrap"><div class="axtop">${esc(colsLabel)} <span aria-hidden="true">→</span></div><div class="gridrow"><div class="axleft"><span>${esc(rowsLabel)} <span aria-hidden="true">→</span></span></div>
+      <table class="grid" aria-label="Squares grid: rows ${esc(rowsLabel)}, columns ${esc(colsLabel)}"><thead><tr><th class="corner mono" title="Row team">${esc(ra)}</th>${d.cols.map(x => `<th class="dig mono" scope="col">${x}</th>`).join('')}</tr></thead><tbody>`;
+    for (let r = 0; r < 10; r++) {
+      h += `<tr><th class="dig mono" scope="row">${d.rows[r]}</th>`;
+      for (let c = 0; c < 10; c++) {
+        const i = r * 10 + c, o = owners[i], w = wins[i];
+        const cls = ['cell', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
+        const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
+        const aria = `${C.cellName(i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}`;
+        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${o ? esc(initials(o)) : ''}${badge}</button></td>`;
+      }
+      h += '</tr>';
+    }
+    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span><span><i class="lg lg-blank"></i>blank → slush</span></div></div>`;
+    return h;
+  }
+
+  function chips(g, d, owners) {
+    const [r, c] = g.parsed.live;
+    const all = C.nextScoreChips(d, owners, r, c);
+    const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<span class="chip${x.owner === S.me && S.me ? ' mine' : ''}"><b class="mono">+${x.delta}</b> <span class="mono">${C.cellName(x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</span>`).join('')}</div>`;
+    return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${row('rows', g.rowsName)}${row('cols', g.colsName)}</div>`;
+  }
+
+  function cellInfo(g, d, owners, wins) {
+    const i = S.ui.sel;
+    if (i == null || !owners) return '<p class="hint">Tap a square to see whose it is.</p>';
+    const o = owners[i], w = wins[i] || [];
+    const all = S.payouts.filter(p => p.cell === i && p.owner === o && o);
+    return `<div class="cellinfo"><b class="mono">${C.cellName(i)}</b> · row digit <b class="mono">${d.rows[Math.floor(i / 10)]}</b> (${esc(g.rowsName || 'rows')}), column digit <b class="mono">${d.cols[i % 10]}</b> (${esc(g.colsName || 'columns')}) · ${pTag(o)}${w.length ? ` · won ${w.map(p => `${SHORT[p.moment]} +${p.points}`).join(', ')}` : ''}${o ? ` <button class="mini" data-act="hl" data-id="${esc(o)}">Highlight ${esc(nameOf(o))} everywhere</button>` : ''}</div>`;
+  }
+
+  function viewRules() {
+    const P = S.pool.points, d = S.pool.draw;
+    const k = S.players.length ? Math.floor(100 / S.players.length) : null;
+    const ptsRows = [1, 2, 3, 4].filter(r => P[r]).map(r => { const n = S.bracket.slots.filter(s => s.round === r).length; const t = P[r].reduce((a, b) => a + b, 0); return `<tr><td>${ROUND_NAME[r]}</td><td class="mono">${n}</td><td class="mono">${P[r].join(' / ')}</td><td class="mono">${t}</td><td class="mono">${t * n}</td></tr>`; }).join('');
+    const players = S.players.slice().sort((a, b) => a.id < b.id ? -1 : 1);
+    const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
+    return `<article class="calm"><h1>Rules</h1>
+      <p>Free to play, points only. One 10x10 grid of squares for the whole playoff: you keep the same squares from the first round to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. The higher seed is on the rows, the lower seed on the columns.</p>
+      <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
+      <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
+      <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
+      <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
+      <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>
+      ${S.overrides.length ? `<ul>${S.overrides.map(o => `<li><span class="ast">*</span> ${esc(o.slot)} ${esc(C.MOMENT_LABEL[o.moment])}: ${o.rows}-${o.cols}. ${esc(o.reason)} (${esc(o.at)})</li>`).join('')}</ul>` : '<p class="muted">No manual fixes so far.</p>'}
+      <h2 id="draw">How the draw works (and how to check it)</h2>
+      <ol><li>The player list is fixed at the headcount deadline${S.players.length ? `: ${S.players.length} players, ${k} squares each, ${100 - k * S.players.length} blank` : ''}.</li>
+      <li>The draw uses a public random number nobody controls: <a href="https://drand.love" rel="noopener">drand</a> round <b class="mono">${d.round}</b>, which is published at ${esc(fmtET(C.drandTimeOf(d.round) * 1000, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, after the lock. The round was named in advance.</li>
+      <li>A stream of numbers comes from SHA-256 of the text <code>&lt;randomness&gt;:&lt;label&gt;:&lt;counter&gt;</code> (counter 0, 1, 2...), each hash read as eight big-endian 32-bit integers. Numbers are turned into a range by rejection sampling, and lists are shuffled Fisher-Yates from the end.</li>
+      <li>Squares: players sorted by id; cells 0-99 shuffled with label <code>squares</code>; the first ${k || 'k'} cells go to the first player, the next ${k || 'k'} to the second, and so on. Cell = row x 10 + column (A1 is top left).</li>
+      <li>Digits: for each game, 0-9 shuffled with label <code>&lt;game id&gt;:rows</code> and again with <code>&lt;game id&gt;:cols</code>. Game ids run R1-G1 to CHAMP, so the digits are set at the lock, before any matchup is known.</li></ol>
+      <div class="verify mono">${S.randomness ? `Randomness (${esc(S.drawSource)}): <span class="wrap">${esc(S.randomness)}</span>` : 'Not drawn yet.'}<br>Beacon: <a href="${C.DRAND.url}${d.round}" rel="noopener">${C.DRAND.url}${d.round}</a></div>
+      ${S.randomness ? `<p><button class="btn" data-act="verify">Re-run the draw in this browser</button> <span id="vres" class="mono"></span></p>` : ''}
+      ${players.length ? `<details><summary>Players in draw order (${players.length})</summary><ol class="mono">${players.map(p => `<li>${esc(p.id)} — ${esc(p.name)} (${esc(p.initials)})</li>`).join('')}</ol></details>` : ''}
+      ${digitsRows ? `<details><summary>Digits for every game</summary><table class="st plain"><thead><tr><th>Game</th><th>Rows (higher seed)</th><th>Columns (lower seed)</th></tr></thead><tbody>${digitsRows}</tbody></table></details>` : ''}
+      <p class="muted">A second, independent version of the draw in Python is in the repo (tests/verify_draw.py).</p>
+      ${Q.get('admin') === '1' ? adminPanel() : ''}</article>`;
+  }
+
+  function adminPanel() {
+    const out = {};
+    const audit = [];
+    for (const s of S.bracket.slots) {
+      const g = S.games[s.id];
+      if (g.parsed && g.parsed.statusName === 'STATUS_FINAL') {
+        out[s.id] = { eventId: g.parsed.eventId, rows: g.rowsName, cols: g.colsName, moments: Object.fromEntries(C.MOMENTS.map(m => [m, g.parsed.moments[m]])), lockedAt: new Date().toISOString() };
+      }
+      const res = S.results[s.id];
+      if (res && res.moments && g.parsed) for (const m of C.MOMENTS) {
+        const a = res.moments[m], b = g.parsed.moments[m];
+        if (a && b && (a[0] !== b[0] || a[1] !== b[1])) audit.push(`${s.id} ${m}: results.json ${a.join('-')} vs ESPN now ${b.join('-')}`);
+      }
+    }
+    const merged = Object.assign({}, S.results, out);
+    return `<section class="admin"><h2>Commissioner</h2>
+      <p>Copy this into <code>${F.results}</code> once games are final (it merges what is already there with every game ESPN shows as final).</p>
+      <textarea readonly rows="12" class="mono">${esc(JSON.stringify(merged, null, 2))}</textarea>
+      <p>Audit (results.json vs ESPN): ${audit.length ? `<b class="bad">${audit.map(esc).join('<br>')}</b>` : 'no differences'}</p>
+      <p>Override entry for <code>${F.overrides}</code> (a list):</p><pre class="mono">{ "slot": "R1-G1", "moment": "Q3", "rows": 21, "cols": 14, "reason": "ESPN showed the wrong Q3 score", "at": "${new Date().toISOString().slice(0, 16)}" }</pre>
+      <p>Test links: <code>?now=2026-12-19T13:10:00-05:00</code> · <code>?seed=&lt;64 hex&gt;</code> (fake draw) · <code>?record=1</code> · <code>?replay=tests/fixtures/replay-synthetic.json&amp;speed=60</code> · <code>?pool=test</code></p></section>`;
+  }
+
+  function render() {
+    if (!S.pool) return;
+    const r = (location.hash || '#/').slice(2).split('/');
+    let body;
+    if (r[0] === 'game') body = viewGame(r[1]);
+    else if (r[0] === 'standings') body = viewStandings();
+    else if (r[0] === 'rules') body = viewRules();
+    else body = viewHome();
+    const keepY = window.scrollY;
+    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="#/rules">Rules</a></footer>`;
+    window.scrollTo(0, keepY);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'cell') { const i = Number(b.dataset.i); S.ui.sel = S.ui.sel === i ? null : i; render(); }
+    else if (a === 'hl') { S.hl = S.hl === b.dataset.id ? '' : b.dataset.id; render(); }
+    else if (a === 'hl-clear') { S.hl = ''; render(); }
+    else if (a === 'rp-toggle') REPLAY.toggle();
+    else if (a === 'rp-faster') REPLAY.faster();
+    else if (a === 'rec-dl') REC.download();
+    else if (a === 'rec-clear') REC.clear();
+    else if (a === 'verify') {
+      const out = $('#vres'); out.textContent = 'Fetching drand...';
+      try {
+        const j = await (await fetch(C.DRAND.url + S.pool.draw.round)).json();
+        const sq = await C.assignSquares(j.randomness, S.players.map(p => p.id));
+        let ok = j.randomness === S.randomness && sq.owners.every((o, i) => o === S.sq.owners[i]);
+        for (const s of S.bracket.slots) { const dd = await C.drawDigits(j.randomness, s.id); ok = ok && dd.rows.join() === S.digits[s.id].rows.join() && dd.cols.join() === S.digits[s.id].cols.join(); }
+        out.textContent = ok ? `Match: drand round ${j.round} gives exactly these squares and digits.` : 'MISMATCH: the published draw does not match drand. Tell the commissioner.';
+        out.className = 'mono ' + (ok ? 'good' : 'bad');
+      } catch (err) { out.textContent = 'Could not reach drand: ' + err.message; }
+    }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.dataset.act === 'me') { S.me = e.target.value; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
+  });
+  window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
+  setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
+
+  // ---------- start ----------
+  (async () => {
+    try {
+      [S.pool, S.bracket] = await Promise.all([getJSON(F.pool), getJSON(F.bracket)]);
+      S.results = await getJSON(F.results, {});
+      S.overrides = await getJSON(F.overrides, []);
+    } catch (e) { $('#app').innerHTML = `<p class="note">Could not load the pool files (${esc(e.message)}). Try reloading.</p>`; return; }
+    document.title = S.pool.title;
+    S.players = S.pool.players.map((p, i) => ({ ...p, initials: (p.initials || p.name.slice(0, 2)).toUpperCase().slice(0, 3) }));
+    S.players.slice().sort((a, b) => a.id < b.id ? -1 : 1).forEach((p, i) => { p.color = p.color || PALETTE[i % PALETTE.length]; });
+    S.byId = Object.fromEntries(S.players.map(p => [p.id, p]));
+    if (S.me && !S.byId[S.me]) S.me = '';
+    await ensureDraw();
+    if (S.pool.slush_cup.randomness && S.players.length) { compute(); S.slushWinner = await C.drawSlush(S.pool.slush_cup.randomness, C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting)); }
+    if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
+    compute(); render();
+    if (REPLAY.on) await REPLAY.start(); else tick(true);
+  })();
+})();
+// ==END APP==
