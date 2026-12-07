@@ -52,6 +52,7 @@ Live site: https://peytoned21.github.io/playoff-squares/
 
 - **Draw reveal:** the first time someone opens the site after the draw, the drand value types out, squares fill in draw order and the next game's digits spin onto the axes. People with the site open at the lock see it live. Rules page: "Watch the draw again".
 - **Payout moment:** when a quarter, halftime or final pays out while the page is open, a message pops up ("+30 Sam · Final · BYU 25, IU 17"), the winning row and column sweep to the square on that game's grid, and confetti flies for finals and for your own wins (your phone buzzes too, where supported). Nothing fires for payouts that happened before you opened the page.
+- **Leaderboard slide:** when standings change with the page open, rows glide to their new places and the points that went up flash "+n". Arrows (▲2 / ▼1) show how each person moved in the most recent game, and they stay after a reload.
 - **Glow tiers:** squares glow brighter the more they win across the playoff (1 to 5+). Standings has "The board", all 100 squares with win counts.
 - **Team colors:** color stripes on bracket cards and on each grid's axes, from `bracket.json`.
 - Every animation is off for people with Reduce Motion turned on.

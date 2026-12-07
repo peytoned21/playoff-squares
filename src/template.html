@@ -269,6 +269,19 @@ table.wins td a { font-weight: 600; }
 .bgrid.mine .cell { cursor: default; display: flex; align-items: center; justify-content: center; }
 .bgrid.mine .cell.other { background: transparent; border-style: dashed; opacity: .45; }
 
+/* leaderboard movement */
+.mv { font-size: .7rem; margin-left: 5px; font-weight: 600; white-space: nowrap; }
+.mv.up { color: var(--good); } .mv.down { color: var(--bad); }
+.st tr[data-id] { position: relative; }
+.st tr.rising { z-index: 2; }
+.st tr.rising td { background: color-mix(in srgb, var(--orange) 18%, var(--bg)); }
+@media (max-width: 600px) { .st tr.rising { background: color-mix(in srgb, var(--orange) 18%, var(--bg)); box-shadow: 0 4px 14px rgba(0,0,0,.18); } }
+.st td.pts { position: relative; }
+.st td.pts.bump { animation: bump 1.2s ease-out; }
+.st td.pts.bump::after { content: attr(data-plus); position: absolute; right: 0; top: -.9em; color: var(--accent); font-weight: 700; font-size: .8rem; animation: floatup 2.2s ease-out forwards; pointer-events: none; }
+@keyframes bump { 30% { color: var(--accent); transform: scale(1.25); } }
+@keyframes floatup { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
@@ -303,6 +316,7 @@ button, a, select { touch-action: manipulation; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"]::before, table.st:not(.compact):not(.plain) td[data-l="Player"]::before, table.st:not(.compact):not(.plain) td[data-l="Points"]::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .st td.pts.bump::after { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 </style>

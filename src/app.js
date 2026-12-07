@@ -105,6 +105,16 @@
     FX.track(payouts);
     S.remaining = remaining;
     S.standings = S.players.length ? C.standings(S.players.map(p => p.id), payouts) : null;
+    S.move = {}; S.moveSlot = null;
+    if (S.standings && payouts.length) {
+      const slots = [...new Set(payouts.map(p => p.slot))].sort((a, b) => kick(S.games[a].slot) - kick(S.games[b].slot));
+      S.moveSlot = slots[slots.length - 1];
+      if (slots.length > 1) {
+        const prev = C.standings(S.players.map(p => p.id), payouts.filter(p => p.slot !== S.moveSlot));
+        const pr = Object.fromEntries(prev.rows.map(r => [r.id, r.rank]));
+        for (const r of S.standings.rows) S.move[r.id] = pr[r.id] - r.rank;
+      }
+    }
     if (S.standings) {
       const best = {};
       for (const p of payouts) if (p.owner) { const k = p.owner + '|' + p.slot; best[k] = (best[k] || 0) + p.points; }
@@ -379,9 +389,10 @@
     const body = rows.map(r => {
       const out = r.points + S.remaining < lead;
       const cls = (r.id === S.me ? ' me' : '') + (r.id === S.hl ? ' hl' : '');
+      const mv = S.move[r.id] ? `<span class="mv ${S.move[r.id] > 0 ? 'up' : 'down'}" title="${S.move[r.id] > 0 ? 'Up' : 'Down'} ${Math.abs(S.move[r.id])} since the last game">${S.move[r.id] > 0 ? '▲' : '▼'}${Math.abs(S.move[r.id])}</span>` : '';
       const nm = `<a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a>`;
-      if (compact) return `<tr class="${cls}"><td data-l="#" class="mono">${r.rank}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b">${r.points}</td><td data-l="Wins" class="mono">${r.wins}</td></tr>`;
-      return `<tr class="${cls}"><td data-l="Rank" class="mono">${r.rank}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b">${r.points}</td>${[1, 2, 3, 4].map(k => `<td data-l="${['', 'R1', 'QF', 'SF', 'Title'][k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
+      if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="Wins" class="mono">${r.wins}</td></tr>`;
+      return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td>${[1, 2, 3, 4].map(k => `<td data-l="${['', 'R1', 'QF', 'SF', 'Title'][k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
     }).join('');
     return `<table class="st${compact ? ' compact' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   }
@@ -392,7 +403,7 @@
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play. Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+    return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
       ${board()}
       <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
   }
@@ -592,8 +603,28 @@
     else if (r[0] === 'rules') body = viewRules();
     else body = viewHome();
     const keepY = window.scrollY;
+    const routeKey = r.join('/'), before = {};
+    if (routeKey === S.lastRoute) document.querySelectorAll('table.st tr[data-id]').forEach(tr => { before[tr.closest('table').className + '|' + tr.dataset.id] = { top: tr.getBoundingClientRect().top - tr.closest('table').getBoundingClientRect().top, pts: Number(tr.dataset.pts) }; });
+    S.lastRoute = routeKey;
     $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="#/rules">Rules</a></footer>`;
     window.scrollTo(0, keepY);
+    slideRows(before);
+  }
+
+  // Leaderboard slide (FLIP): rows start where they were and glide to their new place; points that went up flash "+n".
+  function slideRows(before) {
+    if (!Object.keys(before).length) return;
+    const moving = [];
+    document.querySelectorAll('table.st tr[data-id]').forEach(tr => {
+      const b = before[tr.closest('table').className + '|' + tr.dataset.id]; if (!b) return;
+      const dy = b.top - (tr.getBoundingClientRect().top - tr.closest('table').getBoundingClientRect().top), gain = Number(tr.dataset.pts) - b.pts;
+      if (gain > 0) { const c = tr.querySelector('.pts'); if (c) { c.dataset.plus = '+' + gain; c.classList.add('bump'); } }
+      if (Math.abs(dy) > 1 && !reduced()) { tr.style.transform = `translateY(${dy}px)`; tr.style.transition = 'none'; if (dy > 0) tr.classList.add('rising'); moving.push(tr); }
+    });
+    if (!moving.length) return;
+    document.body.offsetHeight; // apply the start positions before animating
+    moving.forEach((tr, i) => { tr.style.transition = `transform .9s cubic-bezier(.2,.8,.2,1) ${i * 40}ms`; tr.style.transform = ''; });
+    setTimeout(() => moving.forEach(tr => { tr.classList.remove('rising'); tr.style.transition = ''; }), 1600);
   }
 
   // ---------- events ----------
