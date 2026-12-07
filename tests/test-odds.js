@@ -67,6 +67,7 @@ t('timeline from play-by-play: rows orientation, scores, timeouts, windows per q
   assert.deepStrictEqual([a.plays[1].st.hs, a.plays[1].st.as, a.plays[1].score], [7, 0, { side: 'rows', pts: 7 }]);
   assert.deepStrictEqual([a.plays[0].st.off, a.plays[2].st.off], [1, 0]);
   assert.deepStrictEqual(a.plays[3].st.to, [3, 2], 'UGA (rows) used one first-half timeout');
+  assert.deepStrictEqual([a.plays[3].st.off, a.plays[3].st.down, a.plays[3].st.ytg], [0, 2, 60], 'timeout keeps the last situation');
   assert.deepStrictEqual(a.sb, [O.sbBin(21.5), O.sbBin(29)]);
   const b = O.timelineFromSummary(sum, false);  // rows = Texas
   assert.deepStrictEqual([b.plays[1].st.hs, b.plays[1].st.as, b.plays[1].score.side, b.plays[0].st.off, b.plays[3].st.to[0]], [0, 7, 'cols', 0, 2]);

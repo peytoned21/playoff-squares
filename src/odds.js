@@ -243,7 +243,8 @@ const SquaresOdds = (() => {
     const HS = clean('homeScore'), AS = clean('awayScore');
     const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
     let ph = 0, pa = 0;
-    const out = plays.map((p, ix) => {
+    const out = [];
+    plays.forEach((p, ix) => {
       const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
       const T = Math.min(GAME, gameT(per, clk)), half = per <= 2 ? 1 : 2;
       if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
@@ -251,13 +252,16 @@ const SquaresOdds = (() => {
       const e = p.end || {}, offH = e.team && e.team.id != null ? (String(e.team.id) === hid ? 1 : 0) : -1;
       const st = { T, hs: R ? h : a, as: R ? a : h, off: offH < 0 ? -1 : R ? offH : 1 - offH,
         down: e.down >= 1 && e.down <= 4 ? e.down : 0, dist: e.distance > 0 ? e.distance : 10, ytg: e.yardsToEndzone > 0 ? Math.min(99, e.yardsToEndzone) : 75, recv2: -1 };
+      // Timeouts and end-of-period entries carry no real field position (ESPN gives down 0 and a wrong yard line): keep the last play's situation.
+      const prevSt = out.length ? out[out.length - 1].st : null, tt = String((p.type || {}).text || '');
+      if (prevSt && (/timeout|end of|end period|official/i.test(tt) || (p.type && Number(p.type.id) === 21) || offH < 0)) { st.off = prevSt.off; st.down = prevSt.down; st.dist = prevSt.dist; st.ytg = prevSt.ytg; }
       if (sb) st.sb = sb;
       if (per <= 4) { const u = used[half]; st.to = R ? [Math.max(0, 3 - u[1]), Math.max(0, 3 - u[0])] : [Math.max(0, 3 - u[0]), Math.max(0, 3 - u[1])]; }
       // who scored on this play, from the score change (rows/cols), and how much
       const dh = h - ph, da = a - pa; ph = h; pa = a;
       const dRows = R ? dh : da, dCols = R ? da : dh;
       const score = dRows > 0 ? { side: 'rows', pts: dRows } : dCols > 0 ? { side: 'cols', pts: dCols } : null;
-      return { id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null };
+      out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
     const t = (comp.status || {}).type || {};
     return { plays: out, final: !!t.completed, sb };
