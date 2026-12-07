@@ -12,6 +12,7 @@ if (!file || !eventId || !rowsId) { console.log('usage: node tests/replay-check.
 const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
 const locked = {}; let errors = 0, polls = 0, bad = 0, lastLabel = '';
 for (const s of rec.snapshots) {
+  if (s.kind === 'summary') { continue; }
   polls++;
   if (s.status !== 200) { bad++; console.log(`${s.t}  HTTP ${s.status} (skipped)`); continue; }
   let body; try { body = typeof s.body === 'string' ? JSON.parse(s.body) : s.body; } catch (e) { bad++; continue; }

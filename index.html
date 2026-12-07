@@ -572,6 +572,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     ? { pool: 'pool-test.json', bracket: 'bracket-test.json', results: 'results-test.json', overrides: 'overrides-test.json' }
     : { pool: 'pool.json', bracket: 'bracket.json', results: 'results.json', overrides: 'overrides.json' };
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
+  const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
   const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
   const ROUND_NAME = { 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
   const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
@@ -707,6 +708,17 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     if (REC.on) REC.save({ t: new Date().toISOString(), url, status: r.status, body: text });
     if (!r.ok) throw new Error(`ESPN ${r.status}`);
     ingest(JSON.parse(text));
+    // Record mode also saves ESPN's per-game play-by-play (possession, down, distance, yard line) for live-odds work.
+    if (REC.on) for (const s of S.bracket.slots) {
+      const ev = S.events[s.espn_event_id];
+      if (!ev || s.date.replace(/-/g, '') !== d || ev.status.type.state === 'post' && REC.lastSummary[s.espn_event_id] === 'post') continue;
+      if (ev.status.type.state === 'pre' && kick(s) - now() > 10 * 60e3) continue;
+      try {
+        const su = SUMMARY + s.espn_event_id, rs = await fetch(su), tx = await rs.text();
+        await REC.save({ t: new Date().toISOString(), url: su, status: rs.status, kind: 'summary', body: tx });
+        REC.lastSummary[s.espn_event_id] = ev.status.type.state;
+      } catch (e) { /* the scoreboard is what scores; a missed play-by-play snapshot is fine */ }
+    }
   }
   function ingest(sb) { for (const e of sb.events || []) S.events[String(e.id)] = e; }
 
@@ -739,7 +751,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
 
   // ---------- record mode (?record=1): every raw ESPN response, saved in this browser ----------
   const REC = {
-    on: Q.get('record') === '1', db: null, count: 0,
+    on: Q.get('record') === '1', db: null, count: 0, lastSummary: {},
     async open() {
       this.db = await new Promise((res, rej) => { const q = indexedDB.open('squares-recorder', 1); q.onupgradeneeded = () => q.result.createObjectStore('snaps', { autoIncrement: true }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
       this.count = await this.tx('readonly', st => st.count());
@@ -769,6 +781,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
       const t = now(); let fed = false;
       while (this.i < this.snaps.length && Date.parse(this.snaps[this.i].t) <= t) {
         const sn = this.snaps[this.i++];
+        if (sn.kind === 'summary') continue;
         if (sn.status === 200) { try { ingest(typeof sn.body === 'string' ? JSON.parse(sn.body) : sn.body); S.lastOk = Date.now(); fed = true; } catch (e) { /* bad snapshot */ } }
         else { S.lastErr = Date.now(); S.errMsg = `ESPN ${sn.status} (recorded)`; }
       }
