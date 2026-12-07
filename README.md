@@ -62,6 +62,11 @@ Live site: https://peytoned21.github.io/playoff-squares/
 - The home page opens with a **Right now** card. During a game it shows the score, the next payout, who leads it, and (once you pick your name) which next score would put you in front. Between games it shows the next kickoff and your digit pairs for it.
 - **Calendar:** `calendar/all.ics` (all 11 games, 30-minute alert) and `calendar/<game>.ics`. The home page offers "iPhone / Apple Calendar" (webcal subscribe), "Google Calendar" (Google's subscribe page, `render?cid=webcal://...`) and "Download .ics", plus manual "From URL" steps for Google. Each upcoming game page has one-tap "Add to Apple Calendar" and "Add to Google Calendar" (a prefilled single event that works in the Google app). Google refreshes subscriptions only every several hours. After each round, run `python3 tools/make_calendar.py` and commit, so subscribers see the real matchups.
 
+## My Tournament pages
+
+- `#/me/<player id>` (e.g. `…/playoff-squares/#/me/sam`): place, points, wins, best game, a points-by-round bar, every win, that person's digit pairs for all 11 games (paid ones in gold), and their 12 squares on the board.
+- Tapping a name in Standings opens it, and that person's squares then glow on every grid. A **Me** tab appears once someone picks "This is me". **Share this page** opens the phone's share sheet.
+
 ## Phones: link previews and home screen
 
 - Texting the link shows a large preview card: `og.png` (1200x630), the title and the description, from the tags in `src/template.html`. iMessage caches a preview the first time a link is sent; to force a new one after changing the image, send the link with something added, such as `?v=2`.

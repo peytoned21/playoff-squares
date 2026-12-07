@@ -247,6 +247,28 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .calrow .btn { display: inline-flex; align-items: center; text-decoration: none; margin: 0 6px 8px 0; }
 .btn.ghost { display: inline-flex; align-items: center; text-decoration: none; }
 
+/* my tournament */
+a.pname { color: var(--ink); text-decoration: none; }
+a.pname:hover { text-decoration: underline; }
+.ptitle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pdot.big { width: .7em; height: .7em; margin: 0; }
+.facts b small { font-size: .6em; color: var(--muted); }
+.rbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); margin: 4px 0 6px; }
+.rleg { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); }
+.rleg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.prow { margin: 14px 0; }
+.prow .btn { margin: 0 6px 6px 0; }
+table.wins td a { font-weight: 600; }
+.pgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.pg { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.pg.live { border: 2px solid var(--orange); }
+.pgh { display: flex; justify-content: space-between; gap: 6px; text-decoration: none; color: var(--ink); min-height: 32px; align-items: center; }
+.pairs { display: flex; flex-wrap: wrap; gap: 4px; font-size: .82rem; }
+.pairs span { padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
+.pairs span.hit { background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: 600; }
+.bgrid.mine .cell { cursor: default; display: flex; align-items: center; justify-content: center; }
+.bgrid.mine .cell.other { background: transparent; border-style: dashed; opacity: .45; }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
@@ -261,6 +283,8 @@ button, a, select { touch-action: manipulation; }
   .bracket { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
+  .tab { padding: 0 10px; font-size: .95rem; }
+  .tabs { gap: 2px; }
   .bracket { grid-template-columns: 1fr; }
   .facts { grid-template-columns: 1fr 1fr; }
   .moments { grid-template-columns: 1fr 1fr; }
