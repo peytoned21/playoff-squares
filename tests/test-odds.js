@@ -80,4 +80,12 @@ t('timeline from play-by-play: rows orientation, scores, timeouts, windows per q
   assert.deepStrictEqual([half[0].T, half[0].st.hs, half.length, !!half[half.length - 1].done], [900, 7, 3, false]);
   assert.deepStrictEqual(O.windowPoints(a, 'Q3'), [], 'Q3 not started');
 });
+t('timeline ignores a score that flickers for one play (ESPN glitch)', () => {
+  const P = (id, clock, h) => ({ id, period: { number: 1 }, clock: { displayValue: clock }, homeScore: h, awayScore: 0, end: {} });
+  const sum = { header: { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' } }] }] },
+    drives: { previous: [{ plays: [P('1', '15:00', 0), P('2', '9:00', 3), P('3', '8:30', 0), P('4', '8:00', 0), P('5', '3:00', 3), P('6', '2:50', 3), P('7', '2:40', undefined), P('7b', '2:00', 0), P('8', '1:00', 10)] }] } };
+  const tl = O.timelineFromSummary(sum, true);
+  assert.deepStrictEqual(tl.plays.map(p => p.st.hs), [0, 0, 0, 0, 3, 3, 3, 3, 10]);
+  assert.deepStrictEqual(tl.plays.filter(p => p.score).map(p => p.score.pts), [3, 7], 'one field goal, one touchdown; the blip is gone');
+});
 console.log(`\n${n} odds tests passed`);

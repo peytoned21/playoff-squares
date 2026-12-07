@@ -233,13 +233,21 @@ const SquaresOdds = (() => {
     const dr = sum.drives || {}, seen = new Set();
     const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
       .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id));
+    // Clean the score: ESPN sometimes shows a score on one play that disappears on the next (seen: 3-0 on a penalty,
+    // then 0-0). Scores never go down, so a score a later play takes back was not real.
+    const clean = key => { const v = plays.map(p => Number.isFinite(Number(p[key])) && p[key] !== '' && p[key] != null ? Number(p[key]) : null);
+      for (let i = 1; i < v.length; i++) if (v[i] == null) v[i] = v[i - 1]; if (v.length && v[0] == null) v[0] = 0;
+      for (let i = 1; i < v.length - 1; i++) if (v[i] < v[i - 1] && v[i + 1] >= v[i - 1]) v[i] = v[i - 1]; // one-play dip
+      for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1]);                              // a score a later play takes back
+      return v; };
+    const HS = clean('homeScore'), AS = clean('awayScore');
     const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
     let ph = 0, pa = 0;
-    const out = plays.map(p => {
+    const out = plays.map((p, ix) => {
       const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
       const T = Math.min(GAME, gameT(per, clk)), half = per <= 2 ? 1 : 2;
       if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
-      const h = Number(p.homeScore) || 0, a = Number(p.awayScore) || 0;
+      const h = HS[ix], a = AS[ix];
       const e = p.end || {}, offH = e.team && e.team.id != null ? (String(e.team.id) === hid ? 1 : 0) : -1;
       const st = { T, hs: R ? h : a, as: R ? a : h, off: offH < 0 ? -1 : R ? offH : 1 - offH,
         down: e.down >= 1 && e.down <= 4 ? e.down : 0, dist: e.distance > 0 ? e.distance : 10, ytg: e.yardsToEndzone > 0 ? Math.min(99, e.yardsToEndzone) : 75, recv2: -1 };
