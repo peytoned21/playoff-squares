@@ -221,7 +221,56 @@ const SquaresOdds = (() => {
   // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
   function cellOdds(pairProbs, digits) { const out = new Array(100); for (let i = 0; i < 100; i++) out[i] = pairProbs[digits.rows[Math.floor(i / 10)] * 10 + digits.cols[i % 10]]; return out; }
 
-  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin };
+  // Every play of a game as a model state, from ESPN's summary (play-by-play), oriented so index 1 / "hs" is the ROWS team.
+  // Used to draw how each square's chance moved through a quarter. rowsIsHome: is the rows team ESPN's home team.
+  function timelineFromSummary(sum, rowsIsHome) {
+    const comp = sum.header.competitions[0], R = !!rowsIsHome;
+    const H = comp.competitors.find(c => c.homeAway === 'home'), A = comp.competitors.find(c => c.homeAway === 'away');
+    const hid = String(H.team.id);
+    const pc = (sum.pickcenter || []).find(x => x && x.details) || (comp.odds || [])[0] || {};
+    const imp = implied(pc.details, Number(pc.overUnder), H.team.abbreviation, A.team.abbreviation);
+    const sb = imp ? (R ? [sbBin(imp[1]), sbBin(imp[0])] : [sbBin(imp[0]), sbBin(imp[1])]) : null;
+    const dr = sum.drives || {}, seen = new Set();
+    const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
+      .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id));
+    const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
+    let ph = 0, pa = 0;
+    const out = plays.map(p => {
+      const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+      const T = Math.min(GAME, gameT(per, clk)), half = per <= 2 ? 1 : 2;
+      if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
+      const h = Number(p.homeScore) || 0, a = Number(p.awayScore) || 0;
+      const e = p.end || {}, offH = e.team && e.team.id != null ? (String(e.team.id) === hid ? 1 : 0) : -1;
+      const st = { T, hs: R ? h : a, as: R ? a : h, off: offH < 0 ? -1 : R ? offH : 1 - offH,
+        down: e.down >= 1 && e.down <= 4 ? e.down : 0, dist: e.distance > 0 ? e.distance : 10, ytg: e.yardsToEndzone > 0 ? Math.min(99, e.yardsToEndzone) : 75, recv2: -1 };
+      if (sb) st.sb = sb;
+      if (per <= 4) { const u = used[half]; st.to = R ? [Math.max(0, 3 - u[1]), Math.max(0, 3 - u[0])] : [Math.max(0, 3 - u[0]), Math.max(0, 3 - u[1])]; }
+      // who scored on this play, from the score change (rows/cols), and how much
+      const dh = h - ph, da = a - pa; ph = h; pa = a;
+      const dRows = R ? dh : da, dCols = R ? da : dh;
+      const score = dRows > 0 ? { side: 'rows', pts: dRows } : dCols > 0 ? { side: 'cols', pts: dCols } : null;
+      return { id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null };
+    });
+    const t = (comp.status || {}).type || {};
+    return { plays: out, final: !!t.completed, sb };
+  }
+  // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
+  // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
+  function windowPoints(tl, moment, final) {
+    const k = { Q1: 1, HALF: 2, Q3: 3, FINAL: 4 }[moment], start = (k - 1) * QTR, end = k * QTR;
+    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per >= 4 : p.per === k);
+    if (!inside.length && !before.length && k > 1) return [];
+    if (!inside.length && k > 1 && !tl.plays.some(p => p.per >= k)) return [];
+    const pts = [];
+    const b = before[before.length - 1];
+    pts.push({ T: start, st: b ? { ...b.st, T: start } : { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(tl.sb ? { sb: tl.sb } : {}) }, play: b ? null : { kickoff: true } });
+    for (const p of inside) pts.push({ T: Math.max(start, Math.min(end, p.T)), st: p.st, play: p });
+    const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k);
+    if (over) { const last = inside[inside.length - 1] || b; if (last) pts.push({ T: end, st: { ...last.st, T: k === 4 ? GAME : end, off: -1 }, play: { end: true }, done: true }); }
+    return pts;
+  }
+
+  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==

@@ -56,4 +56,28 @@ t('line is ignored in the last 2 minutes of a half (graded: it hurt there)', () 
   const s = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '61');
   assert.deepStrictEqual(O.predict(T, { ...s, sb: [4, 0] }, 'HALF', 500), O.predict(T, { ...s, sb: null }, 'HALF', 500));
 });
+t('timeline from play-by-play: rows orientation, scores, timeouts, windows per quarter', () => {
+  const P = (id, per, clock, h, a, end, extra = {}) => ({ id, period: { number: per }, clock: { displayValue: clock }, homeScore: h, awayScore: a, end, text: 'play ' + id, ...extra });
+  const sum = { header: { competitions: [{ status: { type: { completed: false } }, competitors: [{ homeAway: 'home', team: { id: '61', abbreviation: 'UGA' } }, { homeAway: 'away', team: { id: '251', abbreviation: 'TEX' } }] }] },
+    pickcenter: [{ details: 'UGA -7.5', overUnder: 50.5 }],
+    drives: { previous: [{ plays: [P('1', 1, '15:00', 0, 0, { team: { id: '61' }, down: 1, distance: 10, yardsToEndzone: 75 }), P('2', 1, '9:00', 7, 0, { team: { id: '251' }, down: 0, yardsToEndzone: 75 })] }],
+      current: { plays: [P('3', 2, '14:20', 7, 0, { team: { id: '251' }, down: 2, distance: 6, yardsToEndzone: 60 }), P('4', 2, '1:50', 7, 0, { team: { id: '251' } }, { type: { id: '21' }, start: { team: { id: '61' } } }), P('4', 2, '1:50', 7, 0, {})] } } };
+  const a = O.timelineFromSummary(sum, true);
+  assert.strictEqual(a.plays.length, 4, 'duplicate play ids dropped');
+  assert.deepStrictEqual([a.plays[1].st.hs, a.plays[1].st.as, a.plays[1].score], [7, 0, { side: 'rows', pts: 7 }]);
+  assert.deepStrictEqual([a.plays[0].st.off, a.plays[2].st.off], [1, 0]);
+  assert.deepStrictEqual(a.plays[3].st.to, [3, 2], 'UGA (rows) used one first-half timeout');
+  assert.deepStrictEqual(a.sb, [O.sbBin(21.5), O.sbBin(29)]);
+  const b = O.timelineFromSummary(sum, false);  // rows = Texas
+  assert.deepStrictEqual([b.plays[1].st.hs, b.plays[1].st.as, b.plays[1].score.side, b.plays[0].st.off, b.plays[3].st.to[0]], [0, 7, 'cols', 0, 2]);
+  const q1 = O.windowPoints(a, 'Q1');
+  assert.strictEqual(q1[0].play.kickoff, true);
+  assert.deepStrictEqual(q1.map(p => p.T), [0, 0, 360, 900], 'kickoff, two plays, then the end of Q1 (Q2 has started)');
+  assert.ok(q1[q1.length - 1].done);
+  const pr = O.predict(T, q1[q1.length - 1].st, 'Q1', 300);
+  assert.strictEqual(pr[70], 1, 'quarter over: its score is certain');
+  const half = O.windowPoints(a, 'HALF');
+  assert.deepStrictEqual([half[0].T, half[0].st.hs, half.length, !!half[half.length - 1].done], [900, 7, 3, false]);
+  assert.deepStrictEqual(O.windowPoints(a, 'Q3'), [], 'Q3 not started');
+});
 console.log(`\n${n} odds tests passed`);

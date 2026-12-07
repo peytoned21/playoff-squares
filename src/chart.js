@@ -1,0 +1,193 @@
+  // ---------- chance chart: how each square's chance moved through a quarter (display only) ----------
+  // Rebuilt from ESPN's play-by-play, so it is complete whenever you open the page. Every play is one point; each
+  // point is the same model the Odds view uses, run from the situation right after that play (seeded, so every phone matches).
+  const CH = { sum: {}, tab: {}, pts: {}, busy: {}, drawn: new Set(), err: {}, hover: null };
+  const CH_N = 1500;
+  const CH_COLORS = 3; // three line colors, validated as one palette (light + dark, all pairs, color-blind safe); see CSS --s1..--s3
+
+  // Play-by-play for this game: the live ESPN summary (refreshed at most every 30 s while it is being watched), or, in a replay, the plays replayed so far.
+  async function chLoad(g) {
+    const id = g.slot.id, have = CH.sum[id];
+    if (REPLAY.on) {
+      if (!REPLAY.sum) return;
+      const cut = now(), sum = REPLAY.sum;
+      const tl = SquaresOdds.timelineFromSummary(sum, true);
+      tl.plays = tl.plays.filter(p => (REPLAY.playT[p.id] || 0) <= cut);
+      tl.final = !!(g.parsed && g.parsed.state === 'post');
+      const key = tl.plays.length + '|' + tl.final;
+      if (!have || have.key !== key) { CH.sum[id] = { tl, key, at: Date.now() }; chCompute(g); }
+      return;
+    }
+    if (!g.ev) return;
+    const fresh = have && (g.final ? have.tl.final : Date.now() - have.at < 30000);
+    if (fresh || CH.busy['load' + id]) return;
+    CH.busy['load' + id] = true;
+    try {
+      const sum = await (await fetch(SUMMARY + encodeURIComponent(g.ev.id), { cache: 'no-store' })).json();
+      const home = (g.ev.competitions[0].competitors || []).find(c => c.homeAway === 'home');
+      const tl = SquaresOdds.timelineFromSummary(sum, home && String(home.team.id) === String(g.rowsId));
+      const key = tl.plays.length + '|' + (tl.plays.length ? tl.plays[tl.plays.length - 1].id : '') + '|' + tl.final;
+      const changed = !have || have.key !== key;
+      CH.sum[id] = { tl, key, at: Date.now() }; CH.err[id] = null;
+      if (changed) chCompute(g);
+    } catch (e) { CH.err[id] = "Couldn't reach ESPN's play-by-play. Retrying."; chPaint(g.slot.id); }
+    CH.busy['load' + id] = false;
+  }
+
+  // Works out the chance at every point of the selected quarter, a few points per frame so the page never stalls.
+  function chCompute(g) {
+    const id = g.slot.id, s = CH.sum[id], d = S.digits[id];
+    if (!s || !d || !S.odds.tables) return;
+    const m = chTab(g), pts = SquaresOdds.windowPoints(s.tl, m, g.final || s.tl.final);
+    const cache = CH.pts[id + m] || (CH.pts[id + m] = {});
+    const todo = pts.filter(p => !cache[chKey(p)]);
+    chPaint(id);
+    if (!todo.length || CH.busy[id + m]) return;
+    CH.busy[id + m] = true;
+    const step = () => {
+      const t0 = performance.now();
+      while (todo.length && performance.now() - t0 < 24) { const p = todo.shift(); cache[chKey(p)] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, p.st, m, CH_N), d); }
+      chPaint(id);
+      if (todo.length) setTimeout(step, 0); else { CH.busy[id + m] = false; const again = SquaresOdds.windowPoints(CH.sum[id].tl, m, g.final).some(p => !cache[chKey(p)]); if (again) chCompute(g); }
+    };
+    setTimeout(step, 0);
+  }
+  const chKey = p => JSON.stringify(p.st);
+  function chTab(g) {
+    const t = CH.tab[g.slot.id];
+    if (t) return t;
+    return g.next || 'FINAL';
+  }
+
+  // The chart's frame (filled in by chPaint once it is in the page and its width is known).
+  function chartBox(g) {
+    const id = g.slot.id, cur = chTab(g), s = CH.sum[id];
+    const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
+    const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
+    return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
+      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play.</p></div>
+      <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
+      <div class="pch-legend" aria-hidden="true"></div>
+      <div class="pch-plot"><p class="muted small pch-msg">Loading the play-by-play…</p></div>
+      <details class="pch-table"><summary class="small">Table</summary><div></div></details>
+    </section>`;
+  }
+
+  // Draws (or redraws) the chart for one game from whatever points are worked out so far.
+  function chPaint(id) {
+    const el = document.getElementById('pchart-' + id); if (!el) return;
+    const g = S.games[id], m = chTab(g), s = CH.sum[id], plot = el.querySelector('.pch-plot');
+    if (!s) { plot.innerHTML = `<p class="muted small pch-msg">${esc(CH.err[id] || 'Loading the play-by-play…')}</p>`; return; }
+    const owners = S.sq && S.sq.owners; if (!owners) return;
+    const all = SquaresOdds.windowPoints(s.tl, m, g.final || s.tl.final), cache = CH.pts[id + m] || {};
+    const pts = all.filter(p => cache[chKey(p)]).map(p => ({ ...p, c: cache[chKey(p)] }));
+    if (!all.length) { plot.innerHTML = `<p class="muted small pch-msg">Starts when ${esc(SHORT[m] === 'Q1' ? 'the game kicks off' : 'this quarter begins')}.</p>`; return; }
+    if (pts.length < 2) { plot.innerHTML = `<p class="muted small pch-msg">Working out the odds for ${all.length} plays…</p>`; return; }
+    const pending = all.length - pts.length;
+
+    // Which squares get a line: the three most likely right now (or the winner and the two that came closest),
+    // colored in board order so a square keeps its color while it stays in the top three.
+    const last = pts[pts.length - 1].c, peak = new Array(100).fill(0);
+    for (const p of pts) for (let i = 0; i < 100; i++) if (p.c[i] > peak[i]) peak[i] = p.c[i];
+    const done = !!pts[pts.length - 1].done;
+    const rank = done ? [...Array(100).keys()].sort((a, b) => (last[b] - last[a]) || (peak[b] - peak[a])) : [...Array(100).keys()].sort((a, b) => last[b] - last[a]);
+    const top = rank.slice(0, CH_COLORS).sort((a, b) => a - b);
+    const colorOfCell = {}; top.forEach((c, k) => { colorOfCell[c] = k + 1; });
+    let mine = null;
+    if (S.me) { const my = [...Array(100).keys()].filter(i => owners[i] === S.me && !top.includes(i)).sort((a, b) => last[b] - last[a] || peak[b] - peak[a]); if (my.length && !top.some(i => owners[i] === S.me)) mine = my[0]; }
+    const rest = [...Array(100).keys()].filter(i => !top.includes(i) && i !== mine && peak[i] >= 0.02);
+
+    // Geometry from the real width, so text stays its true size on a phone.
+    const W = Math.max(300, plot.clientWidth || 600), narrow = W < 520;
+    const H = narrow ? 230 : 270, L = 34, Rm = narrow ? 92 : 128, T = 22, B = 26;
+    const k = C.MOMENTS.indexOf(m) + 1, x0 = (k - 1) * 900, x1 = k * 900;
+    const ymaxRaw = Math.max(...top.map(i => peak[i]), mine != null ? peak[mine] : 0, 0.05);
+    const ymax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find(v => v >= ymaxRaw - 1e-9) || 1;
+    const X = t => L + (Math.min(x1, Math.max(x0, t)) - x0) / (x1 - x0) * (W - L - Rm), Y = v => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
+    const path = i => pts.map((p, j) => `${j ? 'L' : 'M'}${X(p.T).toFixed(1)},${Y(p.c[i]).toFixed(1)}`).join('');
+    const yt = ymax <= 0.2 ? [0, ymax / 2, ymax] : [0, ymax / 4, ymax / 2, ymax * 3 / 4, ymax];
+    const grid = yt.map(v => `<line class="pch-grid" x1="${L}" x2="${W - Rm + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="pch-ax" x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${Math.round(v * 100)}%</text>`).join('');
+    const xt = [0, 300, 600, 900].map(o => `<text class="pch-ax" x="${X(x0 + o)}" y="${H - 8}" text-anchor="${o === 0 ? 'start' : o === 900 ? 'end' : 'middle'}">${['15:00', '10:00', '5:00', '0:00'][o / 300]}</text>`).join('');
+    const ra = (team(g.rowsName) || {}).abbr || g.rowsName, ca = (team(g.colsName) || {}).abbr || g.colsName;
+    const scores = pts.filter(p => p.play && p.play.score).map(p => { const sc = p.play.score; const what = sc.pts >= 6 ? 'TD' : sc.pts === 3 ? 'FG' : sc.pts === 2 ? 'SAF' : sc.pts === 1 ? 'XP' : '+' + sc.pts; return { x: X(p.T), lab: `${sc.side === 'rows' ? ra : ca} ${what}` }; });
+    let lastLabX = -99;
+    const scoreMarks = scores.map(s2 => { const show = s2.x - lastLabX > 44; if (show) lastLabX = s2.x; return `<line class="pch-score" x1="${s2.x}" x2="${s2.x}" y1="${T - 4}" y2="${H - B}"/>${show ? `<text class="pch-scoretxt" x="${s2.x}" y="${T - 8}" text-anchor="middle">${esc(s2.lab)}</text>` : ''}`; }).join('');
+    const lead = top.slice().sort((a, b) => last[b] - last[a])[0];
+    const areaD = `${path(lead)}L${X(pts[pts.length - 1].T).toFixed(1)},${Y(0)}L${X(pts[0].T).toFixed(1)},${Y(0)}Z`;
+    const animKey = id + m + top.join(',');
+    const anim = !CH.drawn.has(animKey) && !reduced(); CH.drawn.add(animKey);
+    const lx = X(pts[pts.length - 1].T);
+    // Direct labels at the end of each colored line, nudged apart so they never overlap.
+    const labs = [...top.map(i => ({ i, y: Y(last[i]), k: colorOfCell[i] })), ...(mine != null ? [{ i: mine, y: Y(last[mine]), me: true }] : [])].sort((a, b) => a.y - b.y);
+    for (let j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 15) labs[j].y = labs[j - 1].y + 15;
+    const over = labs.length ? labs[labs.length - 1].y - (H - B) : 0; if (over > 0) labs.forEach(l => { l.y -= over; });
+    for (let j = 0; j < labs.length; j++) if (labs[j].y < T) labs[j].y = T + j * 15;
+    const who = i => owners[i] ? nameOf(owners[i]) : 'Blank';
+    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-cell">${C.cellName(l.i)}</tspan> ${esc(narrow ? who(l.i).slice(0, 7) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
+    const live = !done && g.live;
+    const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${C.cellName(i)} ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
+      <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--s${colorOfCell[lead]})" stop-opacity=".22"/><stop offset="1" stop-color="var(--s${colorOfCell[lead]})" stop-opacity="0"/></linearGradient></defs>
+      ${grid}${xt}${scoreMarks}
+      ${rest.map(i => `<path class="pch-rest" d="${path(i)}"/>`).join('')}
+      <path class="pch-area${anim ? ' fade' : ''}" d="${areaD}" fill="url(#pchg-${esc(id)})"/>
+      ${mine != null ? `<path class="pch-me${anim ? ' draw' : ''}" d="${path(mine)}"/>` : ''}
+      ${top.map(i => `<path class="pch-line${anim ? ' draw' : ''}" style="stroke:var(--s${colorOfCell[i]})" d="${path(i)}" pathLength="1"/>`).join('')}
+      ${top.map(i => `<circle class="pch-dot${live ? ' now' : ''}" cx="${lx}" cy="${Y(last[i])}" r="4.5" style="fill:var(--s${colorOfCell[i]})"/>`).join('')}
+      ${mine != null ? `<circle class="pch-dot me" cx="${lx}" cy="${Y(last[mine])}" r="3.5"/>` : ''}
+      ${labSvg}
+      <line class="pch-hair" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
+      <rect class="pch-hit" x="${L}" y="0" width="${W - L - Rm}" height="${H}" fill="transparent"/>
+    </svg>`;
+    const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.</p>` : '';
+    plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div>` + note;
+    el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:var(--s${colorOfCell[i]})"></i><b class="mono">${C.cellName(i)}</b> ${esc(who(i))}</span>`).join('') +
+      (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${C.cellName(mine)}</b></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
+    const tb = el.querySelector('.pch-table > div');
+    if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${C.cellName(i)}</th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, X, Y, W, H, T, B, L, Rm, m, who };
+  }
+  const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? 'OT' : 'Q' + p.play.per} ${p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
+  function chPlayText(p, g) {
+    if (!p.play || p.play.kickoff) return 'Kickoff';
+    if (p.play.end) return `End: ${p.st.hs}-${p.st.as}`;
+    const s = p.st, t = String(p.play.text || '').replace(/\s+/g, ' ');
+    return `${s.hs}-${s.as} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
+  }
+
+  // Crosshair + readout: follows the pointer (or a finger) to the nearest play and lists every line's value there.
+  function chHover(e) {
+    const svg = e.target.closest('.pch-svg'); if (!svg) return;
+    const box = svg.closest('.pchart'), id = box.dataset.slot, v = CH.view && CH.view[id]; if (!v) return;
+    const r = svg.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].T) - x) < Math.abs(v.X(v.pts[best].T) - x)) best = j;
+    const p = v.pts[best], hx = v.X(p.T), hair = svg.querySelector('.pch-hair');
+    hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
+    const tip = box.querySelector('.pch-tip'); tip.hidden = false; tip.textContent = '';
+    const h = document.createElement('div'); h.className = 'tt-h mono'; h.textContent = chWhen(p, v.m); tip.appendChild(h);
+    const pl = document.createElement('div'); pl.className = 'tt-p'; pl.textContent = chPlayText(p, S.games[id]); tip.appendChild(pl);
+    const rows = [...v.top.map(i => ({ i, k: v.colorOfCell[i] })), ...(v.mine != null ? [{ i: v.mine, me: true }] : [])].sort((a, b) => p.c[b.i] - p.c[a.i]);
+    for (const row of rows) {
+      const d = document.createElement('div'); d.className = 'tt-r';
+      const sw = document.createElement('i'); sw.className = 'sw' + (row.me ? ' me' : ''); if (!row.me) sw.style.background = `var(--s${row.k})`;
+      const val = document.createElement('b'); val.className = 'mono'; val.textContent = pct(p.c[row.i]);
+      const nm = document.createElement('span'); nm.textContent = ` ${C.cellName(row.i)} ${v.who(row.i)}`;
+      d.append(sw, val, nm); tip.appendChild(d);
+    }
+    const tw = tip.offsetWidth || 180, left = hx + 12 + tw > v.W ? hx - 12 - tw : hx + 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+  }
+  function chLeave(e) {
+    const box = e.target.closest('.pchart'); if (!box) return;
+    const hair = box.querySelector('.pch-hair'); if (hair) hair.style.display = 'none';
+    const tip = box.querySelector('.pch-tip'); if (tip) tip.hidden = true;
+  }
+  document.addEventListener('pointermove', e => { if (e.target.closest && e.target.closest('.pch-hit')) chHover(e); });
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.pch-hit')) chHover(e); });
+  document.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.pch-hit')) chLeave(e); });
+  let chResize = null;
+  window.addEventListener('resize', () => { clearTimeout(chResize); chResize = setTimeout(() => document.querySelectorAll('.pchart').forEach(el => chPaint(el.dataset.slot)), 150); });
+  // Repaint and keep the play-by-play fresh while a chart is on screen.
+  function chMount() {
+    document.querySelectorAll('.pchart').forEach(el => { const g = S.games[el.dataset.slot]; if (!g) return; chPaint(g.slot.id); chLoad(g); if (CH.sum[g.slot.id]) chCompute(g); });
+  }
+  setInterval(() => { if (!document.hidden) document.querySelectorAll('.pchart').forEach(el => { const g = S.games[el.dataset.slot]; if (g && (g.live || REPLAY.on)) chLoad(g); }); }, REPLAY.on ? 2000 : 15000);

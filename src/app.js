@@ -26,7 +26,7 @@
     randomness: null, drawSource: null, drawError: null, sq: null, digits: {}, players: [], byId: {},
     games: {}, order: [], standings: null, remaining: 0, ui: { sel: null },
     me: localStorage.getItem('sq-me' + (TEST ? '-test' : '')) || '', hl: '',
-    odds: { on: localStorage.getItem('sq-odds') === '1', tables: null, loading: false, cache: {} },
+    odds: { view: (v => ['owners', 'odds', 'chart'].includes(v) ? v : localStorage.getItem('sq-odds') === '1' ? 'odds' : 'owners')(localStorage.getItem('sq-view')), tables: null, loading: false, cache: {}, get on() { return this.view !== 'owners'; } },
   };
 
   // ---------- helpers ----------
@@ -224,9 +224,10 @@
       competitions: [{ competitors: [[H, h, L[0]], [A, a, L[1]]].map(([c, sc, ls]) => ({ homeAway: c.homeAway, score: String(sc), team: { id: map[c.team.id].id, abbreviation: map[c.team.id].abbr, location: map[c.team.id].name }, linescores: ls.map((v, k) => ({ period: k + 1, value: v })) })), situation: sit }] }] }; };
     const IN = { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false };
     const snaps = []; let lastT = kickT;
+    REPLAY.sum = j; REPLAY.playT = {};
     plays.forEach((p, i) => {
       const t = p.wallclock ? Date.parse(p.wallclock) : kickT + SquaresOdds.gameT(p.period.number, (() => { const m = String(p.clock.displayValue).match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; })()) * 3000;
-      lastT = Math.max(lastT + 1000, t);
+      lastT = Math.max(lastT + 1000, t); REPLAY.playT[String(p.id)] = lastT;
       const e = p.end || {}, off = e.team && map[e.team.id];
       let sit = {};
       if (off && e.down) { const ytg = e.yardsToEndzone, def = off === map[H.team.id] ? map[A.team.id] : map[H.team.id];
@@ -276,6 +277,7 @@
   };
 
   /*FX*/
+  /*CHART*/
 
   // ---------- odds (display only) ----------
   async function ensureOdds() {
@@ -611,7 +613,7 @@
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       <div class="moments">${strip}</div>${warn}
-      ${owners && g.ready && !g.final ? oddsBar(g) : ''}
+      ${owners && g.ready ? oddsBar(g) : ''}
       ${grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
       ${cellInfo(g, d, owners, wins)}${foot}${g.final ? '' : calLinks(s.id)}`;
@@ -645,10 +647,12 @@
   }
 
   function oddsBar(g) {
-    const t = `<div class="viewtog" role="group" aria-label="Grid view"><button class="seg${S.odds.on ? '' : ' on'}" data-act="odds-view" data-v="0" aria-pressed="${!S.odds.on}">Owners</button><button class="seg${S.odds.on ? ' on' : ''}" data-act="odds-view" data-v="1" aria-pressed="${S.odds.on}">Odds</button></div>`;
+    const V = S.odds.view, b = (v, l) => `<button class="seg${V === v ? ' on' : ''}" data-act="odds-view" data-v="${v}" aria-pressed="${V === v}">${l}</button>`;
+    const t = `<div class="viewtog" role="group" aria-label="Grid view">${b('owners', 'Owners')}${g.final ? '' : b('odds', 'Odds')}${b('chart', 'Chart')}</div>`;
     if (!S.odds.on) return t;
     if (!S.odds.tables) return t + `<p class="note">${S.odds.error ? esc(S.odds.error) : 'Loading odds…'}</p>`;
-    const od = gameOdds(g); if (!od) return t;
+    const chart = V === 'chart' ? chartBox(g) : '';
+    const od = gameOdds(g); if (!od) return t + chart;
     const owners = S.sq.owners;
     const top = m => od.by[m].map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, p]) => `<span class="mono">${C.cellName(i)}</span> ${owners[i] ? esc(nameOf(owners[i])) : 'blank'} <b class="mono">${pct(p)}</b>`).join(' · ');
     const nxt = g.next && od.by[g.next] ? `<div><b>${esc(C.MOMENT_LABEL[g.next])}:</b> ${top(g.next)}</div>` : '';
@@ -659,7 +663,7 @@
       mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')} · expected <b class="mono">${exp.toFixed(1)}</b> more points this game</div>`;
     }
     const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
-    return t + `<div class="oddsbox">${nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 3,592 recent college games played out, adjusted for the betting line. <a href="#/rules">How odds work</a></div></div>`;
+    return t + chart + `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 3,592 recent college games played out, adjusted for the betting line. <a href="#/rules">How odds work</a></div></div>`;
   }
 
   function chips(g, d, owners) {
@@ -748,6 +752,7 @@
     $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="#/rules">Rules</a></footer>`;
     window.scrollTo(0, keepY);
     slideRows(before);
+    chMount();
   }
 
   // Leaderboard slide (FLIP): rows start where they were and glide to their new place; points that went up flash "+n".
@@ -780,7 +785,8 @@
       else { try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (err) { prompt('Copy this link', url); } }
     }
     else if (a === 'set-me') { S.me = b.dataset.id; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
-    else if (a === 'odds-view') { S.odds.on = b.dataset.v === '1'; localStorage.setItem('sq-odds', S.odds.on ? '1' : '0'); render(); ensureOdds(); }
+    else if (a === 'odds-view') { S.odds.view = b.dataset.v; localStorage.setItem('sq-view', S.odds.view); render(); ensureOdds(); }
+    else if (a === 'ch-tab') { const box = b.closest('.pchart'); CH.tab[box.dataset.slot] = b.dataset.m; render(); }
     else if (a === 'rv-close') { FX.closeReveal(); location.hash = '#/'; }
     else if (a === 'reveal') FX.reveal(true);
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }

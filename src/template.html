@@ -340,6 +340,55 @@ button, a, select { touch-action: manipulation; }
   table.st:not(.compact):not(.plain) td[data-l="Behind"] { grid-row: 1; grid-column: 7; align-self: center; text-align: right; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"]::before, table.st:not(.compact):not(.plain) td[data-l="Player"]::before, table.st:not(.compact):not(.plain) td[data-l="Points"]::before { display: none; }
 }
+
+/* chance chart. Line colors: one validated palette (all pairs, color-blind safe) per mode */
+:root { --s1: #e8641b; --s2: #257de0; --s3: #00a888; }
+@media (prefers-color-scheme: dark) { :root { --s1: #e76624; --s2: #338ced; --s3: #00a888; } }
+.pchart { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 10px; margin: 8px 0 10px; max-width: 760px; position: relative;
+  box-shadow: 0 1px 0 rgba(15,27,45,.04), 0 10px 30px -18px rgba(15,27,45,.35); }
+.pch-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.pch-head h3 { margin: 0; font-family: var(--head); font-weight: 800; font-size: 1.35rem; letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
+.pch-head p { margin: 2px 0 0; }
+.small-tog { margin: 0; }
+.small-tog .seg { min-height: 32px; padding: 0 11px; font-size: .82rem; }
+.small-tog .seg:disabled { opacity: .38; cursor: default; }
+.pch-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; margin: 10px 0 2px; color: var(--ink); }
+.pch-legend span, .tt-r { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; flex: none; }
+.sw.me { background: none; border-top: 2px dashed var(--ink); height: 0; }
+.sw.rest { background: var(--line); }
+.pch-plot { position: relative; min-height: 120px; }
+.pch-svg { display: block; overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.pch-grid { stroke: var(--line); stroke-width: 1; }
+.pch-ax { font: 400 10px var(--mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.pch-score { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; }
+.pch-scoretxt { font: 600 9.5px var(--mono); fill: var(--muted); letter-spacing: .02em; }
+.pch-rest { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .22; stroke-linejoin: round; }
+.pch-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.pch-me { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linejoin: round; opacity: .85; }
+.pch-dot { stroke: var(--card); stroke-width: 2; }
+.pch-dot.me { fill: var(--ink); }
+.pch-lab { font: 400 11.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: var(--ink); }
+.pch-cell { font: 600 11.5px var(--mono); }
+.pch-v { font: 600 11.5px var(--mono); }
+.pch-hair { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+.pch-hit { cursor: crosshair; }
+.pch-tip { position: absolute; z-index: 3; min-width: 150px; max-width: 240px; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: .8rem; line-height: 1.45; box-shadow: 0 8px 24px -10px rgba(0,0,0,.5); }
+.pch-tip .tt-h { font-weight: 600; opacity: .8; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+.pch-tip .tt-p { opacity: .85; margin-bottom: 4px; font-size: .76rem; }
+.pch-tip .tt-r b { min-width: 34px; display: inline-block; }
+.pch-tip .sw.me { border-top-color: var(--bg); }
+.pch-msg { margin: 6px 0 0; }
+.pch-table summary { cursor: pointer; color: var(--muted); margin-top: 4px; }
+.pch-table > div { max-height: 260px; overflow: auto; margin-top: 6px; }
+.pch-table table { font-size: .78rem; }
+.pch-line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pchdraw 1.4s cubic-bezier(.3,.7,.2,1) forwards; }
+.pch-me.draw { animation: pchfade .9s ease .5s both; }
+.pch-area.fade { animation: pchfade 1.2s ease .6s both; }
+@keyframes pchdraw { to { stroke-dashoffset: 0; } }
+@keyframes pchfade { from { opacity: 0; } }
+.pch-dot.now { animation: pchpulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pchpulse { 0%, 100% { stroke-width: 2; } 50% { stroke-width: 6; stroke-opacity: .35; } }
 @media (prefers-reduced-motion: reduce) {
   .st td.pts.bump::after { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
