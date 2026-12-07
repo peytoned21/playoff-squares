@@ -116,6 +116,10 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 5), 'FINAL'), false);
     assert.strictEqual(S({ period: 2, type: { name: 'STATUS_POSTPONED', state: 'post', completed: false } }, 'Q1'), false, 'postponed pays nothing');
     assert.strictEqual(S({ period: 3, type: { name: 'STATUS_DELAYED', state: 'in', completed: false } }, 'HALF'), true);
+    // Seen live, HOU @ PIT, Dec. 6 2026: Q3 ended with no STATUS_END_PERIOD in between polls, straight to '15:00 - 4th'.
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 4, '15:00'), 'Q3'), true, 'start of Q4 locks Q3');
+    assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 4, '15:00'), 'FINAL'), false);
+    assert.strictEqual(S({ period: 4, type: { name: 'STATUS_FINAL', state: 'post', completed: true } }, 'FINAL'), true, 'final as seen live');
   });
 
   await t('mid-game: halftime parse, missing linescore waits', () => {
