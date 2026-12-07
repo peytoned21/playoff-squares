@@ -344,13 +344,26 @@
       <div class="muted">${esc(s.bowl || ROUND_NAME[s.round])} · ${esc(when(s))} · ${esc(s.tv)}${started ? '' : ` · <b class="mono">in ${until(kick(s))}</b>`}</div>${nums}${lastLine}</a>`;
   }
 
+  // Calendar links. Apple: webcal subscribe. Google: its own subscribe page (cid=webcal://...) for all games,
+  // or a prefilled single event (action=TEMPLATE), which works in the Google Calendar app on phones too.
   function calLinks(slotId) {
-    const base = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+    const base = 'https://peytoned21.github.io/playoff-squares/';
     const file = `calendar/${slotId || 'all'}.ics`;
-    const sub = (base + file).replace(/^https?:/, 'webcal:');
-    return slotId
-      ? `<p><a class="btn ghost" href="${file}">Add this game to my calendar</a></p>`
-      : `<section class="cal"><h2>Calendar</h2><p class="sub">All 11 games with a 30-minute heads-up. Subscribe and later rounds fill in the matchups automatically.</p><p><a class="btn" href="${sub}">Subscribe to all games</a> <a class="btn ghost" href="${file}">Download once</a></p></section>`;
+    const webcal = (base + file).replace(/^https:/, 'webcal:');
+    const gsub = 'https://calendar.google.com/calendar/render?cid=' + webcal;
+    if (slotId) {
+      const g = S.games[slotId], s = g.slot;
+      const st = new Date(kick(s)), en = new Date(kick(s) + 3.5 * 3600e3);
+      const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const title = s.host ? `${g.labels[1]} at ${g.labels[0]}` : `${(s.bowl || '').replace(/\s*\(.*\)/, '')}: ${g.labels[0]} vs ${g.labels[1]}`;
+      const gev = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('🏈 ' + title)
+        + '&dates=' + f(st) + '/' + f(en) + '&details=' + encodeURIComponent(`${ROUND_NAME[s.round]} on ${s.tv}. Your squares: ${base}#/game/${slotId}`)
+        + '&location=' + encodeURIComponent(s.venue || (s.host ? 'at ' + s.host : s.bowl || ''));
+      return `<p class="calrow"><a class="btn ghost" href="${file}">Add to Apple Calendar</a> <a class="btn ghost" href="${gev}" target="_blank" rel="noopener">Add to Google Calendar</a></p>`;
+    }
+    return `<section class="cal"><h2>Calendar</h2><p class="sub">All 11 games with a 30-minute heads-up. Subscribing keeps later rounds up to date as matchups are set.</p>
+      <p class="calrow"><a class="btn" href="${webcal}">iPhone / Apple Calendar</a> <a class="btn" href="${gsub}" target="_blank" rel="noopener">Google Calendar</a> <a class="btn ghost" href="${file}">Download .ics</a></p>
+      <details><summary>Google Calendar didn't work?</summary><p>On a computer, open <a href="https://calendar.google.com" target="_blank" rel="noopener">calendar.google.com</a>, click <b>+</b> next to "Other calendars", choose <b>From URL</b>, and paste:</p><p class="mono verify">${base}${file}</p><p>It then shows up in the Google Calendar app on your phone. Google refreshes subscribed calendars only every several hours, so new matchups can take up to a day to appear. Each game page also has a one-tap "Add to Google Calendar".</p></details></section>`;
   }
 
   function miniStandings() {
