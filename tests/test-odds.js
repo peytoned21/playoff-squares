@@ -89,4 +89,15 @@ t('timeline ignores a score that flickers for one play (ESPN glitch)', () => {
   assert.deepStrictEqual(tl.plays.map(p => p.st.hs), [0, 0, 0, 0, 3, 3, 3, 3, 10]);
   assert.deepStrictEqual(tl.plays.filter(p => p.score).map(p => p.score.pts), [3, 7], 'one field goal, one touchdown; the blip is gone');
 });
+t('timeline: after a score the other team receives; safety vs 2-pt try; clock never runs backwards', () => {
+  const P = (id, clock, h, a, end) => ({ id, period: { number: 4 }, clock: { displayValue: clock }, homeScore: h, awayScore: a, end });
+  const mk = plays => O.timelineFromSummary({ header: { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' } }] }] }, drives: { previous: [{ plays }] } }, true);
+  const a = mk([P('1', '5:00', 0, 0, { team: { id: '1' }, down: 1, distance: 10, yardsToEndzone: 20 }), P('2', '4:40', 3, 0, { team: { id: '1' }, down: -1, yardsToEndzone: 65 }),
+    P('3', '3:00', 3, 0, { team: { id: '2' }, down: 1, distance: 10, yardsToEndzone: 95 }), P('4', '3:05', 5, 0, { team: { id: '2' }, down: 0, yardsToEndzone: 80 })]);
+  assert.strictEqual(a.plays[1].st.off, 0, 'rows field goal: cols receive');
+  assert.strictEqual(a.plays[3].st.off, 1, 'rows safety (cols had the ball): rows receive the free kick');
+  assert.strictEqual(a.plays[3].T, a.plays[2].T, 'a play listed out of clock order does not move time backwards');
+  const b = mk([P('1', '2:00', 6, 0, { team: { id: '1' }, down: 1, distance: 3, yardsToEndzone: 3 }), P('2', '1:58', 8, 0, { team: { id: '1' }, down: 0, yardsToEndzone: 65 })]);
+  assert.strictEqual(b.plays[1].st.off, 0, 'rows 2-pt try (rows had the ball): cols receive');
+});
 console.log(`\n${n} odds tests passed`);

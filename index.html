@@ -888,7 +888,8 @@ const SquaresOdds = (() => {
     const out = [];
     plays.forEach((p, ix) => {
       const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
-      const T = Math.min(GAME, gameT(per, clk)), half = per <= 2 ? 1 : 2;
+      let T = Math.min(GAME, gameT(per, clk)); const half = per <= 2 ? 1 : 2;
+      if (out.length && out[out.length - 1].per === per && T < out[out.length - 1].T) T = out[out.length - 1].T; // ESPN lists a few plays out of clock order
       if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
       const h = HS[ix], a = AS[ix];
       const e = p.end || {}, offH = e.team && e.team.id != null ? (String(e.team.id) === hid ? 1 : 0) : -1;
@@ -903,6 +904,8 @@ const SquaresOdds = (() => {
       const dh = h - ph, da = a - pa; ph = h; pa = a;
       const dRows = R ? dh : da, dCols = R ? da : dh;
       const score = dRows > 0 ? { side: 'rows', pts: dRows } : dCols > 0 ? { side: 'cols', pts: dCols } : null;
+      // After a score the other team receives the kickoff (after a safety, the team that scored does).
+      if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; }
       out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
     const t = (comp.status || {}).type || {};
