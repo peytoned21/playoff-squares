@@ -289,7 +289,7 @@
     const d = S.digits[g.slot.id];
     if (!S.odds.tables || !d || !g.ready || g.final) return null;
     let state = null;
-    if (g.ev && g.rowsId && g.parsed && g.parsed.state !== 'pre') state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId);
+    if (g.ev && g.rowsId) state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId, { line: g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null });
     if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();

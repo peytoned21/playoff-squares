@@ -599,6 +599,19 @@ const SquaresOdds = (() => {
   // Late-game context from the offense's view (last 5 minutes of regulation only).
   const ctxBin = (T, diff) => T < 3300 ? 5 : diff <= -9 ? 0 : diff < 0 ? 1 : diff === 0 ? 2 : diff <= 8 ? 3 : 4;
   const DUR = 30; // seconds per duration bin
+  // Team strength from the betting line: "IU -7.5" with total 47.5 -> IU 27.5, opponent 20 expected points.
+  function implied(line, ou, homeAbbr, awayAbbr) {
+    if (!(ou > 0)) return null;
+    const m = String(line || '').match(/^\s*([A-Za-z0-9&.'()-]+)\s+(-?\d+(?:\.\d+)?)\s*$/);
+    if (!m) return /even|pk|pick/i.test(String(line || '')) ? [ou / 2, ou / 2] : null;
+    const fav = m[1].toUpperCase(), x = Math.abs(Number(m[2]));
+    const favPts = (ou + x) / 2, dogPts = (ou - x) / 2;
+    if (fav === String(homeAbbr || '').toUpperCase()) return [favPts, dogPts];
+    if (fav === String(awayAbbr || '').toUpperCase()) return [dogPts, favPts];
+    return null;
+  }
+  const sbBin = pts => pts == null ? 'n' : pts < 18 ? 0 : pts < 24 ? 1 : pts < 30 ? 2 : pts < 36 ? 3 : 4;
+  const toBin = (hb, to) => hb >= 3 ? (to > 0 ? 1 : 0) : 'x';
 
   function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hashSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -626,7 +639,8 @@ const SquaresOdds = (() => {
 
   function addCount(tab, key, val) { const m = tab[key] || (tab[key] = {}); m[val] = (m[val] || 0) + 1; }
 
-  function build(games) {
+  function build(games, opt = {}) {
+    const useSB = opt.strength !== false, useTO = opt.timeouts !== false;
     const T = { play: {}, drive: {}, next: {}, ot: {}, freq: { Q1: new Array(100).fill(0), HALF: new Array(100).fill(0), Q3: new Array(100).fill(0), FINAL: new Array(100).fill(0) }, n: games.length };
     for (const g of games) {
       if (!g.ls || g.ls[0].length < 4) continue;
@@ -636,6 +650,10 @@ const SquaresOdds = (() => {
       T.freq.FINAL[(g.fin[0] % 10) * 10 + g.fin[1] % 10]++;
       if (g.ls[0].length > 4) { const rh = g.ls[0].slice(0, 4).reduce((a, b) => a + b, 0), ra = g.ls[1].slice(0, 4).reduce((a, b) => a + b, 0); if (rh === ra) addCount(T.ot, 'ot', `${g.fin[0] - rh}|${g.fin[1] - ra}`); }
       const dr = driveRows(g);
+      const imp = useSB ? implied(g.line, g.ou, g.ha, g.aa) : null;
+      const sbOf = off => imp ? sbBin(off ? imp[0] : imp[1]) : 'n';
+      // timeouts used so far, per half, per team [away, home]
+      const used = { 1: [0, 0], 2: [0, 0] };
       for (let k = 0; k < dr.length; k++) {
         const x = dr[k];
         if (x.startT >= GAME || x.ytg == null || x.ytg < 0) continue;
@@ -643,6 +661,7 @@ const SquaresOdds = (() => {
         const dur = Math.min(Math.max(0, x.endT - x.startT), halfEnd - x.startT);
         const diff = x.off ? x.h0 - x.a0 : x.a0 - x.h0;
         const outcome = `${clampPts(x.offPts)}|${clampPts(x.defPts)}|${Math.floor(dur / DUR)}`;
+        if (useSB && imp) { addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome); addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome); }
         addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome);
         addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome);
         addCount(T.drive, `${ytgBin(x.ytg)}`, outcome);
@@ -651,6 +670,8 @@ const SquaresOdds = (() => {
         let hs = x.h0, as = x.a0;
         for (const p of x.plays) {
           const t = gameT(p[0], p[1]);
+          const half = t < HALF ? 1 : 2;
+          if (p[8] === 21 && p[2] >= 0 && p[0] <= 4) { used[half][p[2]]++; }
           if (p[3] >= 1 && p[3] <= 4 && p[5] > 0 && p[2] === x.off && t < GAME) {
             const he = t < HALF ? HALF : GAME;
             const d = Math.max(0, Math.min(x.endT, he) - t);
@@ -659,6 +680,12 @@ const SquaresOdds = (() => {
             const df = x.off ? hs - as : as - hs;
             const o = `${clampPts(remOff)}|${clampPts(remDef)}|${Math.floor(d / DUR)}`;
             const hb = hbBin(he - t), yb = ytgBin(p[5]);
+            if (useSB && imp) {
+              const sb = sbOf(x.off);
+              if (useTO && hb >= 3) addCount(T.play, `S${sb}|T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}`, o);
+            } else if (useTO && hb >= 3) addCount(T.play, `T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
             addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
             addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}`, o);
             addCount(T.play, `${hb}|${yb}|${p[3]}`, o);
@@ -668,23 +695,25 @@ const SquaresOdds = (() => {
         }
       }
     }
-    return compactTables(T);
+    const out = compactTables(T); out.features = { strength: useSB, timeouts: useTO }; return out;
   }
   const clampPts = v => (v >= 0 && v <= 9) ? v : v > 9 ? 9 : 0;
   // Keep only keys with enough data; turn counts into cumulative arrays for fast sampling.
   function compactTables(T, min = 25) {
     const pack = tab => { const out = {}; for (const [k, m] of Object.entries(tab)) { const n = Object.values(m).reduce((a, b) => a + b, 0); if (n >= min || !k.includes('|') || k.split('|').length <= 1) out[k] = Object.entries(m).sort((a, b) => b[1] - a[1]); } return out; };
-    return { v: 1, n: T.n, play: pack(T.play), drive: pack(T.drive), next: pack(T.next), ot: pack(T.ot), freq: T.freq };
+    return { v: 2, n: T.n, play: pack(T.play), drive: pack(T.drive), next: pack(T.next), ot: pack(T.ot), freq: T.freq };
   }
 
   // ---------- simulation ----------
   function pick(list, rnd) { let tot = 0; for (const [, c] of list) tot += c; let r = rnd() * tot; for (const [v, c] of list) { r -= c; if (r < 0) return v; } return list[list.length - 1][0]; }
-  function lookup(tab, keys) { for (const k of keys) if (tab[k]) return tab[k]; return null; }
+  function lookup(tab, keys) { for (const k of keys) if (k && tab[k]) return tab[k]; return null; }
   const parseO = s => { const [o, d, b] = s.split('|').map(Number); return [o, d, b]; };
 
   // state: { T: game seconds elapsed (0-3600), hs, as, off: 1 home / 0 away / -1 none, down, dist, ytg, recv2: side receiving 2nd-half kickoff or -1 }
   // moment: 'Q1' | 'HALF' | 'Q3' | 'FINAL'. Returns 100 probabilities indexed (home digit)*10 + (away digit).
   function predict(tables, state, moment, n = 3000) {
+    // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half, so drop it there.
+    if (state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const out = new Array(100).fill(0);
     const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
@@ -699,8 +728,14 @@ const SquaresOdds = (() => {
         const diff = off ? hs - as : as - hs;
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
         let list;
-        if (first) list = lookup(tables.play, [`${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`]);
-        else list = lookup(tables.drive, [`${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`]);
+        const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
+        const sk = sb !== 'n' && sb != null, tk = to >= 0 && hb >= 3;
+        if (first) list = lookup(tables.play, [
+          sk && tk ? `S${sb}|T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
+          sk ? `S${sb}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}|${down}` : '',
+          !sk && tk ? `T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
+          `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`]);
+        else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`]);
         first = false;
         const [op, dp, db] = parseO(pick(list, rnd));
         const dur = Math.min((db + rnd()) * DUR, halfEnd - T);
@@ -742,11 +777,11 @@ const SquaresOdds = (() => {
 
   // State from the live ESPN scoreboard event (what the site already polls). Scores, possession and the digit
   // pair are from the ROWS team's point of view: index (rows digit)*10 + (cols digit).
-  function stateFromScoreboard(ev, rowsId) {
+  function stateFromScoreboard(ev, rowsId, opts = {}) {
     const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
-    if (t.state === 'pre') return { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
     const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
     let T = Math.min(GAME, gameT(per, clk));
     if (t.name === 'STATUS_HALFTIME') T = HALF;
@@ -761,12 +796,22 @@ const SquaresOdds = (() => {
       else if (/\b50\b/.test(pt)) ytg = 50;
       else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
     }
-    return { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
+    const out = { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
+    // Team strength from the betting line (live feed first, then a stored fallback {line, ou}). Index 1 = rows team, 0 = cols.
+    const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {};
+    const line = od.details || fb.line, ou = Number(od.overUnder) || Number(fb.ou);
+    const imp = implied(line, ou, rows.team.abbreviation, cols.team.abbreviation);
+    if (imp) out.sb = [sbBin(imp[1]), sbBin(imp[0])];
+    // Timeouts left (only used in the last 2 minutes of a half).
+    const homeRows = rows.homeAway === 'home', ht = Number(s.homeTimeouts), at = Number(s.awayTimeouts);
+    if (Number.isFinite(ht) && Number.isFinite(at) && ht >= 0 && at >= 0) out.to = homeRows ? [at, ht] : [ht, at];
+    if (opts.recv2 === 0 || opts.recv2 === 1) out.recv2 = opts.recv2;
+    return out;
   }
   // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
   function cellOdds(pairProbs, digits) { const out = new Array(100); for (let i = 0; i < 100; i++) out[i] = pairProbs[digits.rows[Math.floor(i / 10)] * 10 + digits.cols[i % 10]]; return out; }
 
-  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin };
+  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==
@@ -1161,7 +1206,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const d = S.digits[g.slot.id];
     if (!S.odds.tables || !d || !g.ready || g.final) return null;
     let state = null;
-    if (g.ev && g.rowsId && g.parsed && g.parsed.state !== 'pre') state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId);
+    if (g.ev && g.rowsId) state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId, { line: g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null });
     if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();

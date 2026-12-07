@@ -39,4 +39,21 @@ t('sanity: 40 seconds before halftime, ball at the 30, 14-10', () => {
   const away = O.predict(T, { ...s, ytg: 85 }, 'HALF', 3000);
   assert.ok(away[40] > keep, 'deep in own territory: no-score more likely');
 });
+t('betting line -> strength bins from the rows team view; timeouts mapped; live line beats fallback', () => {
+  const e = ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30', homeTimeouts: 2, awayTimeouts: 1 });
+  e.competitions[0].odds = [{ details: 'UGA -7.5', overUnder: 50.5 }];
+  const a = O.stateFromScoreboard(e, '61');            // rows = UGA (home): 29 implied -> bin 2; TEX 21.5 -> bin 1
+  assert.deepStrictEqual([a.sb, a.to], [[O.sbBin(21.5), O.sbBin(29)], [1, 2]]);
+  const b = O.stateFromScoreboard(e, '251');           // rows = TEX
+  assert.deepStrictEqual([b.sb, b.to], [[O.sbBin(29), O.sbBin(21.5)], [2, 1]]);
+  const noLive = ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' });
+  assert.deepStrictEqual(O.stateFromScoreboard(noLive, '61', { line: { line: 'TEX -3', ou: 47 } }).sb, [O.sbBin(25), O.sbBin(22)]);
+  assert.strictEqual(O.stateFromScoreboard(noLive, '61').sb, undefined, 'no line anywhere: no strength');
+  const pre = ev({}, 1, '15:00', 'STATUS_SCHEDULED', 'pre'); pre.competitions[0].odds = [{ details: 'UGA -7.5', overUnder: 50.5 }];
+  assert.ok(O.stateFromScoreboard(pre, '61').sb, 'pre-game state carries the line too');
+});
+t('line is ignored in the last 2 minutes of a half (graded: it hurt there)', () => {
+  const s = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '61');
+  assert.deepStrictEqual(O.predict(T, { ...s, sb: [4, 0] }, 'HALF', 500), O.predict(T, { ...s, sb: null }, 'HALF', 500));
+});
 console.log(`\n${n} odds tests passed`);
