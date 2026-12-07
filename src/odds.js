@@ -116,7 +116,9 @@ const SquaresOdds = (() => {
 
   // ---------- simulation ----------
   function pick(list, rnd) { let tot = 0; for (const [, c] of list) tot += c; let r = rnd() * tot; for (const [v, c] of list) { r -= c; if (r < 0) return v; } return list[list.length - 1][0]; }
-  function lookup(tab, keys) { for (const k of keys) if (k && tab[k]) return tab[k]; return null; }
+  // First key with enough history behind it (a situation seen only a few times gives wild, jumpy odds), else the broadest one found.
+  const NSUM = new WeakMap(), nOf = l => { let v = NSUM.get(l); if (v == null) { v = l.reduce((a, e) => a + e[1], 0); NSUM.set(l, v); } return v; };
+  function lookup(tab, keys, min = 1) { let last = null; for (const k of keys) if (k && tab[k]) { if (nOf(tab[k]) >= min) return tab[k]; last = tab[k]; } return last; }
   const parseO = s => { const [o, d, b] = s.split('|').map(Number); return [o, d, b]; };
 
   // state: { T: game seconds elapsed (0-3600), hs, as, off: 1 home / 0 away / -1 none, down, dist, ytg, recv2: side receiving 2nd-half kickoff or -1 }
@@ -125,6 +127,7 @@ const SquaresOdds = (() => {
     // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half, so drop it there.
     if (state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
+    const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
     const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
     for (let s = 0; s < n; s++) {
@@ -144,8 +147,8 @@ const SquaresOdds = (() => {
           sk && tk ? `S${sb}|T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
           sk ? `S${sb}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}|${down}` : '',
           !sk && tk ? `T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
-          `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`]);
-        else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`]);
+          `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`], MIN);
+        else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
         first = false;
         const [op, dp, db] = parseO(pick(list, rnd));
         const dur = Math.min((db + rnd()) * DUR, halfEnd - T);
