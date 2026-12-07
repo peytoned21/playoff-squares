@@ -26,6 +26,7 @@
     randomness: null, drawSource: null, drawError: null, sq: null, digits: {}, players: [], byId: {},
     games: {}, order: [], standings: null, remaining: 0, ui: { sel: null },
     me: localStorage.getItem('sq-me' + (TEST ? '-test' : '')) || '', hl: '',
+    odds: { on: localStorage.getItem('sq-odds') === '1', tables: null, loading: false, cache: {} },
   };
 
   // ---------- helpers ----------
@@ -88,7 +89,7 @@
       if (g.ready) {
         const tm = names.map(n => ({ name: n, abbr: (team(n) || {}).abbr, espn_id: (team(n) || {}).espn_id }));
         const m = C.matchEvent(S.events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
-        if (m) { g.matchedBy = m.how; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.parseError = e.message; } }
+        if (m) { g.matchedBy = m.how; g.ev = m.ev; g.rowsId = m.rowsId; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.parseError = e.message; } }
       }
       g.moments = C.resolveMoments(s.id, { results: S.results, overrides: S.overrides, parsed: g.parsed });
       g.final = g.moments.FINAL ? g.moments.FINAL.score : null;
@@ -203,11 +204,55 @@
   };
   const confirmText = msg => window.confirm(msg); // only used by the recorder's explicit clear button
 
+  // ---------- replay a past game from ESPN's play-by-play (?replay-espn=<event id>&as=<slot id>) ----------
+  // Rebuilds what the live scoreboard would have shown after every play (score, quarter, clock, possession,
+  // down and distance), plus the end-of-quarter, halftime and final statuses, and plays it onto one of our slots.
+  async function snapsFromEspn(id, slotId) {
+    const j = await (await fetch(SUMMARY + encodeURIComponent(id))).json();
+    const comp = j.header.competitions[0];
+    const H = comp.competitors.find(c => c.homeAway === 'home'), A = comp.competitors.find(c => c.homeAway === 'away');
+    const slot = S.bracket.slots.find(s => s.id === slotId) || S.bracket.slots.find(s => s.rows) || S.bracket.slots[0];
+    const g = S.games[slot.id];
+    const rT = team(g.rowsName) || {}, cT = team(g.colsName) || {};
+    const map = { [H.team.id]: { id: rT.espn_id, abbr: rT.abbr, name: g.rowsName }, [A.team.id]: { id: cT.espn_id, abbr: cT.abbr, name: g.colsName } };
+    const plays = ((j.drives && j.drives.previous) || []).flatMap(d => d.plays || []).filter(p => p.period && p.clock);
+    const kickT = Date.parse(comp.date);
+    const ends = {}; // per period: [home, away] score at its end
+    plays.forEach(p => { ends[p.period.number] = [Number(p.homeScore) || 0, Number(p.awayScore) || 0]; });
+    const lines = (upTo, h, a) => { const L = [[], []]; let ph = 0, pa = 0; for (let k = 1; k <= upTo; k++) { const e = k < upTo ? (ends[k] || [ph, pa]) : [h, a]; L[0].push(e[0] - ph); L[1].push(e[1] - pa); ph = e[0]; pa = e[1]; } return L; };
+    const ev = (status, per, clock, h, a, sit) => { const L = lines(per, h, a); return { events: [{ id: slot.espn_event_id, date: new Date(kickT).toISOString(), status: { period: per, displayClock: clock, type: status },
+      competitions: [{ competitors: [[H, h, L[0]], [A, a, L[1]]].map(([c, sc, ls]) => ({ homeAway: c.homeAway, score: String(sc), team: { id: map[c.team.id].id, abbreviation: map[c.team.id].abbr, location: map[c.team.id].name }, linescores: ls.map((v, k) => ({ period: k + 1, value: v })) })), situation: sit }] }] }; };
+    const IN = { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false };
+    const snaps = []; let lastT = kickT;
+    plays.forEach((p, i) => {
+      const t = p.wallclock ? Date.parse(p.wallclock) : kickT + SquaresOdds.gameT(p.period.number, (() => { const m = String(p.clock.displayValue).match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; })()) * 3000;
+      lastT = Math.max(lastT + 1000, t);
+      const e = p.end || {}, off = e.team && map[e.team.id];
+      let sit = {};
+      if (off && e.down) { const ytg = e.yardsToEndzone, def = off === map[H.team.id] ? map[A.team.id] : map[H.team.id];
+        sit = { possession: off.id, down: e.down, distance: e.distance, possessionText: ytg === 50 ? '50' : ytg < 50 ? `${def.abbr} ${ytg}` : `${off.abbr} ${100 - ytg}` }; }
+      const h = Number(p.homeScore) || 0, a = Number(p.awayScore) || 0;
+      snaps.push({ t: new Date(lastT).toISOString(), status: 200, body: ev(IN, p.period.number, p.clock.displayValue, h, a, sit) });
+      const nx = plays[i + 1];
+      if (nx && nx.period.number > p.period.number && p.period.number <= 4) {
+        lastT += 30000;
+        const st = p.period.number === 2 ? { name: 'STATUS_HALFTIME', state: 'in', completed: false, shortDetail: 'Halftime' } : { name: 'STATUS_END_PERIOD', state: 'in', completed: false };
+        snaps.push({ t: new Date(lastT).toISOString(), status: 200, body: ev(st, p.period.number, '0:00', h, a, {}) });
+      }
+    });
+    const last = plays[plays.length - 1];
+    lastT += 30000;
+    snaps.push({ t: new Date(lastT).toISOString(), status: 200, body: ev({ name: 'STATUS_FINAL', state: 'post', completed: true, shortDetail: last.period.number > 4 ? 'Final/OT' : 'Final' }, last.period.number, '0:00', Number(last.homeScore) || 0, Number(last.awayScore) || 0, {}) });
+    const nm = c => c.team.abbreviation;
+    return { label: `${nm(A)} at ${nm(H)} (${new Date(kickT).getFullYear()}), as ${g.rowsName}-${g.colsName}`, snapshots: snaps };
+  }
+
   // ---------- replay mode (?replay=file.json&speed=30) ----------
   const REPLAY = {
-    on: !!Q.get('replay'), snaps: [], i: 0, speed: Number(Q.get('speed')) || 30, t0: 0, real0: 0, paused: false, pausedAt: 0,
+    on: !!(Q.get('replay') || Q.get('replay-espn')), snaps: [], i: 0, speed: Number(Q.get('speed')) || 30, t0: 0, real0: 0, paused: false, pausedAt: 0,
     async start() {
-      const rec = await getJSON(Q.get('replay'));
+      const rec = Q.get('replay-espn') ? await snapsFromEspn(Q.get('replay-espn'), Q.get('as')) : await getJSON(Q.get('replay'));
+      this.label = rec.label || '';
       this.snaps = rec.snapshots.slice().sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
       this.t0 = Date.parse(Q.get('from') || this.snaps[0].t); this.real0 = Date.now();
       replayClock = () => this.t0 + ((this.paused ? this.pausedAt : Date.now()) - this.real0) * this.speed;
@@ -232,6 +277,31 @@
 
   /*FX*/
 
+  // ---------- odds (display only) ----------
+  async function ensureOdds() {
+    if (!S.odds.on || S.odds.tables || S.odds.loading) return;
+    S.odds.loading = true; render();
+    try { S.odds.tables = await getJSON('data/odds-tables.json'); } catch (e) { S.odds.error = 'Could not load the odds tables.'; }
+    S.odds.loading = false; render();
+  }
+  // Chance per grid cell for every payout moment still open in this game, from the live situation (or kickoff).
+  function gameOdds(g) {
+    const d = S.digits[g.slot.id];
+    if (!S.odds.tables || !d || !g.ready || g.final) return null;
+    let state = null;
+    if (g.ev && g.rowsId && g.parsed && g.parsed.state !== 'pre') state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId);
+    if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+    const open = C.MOMENTS.filter(m => !g.moments[m]);
+    const key = g.slot.id + JSON.stringify(state) + open.join();
+    if (S.odds.cache[g.slot.id] && S.odds.cache[g.slot.id].key === key) return S.odds.cache[g.slot.id].val;
+    const by = {};
+    for (const m of open) by[m] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, state, m, 3000), d);
+    const val = { state, by, open, pre: state.T === 0 && state.off < 0 };
+    S.odds.cache[g.slot.id] = { key, val };
+    return val;
+  }
+  const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+
   // ---------- rendering ----------
   function tcolor(name) { const t = name && team(name); return t && t.color ? '#' + t.color : 'transparent'; }
   function colorOf(id) { const p = player(id); return (p && p.color) || '#888'; }
@@ -241,7 +311,7 @@
 
   function statusLine() {
     const bits = [];
-    if (REPLAY.on) bits.push(`<b class="rp">Replay ${REPLAY.speed}x${REPLAY.paused ? ' (paused)' : ''}</b> · ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} ET <button class="mini" data-act="rp-toggle">${REPLAY.paused ? 'Play' : 'Pause'}</button><button class="mini" data-act="rp-faster">Faster</button>`);
+    if (REPLAY.on) bits.push(`<b class="rp">Replay${REPLAY.label ? ' of ' + esc(REPLAY.label) : ''} ${REPLAY.speed}x${REPLAY.paused ? ' (paused)' : ''}</b> · ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} ET <button class="mini" data-act="rp-toggle">${REPLAY.paused ? 'Play' : 'Pause'}</button><button class="mini" data-act="rp-faster">Faster</button>`);
     else if (Number.isFinite(NOW0)) bits.push(`<b class="rp">Clock set to ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</b>`);
     if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad">ESPN not responding (${esc(S.errMsg)}), retrying</span>`);
     else if (S.lastOk) bits.push(`Updated ${ago(S.lastOk)} ago from ESPN`);
@@ -541,12 +611,15 @@
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       <div class="moments">${strip}</div>${warn}
+      ${owners && g.ready && !g.final ? oddsBar(g) : ''}
       ${grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
       ${cellInfo(g, d, owners, wins)}${foot}${g.final ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {
+    const od = S.odds.on && owners ? gameOdds(g) : null, om = od && g.next && od.by[g.next] ? od.by[g.next] : null;
+    const omax = om ? Math.max(...om) : 1;
     const fr = FX.sweepFor(g.slot.id).pop();
     const sweep = fr ? { r: Math.floor(fr.cell / 10), c: fr.cell % 10 } : null;
     if (!owners) return `<div class="note">${S.players.length ? 'The grid appears after the draw.' : 'The grid appears after the headcount closes and the draw runs.'}</div>`;
@@ -561,13 +634,32 @@
         const tw = S.cellWins[i] || 0, sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
         const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
-        const aria = `${C.cellName(i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}`;
-        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${o ? esc(initials(o)) : ''}${badge}</button></td>`;
+        const op = om ? om[i] : null;
+        const aria = `${C.cellName(i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
       }
       h += '</tr>';
     }
     h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span><span><i class="lg lg-blank"></i>blank → slush</span><span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
     return h;
+  }
+
+  function oddsBar(g) {
+    const t = `<div class="viewtog" role="group" aria-label="Grid view"><button class="seg${S.odds.on ? '' : ' on'}" data-act="odds-view" data-v="0" aria-pressed="${!S.odds.on}">Owners</button><button class="seg${S.odds.on ? ' on' : ''}" data-act="odds-view" data-v="1" aria-pressed="${S.odds.on}">Odds</button></div>`;
+    if (!S.odds.on) return t;
+    if (!S.odds.tables) return t + `<p class="note">${S.odds.error ? esc(S.odds.error) : 'Loading odds…'}</p>`;
+    const od = gameOdds(g); if (!od) return t;
+    const owners = S.sq.owners;
+    const top = m => od.by[m].map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, p]) => `<span class="mono">${C.cellName(i)}</span> ${owners[i] ? esc(nameOf(owners[i])) : 'blank'} <b class="mono">${pct(p)}</b>`).join(' · ');
+    const nxt = g.next && od.by[g.next] ? `<div><b>${esc(C.MOMENT_LABEL[g.next])}:</b> ${top(g.next)}</div>` : '';
+    let mine = '';
+    if (S.me) {
+      const my = od.open.map(m => { const p = od.by[m].reduce((a, v, i) => a + (owners[i] === S.me ? v : 0), 0); return { m, p, ev: p * g.pts[C.MOMENTS.indexOf(m)] }; });
+      const exp = my.reduce((a, x) => a + x.ev, 0);
+      mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')} · expected <b class="mono">${exp.toFixed(1)}</b> more points this game</div>`;
+    }
+    const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
+    return t + `<div class="oddsbox">${nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 1,832 recent college games played out. <a href="#/rules">How odds work</a></div></div>`;
   }
 
   function chips(g, d, owners) {
@@ -582,7 +674,9 @@
     if (i == null || !owners) return '<p class="hint">Tap a square to see whose it is.</p>';
     const o = owners[i], w = wins[i] || [];
     const all = S.payouts.filter(p => p.cell === i && p.owner === o && o);
-    return `<div class="cellinfo"><b class="mono">${C.cellName(i)}</b> · row digit <b class="mono">${d.rows[Math.floor(i / 10)]}</b> (${esc(g.rowsName || 'rows')}), column digit <b class="mono">${d.cols[i % 10]}</b> (${esc(g.colsName || 'columns')}) · ${pTag(o)}${w.length ? ` · won ${w.map(p => `${SHORT[p.moment]} +${p.points}`).join(', ')}` : ''}${o ? ` <button class="mini" data-act="hl" data-id="${esc(o)}">Highlight ${esc(nameOf(o))} everywhere</button>` : ''}</div>`;
+    const od = S.odds.on ? gameOdds(g) : null;
+    const ch = od ? od.open.map(m => `${SHORT[m]} ${pct(od.by[m][i])}`).join(', ') : '';
+    return `<div class="cellinfo">${ch ? `<div class="small muted">Chance: ${ch}</div>` : ''}<b class="mono">${C.cellName(i)}</b> · row digit <b class="mono">${d.rows[Math.floor(i / 10)]}</b> (${esc(g.rowsName || 'rows')}), column digit <b class="mono">${d.cols[i % 10]}</b> (${esc(g.colsName || 'columns')}) · ${pTag(o)}${w.length ? ` · won ${w.map(p => `${SHORT[p.moment]} +${p.points}`).join(', ')}` : ''}${o ? ` <button class="mini" data-act="hl" data-id="${esc(o)}">Highlight ${esc(nameOf(o))} everywhere</button>` : ''}</div>`;
   }
 
   function viewRules() {
@@ -598,6 +692,7 @@
       <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>
       <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
       <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
+      <h2 id="odds">Odds</h2><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 1,832 college games from the 2024 and 2025 seasons. Tested on games it had never seen, squares it called 10-20% won about 15% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>
       <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>
       ${S.overrides.length ? `<ul>${S.overrides.map(o => `<li><span class="ast">*</span> ${esc(o.slot)} ${esc(C.MOMENT_LABEL[o.moment])}: ${o.rows}-${o.cols}. ${esc(o.reason)} (${esc(o.at)})</li>`).join('')}</ul>` : '<p class="muted">No manual fixes so far.</p>'}
       <h2 id="draw">How the draw works (and how to check it)</h2>
@@ -685,6 +780,7 @@
       else { try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (err) { prompt('Copy this link', url); } }
     }
     else if (a === 'set-me') { S.me = b.dataset.id; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
+    else if (a === 'odds-view') { S.odds.on = b.dataset.v === '1'; localStorage.setItem('sq-odds', S.odds.on ? '1' : '0'); render(); ensureOdds(); }
     else if (a === 'rv-close') { FX.closeReveal(); location.hash = '#/'; }
     else if (a === 'reveal') FX.reveal(true);
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
@@ -729,7 +825,7 @@
     await ensureDraw();
     if (S.pool.slush_cup.randomness && S.players.length) { compute(); S.slushWinner = await C.drawSlush(S.pool.slush_cup.randomness, C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting)); }
     if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
-    compute(); render();
+    compute(); render(); ensureOdds();
     if (S.sq && !/^#\/rules/.test(location.hash)) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();

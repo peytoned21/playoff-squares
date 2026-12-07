@@ -296,6 +296,17 @@ table.wins td a { font-weight: 600; }
 .tdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--tc); margin-right: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
 @media (min-width: 861px) { .bowls { columns: 2; column-gap: 18px; } .bowls .sech, .bowls > .sub { column-span: all; } .bday { break-inside: avoid; } }
 
+/* odds view */
+.viewtog { display: inline-flex; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; margin: 10px 0 4px; }
+.seg { min-height: 40px; padding: 0 16px; border: 0; background: var(--card); cursor: pointer; font-weight: 600; position: relative; }
+.seg::after { content: ''; position: absolute; inset: -2px 0; }
+.seg.on { background: var(--ink); color: var(--bg); }
+.oddsbox { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 8px; padding: 8px 10px; margin: 6px 0; max-width: 640px; line-height: 1.6; font-size: .9rem; }
+.oddsme { color: var(--accent); }
+.small { font-size: .78rem; }
+.cell .heat { position: absolute; inset: 0; border-radius: 3px; background: var(--orange); opacity: calc(var(--h) * .8); pointer-events: none; }
+.cell .pc { position: relative; font-size: clamp(.55rem, 2.4vw, .8rem); }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
@@ -339,6 +350,9 @@ button, a, select { touch-action: manipulation; }
 <div id="app"><p class="mono" style="padding:20px">Loading the grid...</p></div>
 <script>
 /*CORE*/
+</script>
+<script>
+/*ODDS*/
 </script>
 <script>
 /*APP*/

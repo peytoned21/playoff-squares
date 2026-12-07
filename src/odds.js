@@ -150,7 +150,33 @@ const SquaresOdds = (() => {
       recv2: firstOff >= 0 ? 1 - firstOff : -1 };
   }
 
-  return { build, predict, stateFromSummary, gameT, ytgBin, hbBin };
+  // State from the live ESPN scoreboard event (what the site already polls). Scores, possession and the digit
+  // pair are from the ROWS team's point of view: index (rows digit)*10 + (cols digit).
+  function stateFromScoreboard(ev, rowsId) {
+    const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
+    const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
+    if (!rows || !cols) return null;
+    if (t.state === 'pre') return { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+    const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+    let T = Math.min(GAME, gameT(per, clk));
+    if (t.name === 'STATUS_HALFTIME') T = HALF;
+    if (t.name === 'STATUS_END_PERIOD') T = Math.min(GAME, per * QTR);
+    if (per > 4) T = GAME;
+    const s = comp.situation || {};
+    let off = -1, ytg = 75;
+    if (s.possession != null && s.possession !== '') off = String(s.possession) === String(rows.team.id) ? 1 : String(s.possession) === String(cols.team.id) ? 0 : -1;
+    const pt = String(s.possessionText || ''), mm = pt.match(/^\s*([A-Za-z0-9&.'()-]+)\s+(\d+)\s*$/);
+    if (off >= 0) {
+      if (mm) { const side = mm[1].toUpperCase(), yl = +mm[2], offAbbr = String((off ? rows : cols).team.abbreviation || '').toUpperCase(); ytg = side === offAbbr ? 100 - yl : yl; }
+      else if (/\b50\b/.test(pt)) ytg = 50;
+      else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
+    }
+    return { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
+  }
+  // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
+  function cellOdds(pairProbs, digits) { const out = new Array(100); for (let i = 0; i < 100; i++) out[i] = pairProbs[digits.rows[Math.floor(i / 10)] * 10 + digits.cols[i % 10]]; return out; }
+
+  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==

@@ -1,0 +1,42 @@
+// node tests/test-odds.js : live-odds plumbing (state from the scoreboard, cell mapping, determinism, sanity).
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const O = new Function('module', html.match(/\/\/ ==ODDS==[\s\S]*?\/\/ ==END ODDS==/)[0] + '\nreturn SquaresOdds;')({});
+const T = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'odds-tables.json'), 'utf8'));
+const ev = (sit, period = 2, clock = '0:40', name = 'STATUS_IN_PROGRESS', state = 'in') => ({ id: '1', status: { period, displayClock: clock, type: { name, state } },
+  competitions: [{ competitors: [{ homeAway: 'home', score: '14', team: { id: '61', abbreviation: 'UGA' } }, { homeAway: 'away', score: '10', team: { id: '251', abbreviation: 'TEX' } }], situation: sit }] });
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
+
+t('state from scoreboard: clock, score, possession, field position from possessionText', () => {
+  const s = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '61');
+  assert.deepStrictEqual(s, { T: 1760, hs: 14, as: 10, off: 1, down: 1, dist: 10, ytg: 30, recv2: -1 });
+  assert.strictEqual(O.stateFromScoreboard(ev({ possession: '61', down: 2, distance: 4, possessionText: 'UGA 30' }), '61').ytg, 70);
+  const flip = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '251');
+  assert.deepStrictEqual([flip.hs, flip.as, flip.off, flip.ytg], [10, 14, 0, 30], 'rows team = Texas');
+  assert.strictEqual(O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: '50' }), '61').ytg, 50);
+});
+t('halftime / end of quarter / pre-game states', () => {
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 2, '0:00', 'STATUS_HALFTIME'), '61').T, 1800);
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 3, '0:00', 'STATUS_END_PERIOD'), '61').T, 2700);
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 1, '15:00', 'STATUS_SCHEDULED', 'pre'), '61').T, 0);
+  assert.strictEqual(O.stateFromScoreboard(ev({}), '61').off, -1, 'no possession known');
+});
+t('probabilities sum to 1, deterministic, cell mapping follows the drawn digits', () => {
+  const s = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '61');
+  const p = O.predict(T, s, 'HALF', 3000), q = O.predict(T, s, 'HALF', 3000);
+  assert.deepStrictEqual(p, q);
+  assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  const d = { rows: [4, 0, 1, 2, 3, 5, 6, 7, 8, 9], cols: [3, 0, 1, 2, 4, 5, 6, 7, 8, 9] };
+  const c = O.cellOdds(p, d);
+  assert.strictEqual(c[1], p[40], 'A2 = rows digit 4, cols digit 0');
+});
+t('sanity: 40 seconds before halftime, ball at the 30, 14-10', () => {
+  const s = O.stateFromScoreboard(ev({ possession: '61', down: 1, distance: 10, possessionText: 'TEX 30' }), '61');
+  const p = O.predict(T, s, 'HALF', 3000);
+  const keep = p[40], fg = p[70], td = p[10];
+  assert.ok(keep > 0.2 && fg > 0.15 && td > 0.15, `no score ${keep}, FG ${fg}, TD ${td}`);
+  assert.ok(keep + fg + td > 0.75);
+  const away = O.predict(T, { ...s, ytg: 85 }, 'HALF', 3000);
+  assert.ok(away[40] > keep, 'deep in own territory: no-score more likely');
+});
+console.log(`\n${n} odds tests passed`);

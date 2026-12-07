@@ -69,6 +69,12 @@ Live site: https://peytoned21.github.io/playoff-squares/
 - Every animation is off for people with Reduce Motion turned on.
 - To preview the payout moment: `?pool=test&seed=<64 hex>&replay=tests/fixtures/replay-synthetic.json&speed=4&from=2026-12-12T20:40:40Z#/game/TEST`
 
+## Odds view
+
+- Each game page has **Owners | Odds**. Odds shows each square's chance at the next payout, the top three squares, and (with "This is me") your chance at every open payout plus expected points left in the game.
+- It reads the live situation from the same ESPN scoreboard the site already polls (score, quarter, clock, possession, down and distance, field position from the "PIT 18" text) and plays out the rest of the period with `src/odds.js`, learned from 1,832 college games' play-by-play (`data/odds-tables.json`, loaded only when someone turns Odds on). Graded on held-out 2025 games: see `tools/odds/README.md`. Display only; never touches payouts.
+- **Replay any past college game** through the site with its real play-by-play: `?pool=test&seed=<64 hex>&replay-espn=<ESPN event id>&as=TEST&speed=20`. Example, last season's title game: `replay-espn=401769076`. The two teams are shown as the slot's teams.
+
 ## Right now card and calendar
 
 - The home page opens with a **Right now** card. During a game it shows the score, the next payout, who leads it, and (once you pick your name) which next score would put you in front. Between games it shows the next kickoff and your digit pairs for it.
