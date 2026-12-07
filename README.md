@@ -17,7 +17,7 @@ Live site: https://peytoned21.github.io/playoff-squares/
 ## Commissioner checklist
 
 1. **By Dec. 14:** add players to `pool.json`, e.g. `{ "id": "peyton", "name": "Peyton", "initials": "PE" }`. Ids are permanent once locked. Squares per player = floor(100 / players); the rest are blank.
-2. **Lock (Sun Dec. 14, 9:00 PM ET, the headcount deadline):** freeze the player list. drand round `6728966` is published at that moment. The site fetches it itself and draws squares and all 11 games' digits. Afterward, paste the round's `randomness` (from https://api.drand.sh/public/6728966) into `pool.json` → `draw.randomness` so the site no longer depends on drand. To lock at a different time, change `draw.lock` and `draw.round` before announcing (`round = floor((unix_time - 1595431050) / 30) + 1`).
+2. **Lock (Mon Dec. 14, 9:00 PM ET, the headcount deadline):** freeze the player list. drand round `6728966` is published at that moment. The site fetches it itself and draws squares and all 11 games' digits. Afterward, paste the round's `randomness` (from https://api.drand.sh/public/6728966) into `pool.json` → `draw.randomness` so the site no longer depends on drand. To lock at a different time, change `draw.lock` and `draw.round` before announcing (`round = floor((unix_time - 1595431050) / 30) + 1`).
 3. **After each game:** open `https://peytoned21.github.io/playoff-squares/?admin=1#/rules`. Copy the text box into `results.json` and commit. The audit line flags any difference between `results.json` and ESPN.
 4. **If ESPN is wrong:** add an entry to `overrides.json`:
    `{ "slot": "R1-G1", "moment": "Q3", "rows": 21, "cols": 14, "reason": "ESPN showed the wrong Q3 score", "at": "2026-12-19T17:40" }`
