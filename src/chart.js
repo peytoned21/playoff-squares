@@ -65,7 +65,7 @@
     const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
     const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
     return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
-      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play.</p></div>
+      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play. Scores are last digits, ${esc(chAbbr(g, 'rows'))} first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
       <div class="pch-legend" aria-hidden="true"></div>
       <div class="pch-plot"><p class="muted small pch-msg">Loading the play-by-play…</p></div>
@@ -79,6 +79,7 @@
     const g = S.games[id], m = chTab(g), s = CH.sum[id], plot = el.querySelector('.pch-plot');
     if (!s) { plot.innerHTML = `<p class="muted small pch-msg">${esc(CH.err[id] || 'Loading the play-by-play…')}</p>`; return; }
     const owners = S.sq && S.sq.owners; if (!owners) return;
+    const dg = S.digits[id], sc = i => `${dg.rows[Math.floor(i / 10)]}-${dg.cols[i % 10]}`;
     const all = SquaresOdds.windowPoints(s.tl, m, g.final || s.tl.final), cache = CH.pts[id + m] || {};
     const pts = all.filter(p => cache[chKey(p)]).map(p => ({ ...p, c: cache[chKey(p)] }));
     if (!all.length) { plot.innerHTML = `<p class="muted small pch-msg">Starts when ${esc(SHORT[m] === 'Q1' ? 'the game kicks off' : 'this quarter begins')}.</p>`; return; }
@@ -99,7 +100,7 @@
 
     // Geometry from the real width, so text stays its true size on a phone.
     const W = Math.max(300, plot.clientWidth || 600), narrow = W < 520;
-    const H = narrow ? 230 : 270, L = 34, Rm = narrow ? 92 : 128, T = 22, B = 26;
+    const H = narrow ? 230 : 270, L = 34, Rm = narrow ? 104 : 156, T = 22, B = 26;
     const k = C.MOMENTS.indexOf(m) + 1, x0 = (k - 1) * 900, x1 = k * 900;
     const ymaxRaw = Math.max(...top.map(i => peak[i]), mine != null ? peak[mine] : 0, 0.05);
     const ymax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find(v => v >= ymaxRaw - 1e-9) || 1;
@@ -123,9 +124,9 @@
     const over = labs.length ? labs[labs.length - 1].y - (H - B) : 0; if (over > 0) labs.forEach(l => { l.y -= over; });
     for (let j = 0; j < labs.length; j++) if (labs[j].y < T) labs[j].y = T + j * 15;
     const who = i => owners[i] ? nameOf(owners[i]) : 'Blank';
-    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-cell">${C.cellName(l.i)}</tspan> ${esc(narrow ? who(l.i).slice(0, 7) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
+    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-sc">${sc(l.i)}</tspan>${narrow ? '' : ` <tspan class="pch-cell">${C.cellName(l.i)}</tspan>`} ${esc(narrow ? who(l.i).slice(0, 6) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
     const live = !done && g.live;
-    const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${C.cellName(i)} ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
+    const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${C.cellName(i)} (${sc(i)}) ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
       <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--s${colorOfCell[lead]})" stop-opacity=".22"/><stop offset="1" stop-color="var(--s${colorOfCell[lead]})" stop-opacity="0"/></linearGradient></defs>
       ${grid}${xt}${scoreMarks}
       ${rest.map(i => `<path class="pch-rest" d="${path(i)}"/>`).join('')}
@@ -140,12 +141,13 @@
     </svg>`;
     const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.</p>` : '';
     plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div>` + note;
-    el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:var(--s${colorOfCell[i]})"></i><b class="mono">${C.cellName(i)}</b> ${esc(who(i))}</span>`).join('') +
-      (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${C.cellName(mine)}</b></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
+    el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:var(--s${colorOfCell[i]})"></i><b class="mono">${sc(i)}</b> <span class="mono muted">${C.cellName(i)}</span> ${esc(who(i))}</span>`).join('') +
+      (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${sc(mine)}</b> <span class="mono muted">${C.cellName(mine)}</span></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
     const tb = el.querySelector('.pch-table > div');
-    if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${C.cellName(i)}</th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, X, Y, W, H, T, B, L, Rm, m, who };
+    if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${sc(i)}<br><span class="muted">${C.cellName(i)}</span></th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, X, Y, W, H, T, B, L, Rm, m, who, sc };
   }
+  const chAbbr = (g, side) => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n || (side === 'rows' ? 'rows' : 'columns'); };
   const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? 'OT' : 'Q' + p.play.per} ${p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
   function chPlayText(p, g) {
     if (!p.play || p.play.kickoff) return 'Kickoff';
@@ -170,7 +172,7 @@
       const d = document.createElement('div'); d.className = 'tt-r';
       const sw = document.createElement('i'); sw.className = 'sw' + (row.me ? ' me' : ''); if (!row.me) sw.style.background = `var(--s${row.k})`;
       const val = document.createElement('b'); val.className = 'mono'; val.textContent = pct(p.c[row.i]);
-      const nm = document.createElement('span'); nm.textContent = ` ${C.cellName(row.i)} ${v.who(row.i)}`;
+      const nm = document.createElement('span'); nm.textContent = ` ${v.sc(row.i)} · ${C.cellName(row.i)} ${v.who(row.i)}`;
       d.append(sw, val, nm); tip.appendChild(d);
     }
     const tw = tip.offsetWidth || 180, left = hx + 12 + tw > v.W ? hx - 12 - tw : hx + 12;
