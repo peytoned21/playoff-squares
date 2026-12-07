@@ -8,8 +8,88 @@ X-WR-TIMEZONE:America/New_York
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
+UID:B01-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261215T223000Z
+DTEND:20261216T020000Z
+SUMMARY:🏈 Salute to Veterans Bowl: Tulsa vs Kennesaw State
+LOCATION:Salute to Veterans Bowl\, Montgomery\, AL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B01
+URL:https://peytoned21.github.io/playoff-squares/#/game/B01
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Salute to Veterans Bowl: Tulsa vs Kennesaw State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B02-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261216T020000Z
+DTEND:20261216T053000Z
+SUMMARY:🏈 Frisco Football Classic: Buffalo vs North Texas
+LOCATION:Frisco Football Classic\, Frisco\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B02
+URL:https://peytoned21.github.io/playoff-squares/#/game/B02
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Frisco Football Classic: Buffalo vs North Texas in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B03-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261217T003000Z
+DTEND:20261217T040000Z
+SUMMARY:🏈 San Juan Bowl: Fresno State vs South Alabama
+LOCATION:San Juan Bowl\, San Juan\, PR
+DESCRIPTION:Bowl game on CBSSN. Your squares and live payouts: https://peyt
+ oned21.github.io/playoff-squares/#/game/B03
+URL:https://peytoned21.github.io/playoff-squares/#/game/B03
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:San Juan Bowl: Fresno State vs South Alabama in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B04-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261218T160000Z
+DTEND:20261218T193000Z
+SUMMARY:🏈 Boca Raton Bowl: Florida Atlantic vs UConn
+LOCATION:Boca Raton Bowl\, Boca Raton\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B04
+URL:https://peytoned21.github.io/playoff-squares/#/game/B04
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Boca Raton Bowl: Florida Atlantic vs UConn in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B05-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261218T193000Z
+DTEND:20261218T230000Z
+SUMMARY:🏈 Gasparilla Bowl: Alabama vs Cincinnati
+LOCATION:Gasparilla Bowl\, Tampa\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B05
+URL:https://peytoned21.github.io/playoff-squares/#/game/B05
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Gasparilla Bowl: Alabama vs Cincinnati in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:R1-G4-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20261219T010000Z
 DTEND:20261219T043000Z
 SUMMARY:🏈 9 Indiana at 8 BYU
@@ -25,7 +105,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:R1-G2-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20261219T170000Z
 DTEND:20261219T203000Z
 SUMMARY:🏈 11 Iowa at 6 Tennessee
@@ -41,7 +121,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:R1-G1-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20261219T203000Z
 DTEND:20261220T000000Z
 SUMMARY:🏈 12 Boise State at 5 Texas
@@ -57,7 +137,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:R1-G3-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20261220T003000Z
 DTEND:20261220T040000Z
 SUMMARY:🏈 10 Texas Tech at 7 Miami
@@ -72,8 +152,377 @@ DESCRIPTION:10 Texas Tech at 7 Miami in 30 minutes
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:B06-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261221T160000Z
+DTEND:20261221T193000Z
+SUMMARY:🏈 Myrtle Beach Bowl: Middle Tennessee vs App State
+LOCATION:Myrtle Beach Bowl\, Conway\, SC
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B06
+URL:https://peytoned21.github.io/playoff-squares/#/game/B06
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Myrtle Beach Bowl: Middle Tennessee vs App State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B07-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261221T193000Z
+DTEND:20261221T230000Z
+SUMMARY:🏈 Idaho Potato Bowl: Texas State vs Western Michigan
+LOCATION:Idaho Potato Bowl\, Boise\, ID
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B07
+URL:https://peytoned21.github.io/playoff-squares/#/game/B07
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Idaho Potato Bowl: Texas State vs Western Michigan in 30 minute
+ s
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B08-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261222T183000Z
+DTEND:20261222T220000Z
+SUMMARY:🏈 Puerto Rico Bowl: Miami (OH) vs Delaware
+LOCATION:Puerto Rico Bowl\, Bayamon\, PR
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B08
+URL:https://peytoned21.github.io/playoff-squares/#/game/B08
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Puerto Rico Bowl: Miami (OH) vs Delaware in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B09-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261222T220000Z
+DTEND:20261223T013000Z
+SUMMARY:🏈 Cure Bowl: Georgia Southern vs Toledo
+LOCATION:Cure Bowl\, Orlando\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B09
+URL:https://peytoned21.github.io/playoff-squares/#/game/B09
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Cure Bowl: Georgia Southern vs Toledo in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B10-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261223T013000Z
+DTEND:20261223T050000Z
+SUMMARY:🏈 Independence Bowl: Washington vs Arizona State
+LOCATION:Independence Bowl\, Shreveport\, LA
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B10
+URL:https://peytoned21.github.io/playoff-squares/#/game/B10
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Independence Bowl: Washington vs Arizona State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B11-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261223T190000Z
+DTEND:20261223T223000Z
+SUMMARY:🏈 New Orleans Bowl: Jacksonville State vs Louisiana
+LOCATION:New Orleans Bowl\, New Orleans\, LA
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B11
+URL:https://peytoned21.github.io/playoff-squares/#/game/B11
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:New Orleans Bowl: Jacksonville State vs Louisiana in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B12-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261223T223000Z
+DTEND:20261224T020000Z
+SUMMARY:🏈 Armed Forces Bowl: Air Force vs UTSA
+LOCATION:Armed Forces Bowl\, Fort Worth\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B12
+URL:https://peytoned21.github.io/playoff-squares/#/game/B12
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Armed Forces Bowl: Air Force vs UTSA in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B13-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261224T003000Z
+DTEND:20261224T040000Z
+SUMMARY:🏈 Poinsettia Bowl: Oregon State vs Stanford
+LOCATION:Poinsettia Bowl\, San Diego\, CA
+DESCRIPTION:Bowl game on CW. Your squares and live payouts: https://peytone
+ d21.github.io/playoff-squares/#/game/B13
+URL:https://peytoned21.github.io/playoff-squares/#/game/B13
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Poinsettia Bowl: Oregon State vs Stanford in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B14-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261224T020000Z
+DTEND:20261224T053000Z
+SUMMARY:🏈 Frisco Bowl: New Mexico vs Liberty
+LOCATION:Frisco Bowl\, Frisco\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B14
+URL:https://peytoned21.github.io/playoff-squares/#/game/B14
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Frisco Bowl: New Mexico vs Liberty in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B15-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261224T193000Z
+DTEND:20261224T230000Z
+SUMMARY:🏈 New Mexico Bowl: Tulane vs Wyoming
+LOCATION:New Mexico Bowl\, Albuquerque\, NM
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B15
+URL:https://peytoned21.github.io/playoff-squares/#/game/B15
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:New Mexico Bowl: Tulane vs Wyoming in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B16-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261225T000000Z
+DTEND:20261225T033000Z
+SUMMARY:🏈 Hawaiʻi Bowl: UNLV vs San Diego State
+LOCATION:Hawaiʻi Bowl\, Honolulu\, HI
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B16
+URL:https://peytoned21.github.io/playoff-squares/#/game/B16
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Hawaiʻi Bowl: UNLV vs San Diego State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B17-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261226T170000Z
+DTEND:20261226T203000Z
+SUMMARY:🏈 Pinstripe Bowl: Northwestern vs Virginia
+LOCATION:Pinstripe Bowl\, Bronx\, NY
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B17
+URL:https://peytoned21.github.io/playoff-squares/#/game/B17
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Pinstripe Bowl: Northwestern vs Virginia in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B18-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261226T190000Z
+DTEND:20261226T223000Z
+SUMMARY:🏈 Fenway Bowl: Pittsburgh vs James Madison
+LOCATION:Fenway Bowl\, Boston\, MA
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B18
+URL:https://peytoned21.github.io/playoff-squares/#/game/B18
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Fenway Bowl: Pittsburgh vs James Madison in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B19-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261226T203000Z
+DTEND:20261227T000000Z
+SUMMARY:🏈 Duke's Mayo Bowl: North Carolina vs Illinois
+LOCATION:Duke's Mayo Bowl\, Charlotte\, NC
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B19
+URL:https://peytoned21.github.io/playoff-squares/#/game/B19
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Duke's Mayo Bowl: North Carolina vs Illinois in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B20-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261226T223000Z
+DTEND:20261227T020000Z
+SUMMARY:🏈 68 Ventures Bowl: Central Michigan vs Marshall
+LOCATION:68 Ventures Bowl\, Mobile\, AL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B20
+URL:https://peytoned21.github.io/playoff-squares/#/game/B20
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:68 Ventures Bowl: Central Michigan vs Marshall in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B21-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261227T003000Z
+DTEND:20261227T040000Z
+SUMMARY:🏈 Cactus Bowl: UCF vs Minnesota
+LOCATION:Cactus Bowl\, Tempe\, AZ
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B21
+URL:https://peytoned21.github.io/playoff-squares/#/game/B21
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Cactus Bowl: UCF vs Minnesota in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B22-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261228T190000Z
+DTEND:20261228T223000Z
+SUMMARY:🏈 Military Bowl: Virginia Tech vs Army
+LOCATION:Military Bowl\, Annapolis\, MD
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B22
+URL:https://peytoned21.github.io/playoff-squares/#/game/B22
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Military Bowl: Virginia Tech vs Army in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B23-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261228T220000Z
+DTEND:20261229T013000Z
+SUMMARY:🏈 Holiday Bowl: Arizona vs Duke
+LOCATION:Holiday Bowl\, San Diego\, CA
+DESCRIPTION:Bowl game on CW. Your squares and live payouts: https://peytone
+ d21.github.io/playoff-squares/#/game/B23
+URL:https://peytoned21.github.io/playoff-squares/#/game/B23
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Holiday Bowl: Arizona vs Duke in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B24-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261229T190000Z
+DTEND:20261229T223000Z
+SUMMARY:🏈 Birmingham Bowl: South Carolina vs East Carolina
+LOCATION:Birmingham Bowl\, Birmingham\, AL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B24
+URL:https://peytoned21.github.io/playoff-squares/#/game/B24
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Birmingham Bowl: South Carolina vs East Carolina in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B25-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261229T223000Z
+DTEND:20261230T020000Z
+SUMMARY:🏈 Pop-Tarts Bowl: Clemson vs Oklahoma State
+LOCATION:Pop-Tarts Bowl\, Orlando\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B25
+URL:https://peytoned21.github.io/playoff-squares/#/game/B25
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Pop-Tarts Bowl: Clemson vs Oklahoma State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B26-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261230T020000Z
+DTEND:20261230T053000Z
+SUMMARY:🏈 Alamo Bowl: Oregon vs Houston
+LOCATION:Alamo Bowl\, San Antonio\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B26
+URL:https://peytoned21.github.io/playoff-squares/#/game/B26
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Alamo Bowl: Oregon vs Houston in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B27-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261230T163000Z
+DTEND:20261230T200000Z
+SUMMARY:🏈 Gator Bowl: Auburn vs Louisville
+LOCATION:Gator Bowl\, Jacksonville\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B27
+URL:https://peytoned21.github.io/playoff-squares/#/game/B27
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Gator Bowl: Auburn vs Louisville in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B28-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261230T200000Z
+DTEND:20261230T233000Z
+SUMMARY:🏈 Music City Bowl: Kentucky vs Penn State
+LOCATION:Music City Bowl\, Nashville\, TN
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B28
+URL:https://peytoned21.github.io/playoff-squares/#/game/B28
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Music City Bowl: Kentucky vs Penn State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:QF-2-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20261231T003000Z
 DTEND:20261231T040000Z
 SUMMARY:🏈 Fiesta Bowl: 2 Utah vs 7 Miami/10 Texas Tech winner
@@ -89,8 +538,72 @@ DESCRIPTION:Fiesta Bowl: 2 Utah vs 7 Miami/10 Texas Tech winner in 30 minut
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:B29-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261231T170000Z
+DTEND:20261231T203000Z
+SUMMARY:🏈 ReliaQuest Bowl: Nebraska vs Florida
+LOCATION:ReliaQuest Bowl\, Tampa\, FL
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B29
+URL:https://peytoned21.github.io/playoff-squares/#/game/B29
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:ReliaQuest Bowl: Nebraska vs Florida in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B30-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261231T190000Z
+DTEND:20261231T223000Z
+SUMMARY:🏈 Sun Bowl: UCLA vs SMU
+LOCATION:Sun Bowl\, El Paso\, TX
+DESCRIPTION:Bowl game on CBS. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B30
+URL:https://peytoned21.github.io/playoff-squares/#/game/B30
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Sun Bowl: UCLA vs SMU in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B31-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261231T204500Z
+DTEND:20270101T001500Z
+SUMMARY:🏈 Las Vegas Bowl: Ole Miss vs USC
+LOCATION:Las Vegas Bowl\, Las Vegas\, NV
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B31
+URL:https://peytoned21.github.io/playoff-squares/#/game/B31
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Las Vegas Bowl: Ole Miss vs USC in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B32-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270101T003000Z
+DTEND:20270101T040000Z
+SUMMARY:🏈 Texas Bowl: Missouri vs Baylor
+LOCATION:Texas Bowl\, Houston\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B32
+URL:https://peytoned21.github.io/playoff-squares/#/game/B32
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Texas Bowl: Missouri vs Baylor in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:QF-3-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270101T170000Z
 DTEND:20270101T203000Z
 SUMMARY:🏈 Cotton Bowl: 3 Notre Dame vs 6 Tennessee/11 Iowa winner
@@ -107,7 +620,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:QF-1-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270101T210000Z
 DTEND:20270102T003000Z
 SUMMARY:🏈 Peach Bowl: 1 Georgia vs 8 BYU/9 Indiana winner
@@ -123,7 +636,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:QF-4-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270102T010000Z
 DTEND:20270102T043000Z
 SUMMARY:🏈 Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner
@@ -139,8 +652,72 @@ DESCRIPTION:Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner in 30
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:B33-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270102T170000Z
+DTEND:20270102T203000Z
+SUMMARY:🏈 Citrus Bowl: Wisconsin vs Oklahoma
+LOCATION:Citrus Bowl\, Orlando\, FL
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B33
+URL:https://peytoned21.github.io/playoff-squares/#/game/B33
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Citrus Bowl: Wisconsin vs Oklahoma in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B34-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270102T203000Z
+DTEND:20270103T000000Z
+SUMMARY:🏈 First Responder Bowl: Louisiana Tech vs Memphis
+LOCATION:First Responder Bowl\, Dallas\, TX
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B34
+URL:https://peytoned21.github.io/playoff-squares/#/game/B34
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:First Responder Bowl: Louisiana Tech vs Memphis in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B35-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270102T213000Z
+DTEND:20270103T010000Z
+SUMMARY:🏈 Arizona Bowl: North Dakota State vs Ohio
+LOCATION:Arizona Bowl\, Tucson\, AZ
+DESCRIPTION:Bowl game on CW. Your squares and live payouts: https://peytone
+ d21.github.io/playoff-squares/#/game/B35
+URL:https://peytoned21.github.io/playoff-squares/#/game/B35
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Arizona Bowl: North Dakota State vs Ohio in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:B36-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270103T003000Z
+DTEND:20270103T040000Z
+SUMMARY:🏈 Liberty Bowl: LSU vs Iowa State
+LOCATION:Liberty Bowl\, Memphis\, TN
+DESCRIPTION:Bowl game on ABC. Your squares and live payouts: https://peyton
+ ed21.github.io/playoff-squares/#/game/B36
+URL:https://peytoned21.github.io/playoff-squares/#/game/B36
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Liberty Bowl: LSU vs Iowa State in 30 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:SF-1-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270115T003000Z
 DTEND:20270115T040000Z
 SUMMARY:🏈 Orange Bowl: Rose Bowl winner vs Peach Bowl winner
@@ -157,7 +734,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:SF-2-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270116T003000Z
 DTEND:20270116T040000Z
 SUMMARY:🏈 Sugar Bowl: Cotton Bowl winner vs Fiesta Bowl winner
@@ -174,7 +751,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:CHAMP-2026-27@playoff-squares
-DTSTAMP:20261206T221422Z
+DTSTAMP:20261207T022457Z
 DTSTART:20270126T003000Z
 DTEND:20270126T040000Z
 SUMMARY:🏈 Title game: Orange Bowl winner vs Sugar Bowl winner

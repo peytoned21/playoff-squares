@@ -185,12 +185,19 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.deepStrictEqual([tx3.score, tx3.cell], [[24, 13], 43]);
   });
 
-  await t('pool.json: 800 points over 11 games, final pays most', () => {
+  await t('pool.json + bracket.json: 36 bowls + 11 playoff games, 3,140 points, playoff 54%, finals pay most', () => {
     const pool = JSON.parse(fs.readFileSync(path.join(root, 'pool.json'), 'utf8')); const pts = pool.points;
-    for (const r of [1, 2, 3, 4]) assert.ok(pts[r][3] > Math.max(...pts[r].slice(0, 3)), 'final pays most');
-    const games = { 1: 4, 2: 4, 3: 2, 4: 1 };
-    const sum = [1, 2, 3, 4].reduce((a, r) => a + games[r] * pts[r].reduce((x, y) => x + y, 0), 0);
-    assert.strictEqual(sum, 800);
+    for (const r of [0, 1, 2, 3, 4]) assert.ok(pts[r][3] > Math.max(...pts[r].slice(0, 3)), 'final pays most');
+    const br = JSON.parse(fs.readFileSync(path.join(root, 'bracket.json'), 'utf8'));
+    const games = {}; for (const s of br.slots) games[s.round] = (games[s.round] || 0) + 1;
+    assert.deepStrictEqual(games, { 0: 36, 1: 4, 2: 4, 3: 2, 4: 1 });
+    const per = r => games[r] * pts[r].reduce((x, y) => x + y, 0);
+    const sum = [0, 1, 2, 3, 4].reduce((a, r) => a + per(r), 0), cfp = [1, 2, 3, 4].reduce((a, r) => a + per(r), 0);
+    assert.strictEqual(sum, 3140); assert.strictEqual(cfp, 1700);
+    assert.ok(cfp / sum > 0.5, 'playoff carries most of the points');
+    assert.strictEqual(pts[4][3] / pts[0].reduce((x, y) => x + y, 0), 4.5, 'title-game final = 4.5 whole bowl games');
+    const ids = new Set(br.slots.map(s => s.espn_event_id)); assert.strictEqual(ids.size, br.slots.length, 'unique ESPN event ids');
+    for (const s of br.slots.filter(s => s.round === 0)) { assert.ok(br.teams[s.rows] && br.teams[s.cols], s.id + ' teams known'); assert.match(s.kickoff_et, /^\d\d:\d\d$/); }
   });
 
   console.log(`\n${n} tests passed`);

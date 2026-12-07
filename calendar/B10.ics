@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B10-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261223T013000Z
+DTEND:20261223T050000Z
+SUMMARY:🏈 Independence Bowl: Washington vs Arizona State
+LOCATION:Independence Bowl\, Shreveport\, LA
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B10
+URL:https://peytoned21.github.io/playoff-squares/#/game/B10
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Independence Bowl: Washington vs Arizona State in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

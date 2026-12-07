@@ -5,13 +5,13 @@ Re-run after each round so later games show real team names (winners come from r
     python3 tools/make_calendar.py
 People who subscribed (webcal link) get the new names automatically; downloads are a one-time copy.
 """
-import json, os
+import json, os, re
 from datetime import datetime, timedelta, timezone
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://peytoned21.github.io/playoff-squares/"
 ET = timezone(timedelta(hours=-5))  # every playoff game falls in Eastern Standard Time
-ROUND = {1: "CFP First Round", 2: "CFP Quarterfinal", 3: "CFP Semifinal", 4: "CFP National Championship"}
+ROUND = {0: "Bowl game", 1: "CFP First Round", 2: "CFP Quarterfinal", 3: "CFP Semifinal", 4: "CFP National Championship"}
 
 
 def esc(s):
@@ -38,7 +38,7 @@ def teams_for(slots, results, bracket):
     out = {}
     for s in slots:
         if "rows" in s:
-            names = [s["rows"].split(" ", 1)[1], s["cols"].split(" ", 1)[1]]
+            names = [re.sub(r"^\d+\s+", "", s["rows"]), re.sub(r"^\d+\s+", "", s["cols"])]
         else:
             names = []
             for f in s["from"]:
@@ -53,15 +53,15 @@ def teams_for(slots, results, bracket):
                         bowl = next(x for x in slots if x["id"] == src).get("bowl", src).split(" (")[0]
                         names.append(f"{a}/{b} winner" if "winner" not in a + b else f"{bowl} winner")
                 else:
-                    names.append(f.split(" ", 1)[1])
-        out[s["id"]] = [f"{seed[n]} {n}" if n in seed else n for n in names]
+                    names.append(re.sub(r"^\d+\s+", "", f))
+        out[s["id"]] = [f"{seed[n]} {n}" if seed.get(n) else n for n in names]
     return out
 
 
 def event(s, labels, stamp):
     start = datetime.fromisoformat(f"{s['date']}T{s['kickoff_et']}:00").replace(tzinfo=ET).astimezone(timezone.utc)
     end = start + timedelta(hours=3, minutes=30)
-    where = s.get("venue") or (f"at {s['host']}" if s.get("host") else s.get("bowl", ""))
+    where = (s.get("bowl", "") + ", " + s["venue"]) if s.get("venue") and s["round"] == 0 else s.get("venue") or (f"at {s['host']}" if s.get("host") else s.get("bowl", ""))
     title = f"{labels[1]} at {labels[0]}" if s.get("host") else f"{s['bowl'].split(' (')[0]}: {labels[0]} vs {labels[1]}"
     if s["round"] == 4:
         title = f"Title game: {labels[0]} vs {labels[1]}"

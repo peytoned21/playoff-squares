@@ -282,6 +282,20 @@ table.wins td a { font-weight: 600; }
 @keyframes bump { 30% { color: var(--accent); transform: scale(1.25); } }
 @keyframes floatup { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 
+/* bowl season */
+.sech { margin-top: 1.2em; }
+.bowls .bday h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--muted); }
+.bday summary { color: var(--muted); }
+.brow { display: grid; grid-template-columns: 5.2em 1fr; gap: 2px 10px; align-items: center; padding: 8px 10px; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 6px; text-decoration: none; color: var(--ink); }
+.brow.live { border: 2px solid var(--orange); }
+.brow .bt { font-size: .8rem; grid-row: span 2; }
+.brow .bm { font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.brow .bb { font-size: .75rem; }
+.brow .bw::after { content: ' ✓'; color: var(--good); }
+.brow .bl { color: var(--muted); font-weight: 400; }
+.tdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--tc); margin-right: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+@media (min-width: 861px) { .bowls { columns: 2; column-gap: 18px; } .bowls .sech, .bowls > .sub { column-span: all; } .bday { break-inside: avoid; } }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }
@@ -491,7 +505,7 @@ const SquaresCore = (() => {
   // ---------- Standings ----------
   // Sort: total points, then championship points, then semifinal points, then final-score wins; equal on all four = shared rank.
   function standings(playerIds, payouts) {
-    const rows = playerIds.map(id => ({ id, points: 0, champ: 0, semi: 0, finalWins: 0, wins: 0, byRound: { 1: 0, 2: 0, 3: 0, 4: 0 } }));
+    const rows = playerIds.map(id => ({ id, points: 0, champ: 0, semi: 0, finalWins: 0, wins: 0, byRound: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } }));
     const by = Object.fromEntries(rows.map(r => [r.id, r]));
     let slush = 0;
     for (const p of payouts) {
@@ -574,7 +588,8 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
   const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
   const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
-  const ROUND_NAME = { 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
+  const ROUND_NAME = { 0: 'Bowl games', 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
+  const RCOL = { 0: 'Bowls', 1: 'R1', 2: 'QF', 3: 'SF', 4: 'Title' };
   const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
   const BADGE = { Q1: '1', HALF: 'H', Q3: '3', FINAL: 'F' };
   const PALETTE = ['#e8641b', '#2a7fb8', '#3a9a5b', '#b8963e', '#a2457e', '#5b5fc7', '#c23b3b', '#1f9e9e', '#7a8f2a', '#d0782a', '#6d4fa3', '#2f8f6f', '#b5527a', '#4a7fa8', '#8f6a2a', '#3d8fc4', '#c45a5a', '#5a9a3a', '#9a4ab0', '#c08a1a', '#2a6f9a', '#a86a4a', '#4aa08a', '#8a3a6a', '#6a8ac4'];
@@ -600,7 +615,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
   const when = s => `${fmtET(kick(s), { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtET(kick(s), { hour: 'numeric', minute: '2-digit' })} ET`;
   const teamName = str => str.replace(/^\d+\s+/, '');
   const team = name => (S.bracket.teams || {})[name];
-  const seedOf = name => (team(name) || {}).seed;
+  const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
   const player = id => S.byId[id];
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
   const until = ms => { let s = Math.max(0, Math.round((ms - now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
@@ -644,7 +659,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
         labels = s.from.map((f, i) => names[i] || (() => { const p = G[f.slice(7)]; if (!p) return f; return p.rowsName && p.colsName ? `Winner of ${p.rowsName}/${p.colsName}` : `${(p.slot.bowl || p.slot.id).replace(/\s*\(.*\)/, '')} winner`; })());
       }
       // Rows = higher seed (lower number) once both teams are known; until then keep bracket order.
-      if (names[0] && names[1] && seedOf(names[1]) < seedOf(names[0])) { names.reverse(); labels.reverse(); }
+      if (names[0] && names[1] && seedOf(names[0]) !== '' && seedOf(names[1]) !== '' && seedOf(names[1]) < seedOf(names[0])) { names.reverse(); labels.reverse(); }
       g.rowsName = names[0]; g.colsName = names[1]; g.labels = labels;
       g.ready = !!(names[0] && names[1]);
       // ESPN event: by event id, else by both team names (C.matchEvent).
@@ -952,6 +967,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
 
   function viewHome() {
     const rounds = [1, 2, 3, 4].filter(r => S.bracket.slots.some(s => s.round === r));
+    const bowlsLeft = S.bracket.slots.some(s => s.round === 0 && !S.games[s.id].final);
     const done = S.bracket.slots.filter(s => S.games[s.id].final).length;
     const pts = S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
     const leader = S.standings && S.standings.rows[0] && S.standings.rows[0].points ? S.standings.rows[0] : null;
@@ -960,7 +976,8 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
-    return `${installTip()}${drawNote}${rightNow()}${facts}<div class="bracket">${cols}</div>${miniStandings()}${calLinks()}`;
+    const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
+    return `${installTip()}${drawNote}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "Add to Home Screen" tip: iPhone Safari gets instructions; Android Chrome gets an Install button.
@@ -973,6 +990,29 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     if (installEvt) return `<div class="note installtip"><span>Put Squares on your home screen for one-tap scores.</span><span><button class="mini" data-act="install">Install</button><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></span></div>`;
     if (ios) return `<div class="note installtip"><span>Put Squares on your home screen: tap Share <svg aria-hidden="true" width="14" height="17" viewBox="0 0 14 17" style="vertical-align:-3px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4.5 7H2v9h10V7H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></div>`;
     return '';
+  }
+
+  // Bowl season: one row per game, grouped by day; days already finished fold away.
+  function bowlSection() {
+    const bowls = S.bracket.slots.filter(s => s.round === 0).sort((a, b) => kick(a) - kick(b));
+    if (!bowls.length) return '';
+    const abbr = n => (team(n) || {}).abbr || n;
+    const byDay = {};
+    for (const s of bowls) (byDay[s.date] = byDay[s.date] || []).push(s);
+    const done = bowls.filter(s => S.games[s.id].final).length;
+    const pts = S.pool.points[0].reduce((a, b) => a + b, 0);
+    const days = Object.entries(byDay).map(([day, list]) => {
+      const allFinal = list.every(s => S.games[s.id].final);
+      const rows = list.map(s => {
+        const g = S.games[s.id], sc = scoreOf(g);
+        const st = g.final || g.live ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
+        const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(abbr(n))}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
+        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${side(0)} <span class="muted">vs</span> ${side(1)}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
+      }).join('');
+      const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
+      return allFinal ? `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>` : `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>`;
+    }).join('');
+    return `<section class="bowls"><h2 class="sech">Bowl season</h2><p class="sub">${bowls.length} games, ${pts} points each (Q1 ${S.pool.points[0][0]} · Half ${S.pool.points[0][1]} · Q3 ${S.pool.points[0][2]} · Final ${S.pool.points[0][3]}) · ${done} final</p>${days}</section>`;
   }
 
   function drawBanner() {
@@ -1010,7 +1050,7 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
         <div class="rn-score mono">${esc(abbr(g.rowsName))} ${r} · ${esc(abbr(g.colsName))} ${c} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${lead}${me}${lastLine}</a>`;
     }).join('');
-    const nx = byKick.find(g => !g.final);
+    const nx = byKick.find(g => !g.final && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final);
     if (!nx) {
       const top = S.standings && S.standings.rows[0];
       return top ? `<div class="rn"><div class="rn-k">Final standings</div><div class="rn-score">${esc(nameOf(top.id))} wins with ${top.points} points</div>${lastLine}</div>` : '';
@@ -1059,15 +1099,18 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
 
   function standTable(rows, compact) {
     const lead = S.standings.rows[0] ? S.standings.rows[0].points : 0;
-    const head = compact ? '<tr><th>#</th><th>Player</th><th>Pts</th><th>Wins</th></tr>'
-      : '<tr><th>#</th><th>Player</th><th>Pts</th><th>R1</th><th>QF</th><th>SF</th><th>Title</th><th>Wins</th><th>Final wins</th><th>Best game</th><th>Behind</th></tr>';
+    const rk = [0, 1, 2, 3, 4].filter(k => S.bracket.slots.some(s => s.round === k));
+    const owned = S.standings.rows.reduce((a, r) => a + r.points, 0);
+    const share = r => owned ? (100 * r.points / owned).toFixed(1) + '%' : '—';
+    const head = compact ? '<tr><th>#</th><th>Player</th><th>Pts</th><th>Share</th></tr>'
+      : `<tr><th>#</th><th>Player</th><th>Pts</th><th>Share</th>${rk.map(k => `<th>${RCOL[k]}</th>`).join('')}<th>Wins</th><th>Final wins</th><th>Best game</th><th>Behind</th></tr>`;
     const body = rows.map(r => {
       const out = r.points + S.remaining < lead;
       const cls = (r.id === S.me ? ' me' : '') + (r.id === S.hl ? ' hl' : '');
       const mv = S.move[r.id] ? `<span class="mv ${S.move[r.id] > 0 ? 'up' : 'down'}" title="${S.move[r.id] > 0 ? 'Up' : 'Down'} ${Math.abs(S.move[r.id])} since the last game">${S.move[r.id] > 0 ? '▲' : '▼'}${Math.abs(S.move[r.id])}</span>` : '';
       const nm = `<a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a>`;
-      if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="Wins" class="mono">${r.wins}</td></tr>`;
-      return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td>${[1, 2, 3, 4].map(k => `<td data-l="${['', 'R1', 'QF', 'SF', 'Title'][k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
+      if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="Share" class="mono">${share(r)}</td></tr>`;
+      return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td><td data-l="Share" class="mono">${share(r)}</td>${rk.map(k => `<td data-l="${RCOL[k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
     }).join('');
     return `<table class="st${compact ? ' compact' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   }
@@ -1104,8 +1147,9 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
     const tiles = `<div class="facts"><div><b class="mono">${S.payouts.length ? `${st.rank}<small>/${n}</small>` : '—'}</b><span>place</span></div><div><b class="mono">${st.points}</b><span>points</span></div><div><b class="mono">${st.wins}</b><span>wins (${st.finalWins} finals)</span></div><div><b class="mono">${st.best}</b><span>best game</span></div></div>`;
     // Points by round as one bar, a segment per round
     const tot = Math.max(1, st.points);
-    const rcol = { 1: 'var(--gold)', 2: 'var(--orange)', 3: '#2a7fb8', 4: '#a2457e' };
-    const bar = st.points ? `<div class="rbar" role="img" aria-label="Points by round: ${[1, 2, 3, 4].map(k => `${ROUND_NAME[k]} ${st.byRound[k]}`).join(', ')}">${[1, 2, 3, 4].filter(k => st.byRound[k]).map(k => `<span style="flex:${st.byRound[k] / tot};background:${rcol[k]}"></span>`).join('')}</div><div class="rleg">${[1, 2, 3, 4].map(k => `<span><i style="background:${rcol[k]}"></i>${['', 'R1', 'QF', 'SF', 'Title'][k]} <b class="mono">${st.byRound[k]}</b></span>`).join('')}</div>` : '';
+    const rcol = { 0: '#3a9a5b', 1: 'var(--gold)', 2: 'var(--orange)', 3: '#2a7fb8', 4: '#a2457e' };
+    const RK = [0, 1, 2, 3, 4].filter(k => S.bracket.slots.some(s => s.round === k));
+    const bar = st.points ? `<div class="rbar" role="img" aria-label="Points by round: ${RK.map(k => `${ROUND_NAME[k]} ${st.byRound[k]}`).join(', ')}">${RK.filter(k => st.byRound[k]).map(k => `<span style="flex:${st.byRound[k] / tot};background:${rcol[k]}"></span>`).join('')}</div><div class="rleg">${RK.map(k => `<span><i style="background:${rcol[k]}"></i>${RCOL[k]} <b class="mono">${st.byRound[k]}</b></span>`).join('')}</div>` : '';
     // Wins, newest first
     const order = S.bracket.slots.slice().sort((a, b) => kick(b) - kick(a)).map(s => s.id);
     const wins = myPay.slice().sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot) || C.MOMENTS.indexOf(b.moment) - C.MOMENTS.indexOf(a.moment));
@@ -1220,13 +1264,14 @@ if (typeof module !== 'undefined') module.exports = SquaresCore;
   function viewRules() {
     const P = S.pool.points, d = S.pool.draw;
     const k = S.players.length ? Math.floor(100 / S.players.length) : null;
-    const ptsRows = [1, 2, 3, 4].filter(r => P[r]).map(r => { const n = S.bracket.slots.filter(s => s.round === r).length; const t = P[r].reduce((a, b) => a + b, 0); return `<tr><td>${ROUND_NAME[r]}</td><td class="mono">${n}</td><td class="mono">${P[r].join(' / ')}</td><td class="mono">${t}</td><td class="mono">${t * n}</td></tr>`; }).join('');
+    const ptsRows = [0, 1, 2, 3, 4].filter(r => P[r] && S.bracket.slots.some(s => s.round === r)).map(r => { const n = S.bracket.slots.filter(s => s.round === r).length; const t = P[r].reduce((a, b) => a + b, 0); return `<tr><td>${ROUND_NAME[r]}</td><td class="mono">${n}</td><td class="mono">${P[r].join(' / ')}</td><td class="mono">${t}</td><td class="mono">${t * n}</td></tr>`; }).join('');
     const players = S.players.slice().sort((a, b) => a.id < b.id ? -1 : 1);
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
-      <p>Free to play, points only. One 10x10 grid of squares for the whole playoff: you keep the same squares from the first round to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. The higher seed is on the rows, the lower seed on the columns.</p>
+      <p>Free to play, points only. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
+      <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>
       <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
       <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
       <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>

@@ -1,6 +1,6 @@
 # Playoff Squares
 
-Free, points-only squares for the 2026-27 College Football Playoff. One static page on GitHub Pages: no logins, no database, no money.
+Free, points-only squares for the 2026-27 bowl season and College Football Playoff: 36 bowls plus 11 playoff games, one grid. One static page on GitHub Pages: no logins, no database, no money.
 Live site: https://peytoned21.github.io/playoff-squares/
 
 ## Files you edit
@@ -17,7 +17,7 @@ Live site: https://peytoned21.github.io/playoff-squares/
 ## Commissioner checklist
 
 1. **By Dec. 14:** add players to `pool.json`, e.g. `{ "id": "peyton", "name": "Peyton", "initials": "PE" }`. Ids are permanent once locked. Squares per player = floor(100 / players); the rest are blank.
-2. **Lock (Dec. 15, 8:00 PM ET):** freeze the player list. drand round `6731726` is published at that moment. The site fetches it itself and draws squares and all 11 games' digits. Afterward, paste the round's `randomness` (from https://api.drand.sh/public/6731726) into `pool.json` → `draw.randomness` so the site no longer depends on drand. To lock at a different time, change `draw.lock` and `draw.round` before announcing (`round = floor((unix_time - 1595431050) / 30) + 1`).
+2. **Lock (Sun Dec. 14, 9:00 PM ET, the headcount deadline):** freeze the player list. drand round `6728966` is published at that moment. The site fetches it itself and draws squares and all 11 games' digits. Afterward, paste the round's `randomness` (from https://api.drand.sh/public/6728966) into `pool.json` → `draw.randomness` so the site no longer depends on drand. To lock at a different time, change `draw.lock` and `draw.round` before announcing (`round = floor((unix_time - 1595431050) / 30) + 1`).
 3. **After each game:** open `https://peytoned21.github.io/playoff-squares/?admin=1#/rules`. Copy the text box into `results.json` and commit. The audit line flags any difference between `results.json` and ESPN.
 4. **If ESPN is wrong:** add an entry to `overrides.json`:
    `{ "slot": "R1-G1", "moment": "Q3", "rows": 21, "cols": 14, "reason": "ESPN showed the wrong Q3 score", "at": "2026-12-19T17:40" }`
@@ -26,7 +26,18 @@ Live site: https://peytoned21.github.io/playoff-squares/
 
 ## How scoring works
 
-- Payout moments: end of Q1, halftime, end of Q3, final (overtime counts toward the final). Points per moment are in `pool.json`.
+- Payout moments: end of Q1, halftime, end of Q3, final (overtime counts toward the final). Points per moment are in `pool.json`:
+
+  | Games | Q1 / Half / Q3 / Final | Per game | Total |
+  | --- | --- | --- | --- |
+  | 36 bowls | 4 / 8 / 4 / 24 | 40 | 1,440 |
+  | 4 first round | 10 / 20 / 10 / 60 | 100 | 400 |
+  | 4 quarterfinals | 15 / 30 / 15 / 90 | 150 | 600 |
+  | 2 semifinals | 20 / 40 / 20 / 120 | 200 | 400 |
+  | Title game | 30 / 60 / 30 / 180 | 300 | 300 |
+  | **All 47** | | | **3,140 (playoff 1,700 = 54%)** |
+- Money, if any, is settled offline and is pure proportional: share of the pot = your points / all points won by someone's square (Standings "Share" column). Points landing on blank squares go to the Slush Cup raffle.
+- Rows: playoff games put the higher seed on the rows; bowl games put the team ESPN lists as home on the rows.
 - ESPN `linescores` are points scored in each period. The code adds them up for each moment. Final = the game score.
 - A moment locks only when ESPN's status says the period is over (`STATUS_END_PERIOD`, `STATUS_HALFTIME`, a later period, or `STATUS_FINAL` with `completed: true`). The clock alone never locks a moment. A postponed or canceled game pays nothing until it is actually played.
 - Payouts are recomputed from the scores on every refresh, so a missed poll never loses a payout.

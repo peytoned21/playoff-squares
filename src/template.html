@@ -282,6 +282,20 @@ table.wins td a { font-weight: 600; }
 @keyframes bump { 30% { color: var(--accent); transform: scale(1.25); } }
 @keyframes floatup { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 
+/* bowl season */
+.sech { margin-top: 1.2em; }
+.bowls .bday h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--muted); }
+.bday summary { color: var(--muted); }
+.brow { display: grid; grid-template-columns: 5.2em 1fr; gap: 2px 10px; align-items: center; padding: 8px 10px; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 6px; text-decoration: none; color: var(--ink); }
+.brow.live { border: 2px solid var(--orange); }
+.brow .bt { font-size: .8rem; grid-row: span 2; }
+.brow .bm { font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.brow .bb { font-size: .75rem; }
+.brow .bw::after { content: ' ✓'; color: var(--good); }
+.brow .bl { color: var(--muted); font-weight: 400; }
+.tdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--tc); margin-right: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+@media (min-width: 861px) { .bowls { columns: 2; column-gap: 18px; } .bowls .sech, .bowls > .sub { column-span: all; } .bday { break-inside: avoid; } }
+
 /* home-screen app: draw under the status bar, keep a navy strip behind it */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); }

@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B35-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20270102T213000Z
+DTEND:20270103T010000Z
+SUMMARY:🏈 Arizona Bowl: North Dakota State vs Ohio
+LOCATION:Arizona Bowl\, Tucson\, AZ
+DESCRIPTION:Bowl game on CW. Your squares and live payouts: https://peytone
+ d21.github.io/playoff-squares/#/game/B35
+URL:https://peytoned21.github.io/playoff-squares/#/game/B35
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Arizona Bowl: North Dakota State vs Ohio in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

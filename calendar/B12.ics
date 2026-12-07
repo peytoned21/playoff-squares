@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B12-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261223T223000Z
+DTEND:20261224T020000Z
+SUMMARY:🏈 Armed Forces Bowl: Air Force vs UTSA
+LOCATION:Armed Forces Bowl\, Fort Worth\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B12
+URL:https://peytoned21.github.io/playoff-squares/#/game/B12
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Armed Forces Bowl: Air Force vs UTSA in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

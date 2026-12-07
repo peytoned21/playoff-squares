@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B14-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261224T020000Z
+DTEND:20261224T053000Z
+SUMMARY:🏈 Frisco Bowl: New Mexico vs Liberty
+LOCATION:Frisco Bowl\, Frisco\, TX
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B14
+URL:https://peytoned21.github.io/playoff-squares/#/game/B14
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Frisco Bowl: New Mexico vs Liberty in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

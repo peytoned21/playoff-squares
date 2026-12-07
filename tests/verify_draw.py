@@ -10,7 +10,7 @@ import hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SLOTS = ["R1-G1", "R1-G2", "R1-G3", "R1-G4", "QF-1", "QF-2", "QF-3", "QF-4", "SF-1", "SF-2", "CHAMP", "TEST"]
+SLOTS = [s["id"] for s in json.load(open(os.path.join(ROOT, "bracket.json")))["slots"]] + ["TEST"]
 
 
 def stream(randomness, label):

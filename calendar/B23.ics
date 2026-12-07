@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B23-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261228T220000Z
+DTEND:20261229T013000Z
+SUMMARY:🏈 Holiday Bowl: Arizona vs Duke
+LOCATION:Holiday Bowl\, San Diego\, CA
+DESCRIPTION:Bowl game on CW. Your squares and live payouts: https://peytone
+ d21.github.io/playoff-squares/#/game/B23
+URL:https://peytoned21.github.io/playoff-squares/#/game/B23
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Holiday Bowl: Arizona vs Duke in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

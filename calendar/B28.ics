@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//playoff-squares//calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Playoff Squares
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:B28-2026-27@playoff-squares
+DTSTAMP:20261207T022457Z
+DTSTART:20261230T200000Z
+DTEND:20261230T233000Z
+SUMMARY:🏈 Music City Bowl: Kentucky vs Penn State
+LOCATION:Music City Bowl\, Nashville\, TN
+DESCRIPTION:Bowl game on ESPN. Your squares and live payouts: https://peyto
+ ned21.github.io/playoff-squares/#/game/B28
+URL:https://peytoned21.github.io/playoff-squares/#/game/B28
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Music City Bowl: Kentucky vs Penn State in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

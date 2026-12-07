@@ -165,7 +165,7 @@ const SquaresCore = (() => {
   // ---------- Standings ----------
   // Sort: total points, then championship points, then semifinal points, then final-score wins; equal on all four = shared rank.
   function standings(playerIds, payouts) {
-    const rows = playerIds.map(id => ({ id, points: 0, champ: 0, semi: 0, finalWins: 0, wins: 0, byRound: { 1: 0, 2: 0, 3: 0, 4: 0 } }));
+    const rows = playerIds.map(id => ({ id, points: 0, champ: 0, semi: 0, finalWins: 0, wins: 0, byRound: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } }));
     const by = Object.fromEntries(rows.map(r => [r.id, r]));
     let slush = 0;
     for (const p of payouts) {
