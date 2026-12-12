@@ -1441,7 +1441,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const over = labs.length ? labs[labs.length - 1].y - (H - B) : 0; if (over > 0) labs.forEach(l => { l.y -= over; });
     for (let j = 0; j < labs.length; j++) if (labs[j].y < T) labs[j].y = T + j * 15;
     const who = i => owners[i] ? nameOf(owners[i]) : 'Blank';
-    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-sc">${sc(l.i)}</tspan>${esc(narrow ? who(l.i).slice(0, 6) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
+    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-sc">${sc(l.i)}</tspan> ${esc(narrow ? who(l.i).slice(0, 6) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
     const live = !done && g.live;
     const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${sc(i)} ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
       <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--s${colorOfCell[lead]})" stop-opacity=".22"/><stop offset="1" stop-color="var(--s${colorOfCell[lead]})" stop-opacity="0"/></linearGradient></defs>
