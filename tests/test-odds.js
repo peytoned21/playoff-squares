@@ -139,4 +139,10 @@ t('timeline: duplicate re-listed plays dropped; quarter end uses official linesc
   const end = O.windowPoints(tl, 'HALF', false).pop();
   assert.deepStrictEqual([end.done, end.st.hs, end.st.as], [true, 17, 17], 'half ends at the official 17-17');
 });
+t('timeline: drops an early "End of Half" and a stray far-out-of-place play', () => {
+  const P = (id, clock, text) => ({ id, period: { number: 2 }, clock: { displayValue: clock }, homeScore: 0, awayScore: 0, text, end: { team: { id: '1' }, down: 1, distance: 10, yardsToEndzone: 50 } });
+  const tl = O.timelineFromSummary({ header: { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' } }] }] }, drives: { previous: [{ plays: [
+    P('1', '1:30', 'run'), P('2', '0:03', 'stray run'), P('3', '1:12', 'FG'), P('4', '0:00', 'End of Half.'), P('5', '1:03', 'kickoff'), P('6', '0:38', 'pass'), P('7', '0:00', 'End of Half')] }] } }, true);
+  assert.deepStrictEqual(tl.plays.map(p => p.id), ['1', '3', '5', '6', '7']);
+});
 console.log(`\n${n} odds tests passed`);

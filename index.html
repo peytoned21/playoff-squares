@@ -918,7 +918,17 @@ const SquaresOdds = (() => {
     const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
       .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id))
       // ESPN sometimes re-lists a stretch of plays under new ids while it corrects the feed (seen at Army-Navy halftime).
-      .filter((p, i, all) => { const k = `${p.period.number}|${p.clock.displayValue}|${p.text}`; return all.findIndex(q => `${q.period.number}|${q.clock.displayValue}|${q.text}` === k) === i; });
+      .filter((p, i, all) => { const k = `${p.period.number}|${p.clock.displayValue}|${p.text}`; return all.findIndex(q => `${q.period.number}|${q.clock.displayValue}|${q.text}` === k) === i; })
+      // While ESPN rewrites a stretch, entries land far out of place (seen: "End of Half" before the last drive, a 0:03 run
+      // between two 1:12 plays). Drop an end-of-period entry that isn't its period's last, and a play whose clock is more
+      // than 20 seconds later in the game than the plays on both sides of it.
+      .filter((p, i, all) => {
+        const sec = q => { const m = String(q.clock.displayValue || '0:00').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; };
+        const nx = all[i + 1], pv = all[i - 1], per = p.period.number;
+        if (/^end of (half|period|quarter|\d)/i.test(String(p.text || '')) && nx && nx.period.number === per) return false;
+        if (!nx || !pv || nx.period.number !== per || pv.period.number !== per) return true;
+        return !(sec(p) < sec(pv) - 20 && sec(p) < sec(nx) - 20);
+      });
     // Clean the score: ESPN sometimes shows a score on one play that disappears on the next (seen: 3-0 on a penalty,
     // then 0-0). Scores never go down, so a score a later play takes back was not real.
     const clean = key => { const v = plays.map(p => Number.isFinite(Number(p[key])) && p[key] !== '' && p[key] != null ? Number(p[key]) : null);
