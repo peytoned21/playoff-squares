@@ -116,4 +116,16 @@ t('timeline: after a score the other team receives; safety vs 2-pt try; clock ne
   const b = mk([P('1', '2:00', 6, 0, { team: { id: '1' }, down: 1, distance: 3, yardsToEndzone: 3 }), P('2', '1:58', 8, 0, { team: { id: '1' }, down: 0, yardsToEndzone: 65 })]);
   assert.strictEqual(b.plays[1].st.off, 0, 'rows 2-pt try (rows had the ball): cols receive');
 });
+t('timeline: late-posted NO PLAY after a field goal; kickoff spot from the next play', () => {
+  const P = (id, clock, h, a, start, end, text = '') => ({ id, period: { number: 2 }, clock: { displayValue: clock }, homeScore: h, awayScore: a, start, end, text });
+  const mk = plays => O.timelineFromSummary({ header: { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' } }] }] }, drives: { previous: [{ plays }] } }, true);
+  const a = mk([
+    P('1', '2:14', 14, 14, { team: { id: '1' }, down: 2 }, { team: { id: '1' }, down: 3, distance: 5, yardsToEndzone: 23 }),
+    P('2', '1:12', 17, 14, { team: { id: '1' }, down: 3 }, { team: { id: '1' }, down: -1, yardsToEndzone: 65 }, 'field goal GOOD'),
+    P('3', '1:12', 17, 14, { team: { id: '1' }, down: 4 }, { team: { id: '1' }, down: 4, distance: 28, yardsToEndzone: 28 }, 'PENALTY False Start 5 yards. NO PLAY'),
+    P('4', '1:03', 17, 14, { team: { id: '1' }, down: 0 }, { team: { id: '2' }, down: -1, yardsToEndzone: 30 }, 'kickoff 64 yards, fumble, recovered by B at B30'),
+    P('5', '0:57', 17, 14, { team: { id: '2' }, down: 1, yardsToEndzone: 70 }, { team: { id: '2' }, down: 2, distance: 6, yardsToEndzone: 66 })]);
+  assert.deepStrictEqual([a.plays[2].st.off, a.plays[2].st.ytg], [0, 75], 'penalty before the FG does not hand the ball back to the kicker');
+  assert.deepStrictEqual([a.plays[3].st.off, a.plays[3].st.ytg, a.plays[3].st.down], [0, 70, 0], 'kickoff: receiver at its own 30 (70 to go)');
+});
 console.log(`\n${n} odds tests passed`);

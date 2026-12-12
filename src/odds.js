@@ -289,6 +289,16 @@ const SquaresOdds = (() => {
       // Timeouts and end-of-period entries carry no real field position (ESPN gives down 0 and a wrong yard line): keep the last play's situation.
       const prevSt = out.length ? out[out.length - 1].st : null, tt = String((p.type || {}).text || '');
       if (prevSt && (/timeout|end of|end period|official/i.test(tt) || (p.type && Number(p.type.id) === 21) || offH < 0)) { st.off = prevSt.off; st.down = prevSt.down; st.dist = prevSt.dist; st.ytg = prevSt.ytg; }
+      // Kickoffs, punts and turnovers end with no down, and ESPN's yards-to-go there can be from the wrong side
+      // (seen: Navy recovers at its own 30, play says 30 to go). Take the spot from the next play's start instead.
+      else if (!(e.down >= 1 && e.down <= 4) && offH >= 0) {
+        const nx = plays[ix + 1], ns = nx && nx.start;
+        const ok = ns && ns.team && ns.team.id != null && (String(ns.team.id) === hid ? 1 : 0) === offH && ns.yardsToEndzone > 0;
+        st.ytg = ok ? Math.min(99, ns.yardsToEndzone) : 75; st.down = 0; st.dist = 10;
+      }
+      // A "NO PLAY" penalty ESPN posts after a score at the same clock happened before the score: keep the post-score situation.
+      const lastOut = out[out.length - 1];
+      if (lastOut && lastOut.score && /NO PLAY/i.test(String(p.text || '')) && T === lastOut.T) { st.off = prevSt.off; st.down = prevSt.down; st.dist = prevSt.dist; st.ytg = prevSt.ytg; }
       if (sb) st.sb = sb;
       if (per <= 4) { const u = used[half]; st.to = R ? [Math.max(0, 3 - u[1]), Math.max(0, 3 - u[0])] : [Math.max(0, 3 - u[0]), Math.max(0, 3 - u[1])]; }
       // who scored on this play, from the score change (rows/cols), and how much
