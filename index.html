@@ -772,6 +772,10 @@ const SquaresOdds = (() => {
   }
 
   // ---------- simulation ----------
+  // Late in the 4th, coaches follow the standard two-point chart: after the TD's 6 points, trailing by 2, 5, 9, 12 or 16
+  // means going for two (FBS success about 45%); otherwise kick (about 96%). Returns the try's points.
+  const LATE = 3300, GO2 = new Set([-2, -5, -9, -12, -16]);
+  const chartTry = (marginAfterSix, rnd) => GO2.has(marginAfterSix) ? (rnd() < .45 ? 2 : 0) : (rnd() < .96 ? 1 : 0);
   // How touchdowns were converted in the history, by game situation (the margin before the TD, last 5 minutes only):
   // [no points, kick, two-point]. Early on about 5/92/3%; trailing late, two-point tries are far more common.
   const PATR = new WeakMap();
@@ -805,12 +809,17 @@ const SquaresOdds = (() => {
       let first = off >= 0 && down >= 1;
       // A touchdown waiting for its try: about 92% kicked good, 2% two-point good, 6% no points (FBS rates).
       if (state.pat === 1 || state.pat === 0) {
-        const sd = state.pat === 1 ? hs - 6 - as : as - 6 - hs, pr = patRates(tables, ctxBin(T, sd)), r = rnd();
-        const add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; if (state.pat === 1) hs += add; else as += add;
+        const sd = state.pat === 1 ? hs - 6 - as : as - 6 - hs;
+        let add;
+        if (T >= LATE) add = chartTry(sd + 6, rnd);
+        else { const pr = patRates(tables, ctxBin(T, sd)), r = rnd(); add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; }
+        if (state.pat === 1) hs += add; else as += add;
       }
       let guard = 0;
       while (T < Te && guard++ < 60) {
         const halfEnd = T < HALF ? HALF : GAME;
+        // A new possession with only a few seconds left in a half: almost always the half just ends (a kickoff or one snap).
+        if (!first && halfEnd - T < 8 && rnd() < .99) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
         if (off < 0) { off = rnd() < .5 ? 1 : 0; ytg = 75; first = false; }
         const diff = off ? hs - as : as - hs;
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
@@ -824,7 +833,8 @@ const SquaresOdds = (() => {
           `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`], MIN);
         else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
         first = false;
-        const [op, dp, db] = parseO(pick(list, rnd));
+        let [op, dp, db] = parseO(pick(list, rnd));
+        if (T >= LATE && op >= 6 && op <= 8) op = 6 + chartTry((off ? hs - as : as - hs) + 6, rnd);
         const dur = Math.min((db + rnd()) * DUR, halfEnd - T);
         const tEnd = T + dur;
         if (tEnd > Te) break;                     // the period ends before this drive finishes
