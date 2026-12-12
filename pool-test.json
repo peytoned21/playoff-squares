@@ -63,6 +63,11 @@
       "id": "shannon",
       "name": "Shannon",
       "initials": "SB"
+    },
+    {
+      "id": "austin",
+      "name": "Austin",
+      "initials": "AU"
     }
   ]
 }
