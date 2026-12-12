@@ -131,6 +131,7 @@ table.st { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .mh { display: flex; justify-content: space-between; gap: 6px; } .mh .mono { color: var(--muted); font-size: .78rem; }
 .mb { margin-top: 4px; line-height: 1.5; }
 .lead-t { color: var(--accent); }
+.sharepay { margin: 4px 0 0; }
 
 .gridwrap { margin: 16px 0 8px; max-width: 640px; }
 .axtop { font-family: var(--head); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; text-align: center; padding-left: 46px; }
@@ -1814,6 +1815,60 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<p>Winner: <b>${esc(nameOf(S.slushWinner.winner))}</b> (ticket ${S.slushWinner.pick + 1} of ${S.slushWinner.total}, drand round ${sc.round}).</p>`;
   }
 
+  // ---- Share card: a 1080x1080 picture of one payout, for texting to the group ----
+  async function payoutCard(slotId, m) {
+    const g = S.games[slotId], p = g && g.payouts.find(x => x.moment === m), mm = g && g.moments[m];
+    if (!p || !mm) return null;
+    try { await Promise.all(['64px "Bowlby One"', '800 40px "Big Shoulders Display"', '600 30px "IBM Plex Mono"', '30px "IBM Plex Mono"'].map(f => document.fonts.load(f))); } catch (e) { /* fall back to system fonts */ }
+    const W = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+    const x = cv.getContext('2d'), NAVY = '#0f1b2d', IVORY = '#f6f0e3', ORANGE = '#e8641b', GOLD = '#b8963e';
+    const fit = (txt, font, size, max) => { let z = size; do { x.font = font.replace('$', z); z -= 2; } while (x.measureText(txt).width > max && z > 20); };
+    x.fillStyle = NAVY; x.fillRect(0, 0, W, W);
+    x.fillStyle = ORANGE; x.fillRect(0, 0, W, 14);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    // Header
+    x.fillStyle = GOLD; x.font = '600 28px "IBM Plex Mono", monospace';
+    x.fillText((S.pool.title || 'Playoff Squares').toUpperCase(), W / 2, 72);
+    const s = g.slot, sub = [s.bowl || ROUND_NAME[s.round], C.MOMENT_LABEL[m]].filter(Boolean).join(' · ').toUpperCase();
+    x.fillStyle = '#a7b0bf'; fit(sub, '800 $px "Big Shoulders Display", sans-serif', 44, W - 120); x.fillText(sub, W / 2, 128);
+    // Score line
+    const rn = g.rowsName || g.labels[0], cn = g.colsName || g.labels[1];
+    const line = `${(team(rn) || {}).abbr || rn} ${mm.score[0]}  ·  ${(team(cn) || {}).abbr || cn} ${mm.score[1]}`.toUpperCase();
+    x.fillStyle = IVORY; fit(line, '$px "Bowlby One", sans-serif', 84, W - 120); x.fillText(line, W / 2, 232);
+    // Winner
+    const who = p.owner ? nameOf(p.owner) : 'Slush Cup', col = p.owner ? colorOf(p.owner) : GOLD;
+    x.fillStyle = ORANGE; x.font = '600 34px "IBM Plex Mono", monospace'; x.fillText(`+${p.points} PTS  ·  SQUARE ${C.cellName(p.cell)}  ·  ${mm.score[0] % 10}-${mm.score[1] % 10}`, W / 2, 300);
+    x.fillStyle = col; fit(who.toUpperCase(), '$px "Bowlby One", sans-serif', 120, W - 140); x.fillText(who.toUpperCase(), W / 2, 420);
+    // Mini board: the 100 squares, owners' colors, winner in gold
+    const owners = S.sq.owners, N = 10, cell = 44, gap = 4, gw = N * cell + (N - 1) * gap, gx = (W - gw) / 2, gy = 470;
+    const d = S.digits[slotId];
+    x.font = '600 24px "IBM Plex Mono", monospace'; x.fillStyle = '#a7b0bf';
+    for (let i = 0; i < N; i++) { x.fillText(d.cols[i], gx + i * (cell + gap) + cell / 2, gy - 12); x.textAlign = 'right'; x.fillText(d.rows[i], gx - 14, gy + i * (cell + gap) + cell / 2 + 8); x.textAlign = 'center'; }
+    const round = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    for (let i = 0; i < 100; i++) {
+      const X = gx + (i % N) * (cell + gap), Y = gy + Math.floor(i / N) * (cell + gap), o = owners[i], win = i === p.cell;
+      round(X, Y, cell, cell, 7); x.globalAlpha = win ? 1 : o ? .45 : .15; x.fillStyle = win ? GOLD : o ? colorOf(o) : '#2c3d57'; x.fill(); x.globalAlpha = 1;
+      if (win) { x.lineWidth = 5; x.strokeStyle = IVORY; x.stroke(); }
+      if (o) { x.fillStyle = win ? NAVY : IVORY; x.font = `600 ${win ? 20 : 17}px "IBM Plex Mono", monospace`; x.fillText(initials(o), X + cell / 2, Y + cell / 2 + 6); }
+    }
+    x.fillStyle = '#a7b0bf'; x.font = '22px "IBM Plex Mono", monospace';
+    x.fillText(`${(team(cn) || {}).abbr || cn} across · ${(team(rn) || {}).abbr || rn} down`.toUpperCase(), W / 2, gy + gw + 42);
+    x.fillStyle = GOLD; x.font = '600 26px "IBM Plex Mono", monospace'; x.fillText('peytoned21.github.io/playoff-squares', W / 2, W - 40);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    return { blob, text: `${who} takes ${C.MOMENT_LABEL[m]}: ${line.replace(/\s+·\s+/, ', ')} (+${p.points})`, name: `squares-${slotId}-${m}.png`.toLowerCase() };
+  }
+  async function sharePayout(btn) {
+    const old = btn.textContent; btn.textContent = 'Making…'; btn.disabled = true;
+    try {
+      const c = await payoutCard(btn.dataset.slot, btn.dataset.m); if (!c) return;
+      const file = new File([c.blob], c.name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: c.text }); } catch (e) { /* cancelled */ } }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(c.blob); a.download = c.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    } catch (e) { alertless(btn, 'Could not make image'); return; }
+    finally { btn.disabled = false; if (btn.textContent === 'Making…') btn.textContent = old; }
+  }
+  function alertless(btn, msg) { btn.textContent = msg; setTimeout(() => { btn.textContent = 'Share'; }, 3000); }
+
   function viewGame(id) {
     const g = S.games[id];
     if (!g) return '<p>Game not found. <a href="#/">Back to the bracket</a></p>';
@@ -1830,7 +1885,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const strip = C.MOMENTS.map((m, i) => {
       const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
       let body;
-      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `<span class="mono">${C.cellName(p.cell)}</span> ${pTag(p.owner)}` : ''}`;
+      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `<span class="mono">${C.cellName(p.cell)}</span> ${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${C.cellName(lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = '<span class="muted">Open</span>';
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
@@ -2014,6 +2069,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       if (navigator.share) { try { await navigator.share({ title, url }); } catch (err) { /* cancelled */ } }
       else { try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (err) { prompt('Copy this link', url); } }
     }
+    else if (a === 'share-pay') sharePayout(b);
     else if (a === 'set-me') { S.me = b.dataset.id; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
     else if (a === 'odds-view') { S.odds.view = b.dataset.v; localStorage.setItem('sq-view', S.odds.view); render(); ensureOdds(); }
     else if (a === 'ch-tab') { const box = b.closest('.pchart'); CH.tab[box.dataset.slot] = b.dataset.m; render(); }
