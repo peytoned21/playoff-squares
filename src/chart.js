@@ -67,6 +67,7 @@
     return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
       <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play. Scores are last digits, ${esc(chAbbr(g, 'rows'))} first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
+      ${s && s.tl.mismatch && s.tl.mismatch[C.MOMENTS.indexOf(cur) + 1] ? `<p class="muted small">ESPN's play-by-play for this quarter is missing a score right now, so the lines may be off. The payout uses ESPN's official quarter score.</p>` : ''}
       <div class="pch-legend" aria-hidden="true"></div>
       <div class="pch-plot"><p class="muted small pch-msg">Loading the play-by-play…</p></div>
       <details class="pch-table"><summary class="small">Table</summary><div></div></details>

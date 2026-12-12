@@ -128,4 +128,15 @@ t('timeline: late-posted NO PLAY after a field goal; kickoff spot from the next 
   assert.deepStrictEqual([a.plays[2].st.off, a.plays[2].st.ytg], [0, 75], 'penalty before the FG does not hand the ball back to the kicker');
   assert.deepStrictEqual([a.plays[3].st.off, a.plays[3].st.ytg, a.plays[3].st.down], [0, 70, 0], 'kickoff: receiver at its own 30 (70 to go)');
 });
+t('timeline: duplicate re-listed plays dropped; quarter end uses official linescores and flags a dropped score', () => {
+  const P = (id, per, clock, h, a, text) => ({ id, period: { number: per }, clock: { displayValue: clock }, homeScore: h, awayScore: a, text, end: { team: { id: '1' }, down: 1, distance: 10, yardsToEndzone: 50 } });
+  const hdr = { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' }, linescores: [{ value: 7 }, { value: 10 }] }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' }, linescores: [{ value: 7 }, { value: 10 }] }] }] };
+  hdr.competitions[0].status = { period: 2, type: { name: 'STATUS_HALFTIME' } };
+  const plays = [P('1', 2, '1:03', 14, 14, 'kickoff'), P('2', 2, '0:57', 14, 14, 'rush'), P('3', 2, '0:03', 14, 17, 'FG good'), P('9', 2, '1:03', 14, 14, 'kickoff'), P('10', 2, '0:57', 14, 14, 'rush')];
+  const tl = O.timelineFromSummary({ header: hdr, drives: { previous: [{ plays }] } }, true);
+  assert.strictEqual(tl.plays.length, 3, 're-listed plays dropped');
+  assert.ok(tl.mismatch[2], 'home FG missing from play-by-play is flagged');
+  const end = O.windowPoints(tl, 'HALF', false).pop();
+  assert.deepStrictEqual([end.done, end.st.hs, end.st.as], [true, 17, 17], 'half ends at the official 17-17');
+});
 console.log(`\n${n} odds tests passed`);

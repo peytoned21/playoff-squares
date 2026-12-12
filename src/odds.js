@@ -265,7 +265,9 @@ const SquaresOdds = (() => {
     const sb = imp ? (R ? [sbBin(imp[1]), sbBin(imp[0])] : [sbBin(imp[0]), sbBin(imp[1])]) : null;
     const dr = sum.drives || {}, seen = new Set();
     const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
-      .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id));
+      .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id))
+      // ESPN sometimes re-lists a stretch of plays under new ids while it corrects the feed (seen at Army-Navy halftime).
+      .filter((p, i, all) => { const k = `${p.period.number}|${p.clock.displayValue}|${p.text}`; return all.findIndex(q => `${q.period.number}|${q.clock.displayValue}|${q.text}` === k) === i; });
     // Clean the score: ESPN sometimes shows a score on one play that disappears on the next (seen: 3-0 on a penalty,
     // then 0-0). Scores never go down, so a score a later play takes back was not real.
     const clean = key => { const v = plays.map(p => Number.isFinite(Number(p[key])) && p[key] !== '' && p[key] != null ? Number(p[key]) : null);
@@ -312,7 +314,18 @@ const SquaresOdds = (() => {
       out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
     const t = (comp.status || {}).type || {};
-    return { plays: out, final: !!t.completed, sb };
+    // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
+    // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).
+    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => cst.period > k || (cst.period === k && (ctn === 'STATUS_END_PERIOD' || ctn === 'STATUS_HALFTIME'));
+    const lsOf = c => { let a = 0; return (c.linescores || []).map(l => a += Number(l.value ?? l.displayValue) || 0); };
+    const ls = { rows: lsOf(R ? H : A), cols: lsOf(R ? A : H) }, mismatch = {};
+    for (let k = 1; k <= 4; k++) {
+      if (ls.rows[k - 1] == null || ls.cols[k - 1] == null || !(out.some(p => p.per > k) || perDone(k))) continue;
+      const last = out.filter(p => p.per <= k).pop();
+      if (last && (last.st.hs !== ls.rows[k - 1] || last.st.as !== ls.cols[k - 1])) mismatch[k] = true;
+    }
+    const doneThrough = [1, 2, 3].filter(perDone).pop() || 0;
+    return { plays: out, final: !!t.completed, sb, ls, mismatch, doneThrough };
   }
   // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
   // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
@@ -325,8 +338,11 @@ const SquaresOdds = (() => {
     const b = before[before.length - 1];
     pts.push({ T: start, st: b ? { ...b.st, T: start } : { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(tl.sb ? { sb: tl.sb } : {}) }, play: b ? null : { kickoff: true } });
     for (const p of inside) pts.push({ T: Math.max(start, Math.min(end, p.T)), st: p.st, play: p });
-    const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k);
-    if (over) { const last = inside[inside.length - 1] || b; if (last) pts.push({ T: end, st: { ...last.st, T: k === 4 ? GAME : end, off: -1 }, play: { end: true }, done: true }); }
+    const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k) || (tl.doneThrough || 0) >= k;
+    if (over) { const last = inside[inside.length - 1] || b; if (last) {
+      const st = { ...last.st, T: k === 4 ? GAME : end, off: -1 };
+      if (k < 4 && tl.ls && tl.ls.rows[k - 1] != null && tl.ls.cols[k - 1] != null) { st.hs = tl.ls.rows[k - 1]; st.as = tl.ls.cols[k - 1]; }
+      pts.push({ T: end, st, play: { end: true }, done: true }); } }
     return pts;
   }
 
