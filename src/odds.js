@@ -121,6 +121,18 @@ const SquaresOdds = (() => {
   }
 
   // ---------- simulation ----------
+  // How touchdowns were converted in the history, by game situation (the margin before the TD, last 5 minutes only):
+  // [no points, kick, two-point]. Early on about 5/92/3%; trailing late, two-point tries are far more common.
+  const PATR = new WeakMap();
+  function patRates(tables, ctx) {
+    let m = PATR.get(tables); if (!m) PATR.set(tables, m = {});
+    if (m[ctx]) return m[ctx];
+    const c = [0, 0, 0];
+    for (const k in tables.drive) { const p = k.split('|'); if (p.length !== 3 || k[0] === 'S' || p[2] !== String(ctx)) continue;
+      for (const [v, n] of tables.drive[k]) { const op = +v.split('|')[0]; if (op >= 6 && op <= 8) c[op - 6] += n; } }
+    const s = c[0] + c[1] + c[2];
+    return m[ctx] = s >= 50 ? c.map(x => x / s) : [.054, .921, .025];
+  }
   function pick(list, rnd) { let tot = 0; for (const [, c] of list) tot += c; let r = rnd() * tot; for (const [v, c] of list) { r -= c; if (r < 0) return v; } return list[list.length - 1][0]; }
   // First key with enough history behind it (a situation seen only a few times gives wild, jumpy odds), else the broadest one found.
   const NSUM = new WeakMap(), nOf = l => { let v = NSUM.get(l); if (v == null) { v = l.reduce((a, e) => a + e[1], 0); NSUM.set(l, v); } return v; };
@@ -141,7 +153,10 @@ const SquaresOdds = (() => {
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
       let first = off >= 0 && down >= 1;
       // A touchdown waiting for its try: about 92% kicked good, 2% two-point good, 6% no points (FBS rates).
-      if (state.pat === 1 || state.pat === 0) { const r = rnd(), add = r < .915 ? 1 : r < .94 ? 2 : 0; if (state.pat === 1) hs += add; else as += add; }
+      if (state.pat === 1 || state.pat === 0) {
+        const sd = state.pat === 1 ? hs - 6 - as : as - 6 - hs, pr = patRates(tables, ctxBin(T, sd)), r = rnd();
+        const add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; if (state.pat === 1) hs += add; else as += add;
+      }
       let guard = 0;
       while (T < Te && guard++ < 60) {
         const halfEnd = T < HALF ? HALF : GAME;
