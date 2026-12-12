@@ -37,6 +37,8 @@
   const when = s => `${fmtET(kick(s), { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtET(kick(s), { hour: 'numeric', minute: '2-digit' })} ET`;
   const teamName = str => str.replace(/^\d+\s+/, '');
   const team = name => (S.bracket.teams || {})[name];
+  // A square named by its score digits for one game (rows team first), e.g. "7-4".
+  const dg = (slotId, i) => { const d = S.digits[slotId]; return d ? `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` : ''; };
   const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
   const player = id => S.byId[id];
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
@@ -434,7 +436,7 @@
       if (owners && d && g.next) {
         const cell = C.cellFor(d, r, c), o = owners[cell];
         const pts = g.pts[C.MOMENTS.indexOf(g.next)];
-        lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${pts} pts. Leading: <span class="mono">${C.cellName(cell)}</span> ${pTag(o)}</div>`;
+        lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${pts} pts. Leading: <span class="mono">${dg(g.slot.id, cell)}</span> ${pTag(o)}</div>`;
         if (S.me) {
           if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
           else {
@@ -550,7 +552,7 @@
     const order = S.bracket.slots.slice().sort((a, b) => kick(b) - kick(a)).map(s => s.id);
     const wins = myPay.slice().sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot) || C.MOMENTS.indexOf(b.moment) - C.MOMENTS.indexOf(a.moment));
     const abbr = nm => (team(nm) || {}).abbr || nm || '?';
-    const winRows = wins.length ? `<table class="st plain wins"><thead><tr><th>Game</th><th>When</th><th>Score</th><th>Square</th><th>Pts</th></tr></thead><tbody>${wins.map(w => { const g = S.games[w.slot]; return `<tr><td><a href="#/game/${w.slot}">${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</a></td><td>${esc(SHORT[w.moment])}${w.source === 'override' ? '<span class="ast">*</span>' : ''}</td><td class="mono">${w.rows}-${w.cols}</td><td class="mono">${C.cellName(w.cell)}</td><td class="mono b">+${w.points}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No wins yet.</p>';
+    const winRows = wins.length ? `<table class="st plain wins"><thead><tr><th>Game</th><th>When</th><th>Score</th><th>Pts</th></tr></thead><tbody>${wins.map(w => { const g = S.games[w.slot]; return `<tr><td><a href="#/game/${w.slot}">${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</a></td><td>${esc(SHORT[w.moment])}${w.source === 'override' ? '<span class="ast">*</span>' : ''}</td><td class="mono">${w.rows}-${w.cols}</td><td class="mono b">+${w.points}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No wins yet.</p>';
     // Their numbers in every game
     const games = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b)).map(s => {
       const g = S.games[s.id], d = S.digits[s.id];
@@ -606,7 +608,7 @@
     x.fillStyle = IVORY; fit(line, '$px "Bowlby One", sans-serif', 84, W - 120); x.fillText(line, W / 2, 232);
     // Winner
     const who = p.owner ? nameOf(p.owner) : 'Slush Cup', col = p.owner ? colorOf(p.owner) : GOLD;
-    x.fillStyle = ORANGE; x.font = '600 34px "IBM Plex Mono", monospace'; x.fillText(`+${p.points} PTS  ·  SQUARE ${C.cellName(p.cell)}  ·  ${mm.score[0] % 10}-${mm.score[1] % 10}`, W / 2, 300);
+    x.fillStyle = ORANGE; x.font = '600 34px "IBM Plex Mono", monospace'; x.fillText(`+${p.points} POINTS`, W / 2, 300);
     x.fillStyle = col; fit(who.toUpperCase(), '$px "Bowlby One", sans-serif', 120, W - 140); x.fillText(who.toUpperCase(), W / 2, 420);
     // Mini board: the 100 squares, owners' colors, winner in gold
     const owners = S.sq.owners, N = 10, cell = 44, gap = 4, gw = N * cell + (N - 1) * gap, gx = (W - gw) / 2, gy = 470;
@@ -654,8 +656,8 @@
     const strip = C.MOMENTS.map((m, i) => {
       const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
       let body;
-      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `<span class="mono">${C.cellName(p.cell)}</span> ${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
-      else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${C.cellName(lead)}</span> ${pTag(owners[lead])}</span>`;
+      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
+      else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = '<span class="muted">Open</span>';
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
     }).join('');
@@ -691,7 +693,7 @@
         const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
-        const aria = `${C.cellName(i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        const aria = `${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
         h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
       }
       h += '</tr>';
@@ -708,7 +710,7 @@
     const chart = V === 'chart' ? chartBox(g) : '';
     const od = gameOdds(g); if (!od) return t + chart;
     const owners = S.sq.owners;
-    const top = m => od.by[m].map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, p]) => `<span class="mono">${C.cellName(i)}</span> ${owners[i] ? esc(nameOf(owners[i])) : 'blank'} <b class="mono">${pct(p)}</b>`).join(' · ');
+    const top = m => od.by[m].map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, p]) => `<span class="mono">${dg(g.slot.id, i)}</span> ${owners[i] ? esc(nameOf(owners[i])) : 'blank'} <b class="mono">${pct(p)}</b>`).join(' · ');
     const nxt = g.next && od.by[g.next] ? `<div><b>${esc(C.MOMENT_LABEL[g.next])}:</b> ${top(g.next)}</div>` : '';
     let mine = '';
     if (S.me) {
@@ -723,7 +725,7 @@
   function chips(g, d, owners) {
     const [r, c] = g.parsed.live;
     const all = C.nextScoreChips(d, owners, r, c);
-    const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<span class="chip${x.owner === S.me && S.me ? ' mine' : ''}"><b class="mono">+${x.delta}</b> <span class="mono">${C.cellName(x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</span>`).join('')}</div>`;
+    const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<span class="chip${x.owner === S.me && S.me ? ' mine' : ''}"><b class="mono">+${x.delta}</b> <span class="mono">→ ${dg(g.slot.id, x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</span>`).join('')}</div>`;
     return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${row('rows', g.rowsName)}${row('cols', g.colsName)}</div>`;
   }
 
@@ -734,7 +736,7 @@
     const all = S.payouts.filter(p => p.cell === i && p.owner === o && o);
     const od = S.odds.on ? gameOdds(g) : null;
     const ch = od ? od.open.map(m => `${SHORT[m]} ${pct(od.by[m][i])}`).join(', ') : '';
-    return `<div class="cellinfo">${ch ? `<div class="small muted">Chance: ${ch}</div>` : ''}<b class="mono">${C.cellName(i)}</b> · row digit <b class="mono">${d.rows[Math.floor(i / 10)]}</b> (${esc(g.rowsName || 'rows')}), column digit <b class="mono">${d.cols[i % 10]}</b> (${esc(g.colsName || 'columns')}) · ${pTag(o)}${w.length ? ` · won ${w.map(p => `${SHORT[p.moment]} +${p.points}`).join(', ')}` : ''}${o ? ` <button class="mini" data-act="hl" data-id="${esc(o)}">Highlight ${esc(nameOf(o))} everywhere</button>` : ''}</div>`;
+    return `<div class="cellinfo">${ch ? `<div class="small muted">Chance: ${ch}</div>` : ''}<b class="mono">${dg(g.slot.id, i)}</b> square · row digit <b class="mono">${d.rows[Math.floor(i / 10)]}</b> (${esc(g.rowsName || 'rows')}), column digit <b class="mono">${d.cols[i % 10]}</b> (${esc(g.colsName || 'columns')}) · ${pTag(o)}${w.length ? ` · won ${w.map(p => `${SHORT[p.moment]} +${p.points}`).join(', ')}` : ''}${o ? ` <button class="mini" data-act="hl" data-id="${esc(o)}">Highlight ${esc(nameOf(o))} everywhere</button>` : ''}</div>`;
   }
 
   function viewRules() {
