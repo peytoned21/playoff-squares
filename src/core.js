@@ -75,6 +75,12 @@ const SquaresCore = (() => {
   const norm = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\bst\b\.?/g, 'state').replace(/[^a-z0-9]/g, '');
 
   // Decide whether the payout moment is over, from status only (never the clock).
+  // A touchdown whose try (kick or two-point) has not happened yet. ESPN posts the TD at +6 and only later adds
+  // "kick attempt good" (or the two-point result) to the same play's text and the score.
+  const patPending = lp => { if (!lp) return false; const tx = String(lp.text || ''); if (!/TOUCHDOWN/i.test(tx) || /nullified|no play|reversed/i.test(tx)) return false;
+    const after = tx.split(/TOUCHDOWN/i).pop(); return !/kick attempt|extra point|\bPAT\b|two[- ]point|2[- ]?pt|conversion|kick\)|kick is|kick (good|failed|blocked|no good)/i.test(after) && !(lp.scoreValue >= 7); };
+  // The team that scored that touchdown: the play's team, or the other one on a return or turnover TD.
+  const patScorer = lp => { const id = lp && lp.team && lp.team.id != null ? String(lp.team.id) : null; if (!id) return null; return { id, flip: /intercept|fumble|recover|return/i.test(String(lp.text || '').split(/TOUCHDOWN/i)[0].slice(-160)) }; };
   function momentDone(status, moment) {
     const t = status.type || {};
     const final = t.name === 'STATUS_FINAL' && t.completed === true;
@@ -112,6 +118,9 @@ const SquaresCore = (() => {
         continue;
       }
       const p = MOMENT_PERIOD[m];
+      // A quarter that ended on a touchdown: the try still counts toward that quarter, so wait for it.
+      const lastEnded = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME' ? status.period : status.period - 1;
+      if (p === lastEnded && patPending((comp.situation || {}).lastPlay)) { out.moments[m] = null; out.pat = true; out.warnings.push(`${m}: waiting for the extra point`); continue; }
       const have = k => k.periods.slice(0, p).filter(v => Number.isFinite(v)).length === p;
       if (!have(rows) || !have(cols)) { out.moments[m] = null; out.warnings.push(`${m}: status says over but linescores incomplete; waiting`); continue; }
       const sum = k => k.periods.slice(0, p).reduce((a, b) => a + b, 0);
@@ -230,7 +239,7 @@ const SquaresCore = (() => {
     return c ? String(c.team.id) : null;
   }
 
-  return { matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  return { patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==

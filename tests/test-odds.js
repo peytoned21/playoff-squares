@@ -89,6 +89,22 @@ t('timeline ignores a score that flickers for one play (ESPN glitch)', () => {
   assert.deepStrictEqual(tl.plays.map(p => p.st.hs), [0, 0, 0, 0, 3, 3, 3, 3, 10]);
   assert.deepStrictEqual(tl.plays.filter(p => p.score).map(p => p.score.pts), [3, 7], 'one field goal, one touchdown; the blip is gone');
 });
+t('touchdown waiting for its try: counts the kick, other team gets the ball', () => {
+  const td = { text: '(11:40) #6 B.Luter rush middle for 57 yards gain to the TEX00 TOUCHDOWN, clock 11:30', scoreValue: 6, team: { id: '61' } };
+  const done = { ...td, text: td.text + ', 1ST DOWN #95 D.Jones kick attempt good (H: #98, LS: #55)', scoreValue: 7 };
+  const e = ev({ possession: '61', down: 0, distance: 0, possessionText: 'TEX 3', lastPlay: td }, 1, '11:30');
+  e.competitions[0].competitors[0].score = '20';  // UGA 20 (just scored 6), TEX 10
+  const s = O.stateFromScoreboard(e, '61');
+  assert.deepStrictEqual([s.pat, s.off, s.ytg], [1, 0, 75]);
+  const e2 = ev({ possession: '61', possessionText: 'TEX 35', lastPlay: done }, 1, '11:30'); e2.competitions[0].competitors[0].score = '21';
+  assert.strictEqual(O.stateFromScoreboard(e2, '61').pat, undefined, 'kick already in');
+  // End of Q1 right after the TD: 20-10 should almost never be the Q1 score; 21-10 usually is.
+  const q = O.predict(T, { ...s, T: 900 - 1 }, 'Q1', 3000);
+  assert.ok(q[1 * 10 + 0] > 0.85 && q[0 * 10 + 0] < 0.1, `21-10 ${q[10]}, 20-10 ${q[0]}`);
+  const pick6 = { text: 'J.Doe pass intercepted by #2 K.Smith at the UGA40, returned 40 yards for a TOUCHDOWN', team: { id: '61' } };
+  const e3 = ev({ possession: '251', lastPlay: pick6 }, 2, '9:00'); const s3 = O.stateFromScoreboard(e3, '61');
+  assert.deepStrictEqual([s3.pat, s3.off], [0, 1], 'interception return: Texas scored');
+});
 t('timeline: after a score the other team receives; safety vs 2-pt try; clock never runs backwards', () => {
   const P = (id, clock, h, a, end) => ({ id, period: { number: 4 }, clock: { displayValue: clock }, homeScore: h, awayScore: a, end });
   const mk = plays => O.timelineFromSummary({ header: { competitions: [{ competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' } }] }] }, drives: { previous: [{ plays }] } }, true);

@@ -14,6 +14,19 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
 (async () => {
   const R = 'c414f9c128c4ff7b72b65825ad6f47bb95059a02d65fb084075184e03c0d1e74'; // a real drand round (6705259), used as a test seed
 
+  await t('a quarter that ends on a touchdown waits for the extra point', () => {
+    const e = ev(fx.events[0].id);
+    const c0 = e.competitions[0];
+    e.status = { period: 1, displayClock: '0:00', type: { name: 'STATUS_END_PERIOD', state: 'in', completed: false } };
+    c0.competitors.forEach(c => { c.linescores = [{ value: 6, period: 1 }]; c.score = '6'; });
+    c0.situation = { lastPlay: { text: 'X pass complete to Y for 20 yards, TOUCHDOWN, clock 00:00', scoreValue: 6, team: { id: c0.competitors[0].team.id } } };
+    const p1 = C.parseEvent(e, c0.competitors[0].team.id);
+    assert.strictEqual(p1.moments.Q1, null); assert.ok(p1.pat);
+    c0.situation.lastPlay.text += ' #95 D.Jones kick attempt good'; c0.situation.lastPlay.scoreValue = 7;
+    c0.competitors[0].linescores = [{ value: 7, period: 1 }];
+    assert.deepStrictEqual(C.parseEvent(e, c0.competitors[0].team.id).moments.Q1, [7, 6]);
+  });
+
   await t('drand round formula matches observed round', () => {
     assert.strictEqual(C.drandRoundAt(1796588804), 6705259);
     assert.ok(C.drandTimeOf(6705259) <= 1796588804 && C.drandTimeOf(6705260) > 1796588804);
