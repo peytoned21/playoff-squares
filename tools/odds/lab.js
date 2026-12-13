@@ -47,7 +47,7 @@
         const tn = gameT(nx[0], nx[1]);
         if (scored) {
           const scorer = nh - hs > na - as ? 1 : 0, recv = (nh - hs === 2 || na - as === 2) ? scorer : 1 - scorer; // safety: scorer receives
-          out.push({ set: 'live', kind: 'score', m: MOM[p[0] - 1], st: { ...base, hs: nh, as: na, T: t, off: recv, down: 0, dist: 10, ytg: 75 } });
+          out.push({ set: 'live', kind: 'score', m: MOM[p[0] - 1], st: { ...base, hs: nh, as: na, T: t, off: recv, down: 0, dist: 10, ytg: 75, kick: true } });
         } else if (nx[3] === 1 && nx[5] > 0) {
           out.push({ set: 'live', kind: 'change', m: MOM[p[0] - 1], st: { ...base, hs: nh, as: na, T: tn, off: nx[2], down: 0, dist: 10, ytg: nx[5] } });
         }
