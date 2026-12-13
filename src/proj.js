@@ -55,7 +55,7 @@
             const pc = live && live.by[m] ? live.by[m] : pregameCells(g, m);
             if (pc) open.push({ pts, pc });
           }
-          if (++k % 6 === 0 && Object.keys(PROJ.pre).length !== nPre) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
+          if (++k % 2 === 0 && Object.keys(PROJ.pre).length !== nPre) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
         }
       }
       // Expected final points (exact) and the chance to finish first (simulated).
