@@ -5,7 +5,53 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
-## v2 (Dec. 6, 2026) — on the site
+## v3 (Dec. 13, 2026) — on the site
+
+Same model as v2 (plus the Dec. 12 fixes: pending tries, two-point chart late, a half with seconds left just ends),
+retrained on far more and better data:
+
+- **7,630 games, 2017–2025** (was 3,592, 2022–2025): ESPN play-by-play for 2021–25 pulled with `pull.js`;
+  2017–20 from [cfbfastR-data](https://github.com/sportsdataverse/cfbfastR-data) (ESPN-derived), converted with `convert_cfbfastr.py`.
+- **Consensus closing lines for every game** (`lines_cfbfastr.py`, cfbfastR-data betting file). ESPN's archive has almost no
+  lines after 2022 (2024: 0 of 901 games), so v2 learned team strength from one season.
+- **Live line read from ESPN's numeric spread** (`impliedOdds`), not by matching the abbreviation in "AF -7.5" (the team is AFA),
+  which silently dropped team strength for some games.
+
+### Final test (2025, never used for tuning: 932 games, 3,000 simulations per estimate, as on the site)
+
+| | v2 recipe (2022–24, ESPN lines) | **v3 (2017–24, consensus lines)** |
+| --- | --- | --- |
+| Before a snap: log loss | 2.287 | **2.258** |
+| Live, incl. right after scores, kickoffs, punts, turnovers | 2.170 | **2.146** |
+| Last 2 minutes of a period | 1.232 | **1.208** |
+| End of Q1 / Halftime / End of Q3 / Final | 2.035 / 2.464 / 2.188 / 2.419 | **2.012 / 2.432 / 2.154 / 2.392** |
+| Top pick right | 35.4% | 35.7% |
+
+History alone scores 3.91.
+
+### What was tried (tuning: train 2021–23 or wider, test all of 2024)
+
+| Change | Result |
+| --- | --- |
+| Lines for every game (strength in training and test) | **2.415 → 2.374** |
+| More seasons: 2017–23 vs 2021–23 | **2.374 → 2.349**; 2014–23 2.352 (the oldest seasons start to hurt) |
+| Weighting recent seasons (x2, x3; older x0.5) | no gain (2.349–2.355) |
+| 3,000 vs 1,000 simulations | 2.417 → 2.396 (the site already uses 3,000 for odds, 1,500 for the chart) |
+| Tempering probabilities / blending with history | helped v2 a little (2.368 → 2.356), nothing once trained on more data |
+| Shrinkage between specific and general situations | no gain |
+| Sampled kickoff spot instead of the 25 | no gain |
+| Strength kept in the last 2 minutes of a half | worse (late 1.310 → 1.342); still dropped |
+
+### Reproduce
+
+The games live on the repo's `labdata` branch (`espn-2021-2025.json.gz`, `compact-2014..2021.json.gz`, `lines.json`).
+- Tables: `./tools/odds/mkmodels.sh && node tools/odds/build_tables.js LABDATA_DIR 2017 2025 > data/odds-tables.json`
+- Grading: in a tab on the site, load `tools/odds/pull.js` and `lab.js`, then `await LAB.init(); await LAB.addHist(); await LAB.applyLines();`
+  and `await LAB.pgrade({ trainYears: [...], testYears: [2025], n: 3000 })` (runs in Web Workers on every core; about 4 minutes).
+  `LAB.init()` reads games pulled into that browser by `PULL.games()`; to grade without pulling, load the labdata files instead.
+  Candidates go in `tools/odds/cand.js` (options via `buildOpt` / `predictOpt`).
+
+## v2 (Dec. 6, 2026)
 
 Adds team strength (each side's implied points from the betting line and over/under, in five bins) and,
 in the last 2 minutes of a half, timeouts left. The line is read from the live ESPN scoreboard, with a

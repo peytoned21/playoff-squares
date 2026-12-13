@@ -373,5 +373,5 @@ self.CandOdds = (() => {
 
   return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin, timelineFromSummary, windowPoints };
 })();
-if (typeof module !== 'undefined') module.exports = SquaresOdds;
+if (typeof module !== 'undefined') module.exports = self.CandOdds;
 // ==END ODDS==

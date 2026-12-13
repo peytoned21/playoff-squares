@@ -20,6 +20,16 @@ self.BaseOdds = (() => {
     if (fav === String(awayAbbr || '').toUpperCase()) return [dogPts, favPts];
     return null;
   }
+  // Same, from ESPN's odds object: a numeric home-team spread plus favorite flags, so no abbreviation matching
+  // (ESPN writes "AF -7.5" for AFA). Returns [rows points, cols points].
+  function impliedOdds(o, rowsIsHome) {
+    const ou = Number(o && o.overUnder), sp = Number(o && o.spread);
+    if (!(ou > 0) || !Number.isFinite(sp)) return null;
+    const hf = o.homeTeamOdds && o.homeTeamOdds.favorite, af = o.awayTeamOdds && o.awayTeamOdds.favorite, x = Math.abs(sp);
+    const homeFav = hf === true || af === false ? true : hf === false || af === true ? false : sp < 0;
+    const home = homeFav ? (ou + x) / 2 : (ou - x) / 2, away = ou - home;
+    return rowsIsHome ? [home, away] : [away, home];
+  }
   const sbBin = pts => pts == null ? 'n' : pts < 18 ? 0 : pts < 24 ? 1 : pts < 30 ? 2 : pts < 36 ? 3 : 4;
   const toBin = (hb, to) => hb >= 3 ? (to > 0 ? 1 : 0) : 'x';
 
@@ -227,7 +237,7 @@ self.BaseOdds = (() => {
     const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
-    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
+    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
     const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
     let T = Math.min(GAME, gameT(per, clk));
     if (t.name === 'STATUS_HALFTIME') T = HALF;
@@ -246,7 +256,7 @@ self.BaseOdds = (() => {
     // Team strength from the betting line (live feed first, then a stored fallback {line, ou}). Index 1 = rows team, 0 = cols.
     const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {};
     const line = od.details || fb.line, ou = Number(od.overUnder) || Number(fb.ou);
-    const imp = implied(line, ou, rows.team.abbreviation, cols.team.abbreviation);
+    const imp = impliedOdds(od, rows.homeAway === 'home') || implied(line, ou, rows.team.abbreviation, cols.team.abbreviation);
     if (imp) out.sb = [sbBin(imp[1]), sbBin(imp[0])];
     // Timeouts left (only used in the last 2 minutes of a half).
     const homeRows = rows.homeAway === 'home', ht = Number(s.homeTimeouts), at = Number(s.awayTimeouts);
@@ -271,7 +281,7 @@ self.BaseOdds = (() => {
     const H = comp.competitors.find(c => c.homeAway === 'home'), A = comp.competitors.find(c => c.homeAway === 'away');
     const hid = String(H.team.id);
     const pc = (sum.pickcenter || []).find(x => x && x.details) || (comp.odds || [])[0] || {};
-    const imp = implied(pc.details, Number(pc.overUnder), H.team.abbreviation, A.team.abbreviation);
+    const imp = impliedOdds(pc, true) || implied(pc.details, Number(pc.overUnder), H.team.abbreviation, A.team.abbreviation);
     const sb = imp ? (R ? [sbBin(imp[1]), sbBin(imp[0])] : [sbBin(imp[0]), sbBin(imp[1])]) : null;
     const dr = sum.drives || {}, seen = new Set();
     const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
@@ -366,7 +376,7 @@ self.BaseOdds = (() => {
     return pts;
   }
 
-  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin, timelineFromSummary, windowPoints };
+  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
-if (typeof module !== 'undefined') module.exports = SquaresOdds;
+if (typeof module !== 'undefined') module.exports = self.BaseOdds;
 // ==END ODDS==
