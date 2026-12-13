@@ -119,7 +119,7 @@
   LAB.addHist = async (years = [2014, 2015, 2016, 2017, 2018, 2019, 2020]) => {
     let n = 0;
     for (const y of years) {
-      const r = await fetch(RAW + `compact-${y}.json.gz`, { cache: 'no-store' });
+      const r = await fetch(RAW + `compact-${y}.json.gz?v=` + Date.now(), { cache: 'no-store' });
       const gs = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
       for (const g of gs) if (!LAB.H.games[g.id]) { LAB.H.games[g.id] = g; n++; }
     }
@@ -127,7 +127,7 @@
   };
   // Replace every game's line with the consensus closing line (ESPN's archive has almost none for 2023-25).
   LAB.applyLines = async () => {
-    const L = await (await fetch(RAW + 'lines.json', { cache: 'no-store' })).json(); let n = 0;
+    const L = await (await fetch(RAW + 'lines.json?v=' + Date.now(), { cache: 'no-store' })).json(); let n = 0;
     for (const g of Object.values(LAB.H.games)) { const x = L[g.id]; g.line0 = g.line0 !== undefined ? g.line0 : g.line; g.ou0 = g.ou0 !== undefined ? g.ou0 : g.ou;
       if (x) { const [hsp, tot] = x; g.line = hsp < 0 ? `${g.ha} ${hsp}` : hsp > 0 ? `${g.aa} -${hsp}` : 'EVEN'; g.ou = tot; n++; } else { g.line = null; g.ou = null; } }
     return n;
