@@ -5,12 +5,12 @@
   const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? '#fff' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
-    let h = `<div class="dgrid" role="table" aria-label="Chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
+    let h = `<div class="dgwrap"><div class="dgrid" role="table" aria-label="Chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
     for (let r = 0; r < 10; r++) {
       h += `<span class="dg-h mono">${r}</span>`;
       for (let c = 0; c < 10; c++) { const p = pairs[r * 10 + c]; h += `<span class="dg-c mono${mark === r * 10 + c ? ' now' : ''}" style="${heat(p, max)}" title="${rowLab} ${r}, ${colLab} ${c}: ${(p * 100).toFixed(1)}%">${p >= 0.0095 ? Math.round(p * 100) : p >= 0.002 ? '·' : ''}</span>`; }
     }
-    return h + `</div><div class="dg-axes small muted"><span>↓ ${esc(rowLab)} last digit</span><span>${esc(colLab)} last digit →</span></div>`;
+    return h + `</div><div class="dg-axes small muted"><span>↓ ${esc(rowLab)} last digit</span><span>${esc(colLab)} last digit →</span></div></div>`;
   }
   function pgState() {
     const T = (PG.per - 1) * 900 + (900 - PG.clock), ou = PG.total, x = Math.abs(PG.spread), aFav = PG.spread <= 0;
