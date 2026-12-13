@@ -27,9 +27,9 @@ i, j = 6, 8; d.rounded_rectangle([gx + i * cs + 2, gy + j * cs + 2, gx + i * cs 
 # words
 d.text((60, 120), "PLAYOFF", fill=IVORY, font=title)
 d.text((60, 235), "SQUARES", fill=IVORY, font=title)
-d.text((64, 365), "ONE GRID. ELEVEN GAMES.", fill=ORANGE, font=head)
+d.text((64, 365), "ONE GRID. 47 GAMES.", fill=ORANGE, font=head)
 d.text((64, 415), "ALL THE WAY TO LAS VEGAS.", fill=ORANGE, font=head)
-d.text((64, 500), "Free · points only · live scores", fill=GOLD, font=mono)
+d.text((64, 500), "Free · points only · live scores & odds", fill=GOLD, font=mono)
 d.rectangle([0, H - 14, W, H], fill=ORANGE)
 im.save(os.path.join(R, "og.png"), optimize=True)
 print("og.png", os.path.getsize(os.path.join(R, "og.png")), "bytes")
