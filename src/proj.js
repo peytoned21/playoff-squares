@@ -69,8 +69,11 @@
         for (const o of cum) { const r = rnd() * o.tot; let c = 0; while (c < 99 && o.c[c] < r) c++; if (own[c] >= 0) tot[own[c]] += o.pts; }
         let best = -1, nb = 0; for (let i = 0; i < ids.length; i++) { if (tot[i] > best) { best = tot[i]; nb = 1; } else if (tot[i] === best) nb++; }
         for (let i = 0; i < ids.length; i++) if (tot[i] === best) first[i] += 1 / nb;
+        // Top 3: ties at the cutoff share the places left (5 tied for 3rd -> 1/5 each)
         const sorted = Array.from(tot).sort((a, b) => b - a), cut = sorted[Math.min(2, sorted.length - 1)];
-        for (let i = 0; i < ids.length; i++) if (tot[i] >= cut) top3[i]++;
+        let above = 0, tied = 0; for (let i = 0; i < ids.length; i++) { if (tot[i] > cut) above++; else if (tot[i] === cut) tied++; }
+        const tieShare = tied ? Math.max(0, Math.min(3, ids.length) - above) / tied : 0;
+        for (let i = 0; i < ids.length; i++) top3[i] += tot[i] > cut ? 1 : tot[i] === cut ? tieShare : 0;
         if (n % 500 === 499) { PROJ.progress = 0.9 + 0.1 * n / PROJ_N; await projTick(); }
       }
       const actual = ids.map((id, i) => cur[i]);
