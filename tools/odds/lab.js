@@ -57,7 +57,7 @@
     return out;
   }
 
-  LAB.grade = async ({ model, opt = {}, buildOpt = {}, trainYears, testYears, nTest = 400, testEvery = 1, step = 5, n = 1000, label = '', tablesKey } = {}) => {
+  LAB.grade = async ({ model, opt = {}, buildOpt = {}, trainYears, testYears, nTest = 400, testEvery = 1, step = 5, n = 1000, label = '', tablesKey, posts = null, predictOpt = {} } = {}) => {
     const O = model || window.SquaresOdds;
     const { train, test } = LAB.split({ trainYears, testYears, nTest, testEvery });
     const key = tablesKey || `${label}|${(trainYears || []).join(',')}|${JSON.stringify(buildOpt)}`;
@@ -69,13 +69,16 @@
       if (++k % 10 === 0) await tick();
       const y = result(g);
       for (const s of states(O, g, { step, ...buildOpt })) {
-        const pr = O.predict(T, s.st, s.m, n), yy = y[s.m], r = acc(s.set), pa = Math.max(pr[yy], 1e-4);
+        const pr0 = O.predict(T, s.st, s.m, n, predictOpt), yy = y[s.m];
+        for (const [pn, pf] of Object.entries(posts || { '': null })) {
+        const pr = pf ? pf(pr0, s.m, s.st, baseP) : pr0, r = acc(s.set + (pn ? '|' + pn : '')), pa = Math.max(pr[yy], 1e-4);
         r.n++; r.ll -= Math.log(pa); r.llb -= Math.log(baseP[s.m][yy]);
         let top = 0; for (let c = 1; c < 100; c++) if (pr[c] > pr[top]) top = c; if (top === yy) r.top++;
         let b = 0; for (let c = 0; c < 100; c++) b += (pr[c] - (c === yy ? 1 : 0)) ** 2; r.brier += b;
         const bm = r.byM[s.m] || (r.byM[s.m] = [0, 0]); bm[0]++; bm[1] -= Math.log(pa);
         if (END[s.m] - s.st.T <= 120) { r.late[0]++; r.late[1] -= Math.log(pa); }
         for (let c = 0; c < 100; c++) { const e = edges.findIndex(x => pr[c] < x); r.cal[e][0]++; r.cal[e][1] += pr[c]; r.cal[e][2] += c === yy ? 1 : 0; }
+        }
       }
     }
     const f = x => Math.round(x * 1000) / 1000, out = { label, train: train.length, test: test.length, tables: Math.round(JSON.stringify(T).length / 1024) + ' KB' };
@@ -83,5 +86,8 @@
       byM: Object.fromEntries(Object.entries(r.byM).map(([m, v]) => [m, f(v[1] / v[0])])), cal: r.cal.map((c, i) => `<${edges[i]}: ${f(c[1] / Math.max(1, c[0]))}→${f(c[2] / Math.max(1, c[0]))} (${c[0]})`) };
     LAB.out[label || key] = out; return out;
   };
+  // Post-processing candidates: temper (p^a, renormalised) and blend with the history-only rates.
+  LAB.temper = (a, w = 0) => (pr, m, st, baseP) => { const q = pr.map(x => Math.pow(x + 1e-6, a)); const s = q.reduce((x, y) => x + y, 0); return q.map((x, i) => (1 - w) * x / s + w * baseP[m][i]); };
+  LAB.brief = o => Object.fromEntries(Object.entries(o).filter(([k]) => typeof o[k] === 'object').map(([k, v]) => [k, `${v.logloss} top ${v.top} late ${v.late2} ${JSON.stringify(v.byM)}`]));
   window.LAB = LAB;
 })();
