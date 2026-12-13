@@ -70,6 +70,8 @@
   }
 
   // ---------- compute every game, in bracket order ----------
+  const STALE = {};
+  const staleNote = g => g.staleMin ? `<div class="stale">ESPN hasn't updated this game in ${g.staleMin} min. The score here may be behind the broadcast.</div>` : '';
   function compute() {
     const G = {};
     const payouts = [];
@@ -98,6 +100,15 @@
       g.winner = g.final ? (g.final[0] > g.final[1] ? names[0] : names[1]) : null;
       g.next = C.nextMoment(g.moments);
       g.live = g.parsed && g.parsed.state === 'in';
+      // Stale feed: the live score, clock and period haven't changed for a while (halftime and quarter breaks excepted).
+      g.staleMin = 0;
+      if (g.live && !REPLAY.on) {
+        const sig = [g.parsed.period, g.parsed.clock, g.parsed.statusName, ...g.parsed.live].join('|'), st = STALE[s.id];
+        if (!st || st.sig !== sig) STALE[s.id] = { sig, at: Date.now() };
+        const paused = g.parsed.statusName === 'STATUS_HALFTIME' || g.parsed.statusName === 'STATUS_END_PERIOD';
+        const mins = Math.floor((Date.now() - STALE[s.id].at) / 60000);
+        if (!paused && mins >= 10 && S.lastOk && Date.now() - S.lastOk < 120e3) g.staleMin = mins;
+      }
       g.payouts = (S.sq && g.ready) ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: S.digits[s.id], owners: S.sq.owners, moments: g.moments, points: g.pts }) : [];
       C.MOMENTS.forEach((m, i) => { if (!g.moments[m]) remaining += g.pts[i]; });
       payouts.push(...g.payouts);
@@ -176,7 +187,7 @@
       const active = S.bracket.slots.some(s => inWindow(s, now()) && !lockedFinal(s));
       if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
       if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
-      compute(); FX.ready = true; render();
+      compute(); noteSeen(); FX.ready = true; render();
       const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       timer = setTimeout(() => tick(false), wait);
     } finally { busy = false; }
@@ -375,7 +386,36 @@
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
-    return `${installTip()}${drawNote}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `${installTip()}${drawNote}${awayCard()}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+  }
+
+  // "While you were away": payouts that locked since this browser last looked, with your own wins first.
+  // The set seen is saved per pool; the card stays for this visit until dismissed.
+  const SEEN_KEY = 'sq-seen' + (TEST ? '-test' : '');
+  let away = null;
+  function noteSeen() {
+    if (!S.payouts || REPLAY.on || !S.sq) return;
+    const keys = S.payouts.map(p => p.slot + '|' + p.moment);
+    if (away === null) {
+      let prev = null; try { prev = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { /* ignore */ }
+      const had = new Set(prev && prev.keys || []);
+      const fresh = prev ? S.payouts.filter(p => !had.has(p.slot + '|' + p.moment)) : [];
+      away = fresh.length ? { list: fresh, since: prev.at } : false;
+    }
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ at: Date.now(), keys })); } catch (e) { /* ignore */ }
+  }
+  function awayCard() {
+    if (!away || away.off) return '';
+    const abbr = n => (team(n) || {}).abbr || n;
+    const mine = S.me ? away.list.filter(p => p.owner === S.me) : [];
+    const pts = mine.reduce((a, p) => a + p.points, 0);
+    const line = p => { const g = S.games[p.slot]; return `<li>${pTag(p.owner)} <b class="mono">+${p.points}</b> <span class="muted">${esc(SHORT[p.moment])} · ${esc(abbr(g.rowsName))} ${p.rows}-${p.cols} ${esc(abbr(g.colsName))}</span></li>`; };
+    const top = away.list.slice().sort((a, b) => b.points - a.points).filter(p => !mine.includes(p)).slice(0, mine.length ? 3 : 5);
+    const r = S.me && S.standings ? S.standings.rows.find(x => x.id === S.me) : null;
+    const head = mine.length ? `You won <b class="mono">${pts}</b> point${pts === 1 ? '' : 's'} while you were away.` : `${away.list.length} payout${away.list.length === 1 ? '' : 's'} locked while you were away.`;
+    return `<section class="away"><div class="away-h"><span>Since ${esc(ago(away.since))} ago</span><button class="mini" data-act="away-off" aria-label="Dismiss">✕</button></div>
+      <div class="away-big">${head}</div>${r ? `<div class="muted">You're ${r.rank === 1 ? '<b>in first</b>' : `<b>#${r.rank}</b>`} with ${r.points} points.</div>` : ''}
+      <ul>${mine.map(line).join('')}${top.map(line).join('')}</ul>${away.list.length > mine.length + top.length ? `<div class="muted small">and ${away.list.length - mine.length - top.length} more</div>` : ''}</section>`;
   }
 
   // "Add to Home Screen" tip: iPhone Safari gets instructions; Android Chrome gets an Install button.
@@ -446,7 +486,7 @@
         }
       }
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
-        <div class="rn-score mono">${esc(abbr(g.rowsName))} ${r} · ${esc(abbr(g.colsName))} ${c} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${lead}${me}${lastLine}</a>`;
+        <div class="rn-score mono">${esc(abbr(g.rowsName))} ${r} · ${esc(abbr(g.colsName))} ${c} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
     const nx = byKick.find(g => !g.final && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final);
     if (!nx) {
@@ -484,7 +524,7 @@
         + '&location=' + encodeURIComponent(s.venue || (s.host ? 'at ' + s.host : s.bowl || ''));
       return `<p class="calrow"><a class="btn ghost" href="${file}">Add to Apple Calendar</a> <a class="btn ghost" href="${gev}" target="_blank" rel="noopener">Add to Google Calendar</a></p>`;
     }
-    return `<section class="cal"><h2>Calendar</h2><p class="sub">All 11 games with a 30-minute heads-up. Subscribing keeps later rounds up to date as matchups are set.</p>
+    return `<section class="cal"><h2>Calendar</h2><p class="sub">All ${S.bracket.slots.length} games with a 30-minute heads-up. Subscribing keeps later rounds up to date as matchups are set.</p>
       <p class="calrow"><a class="btn" href="${webcal}">iPhone / Apple Calendar</a> <a class="btn" href="${gsub}" target="_blank" rel="noopener">Google Calendar</a> <a class="btn ghost" href="${file}">Download .ics</a></p>
       <details><summary>Google Calendar didn't work?</summary><p>On a computer, open <a href="https://calendar.google.com" target="_blank" rel="noopener">calendar.google.com</a>, click <b>+</b> next to "Other calendars", choose <b>From URL</b>, and paste:</p><p class="mono verify">${base}${file}</p><p>It then shows up in the Google Calendar app on your phone. Google refreshes subscribed calendars only every several hours, so new matchups can take up to a day to appear. Each game page also has a one-tap "Add to Google Calendar".</p></details></section>`;
   }
@@ -668,7 +708,7 @@
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
-      <div class="moments">${strip}</div>${warn}
+      ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       ${owners && g.ready ? oddsBar(g) : ''}
       ${grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
@@ -849,6 +889,7 @@
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
+    else if (a === 'away-off') { if (away) away.off = true; render(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
     else if (a === 'rec-dl') REC.download();
