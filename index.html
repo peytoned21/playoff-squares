@@ -2317,19 +2317,19 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const done = S.bracket.slots.filter(s2 => S.games[s2.id].final).length;
     x.fillStyle = MUTE; x.font = '800 40px "Big Shoulders Display", sans-serif'; x.fillText(`${done} OF ${S.bracket.slots.length} GAMES FINAL · ${S.remaining.toLocaleString()} POINTS STILL IN PLAY`.toUpperCase(), 70, 250);
     const V = PROJ.val, win = id => { const r = V && V.rows.find(z => z.id === id); return r ? (r.win >= 0.995 ? '>99%' : r.win < 0.005 ? '<1%' : Math.round(r.win * 100) + '%') : null; };
-    const rows = S.standings.rows.slice(0, 10), y0 = 330, rh = 88;
-    x.font = '600 24px "IBM Plex Mono", monospace'; x.fillStyle = MUTE; x.textAlign = 'right'; x.fillText('PTS', 820, y0 - 30); if (V) x.fillText('WIN %', 1010, y0 - 30);
+    const rows = S.standings.rows.slice(0, 10), y0 = 410, rh = 80;
+    x.font = '600 24px "IBM Plex Mono", monospace'; x.fillStyle = MUTE; x.textAlign = 'right'; x.fillText('PTS', 820, y0 - 72); if (V) x.fillText('WIN %', 1010, y0 - 72);
     rows.forEach((r, k) => {
       const y = y0 + k * rh, me = r.id === S.me;
-      if (k % 2 === 0 || me) { x.fillStyle = me ? 'rgba(232,100,27,.22)' : 'rgba(246,240,227,.04)'; x.fillRect(50, y - 58, W - 100, rh - 8); }
+      if (k % 2 === 0 || me) { x.fillStyle = me ? 'rgba(232,100,27,.22)' : 'rgba(246,240,227,.04)'; x.fillRect(50, y - 54, W - 100, rh - 6); }
       x.textAlign = 'left'; x.fillStyle = k === 0 ? GOLD : MUTE; x.font = '600 40px "IBM Plex Mono", monospace'; x.fillText(String(r.rank), 70, y);
       x.fillStyle = colorOf(r.id); x.beginPath(); x.arc(160, y - 13, 13, 0, 7); x.fill();
       x.fillStyle = IVORY; x.font = '800 52px "Big Shoulders Display", sans-serif'; x.fillText(nameOf(r.id).toUpperCase() + (me ? '  (YOU)' : ''), 190, y);
       x.textAlign = 'right'; x.font = '600 44px "IBM Plex Mono", monospace'; x.fillStyle = IVORY; x.fillText(String(r.points), 820, y);
       const w = win(r.id); if (w) { x.fillStyle = ORANGE; x.fillText(w, 1010, y); }
     });
-    if (V && V.rows.length > 1) {
-      const lk = V.rows.slice().sort((a, b) => b.luck - a.luck), y = y0 + rows.length * rh + 30;
+    if (V && V.rows.length > 1 && S.payouts.length && V.rows.some(r => Math.abs(r.luck) > 0.5)) {
+      const lk = V.rows.slice().sort((a, b) => b.luck - a.luck), y = y0 + rows.length * rh + 20;
       x.textAlign = 'left'; x.font = '600 26px "IBM Plex Mono", monospace';
       x.fillStyle = MUTE; x.fillText('LUCKIEST', 70, y); x.fillStyle = IVORY; x.fillText(`${nameOf(lk[0].id)} ${sgn(lk[0].luck)} pts vs expected`, 260, y);
       x.fillStyle = MUTE; x.fillText('SNAKEBIT', 70, y + 44); x.fillStyle = IVORY; x.fillText(`${nameOf(lk[lk.length - 1].id)} ${sgn(lk[lk.length - 1].luck)}`, 260, y + 44);
