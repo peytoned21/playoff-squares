@@ -9,7 +9,8 @@
   const MOM = ['Q1', 'HALF', 'Q3', 'FINAL'], END = { Q1: 900, HALF: 1800, Q3: 2700, FINAL: 3600 };
   const edges = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 1.01];
   const LAB = { H: null, tables: {}, out: {} };
-  const tick = () => new Promise(r => setTimeout(r, 0));
+  // Yield without setTimeout: Chrome throttles timers in background tabs to as little as once a minute.
+  const tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   LAB.init = async () => { LAB.H = await PULL.load(); return Object.keys(LAB.H.games).length; };
   LAB.loadCand = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?' + Date.now(); s.onload = () => ok(!!window.CandOdds); s.onerror = no; document.head.appendChild(s); });
   const usable = g => g.ls && g.ls[0].length >= 4 && g.ls[1].length >= 4 && g.plays.length > 50 && g.drives.length > 8;
