@@ -1819,7 +1819,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // ---------- Under the hood (#/model): playground, history heat map, how it works, report card ----------
   const PG = { m: 'HALF', per: 2, clock: 420, hs: 14, as: 10, ball: 1, down: 1, dist: 10, yl: 35, spread: -3.5, total: 52.5, res: null, key: '', hist: 'FINAL' };
   // Graded on 2025 games the model never saw (tools/odds/README.md). [average predicted, actually won, squares]
-  const CAL = /*CAL*/null;
+  const CAL = /*CAL*/[[0.001, 0.001, 3273110], [0.007, 0.007, 194110], [0.014, 0.014, 139412], [0.033, 0.035, 139392], [0.071, 0.071, 87082], [0.139, 0.14, 56709], [0.269, 0.26, 23221], [0.486, 0.462, 5792], [0.812, 0.792, 7872]]; // v3.1 on all 932 games of 2025, before every snap (tools/odds/README.md)
   const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? '#fff' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
@@ -1915,6 +1915,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>
       <tr><td>Top pick right</td><td class="mono">35.4%</td><td class="mono b">35.7%</td></tr></tbody></table>
+      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations).</p>
       <figure>${calSvg()}<figcaption class="small muted">Calibration: when it says 20%, it should win 20% of the time. Dots on the dashed line = honest odds.</figcaption></figure></div>
       <details><summary>What was tried and didn't make it</summary><ul>
       <li>Weighting recent seasons more (2x, 3x): no gain. The 2023 clock-rule change matters less than more data.</li>
