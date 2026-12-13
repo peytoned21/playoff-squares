@@ -189,6 +189,7 @@
       if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
       compute(); noteSeen(); FX.ready = true; render();
       if (/^#\/(standings|me)/.test(location.hash)) runOutlook();
+      if (S.me && !S.odds.tables && Object.values(S.games).some(g => g.live)) ensureTables().then(render);
       const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       timer = setTimeout(() => tick(false), wait);
     } finally { busy = false; }
@@ -451,7 +452,9 @@
         const g = S.games[s.id], sc = scoreOf(g);
         const st = g.final || g.live ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
         const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(abbr(n))}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
-        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${side(0)} <span class="muted">vs</span> ${side(1)}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
+        let chip = '';
+        if (g.live && g.next && S.sq && S.digits[s.id]) { const [r, c] = g.parsed.live, o = S.sq.owners[C.cellFor(S.digits[s.id], r, c)]; chip = `<span class="blead${o && o === S.me ? ' me' : ''}" title="Leading ${esc(C.MOMENT_LABEL[g.next])}">${esc(SHORT[g.next])}: ${o ? `<span class="pdot" style="--pc:${colorOf(o)}"></span>${esc(o === S.me ? 'You' : nameOf(o))}` : 'Slush'}</span>`; }
+        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${side(0)} <span class="muted">vs</span> ${side(1)}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
       return allFinal ? `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>` : `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>`;
@@ -476,6 +479,7 @@
     for (const g of byKick) for (const p of g.payouts) last = { p, g };
     const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${last.p.points}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${esc(abbr(last.g.rowsName))} ${last.p.rows}-${last.p.cols} ${esc(abbr(last.g.colsName))}</span></div>` : '';
     const live = byKick.filter(g => g.live);
+    if (live.length && S.me && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
     if (live.length) return live.map(g => {
       const [r, c] = g.parsed.live, d = S.digits[g.slot.id];
       let lead = '', me = '';
@@ -488,6 +492,13 @@
           else {
             const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} +${x.delta}`);
             me = `<div class="rn-me">${mine.length ? `You take the lead if: <b>${mine.join(', ')}</b>` : 'None of your squares is one score away.'}</div>`;
+          }
+          const od = S.odds.tables ? gameOdds(g) : null;
+          if (od && od.by[g.next]) {
+            const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
+            const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
+            const ev = C.MOMENTS.reduce((a, m, k) => a + (od.by[m] ? g.pts[k] * cells.reduce((x, i) => x + od.by[m][i], 0) : 0), 0);
+            me += `<div class="rn-odds">Your chance at ${esc(C.MOMENT_LABEL[g.next].toLowerCase())}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
           }
         }
       }
