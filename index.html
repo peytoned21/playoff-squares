@@ -72,6 +72,10 @@ h1 { font-size: 2rem; margin: .4em 0 .2em; } h2 { font-size: 1.35rem; margin: 1.
 .tab { font-family: var(--head); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; color: var(--ink); padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 22px; }
 .tab.on { background: var(--ink); color: var(--bg); }
 .mepick { margin-left: auto; font-size: .85rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.mepick.set { color: var(--muted); } .mepick.set b { color: var(--ink); }
+.newhere { margin: 10px 0; font-weight: 600; } .newhere a { color: var(--accent); }
+.roster { list-style: none; padding: 0; margin: 8px 0 20px; columns: 2; column-gap: 16px; } .roster li { padding: 6px 0; break-inside: avoid; }
+.bday.later summary { color: var(--muted); }
 .mepick select { min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; max-width: 46vw; }
 .hlbar { margin-top: 8px; font-size: .9rem; }
 button { font: inherit; color: inherit; }
@@ -1959,7 +1963,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const bits = [];
     if (REPLAY.on) bits.push(`<b class="rp">Replay${REPLAY.label ? ' of ' + esc(REPLAY.label) : ''} ${REPLAY.speed}x${REPLAY.paused ? ' (paused)' : ''}</b> · ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} ET <button class="mini" data-act="rp-toggle">${REPLAY.paused ? 'Play' : 'Pause'}</button><button class="mini" data-act="rp-faster">Faster</button>`);
     else if (Number.isFinite(NOW0)) bits.push(`<b class="rp">Clock set to ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</b>`);
-    if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad">ESPN not responding (${esc(S.errMsg)}), retrying</span>`);
+    if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad" title="${esc(S.errMsg)}">Live scores paused: can't reach ESPN. Trying again.</span>`);
     else if (S.lastOk) bits.push(`Updated ${ago(S.lastOk)} ago from ESPN`);
     else {
       const nx = S.bracket.slots.filter(s => kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
@@ -1980,7 +1984,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<header class="top"><a href="#/" class="brand"><span class="t1">${esc(S.pool.title)}</span></a>
       <div class="status mono" aria-live="polite">${statusLine()}</div>
       <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${route === 'me' ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
-        <label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label></nav>
+        ${S.me && !S.ui.pick ? `<span class="mepick set">You: <b>${esc(nameOf(S.me))}</b> <button class="mini" data-act="me-change">Change</button></span>` : `<label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label>`}</nav>
       ${S.hl ? `<div class="hlbar">Highlighting <b>${esc(nameOf(S.hl))}</b> <button class="mini" data-act="hl-clear">Clear</button></div>` : ''}</header>`;
   }
 
@@ -2013,11 +2017,16 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const leader = S.standings && S.standings.rows[0] && S.standings.rows[0].points ? S.standings.rows[0] : null;
     const nx = S.bracket.slots.filter(s => !S.games[s.id].final && kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
     const liveG = Object.values(S.games).filter(g => g.live);
-    const facts = `<div class="facts"><div><b class="mono">${pts}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
+    const meRow = S.me && S.standings ? S.standings.rows.find(r => r.id === S.me) : null;
+    const nSq = meRow && S.sq ? S.sq.owners.filter(o => o === S.me).length : 0;
+    const anyPay = (S.payouts || []).length;
+    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points</span></div><div><b class="mono">${anyPay ? '#' + meRow.rank : '—'}</b><span>${anyPay ? `of ${S.standings.rows.length} players` : 'your place'}</span></div><div><b class="mono">${nSq}</b><span>your squares</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`
+      : `<div class="facts"><div><b class="mono">${pts.toLocaleString()}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
-    return `${installTip()}${drawNote}${awayCard()}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
+    return `${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -2066,8 +2075,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     for (const s of bowls) (byDay[s.date] = byDay[s.date] || []).push(s);
     const done = bowls.filter(s => S.games[s.id].final).length;
     const pts = S.pool.points[0].reduce((a, b) => a + b, 0);
+    let opened = 0;
     const days = Object.entries(byDay).map(([day, list]) => {
       const allFinal = list.every(s => S.games[s.id].final);
+      const showDay = !allFinal && (opened < 3 || list.some(s => S.games[s.id].live));
+      if (showDay) opened++;
       const rows = list.map(s => {
         const g = S.games[s.id], sc = scoreOf(g);
         const st = g.final || g.live ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
@@ -2077,15 +2089,17 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${side(0)} <span class="muted">vs</span> ${side(1)}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
-      return allFinal ? `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>` : `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>`;
+      if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>`;
+      return showDay ? `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>` : `<details class="bday later"><summary>${esc(label)} · ${list.length} game${list.length === 1 ? '' : 's'}</summary>${rows}</details>`;
     }).join('');
     return `<section class="bowls"><h2 class="sech">Bowl season</h2><p class="sub">${bowls.length} games, ${pts} points each (Q1 ${S.pool.points[0][0]} · Half ${S.pool.points[0][1]} · Q3 ${S.pool.points[0][2]} · Final ${S.pool.points[0][3]}) · ${done} final</p>${days}</section>`;
   }
 
+  function dlTime() { const s = S.pool.headcount_deadline || ''; return Date.parse(/T/.test(s) ? s : s + 'T12:00:00-05:00'); }
   function drawBanner() {
     if (S.randomness) return '';
     const t = C.drandTimeOf(S.pool.draw.round) * 1000;
-    if (!S.players.length) return `<div class="note">Sign-ups close ${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' }))}, and the player list goes up before the lock. Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
+    if (!S.players.length) return `<div class="note">${dlTime() > now() ? `Sign-ups close ${esc(fmtET(dlTime(), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET` : 'Sign-ups are closed'}, and the player list goes up before the lock. Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
     if (t > Date.now()) return `<div class="note"><b>The draw is in ${until(t)}.</b> Squares and digits come from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET. Come back then to watch it. <a href="#/rules">How the draw works</a></div>`;
     return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
   }
@@ -2139,9 +2153,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         nums = `<div class="rn-me">Your numbers (${esc(abbr(nx.rowsName))}-${esc(abbr(nx.colsName))}): <span class="mono">${pairs.join('  ')}</span></div>`;
       } else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
     }
-    return `<a class="rn" href="#/game/${s.id}"><div class="rn-k">${started ? 'Kickoff' : 'Next up'}</div>
+    return `<a class="rn" href="#/game/${s.id}"><div class="rn-k">${started ? (nx.parsed ? 'Kickoff' : 'Underway') : 'Next up'}</div>
       <div class="rn-score">${s.host ? `${esc(nx.labels[1])} at ${esc(nx.labels[0])}` : `${esc(nx.labels[0])} vs ${esc(nx.labels[1])}`}</div>
-      <div class="muted">${esc(s.bowl || ROUND_NAME[s.round])} · ${esc(when(s))} · ${esc(s.tv)}${started ? '' : ` · <b class="mono">in ${until(kick(s))}</b>`}</div>${nums}${lastLine}</a>`;
+      <div class="muted">${esc(s.bowl || ROUND_NAME[s.round])} · ${esc(when(s))} · ${esc(s.tv)}${started ? '' : ` · <b class="mono">in ${until(kick(s))}</b>`}</div>${started && !nx.parsed ? '<div class="muted">Waiting for the score from ESPN.</div>' : ''}${nums}${lastLine}</a>`;
   }
 
   // Calendar links. Apple: webcal subscribe. Google: its own subscribe page (cid=webcal://...) for all games,
@@ -2167,7 +2181,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   }
 
   function miniStandings() {
-    if (!S.standings) return '';
+    if (!S.standings || !(S.payouts || []).length) return '';
     const rows = S.standings.rows.slice(0, 5);
     return `<section class="mini-st"><h2>Standings</h2>${standTable(rows, true)}<a class="more" href="#/standings">Full standings →</a></section>`;
   }
@@ -2192,6 +2206,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
 
   function viewStandings() {
     if (!S.standings) return `<h1>Standings</h1>${drawBanner() || '<p class="note">No players yet.</p>'}`;
+    if (!(S.payouts || []).length) {
+      const first = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b))[0];
+      const roster = S.standings.rows.slice().sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id))).map(r => `<li><a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a></li>`).join('');
+      return `<h1>Standings</h1><p class="note">Everyone starts at 0. The first points lock at the end of the first quarter of the ${esc(first.bowl || ROUND_NAME[first.round])}, ${esc(when(first))}.</p><h2>${S.standings.rows.length} players</h2><ul class="roster">${roster}</ul>${board()}`;
+    }
     const tk = C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting);
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
@@ -2382,7 +2401,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       let body;
       if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
-      else body = '<span class="muted">Open</span>';
+      else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
     }).join('');
     const ovs = S.overrides.filter(o => o.slot === id);
@@ -2470,6 +2489,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const players = S.players.slice().sort((a, b) => a.id < b.id ? -1 : 1);
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
+      <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
       <p>Free to play, points only. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
@@ -2530,7 +2550,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const routeKey = r.join('/'), before = {};
     if (routeKey === S.lastRoute) document.querySelectorAll('table.st tr[data-id]').forEach(tr => { before[tr.closest('table').className + '|' + tr.dataset.id] = { top: tr.getBoundingClientRect().top - tr.closest('table').getBoundingClientRect().top, pts: Number(tr.dataset.pts) }; });
     S.lastRoute = routeKey;
-    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="#/rules">Rules</a></footer>`;
+    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
     window.scrollTo(0, keepY);
     slideRows(before);
     chMount();
@@ -2566,6 +2586,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       else { try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (err) { prompt('Copy this link', url); } }
     }
     else if (a === 'share-pay') sharePayout(b);
+    else if (a === 'me-change') { S.ui.pick = true; render(); const sel = document.querySelector('select[data-act="me"]'); if (sel) sel.focus(); }
     else if (a === 'set-me') { S.me = b.dataset.id; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
     else if (a === 'odds-view') { S.odds.view = b.dataset.v; localStorage.setItem('sq-view', S.odds.view); render(); ensureOdds(); }
     else if (a === 'ch-tab') { const box = b.closest('.pchart'); CH.tab[box.dataset.slot] = b.dataset.m; render(); }
@@ -2596,7 +2617,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.pg) pgInput(e.target); });
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.pg && e.target.tagName === 'SELECT') return pgInput(e.target);
-    if (e.target.dataset.act === 'me') { S.me = e.target.value; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
+    if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
@@ -2619,7 +2640,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (S.pool.slush_cup.randomness && S.players.length) { compute(); S.slushWinner = await C.drawSlush(S.pool.slush_cup.randomness, C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting)); }
     if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
     compute(); render(); ensureOdds();
-    if (S.sq && !/^#\/rules/.test(location.hash)) FX.reveal();
+    const firstKick = Math.min(...S.bracket.slots.map(kick));
+    const deepLink = /^#\/(game|me|model)/.test(location.hash) && now() >= firstKick;
+    if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
 })();
