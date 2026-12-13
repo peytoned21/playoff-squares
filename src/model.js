@@ -92,12 +92,12 @@
       <li><b>Same everywhere.</b> The simulation is seeded from the game situation, so every phone shows the same numbers.</li></ol>
       <h2>Report card</h2>
       <p>Graded on all 932 games of the 2025 season, which the model never saw while it was being built, at every snap and right after every score and change of possession.</p>
-      <div class="rc"><table class="st plain"><thead><tr><th></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
+      <div class="rcard"><div><table class="st plain"><thead><tr><th></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
       <tr><td>Log loss before a snap <span class="muted small">(lower is better; guessing from history alone: 3.91)</span></td><td class="mono">2.287</td><td class="mono b">2.258</td></tr>
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>
       <tr><td>Top pick right</td><td class="mono">35.4%</td><td class="mono b">35.7%</td></tr></tbody></table>
-      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations).</p>
+      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations).</p></div>
       <figure>${calSvg()}<figcaption class="small muted">Calibration: when it says 20%, it should win 20% of the time. Dots on the dashed line = honest odds.</figcaption></figure></div>
       <details><summary>What was tried and didn't make it</summary><ul>
       <li>Weighting recent seasons more (2x, 3x): no gain. The 2023 clock-rule change matters less than more data.</li>
