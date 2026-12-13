@@ -1,6 +1,6 @@
 // ==ODDS== Live square odds from the actual game state (drive model). Display only; never touches payouts.
 // Tables are learned from past seasons' ESPN play-by-play (tools/odds/). Same input -> same numbers on every phone.
-window.CandOdds = (() => {
+self.CandOdds = (() => {
   const HALF = 1800, GAME = 3600, QTR = 900;
   const YTG = [5, 10, 20, 30, 40, 50, 60, 70, 80, 101];           // yards-to-end-zone bins (upper bounds)
   const ytgBin = y => { for (let i = 0; i < YTG.length; i++) if (y <= YTG[i]) return i; return YTG.length - 1; };

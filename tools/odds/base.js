@@ -1,0 +1,372 @@
+// ==ODDS== Live square odds from the actual game state (drive model). Display only; never touches payouts.
+// Tables are learned from past seasons' ESPN play-by-play (tools/odds/). Same input -> same numbers on every phone.
+self.BaseOdds = (() => {
+  const HALF = 1800, GAME = 3600, QTR = 900;
+  const YTG = [5, 10, 20, 30, 40, 50, 60, 70, 80, 101];           // yards-to-end-zone bins (upper bounds)
+  const ytgBin = y => { for (let i = 0; i < YTG.length; i++) if (y <= YTG[i]) return i; return YTG.length - 1; };
+  const hbBin = left => left > 600 ? 0 : left > 300 ? 1 : left > 120 ? 2 : left > 60 ? 3 : 4;   // time left in the half
+  const distBin = d => d <= 3 ? 0 : d <= 7 ? 1 : 2;
+  // Late-game context from the offense's view (last 5 minutes of regulation only).
+  const ctxBin = (T, diff) => T < 3300 ? 5 : diff <= -9 ? 0 : diff < 0 ? 1 : diff === 0 ? 2 : diff <= 8 ? 3 : 4;
+  const DUR = 30; // seconds per duration bin
+  // Team strength from the betting line: "IU -7.5" with total 47.5 -> IU 27.5, opponent 20 expected points.
+  function implied(line, ou, homeAbbr, awayAbbr) {
+    if (!(ou > 0)) return null;
+    const m = String(line || '').match(/^\s*([A-Za-z0-9&.'()-]+)\s+(-?\d+(?:\.\d+)?)\s*$/);
+    if (!m) return /even|pk|pick/i.test(String(line || '')) ? [ou / 2, ou / 2] : null;
+    const fav = m[1].toUpperCase(), x = Math.abs(Number(m[2]));
+    const favPts = (ou + x) / 2, dogPts = (ou - x) / 2;
+    if (fav === String(homeAbbr || '').toUpperCase()) return [favPts, dogPts];
+    if (fav === String(awayAbbr || '').toUpperCase()) return [dogPts, favPts];
+    return null;
+  }
+  const sbBin = pts => pts == null ? 'n' : pts < 18 ? 0 : pts < 24 ? 1 : pts < 30 ? 2 : pts < 36 ? 3 : 4;
+  const toBin = (hb, to) => hb >= 3 ? (to > 0 ? 1 : 0) : 'x';
+
+  // A touchdown whose try (kick or two-point) has not happened yet. ESPN posts the TD at +6 and only later adds
+  // "kick attempt good" (or the two-point result) to the same play's text and the score.
+  const patPending = lp => { if (!lp) return false; const tx = String(lp.text || ''); if (!/TOUCHDOWN/i.test(tx) || /nullified|no play|reversed/i.test(tx)) return false;
+    const after = tx.split(/TOUCHDOWN/i).pop(); return !/kick attempt|extra point|\bPAT\b|two[- ]point|2[- ]?pt|conversion|kick\)|kick is|kick (good|failed|blocked|no good)/i.test(after) && !(lp.scoreValue >= 7); };
+  // The team that scored that touchdown: the play's team, or the other one on a return or turnover TD.
+  const patScorer = lp => { const id = lp && lp.team && lp.team.id != null ? String(lp.team.id) : null; if (!id) return null; return { id, flip: /intercept|fumble|recover|return/i.test(String(lp.text || '').split(/TOUCHDOWN/i)[0].slice(-160)) }; };
+  function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hashSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  // ---------- learning from past games ----------
+  // game: { home, ls:[[h per period],[a per period]], fin:[h,a], plays:[[per,clock,offHome,down,dist,ytg,hs,as,type,scoring]], drives:[[offHome,sPer,sClock,sYtg,result,ePer,eClock]] }
+  const gameT = (per, clock) => (per - 1) * QTR + (QTR - clock);
+  const resultCat = r => /TD/.test(r) && !/MISSED/.test(r) ? 'S' : /FG/.test(r) && !/MISSED|BLOCK/.test(r) ? 'S' : /PUNT/.test(r) ? 'P' : /END OF (HALF|GAME)/.test(r) ? 'E' : 'T';
+
+  function driveRows(g) {
+    // Per drive: who had it, when it started/ended, where it started, and how the score changed.
+    const byDrive = g.drives.map(() => []);
+    for (const p of g.plays) if (p[10] != null && byDrive[p[10]]) byDrive[p[10]].push(p);
+    const out = []; let hs = 0, as = 0;
+    g.drives.forEach((d, k) => {
+      const plays = byDrive[k];
+      const startT = gameT(d[1], d[2]), endT = gameT(d[5] || d[1], d[6]);
+      const h0 = hs, a0 = as;
+      for (const p of plays) { if (Number.isFinite(p[6])) hs = p[6]; if (Number.isFinite(p[7])) as = p[7]; }
+      const off = d[0];
+      out.push({ off, startT, endT: Math.max(startT, endT), ytg: d[3], cat: resultCat(d[4]), offPts: off ? hs - h0 : as - a0, defPts: off ? as - a0 : hs - h0, h0, a0, plays });
+    });
+    return out;
+  }
+
+  function addCount(tab, key, val) { const m = tab[key] || (tab[key] = {}); m[val] = (m[val] || 0) + 1; }
+
+  function build(games, opt = {}) {
+    const useSB = opt.strength !== false, useTO = opt.timeouts !== false;
+    const T = { play: {}, drive: {}, next: {}, ot: {}, freq: { Q1: new Array(100).fill(0), HALF: new Array(100).fill(0), Q3: new Array(100).fill(0), FINAL: new Array(100).fill(0) }, n: games.length };
+    for (const g of games) {
+      if (!g.ls || g.ls[0].length < 4) continue;
+      const cum = side => { let s = 0; return g.ls[side].slice(0, 3).map(v => s += v); };
+      const ch = cum(0), ca = cum(1);
+      T.freq.Q1[(ch[0] % 10) * 10 + ca[0] % 10]++; T.freq.HALF[(ch[1] % 10) * 10 + ca[1] % 10]++; T.freq.Q3[(ch[2] % 10) * 10 + ca[2] % 10]++;
+      T.freq.FINAL[(g.fin[0] % 10) * 10 + g.fin[1] % 10]++;
+      if (g.ls[0].length > 4) { const rh = g.ls[0].slice(0, 4).reduce((a, b) => a + b, 0), ra = g.ls[1].slice(0, 4).reduce((a, b) => a + b, 0); if (rh === ra) addCount(T.ot, 'ot', `${g.fin[0] - rh}|${g.fin[1] - ra}`); }
+      const dr = driveRows(g);
+      const imp = useSB ? implied(g.line, g.ou, g.ha, g.aa) : null;
+      const sbOf = off => imp ? sbBin(off ? imp[0] : imp[1]) : 'n';
+      // timeouts used so far, per half, per team [away, home]
+      const used = { 1: [0, 0], 2: [0, 0] };
+      for (let k = 0; k < dr.length; k++) {
+        const x = dr[k];
+        if (x.startT >= GAME || x.ytg == null || x.ytg < 0) continue;
+        const halfEnd = x.startT < HALF ? HALF : GAME;
+        const dur = Math.min(Math.max(0, x.endT - x.startT), halfEnd - x.startT);
+        const diff = x.off ? x.h0 - x.a0 : x.a0 - x.h0;
+        const outcome = `${clampPts(x.offPts)}|${clampPts(x.defPts)}|${Math.floor(dur / DUR)}`;
+        if (useSB && imp) { addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome); addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome); }
+        addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome);
+        addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome);
+        addCount(T.drive, `${ytgBin(x.ytg)}`, outcome);
+        if (k > 0) addCount(T.next, `${dr[k - 1].cat}|${hbBin(halfEnd - x.startT)}`, ytgBin(x.ytg));
+        // every play inside the drive: what the rest of this drive produced
+        let hs = x.h0, as = x.a0;
+        for (const p of x.plays) {
+          const t = gameT(p[0], p[1]);
+          const half = t < HALF ? 1 : 2;
+          if (p[8] === 21 && p[2] >= 0 && p[0] <= 4) { used[half][p[2]]++; }
+          if (p[3] >= 1 && p[3] <= 4 && p[5] > 0 && p[2] === x.off && t < GAME) {
+            const he = t < HALF ? HALF : GAME;
+            const d = Math.max(0, Math.min(x.endT, he) - t);
+            const fh = x.h0 + (x.off ? x.offPts : x.defPts), fa = x.a0 + (x.off ? x.defPts : x.offPts);
+            const remOff = x.off ? fh - hs : fa - as, remDef = x.off ? fa - as : fh - hs;
+            const df = x.off ? hs - as : as - hs;
+            const o = `${clampPts(remOff)}|${clampPts(remDef)}|${Math.floor(d / DUR)}`;
+            const hb = hbBin(he - t), yb = ytgBin(p[5]);
+            if (useSB && imp) {
+              const sb = sbOf(x.off);
+              if (useTO && hb >= 3) addCount(T.play, `S${sb}|T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}`, o);
+            } else if (useTO && hb >= 3) addCount(T.play, `T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+            addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+            addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}`, o);
+            addCount(T.play, `${hb}|${yb}|${p[3]}`, o);
+            addCount(T.play, `${yb}|${p[3]}`, o);
+          }
+          if (Number.isFinite(p[6])) hs = p[6]; if (Number.isFinite(p[7])) as = p[7];
+        }
+      }
+    }
+    const out = compactTables(T); out.features = { strength: useSB, timeouts: useTO }; return out;
+  }
+  const clampPts = v => (v >= 0 && v <= 9) ? v : v > 9 ? 9 : 0;
+  // Keep only keys with enough data; turn counts into cumulative arrays for fast sampling.
+  function compactTables(T, min = 25) {
+    const pack = tab => { const out = {}; for (const [k, m] of Object.entries(tab)) { const n = Object.values(m).reduce((a, b) => a + b, 0); if (n >= min || !k.includes('|') || k.split('|').length <= 1) out[k] = Object.entries(m).sort((a, b) => b[1] - a[1]); } return out; };
+    return { v: 2, n: T.n, play: pack(T.play), drive: pack(T.drive), next: pack(T.next), ot: pack(T.ot), freq: T.freq };
+  }
+
+  // ---------- simulation ----------
+  // Late in the 4th, coaches follow the standard two-point chart: after the TD's 6 points, trailing by 2, 5, 9, 12 or 16
+  // means going for two (FBS success about 45%); otherwise kick (about 96%). Returns the try's points.
+  const LATE = 3300, GO2 = new Set([-2, -5, -9, -12, -16]);
+  const chartTry = (marginAfterSix, rnd) => GO2.has(marginAfterSix) ? (rnd() < .45 ? 2 : 0) : (rnd() < .96 ? 1 : 0);
+  // How touchdowns were converted in the history, by game situation (the margin before the TD, last 5 minutes only):
+  // [no points, kick, two-point]. Early on about 5/92/3%; trailing late, two-point tries are far more common.
+  const PATR = new WeakMap();
+  function patRates(tables, ctx) {
+    let m = PATR.get(tables); if (!m) PATR.set(tables, m = {});
+    if (m[ctx]) return m[ctx];
+    const c = [0, 0, 0];
+    for (const k in tables.drive) { const p = k.split('|'); if (p.length !== 3 || k[0] === 'S' || p[2] !== String(ctx)) continue;
+      for (const [v, n] of tables.drive[k]) { const op = +v.split('|')[0]; if (op >= 6 && op <= 8) c[op - 6] += n; } }
+    const s = c[0] + c[1] + c[2];
+    return m[ctx] = s >= 50 ? c.map(x => x / s) : [.054, .921, .025];
+  }
+  function pick(list, rnd) { let tot = 0; for (const [, c] of list) tot += c; let r = rnd() * tot; for (const [v, c] of list) { r -= c; if (r < 0) return v; } return list[list.length - 1][0]; }
+  // First key with enough history behind it (a situation seen only a few times gives wild, jumpy odds), else the broadest one found.
+  const NSUM = new WeakMap(), nOf = l => { let v = NSUM.get(l); if (v == null) { v = l.reduce((a, e) => a + e[1], 0); NSUM.set(l, v); } return v; };
+  function lookup(tab, keys, min = 1) { let last = null; for (const k of keys) if (k && tab[k]) { if (nOf(tab[k]) >= min) return tab[k]; last = tab[k]; } return last; }
+  const parseO = s => { const [o, d, b] = s.split('|').map(Number); return [o, d, b]; };
+
+  // state: { T: game seconds elapsed (0-3600), hs, as, off: 1 home / 0 away / -1 none, down, dist, ytg, recv2: side receiving 2nd-half kickoff or -1 }
+  // moment: 'Q1' | 'HALF' | 'Q3' | 'FINAL'. Returns 100 probabilities indexed (home digit)*10 + (away digit).
+  function predict(tables, state, moment, n = 3000) {
+    // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half, so drop it there.
+    if (state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
+    const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
+    const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
+    const out = new Array(100).fill(0);
+    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
+    for (let s = 0; s < n; s++) {
+      let { T, hs, as, off, down, dist, ytg } = state;
+      let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
+      let first = off >= 0 && down >= 1;
+      // A touchdown waiting for its try: about 92% kicked good, 2% two-point good, 6% no points (FBS rates).
+      if (state.pat === 1 || state.pat === 0) {
+        const sd = state.pat === 1 ? hs - 6 - as : as - 6 - hs;
+        let add;
+        if (T >= LATE) add = chartTry(sd + 6, rnd);
+        else { const pr = patRates(tables, ctxBin(T, sd)), r = rnd(); add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; }
+        if (state.pat === 1) hs += add; else as += add;
+      }
+      let guard = 0;
+      while (T < Te && guard++ < 60) {
+        const halfEnd = T < HALF ? HALF : GAME;
+        // A new possession with only a few seconds left in a half: almost always the half just ends (a kickoff or one snap).
+        if (!first && halfEnd - T < 8 && rnd() < .99) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
+        if (off < 0) { off = rnd() < .5 ? 1 : 0; ytg = 75; first = false; }
+        const diff = off ? hs - as : as - hs;
+        const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
+        let list;
+        const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
+        const sk = sb !== 'n' && sb != null, tk = to >= 0 && hb >= 3;
+        if (first) list = lookup(tables.play, [
+          sk && tk ? `S${sb}|T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
+          sk ? `S${sb}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}|${down}` : '',
+          !sk && tk ? `T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
+          `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`], MIN);
+        else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
+        first = false;
+        let [op, dp, db] = parseO(pick(list, rnd));
+        if (T >= LATE && op >= 6 && op <= 8) op = 6 + chartTry((off ? hs - as : as - hs) + 6, rnd);
+        const dur = Math.min((db + rnd()) * DUR, halfEnd - T);
+        const tEnd = T + dur;
+        if (tEnd > Te) break;                     // the period ends before this drive finishes
+        if (off) { hs += op; as += dp; } else { as += op; hs += dp; }
+        T = tEnd;
+        const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P';
+        if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; continue; }
+        if (T >= GAME) break;
+        off = dp > 0 ? off : 1 - off;             // after a defensive score the scored-on team gets the kickoff
+        const nl = tables.next[`${cat}|${hbBin(halfEnd - T)}`] || tables.next[`P|0`];
+        ytg = nl ? YTG[Number(pick(nl, rnd))] - 3 : 70;
+      }
+      if (moment === 'FINAL' && hs === as && tables.ot.ot) {
+        const [x, y] = pick(tables.ot.ot, rnd).split('|').map(Number);
+        if (rnd() < .5) { hs += x; as += y; } else { hs += y; as += x; }
+      }
+      out[(hs % 10) * 10 + (as % 10)]++;
+    }
+    return out.map(v => v / n);
+  }
+
+  // State from a live ESPN summary (play-by-play): last play's end situation.
+  function stateFromSummary(sum) {
+    const comp = sum.header.competitions[0];
+    const home = String(comp.competitors.find(c => c.homeAway === 'home').team.id);
+    const prev = (sum.drives && (sum.drives.current ? [...(sum.drives.previous || []), sum.drives.current] : sum.drives.previous)) || [];
+    const last = prev.length ? prev[prev.length - 1] : null;
+    const lp = last && last.plays && last.plays[last.plays.length - 1];
+    if (!lp) return null;
+    const e = lp.end || {}, per = lp.period ? lp.period.number : 1;
+    const clk = (() => { const m = String((lp.clock || {}).displayValue || '15:00').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 900; })();
+    const first = prev[0], firstOff = first && first.team ? (String(first.team.id) === home ? 1 : 0) : -1;
+    return { T: Math.min(GAME, gameT(per, clk)), hs: Number(lp.homeScore) || 0, as: Number(lp.awayScore) || 0,
+      off: e.team ? (String(e.team.id) === home ? 1 : 0) : -1, down: e.down || 0, dist: e.distance || 10, ytg: e.yardsToEndzone > 0 ? e.yardsToEndzone : 75,
+      recv2: firstOff >= 0 ? 1 - firstOff : -1 };
+  }
+
+  // State from the live ESPN scoreboard event (what the site already polls). Scores, possession and the digit
+  // pair are from the ROWS team's point of view: index (rows digit)*10 + (cols digit).
+  function stateFromScoreboard(ev, rowsId, opts = {}) {
+    const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
+    const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
+    if (!rows || !cols) return null;
+    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
+    const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+    let T = Math.min(GAME, gameT(per, clk));
+    if (t.name === 'STATUS_HALFTIME') T = HALF;
+    if (t.name === 'STATUS_END_PERIOD') T = Math.min(GAME, per * QTR);
+    if (per > 4) T = GAME;
+    const s = comp.situation || {};
+    let off = -1, ytg = 75;
+    if (s.possession != null && s.possession !== '') off = String(s.possession) === String(rows.team.id) ? 1 : String(s.possession) === String(cols.team.id) ? 0 : -1;
+    const pt = String(s.possessionText || ''), mm = pt.match(/^\s*([A-Za-z0-9&.'()-]+)\s+(\d+)\s*$/);
+    if (off >= 0) {
+      if (mm) { const side = mm[1].toUpperCase(), yl = +mm[2], offAbbr = String((off ? rows : cols).team.abbreviation || '').toUpperCase(); ytg = side === offAbbr ? 100 - yl : yl; }
+      else if (/\b50\b/.test(pt)) ytg = 50;
+      else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
+    }
+    const out = { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
+    // Team strength from the betting line (live feed first, then a stored fallback {line, ou}). Index 1 = rows team, 0 = cols.
+    const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {};
+    const line = od.details || fb.line, ou = Number(od.overUnder) || Number(fb.ou);
+    const imp = implied(line, ou, rows.team.abbreviation, cols.team.abbreviation);
+    if (imp) out.sb = [sbBin(imp[1]), sbBin(imp[0])];
+    // Timeouts left (only used in the last 2 minutes of a half).
+    const homeRows = rows.homeAway === 'home', ht = Number(s.homeTimeouts), at = Number(s.awayTimeouts);
+    if (Number.isFinite(ht) && Number.isFinite(at) && ht >= 0 && at >= 0) out.to = homeRows ? [at, ht] : [ht, at];
+    if (opts.recv2 === 0 || opts.recv2 === 1) out.recv2 = opts.recv2;
+    // Touchdown just scored, try not yet taken: count the try, then the other team receives the kickoff.
+    // (Without this, the feed still shows the scoring team at the 3-yard line and the model replays a drive from there.)
+    if (patPending(s.lastPlay) && t.state === 'in') {
+      const sc = patScorer(s.lastPlay); let side = sc ? (sc.id === String(rows.team.id) ? 1 : sc.id === String(cols.team.id) ? 0 : -1) : -1;
+      if (side >= 0 && sc.flip) side = 1 - side;
+      if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; }
+    }
+    return out;
+  }
+  // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
+  function cellOdds(pairProbs, digits) { const out = new Array(100); for (let i = 0; i < 100; i++) out[i] = pairProbs[digits.rows[Math.floor(i / 10)] * 10 + digits.cols[i % 10]]; return out; }
+
+  // Every play of a game as a model state, from ESPN's summary (play-by-play), oriented so index 1 / "hs" is the ROWS team.
+  // Used to draw how each square's chance moved through a quarter. rowsIsHome: is the rows team ESPN's home team.
+  function timelineFromSummary(sum, rowsIsHome) {
+    const comp = sum.header.competitions[0], R = !!rowsIsHome;
+    const H = comp.competitors.find(c => c.homeAway === 'home'), A = comp.competitors.find(c => c.homeAway === 'away');
+    const hid = String(H.team.id);
+    const pc = (sum.pickcenter || []).find(x => x && x.details) || (comp.odds || [])[0] || {};
+    const imp = implied(pc.details, Number(pc.overUnder), H.team.abbreviation, A.team.abbreviation);
+    const sb = imp ? (R ? [sbBin(imp[1]), sbBin(imp[0])] : [sbBin(imp[0]), sbBin(imp[1])]) : null;
+    const dr = sum.drives || {}, seen = new Set();
+    const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
+      .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id))
+      // ESPN sometimes re-lists a stretch of plays under new ids while it corrects the feed (seen at Army-Navy halftime).
+      .filter((p, i, all) => { const k = `${p.period.number}|${p.clock.displayValue}|${p.text}`; return all.findIndex(q => `${q.period.number}|${q.clock.displayValue}|${q.text}` === k) === i; })
+      // While ESPN rewrites a stretch, entries land far out of place (seen: "End of Half" before the last drive, a 0:03 run
+      // between two 1:12 plays). Drop an end-of-period entry that isn't its period's last, and a play whose clock is more
+      // than 20 seconds later in the game than the plays on both sides of it.
+      .filter((p, i, all) => {
+        const sec = q => { const m = String(q.clock.displayValue || '0:00').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; };
+        const nx = all[i + 1], pv = all[i - 1], per = p.period.number;
+        if (/^end of (half|period|quarter|\d)/i.test(String(p.text || '')) && nx && nx.period.number === per) return false;
+        if (!nx || !pv || nx.period.number !== per || pv.period.number !== per) return true;
+        return !(sec(p) < sec(pv) - 20 && sec(p) < sec(nx) - 20);
+      });
+    // Clean the score: ESPN sometimes shows a score on one play that disappears on the next (seen: 3-0 on a penalty,
+    // then 0-0). Scores never go down, so a score a later play takes back was not real.
+    const clean = key => { const v = plays.map(p => Number.isFinite(Number(p[key])) && p[key] !== '' && p[key] != null ? Number(p[key]) : null);
+      for (let i = 1; i < v.length; i++) if (v[i] == null) v[i] = v[i - 1]; if (v.length && v[0] == null) v[0] = 0;
+      for (let i = 1; i < v.length - 1; i++) if (v[i] < v[i - 1] && v[i + 1] >= v[i - 1]) v[i] = v[i - 1]; // one-play dip
+      for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1]);                              // a score a later play takes back
+      return v; };
+    const HS = clean('homeScore'), AS = clean('awayScore');
+    const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
+    let ph = 0, pa = 0;
+    const out = [];
+    plays.forEach((p, ix) => {
+      const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+      let T = Math.min(GAME, gameT(per, clk)); const half = per <= 2 ? 1 : 2;
+      if (out.length && out[out.length - 1].per === per && T < out[out.length - 1].T) T = out[out.length - 1].T; // ESPN lists a few plays out of clock order
+      if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
+      const h = HS[ix], a = AS[ix];
+      const e = p.end || {}, offH = e.team && e.team.id != null ? (String(e.team.id) === hid ? 1 : 0) : -1;
+      const st = { T, hs: R ? h : a, as: R ? a : h, off: offH < 0 ? -1 : R ? offH : 1 - offH,
+        down: e.down >= 1 && e.down <= 4 ? e.down : 0, dist: e.distance > 0 ? e.distance : 10, ytg: e.yardsToEndzone > 0 ? Math.min(99, e.yardsToEndzone) : 75, recv2: -1 };
+      // Timeouts and end-of-period entries carry no real field position (ESPN gives down 0 and a wrong yard line): keep the last play's situation.
+      const prevSt = out.length ? out[out.length - 1].st : null, tt = String((p.type || {}).text || '');
+      if (prevSt && (/timeout|end of|end period|official/i.test(tt) || (p.type && Number(p.type.id) === 21) || offH < 0)) { st.off = prevSt.off; st.down = prevSt.down; st.dist = prevSt.dist; st.ytg = prevSt.ytg; }
+      // Kickoffs, punts and turnovers end with no down, and ESPN's yards-to-go there can be from the wrong side
+      // (seen: Navy recovers at its own 30, play says 30 to go). Take the spot from the next play's start instead.
+      else if (!(e.down >= 1 && e.down <= 4) && offH >= 0) {
+        const nx = plays[ix + 1], ns = nx && nx.start;
+        const ok = ns && ns.team && ns.team.id != null && (String(ns.team.id) === hid ? 1 : 0) === offH && ns.yardsToEndzone > 0;
+        st.ytg = ok ? Math.min(99, ns.yardsToEndzone) : 75; st.down = 0; st.dist = 10;
+      }
+      // A "NO PLAY" penalty ESPN posts after a score at the same clock happened before the score: keep the post-score situation.
+      const lastOut = out[out.length - 1];
+      if (lastOut && lastOut.score && /NO PLAY/i.test(String(p.text || '')) && T === lastOut.T) { st.off = prevSt.off; st.down = prevSt.down; st.dist = prevSt.dist; st.ytg = prevSt.ytg; }
+      if (sb) st.sb = sb;
+      if (per <= 4) { const u = used[half]; st.to = R ? [Math.max(0, 3 - u[1]), Math.max(0, 3 - u[0])] : [Math.max(0, 3 - u[0]), Math.max(0, 3 - u[1])]; }
+      // who scored on this play, from the score change (rows/cols), and how much
+      const dh = h - ph, da = a - pa; ph = h; pa = a;
+      const dRows = R ? dh : da, dCols = R ? da : dh;
+      const score = dRows > 0 ? { side: 'rows', pts: dRows } : dCols > 0 ? { side: 'cols', pts: dCols } : null;
+      // After a score the other team receives the kickoff (after a safety, the team that scored does).
+      // A touchdown play still at +6 (its try not posted yet): count the try in the odds.
+      if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; }
+      if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; }
+      out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
+    });
+    const t = (comp.status || {}).type || {};
+    // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
+    // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).
+    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => cst.period > k || (cst.period === k && (ctn === 'STATUS_END_PERIOD' || ctn === 'STATUS_HALFTIME'));
+    const lsOf = c => { let a = 0; return (c.linescores || []).map(l => a += Number(l.value ?? l.displayValue) || 0); };
+    const ls = { rows: lsOf(R ? H : A), cols: lsOf(R ? A : H) }, mismatch = {};
+    for (let k = 1; k <= 4; k++) {
+      if (ls.rows[k - 1] == null || ls.cols[k - 1] == null || !(out.some(p => p.per > k) || perDone(k))) continue;
+      const last = out.filter(p => p.per <= k).pop();
+      if (last && (last.st.hs !== ls.rows[k - 1] || last.st.as !== ls.cols[k - 1])) mismatch[k] = true;
+    }
+    const doneThrough = [1, 2, 3].filter(perDone).pop() || 0;
+    return { plays: out, final: !!t.completed, sb, ls, mismatch, doneThrough };
+  }
+  // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
+  // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
+  function windowPoints(tl, moment, final) {
+    const k = { Q1: 1, HALF: 2, Q3: 3, FINAL: 4 }[moment], start = (k - 1) * QTR, end = k * QTR;
+    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per >= 4 : p.per === k);
+    if (!inside.length && !before.length && k > 1) return [];
+    if (!inside.length && k > 1 && !tl.plays.some(p => p.per >= k)) return [];
+    const pts = [];
+    const b = before[before.length - 1];
+    pts.push({ T: start, st: b ? { ...b.st, T: start } : { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(tl.sb ? { sb: tl.sb } : {}) }, play: b ? null : { kickoff: true } });
+    for (const p of inside) pts.push({ T: Math.max(start, Math.min(end, p.T)), st: p.st, play: p });
+    const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k) || (tl.doneThrough || 0) >= k;
+    if (over) { const last = inside[inside.length - 1] || b; if (last) {
+      const st = { ...last.st, T: k === 4 ? GAME : end, off: -1 };
+      if (k < 4 && tl.ls && tl.ls.rows[k - 1] != null && tl.ls.cols[k - 1] != null) { st.hs = tl.ls.rows[k - 1]; st.as = tl.ls.cols[k - 1]; }
+      pts.push({ T: end, st, play: { end: true }, done: true }); } }
+    return pts;
+  }
+
+  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, sbBin, timelineFromSummary, windowPoints };
+})();
+if (typeof module !== 'undefined') module.exports = SquaresOdds;
+// ==END ODDS==

@@ -90,5 +90,29 @@
   // Post-processing candidates: temper (p^a, renormalised) and blend with the history-only rates.
   LAB.temper = (a, w = 0) => (pr, m, st, baseP) => { const q = pr.map(x => Math.pow(x + 1e-6, a)); const s = q.reduce((x, y) => x + y, 0); return q.map((x, i) => (1 - w) * x / s + w * baseP[m][i]); };
   LAB.brief = o => Object.fromEntries(Object.entries(o).filter(([k]) => typeof o[k] === 'object').map(([k, v]) => [k, `${v.logloss} top ${v.top} late ${v.late2} ${JSON.stringify(v.byM)}`]));
+  // Parallel grading in Web Workers. modelFile defines self[modelName] (base.js -> BaseOdds, cand.js -> CandOdds).
+  LAB.loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  LAB.pgrade = async ({ modelFile = 'tools/odds/base.js', modelName = 'BaseOdds', trainYears = [2021, 2022, 2023], testYears = [2024], nTest = 400, testEvery = 1, step = 5, n = 1000,
+    buildOpt = {}, predictOpt = {}, posts = { raw: null, t: [0.9, 0.02] }, workers = Math.max(2, (navigator.hardwareConcurrency || 4) - 1), label = '' } = {}) => {
+    const v = Date.now();
+    if (!self.LabCore) await LAB.loadScript('tools/odds/labcore.js?v=' + v);
+    await LAB.loadScript(modelFile + '?v=' + v);
+    const O = self[modelName], { train, test } = LAB.split({ trainYears, testYears, nTest, testEvery });
+    const key = `${modelFile}|${trainYears.join(',')}|${JSON.stringify(buildOpt)}`;
+    const t0 = performance.now();
+    const T = LAB.tables[key] || (LAB.tables[key] = O.build(train, buildOpt));
+    const files = [location.origin + location.pathname.replace(/[^/]*$/, '') + 'tools/odds/labcore.js?v=' + v, location.origin + location.pathname.replace(/[^/]*$/, '') + modelFile + '?v=' + v];
+    const chunks = Array.from({ length: workers }, (_, i) => test.filter((g, j) => j % workers === i));
+    const parts = await Promise.all(chunks.map((games, i) => new Promise((ok, no) => {
+      const w = new Worker('tools/odds/labworker.js?v=' + v);
+      w.onmessage = e => { w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.R); };
+      w.onerror = e => { w.terminate(); no(new Error(e.message)); };
+      w.postMessage({ files, modelName, tables: T, games, o: { step, n, buildOpt, predictOpt, posts, v }, id: i });
+    })));
+    const R = parts.reduce((a, b) => self.LabCore.merge(a, b), {});
+    const out = { label, train: train.length, test: test.length, secs: Math.round((performance.now() - t0) / 1000), workers, ...self.LabCore.summarize(R) };
+    LAB.out[label || key] = out; return out;
+  };
+  LAB.short = o => Object.fromEntries(Object.entries(o).filter(([k, v]) => v && typeof v === 'object' && v.logloss).map(([k, v]) => [k, `${v.logloss} late ${v.late2} top ${v.top} ${JSON.stringify(v.byKind)}`]));
   window.LAB = LAB;
 })();
