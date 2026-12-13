@@ -577,7 +577,7 @@
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
       ${outlookHtml()}
       ${board()}
       <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
@@ -687,6 +687,51 @@
     x.fillStyle = GOLD; x.font = '600 26px "IBM Plex Mono", monospace'; x.fillText('peytoned21.github.io/playoff-squares', W / 2, W - 40);
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     return { blob, text: `${who} takes ${C.MOMENT_LABEL[m]}: ${line.replace(/\s+·\s+/, ', ')} (+${p.points})`, name: `squares-${slotId}-${m}.png`.toLowerCase() };
+  }
+  // Standings as a 1080x1350 picture for the group chat: top players, points, chance to win (when the outlook has run).
+  async function standingsCard() {
+    if (!S.standings) return null;
+    try { await Promise.all(['64px "Bowlby One"', '800 40px "Big Shoulders Display"', '600 30px "IBM Plex Mono"'].map(f => document.fonts.load(f))); } catch (e) { /* system fonts */ }
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), NAVY = '#0f1b2d', IVORY = '#f6f0e3', ORANGE = '#e8641b', GOLD = '#b8963e', MUTE = '#a7b0bf';
+    x.fillStyle = NAVY; x.fillRect(0, 0, W, H); x.fillStyle = ORANGE; x.fillRect(0, 0, W, 14);
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.fillStyle = GOLD; x.font = '600 28px "IBM Plex Mono", monospace'; x.fillText((S.pool.title || 'Playoff Squares').toUpperCase(), 70, 80);
+    x.fillStyle = IVORY; x.font = '96px "Bowlby One", sans-serif'; x.fillText('STANDINGS', 66, 190);
+    const done = S.bracket.slots.filter(s2 => S.games[s2.id].final).length;
+    x.fillStyle = MUTE; x.font = '800 40px "Big Shoulders Display", sans-serif'; x.fillText(`${done} OF ${S.bracket.slots.length} GAMES FINAL · ${S.remaining.toLocaleString()} POINTS STILL IN PLAY`.toUpperCase(), 70, 250);
+    const V = PROJ.val, win = id => { const r = V && V.rows.find(z => z.id === id); return r ? (r.win >= 0.995 ? '>99%' : r.win < 0.005 ? '<1%' : Math.round(r.win * 100) + '%') : null; };
+    const rows = S.standings.rows.slice(0, 10), y0 = 330, rh = 88;
+    x.font = '600 24px "IBM Plex Mono", monospace'; x.fillStyle = MUTE; x.textAlign = 'right'; x.fillText('PTS', 820, y0 - 30); if (V) x.fillText('WIN %', 1010, y0 - 30);
+    rows.forEach((r, k) => {
+      const y = y0 + k * rh, me = r.id === S.me;
+      if (k % 2 === 0 || me) { x.fillStyle = me ? 'rgba(232,100,27,.22)' : 'rgba(246,240,227,.04)'; x.fillRect(50, y - 58, W - 100, rh - 8); }
+      x.textAlign = 'left'; x.fillStyle = k === 0 ? GOLD : MUTE; x.font = '600 40px "IBM Plex Mono", monospace'; x.fillText(String(r.rank), 70, y);
+      x.fillStyle = colorOf(r.id); x.beginPath(); x.arc(160, y - 13, 13, 0, 7); x.fill();
+      x.fillStyle = IVORY; x.font = '800 52px "Big Shoulders Display", sans-serif'; x.fillText(nameOf(r.id).toUpperCase() + (me ? '  (YOU)' : ''), 190, y);
+      x.textAlign = 'right'; x.font = '600 44px "IBM Plex Mono", monospace'; x.fillStyle = IVORY; x.fillText(String(r.points), 820, y);
+      const w = win(r.id); if (w) { x.fillStyle = ORANGE; x.fillText(w, 1010, y); }
+    });
+    if (V && V.rows.length > 1) {
+      const lk = V.rows.slice().sort((a, b) => b.luck - a.luck), y = y0 + rows.length * rh + 30;
+      x.textAlign = 'left'; x.font = '600 26px "IBM Plex Mono", monospace';
+      x.fillStyle = MUTE; x.fillText('LUCKIEST', 70, y); x.fillStyle = IVORY; x.fillText(`${nameOf(lk[0].id)} ${sgn(lk[0].luck)} pts vs expected`, 260, y);
+      x.fillStyle = MUTE; x.fillText('SNAKEBIT', 70, y + 44); x.fillStyle = IVORY; x.fillText(`${nameOf(lk[lk.length - 1].id)} ${sgn(lk[lk.length - 1].luck)}`, 260, y + 44);
+    }
+    x.textAlign = 'center'; x.fillStyle = GOLD; x.font = '600 26px "IBM Plex Mono", monospace'; x.fillText('peytoned21.github.io/playoff-squares', W / 2, H - 40);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const lead = S.standings.rows[0];
+    return { blob, text: `Squares standings: ${nameOf(lead.id)} leads with ${lead.points}.`, name: 'squares-standings.png' };
+  }
+  async function shareBlob(btn, make) {
+    const old = btn.textContent; btn.textContent = 'Making…'; btn.disabled = true;
+    try {
+      const c = await make(); if (!c) return;
+      const file = new File([c.blob], c.name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: c.text }); } catch (e) { /* cancelled */ } }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(c.blob); a.download = c.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    } catch (e) { btn.textContent = 'Could not make image'; setTimeout(() => { btn.textContent = old; }, 3000); return; }
+    finally { btn.disabled = false; if (btn.textContent === 'Making…') btn.textContent = old; }
   }
   async function sharePayout(btn) {
     const old = btn.textContent; btn.textContent = 'Making…'; btn.disabled = true;
@@ -911,6 +956,7 @@
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
     else if (a === 'away-off') { awayOff = true; render(); }
+    else if (a === 'share-standings') shareBlob(b, standingsCard);
     else if (a === 'hist') { PG.hist = b.dataset.m; const h = document.getElementById('hist'); if (h) h.innerHTML = histOut(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
