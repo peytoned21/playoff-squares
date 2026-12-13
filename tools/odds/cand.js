@@ -53,18 +53,19 @@ self.CandOdds = (() => {
     return out;
   }
 
-  function addCount(tab, key, val) { const m = tab[key] || (tab[key] = {}); m[val] = (m[val] || 0) + 1; }
+  function addCount(w, tab, key, val) { if (typeof w === 'object') { val = key; key = tab; tab = w; w = 1; } const m = tab[key] || (tab[key] = {}); m[val] = (m[val] || 0) + w; }
 
   function build(games, opt = {}) {
     const useSB = opt.strength !== false, useTO = opt.timeouts !== false;
     const T = { play: {}, drive: {}, next: {}, ot: {}, freq: { Q1: new Array(100).fill(0), HALF: new Array(100).fill(0), Q3: new Array(100).fill(0), FINAL: new Array(100).fill(0) }, n: games.length };
     for (const g of games) {
+      const w = (opt.weights && opt.weights[g.yr] != null) ? opt.weights[g.yr] : 1; if (!w) continue;
       if (!g.ls || g.ls[0].length < 4) continue;
       const cum = side => { let s = 0; return g.ls[side].slice(0, 3).map(v => s += v); };
       const ch = cum(0), ca = cum(1);
-      T.freq.Q1[(ch[0] % 10) * 10 + ca[0] % 10]++; T.freq.HALF[(ch[1] % 10) * 10 + ca[1] % 10]++; T.freq.Q3[(ch[2] % 10) * 10 + ca[2] % 10]++;
-      T.freq.FINAL[(g.fin[0] % 10) * 10 + g.fin[1] % 10]++;
-      if (g.ls[0].length > 4) { const rh = g.ls[0].slice(0, 4).reduce((a, b) => a + b, 0), ra = g.ls[1].slice(0, 4).reduce((a, b) => a + b, 0); if (rh === ra) addCount(T.ot, 'ot', `${g.fin[0] - rh}|${g.fin[1] - ra}`); }
+      T.freq.Q1[(ch[0] % 10) * 10 + ca[0] % 10] += w; T.freq.HALF[(ch[1] % 10) * 10 + ca[1] % 10] += w; T.freq.Q3[(ch[2] % 10) * 10 + ca[2] % 10] += w;
+      T.freq.FINAL[(g.fin[0] % 10) * 10 + g.fin[1] % 10] += w;
+      if (g.ls[0].length > 4) { const rh = g.ls[0].slice(0, 4).reduce((a, b) => a + b, 0), ra = g.ls[1].slice(0, 4).reduce((a, b) => a + b, 0); if (rh === ra) addCount(w, T.ot, 'ot', `${g.fin[0] - rh}|${g.fin[1] - ra}`); }
       const dr = driveRows(g);
       const imp = useSB ? implied(g.line, g.ou, g.ha, g.aa) : null;
       const sbOf = off => imp ? sbBin(off ? imp[0] : imp[1]) : 'n';
@@ -77,11 +78,11 @@ self.CandOdds = (() => {
         const dur = Math.min(Math.max(0, x.endT - x.startT), halfEnd - x.startT);
         const diff = x.off ? x.h0 - x.a0 : x.a0 - x.h0;
         const outcome = `${clampPts(x.offPts)}|${clampPts(x.defPts)}|${Math.floor(dur / DUR)}`;
-        if (useSB && imp) { addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome); addCount(T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome); }
-        addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome);
-        addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome);
-        addCount(T.drive, `${ytgBin(x.ytg)}`, outcome);
-        if (k > 0) addCount(T.next, `${dr[k - 1].cat}|${hbBin(halfEnd - x.startT)}`, ytgBin(x.ytg));
+        if (useSB && imp) { addCount(w, T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome); addCount(w, T.drive, `S${sbOf(x.off)}|${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome); }
+        addCount(w, T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome);
+        addCount(w, T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome);
+        addCount(w, T.drive, `${ytgBin(x.ytg)}`, outcome);
+        if (k > 0) addCount(w, T.next, `${dr[k - 1].cat}|${hbBin(halfEnd - x.startT)}`, ytgBin(x.ytg));
         // every play inside the drive: what the rest of this drive produced
         let hs = x.h0, as = x.a0;
         for (const p of x.plays) {
@@ -98,14 +99,14 @@ self.CandOdds = (() => {
             const hb = hbBin(he - t), yb = ytgBin(p[5]);
             if (useSB && imp) {
               const sb = sbOf(x.off);
-              if (useTO && hb >= 3) addCount(T.play, `S${sb}|T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
-              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
-              addCount(T.play, `S${sb}|${hb}|${yb}|${p[3]}`, o);
-            } else if (useTO && hb >= 3) addCount(T.play, `T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
-            addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
-            addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}`, o);
-            addCount(T.play, `${hb}|${yb}|${p[3]}`, o);
-            addCount(T.play, `${yb}|${p[3]}`, o);
+              if (useTO && hb >= 3) addCount(w, T.play, `S${sb}|T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(w, T.play, `S${sb}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+              addCount(w, T.play, `S${sb}|${hb}|${yb}|${p[3]}`, o);
+            } else if (useTO && hb >= 3) addCount(w, T.play, `T${toBin(hb, 3 - used[half][x.off])}|${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+            addCount(w, T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}|${ctxBin(t, df)}`, o);
+            addCount(w, T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}`, o);
+            addCount(w, T.play, `${hb}|${yb}|${p[3]}`, o);
+            addCount(w, T.play, `${yb}|${p[3]}`, o);
           }
           if (Number.isFinite(p[6])) hs = p[6]; if (Number.isFinite(p[7])) as = p[7];
         }
