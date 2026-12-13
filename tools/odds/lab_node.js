@@ -34,6 +34,6 @@ if (!isMainThread) {
     const R = parts.reduce((a, b) => self.LabCore.merge(a, b), {}), S = self.LabCore.summarize(R);
     const line = k => S[k] ? `${S[k].logloss} late ${S[k].late2} ${JSON.stringify(S[k].byKind)}` : '-';
     console.log(JSON.stringify({ label: cfg.label || cfg.model, train: train.length, test: test.length, secs: Math.round((Date.now() - t0) / 1000),
-      snap: line('snap|raw'), live: line('live|raw'), cal: S['snap|raw'] && S['snap|raw'].cal, calLive: S['live|raw'] && S['live|raw'].cal, full: cfg.full ? S : undefined, wobble: S.wobble ? `|dp| ${S.wobble.logloss} |dlogp| ${S.wobble.base} n ${S.wobble.states} ${JSON.stringify(S.wobble.byKind)}` : '-' }));
+      snap: line('snap|raw'), live: line('live|raw'), cal: S['snap|raw'] && S['snap|raw'].cal, calLive: S['live|raw'] && S['live|raw'].cal, full: cfg.full ? S : undefined, cross2: S.cross2 ? `|dp| ${S.cross2.logloss} |dlogp| ${S.cross2.base} n ${S.cross2.states}` : '-', wobble: S.wobble ? `|dp| ${S.wobble.logloss} |dlogp| ${S.wobble.base} n ${S.wobble.states} ${JSON.stringify(S.wobble.byKind)}` : '-' }));
   });
 }

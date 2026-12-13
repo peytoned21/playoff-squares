@@ -5,7 +5,30 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
-## v3.1 (Dec. 13, 2026, overnight) — on the site
+## v3.2 (Dec. 13, 2026, afternoon) — on the site
+
+**The betting line fades out instead of switching off.** v3.1 dropped team strength at exactly 2:00 left in a half (it tests
+worse late), which made the odds jump at the 2:00 mark. Now `predict` blends the with-line and without-line simulations
+between 3:00 and 1:00 left (weight on the line = (left − 60) / 120). Inside that window it runs both simulations.
+
+Tuned on 2024 (train 2017–23, 400 games, n = 1,000): fade windows 90–150, 60–180 and 120–240 s; 60–180 best.
+Final test on all 932 games of 2025 (train 2017–24, n = 2,000), never used for tuning:
+
+| (2025) | v3.1 | **v3.2** | v3.2 + top correction (not shipped) |
+| --- | --- | --- | --- |
+| Before a snap | 2.234 | **2.232** | 2.232 |
+| Last 2 min, before a snap | 1.151 | **1.145** | 1.146 |
+| Live | 2.147 | **2.145** | 2.146 |
+| Last 2 min, live | 1.031 | **1.026** | 1.028 |
+| Jump at 2:00: mean change in the actual square's chance between the snaps either side (174 pairs) | 0.149 | **0.143** | 0.139 |
+| 40–60% group: predicted → won | 48.6 → 46.2 | 48.7 → 46.1 | 46.3 → 48.3 |
+| 60%+ group | 81.2 → 79.2 | 81.1 → 79.3 | 80.9 → 81.5 |
+
+**Top correction, not shipped:** subtracting 0.2 from the log-odds of any square above 40% (`cand.js` `logit: [0.4, 0.2]`;
+also tried [0.4, 0.1], [0.3, 0.15] and a linear shrink) fixes the 60%+ group but overshoots the 40–60% group and scores slightly
+worse than v3.2 alone. The lab now also reports `cross2`, the jump between consecutive snaps on either side of 2:00.
+
+## v3.1 (Dec. 13, 2026, overnight)
 
 Two fixes from watching Army-Navy, graded on all 932 games of 2025 (2,000 simulations, `tools/odds/lab_node.js`):
 

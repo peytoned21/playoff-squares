@@ -1,7 +1,7 @@
   // ---------- Under the hood (#/model): playground, history heat map, how it works, report card ----------
   const PG = { m: 'HALF', per: 2, clock: 420, hs: 14, as: 10, ball: 1, down: 1, dist: 10, yl: 35, spread: -3.5, total: 52.5, res: null, key: '', hist: 'FINAL' };
   // Graded on 2025 games the model never saw (tools/odds/README.md). [average predicted, actually won, squares]
-  const CAL = /*CAL*/[[0.001, 0.001, 3273110], [0.007, 0.007, 194110], [0.014, 0.014, 139412], [0.033, 0.035, 139392], [0.071, 0.071, 87082], [0.139, 0.14, 56709], [0.269, 0.26, 23221], [0.486, 0.462, 5792], [0.812, 0.792, 7872]]; // v3.1 on all 932 games of 2025, before every snap (tools/odds/README.md)
+  const CAL = /*CAL*/[[0.001, 0.001, 3273959], [0.007, 0.007, 193547], [0.014, 0.014, 139281], [0.033, 0.035, 139272], [0.071, 0.071, 87014], [0.139, 0.14, 56740], [0.269, 0.261, 23192], [0.487, 0.461, 5847], [0.811, 0.793, 7848]]; // v3.2 on all 932 games of 2025, before every snap (tools/odds/README.md)
   const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? '#fff' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
@@ -97,7 +97,7 @@
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>
       <tr><td>Top pick right</td><td class="mono">35.4%</td><td class="mono b">35.7%</td></tr></tbody></table>
-      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations).</p></div>
+      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations). And on Dec 13 the betting line stopped switching off at exactly 2:00 left in a half; it now fades out between 3:00 and 1:00, so the odds don't jump at the 2:00 mark (last 2 minutes 1.151 → 1.145).</p></div>
       <figure>${calSvg()}<figcaption class="small muted">Calibration: when it says 20%, it should win 20% of the time. Dots on the dashed line = honest odds.</figcaption></figure></div>
       <details><summary>What was tried and didn't make it</summary><ul>
       <li>Weighting recent seasons more (2x, 3x): no gain. The 2023 clock-rule change matters less than more data.</li>
@@ -105,7 +105,8 @@
       <li>Blending rare situations with broader ones ("shrinkage"): no gain.</li>
       <li>Softening its confidence after the fact: helped the old model a little, nothing once it had twice the data.</li>
       <li>Using the betting line in the last 2 minutes: worse.</li>
-      <li>Sampling the kickoff return spot: no gain.</li></ul></details>
+      <li>Sampling the kickoff return spot: no gain.</li>
+      <li>Pulling down its most confident picks (it says 49% where 46% win): fixed the very top, overshot the next group, and scored a little worse overall.</li></ul></details>
       <details><summary>Bugs found by watching a real game (Army-Navy, Dec 12)</summary><ul>
       <li>ESPN posts a touchdown as +6 before the kick; the model now counts the coming try instead of treating 6 as final.</li>
       <li>A penalty listed after the field goal it preceded briefly handed the ball back to the kicking team.</li>

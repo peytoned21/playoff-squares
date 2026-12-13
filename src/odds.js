@@ -155,9 +155,18 @@ const SquaresOdds = (() => {
 
   // state: { T: game seconds elapsed (0-3600), hs, as, off: 1 home / 0 away / -1 none, down, dist, ytg, recv2: side receiving 2nd-half kickoff or -1 }
   // moment: 'Q1' | 'HALF' | 'Q3' | 'FINAL'. Returns 100 probabilities indexed (home digit)*10 + (away digit).
+  // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half. It used to switch off
+  // at 2:00, which made the odds jump there; now it fades out between 3:00 and 1:00 left in the half (a blend of the two
+  // simulations). 2025, never used for tuning: last 2 min 1.151 -> 1.145, every other score a little better too.
+  const FADE = [60, 180];
   function predict(tables, state, moment, n = 3000) {
-    // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half, so drop it there.
-    if (state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
+    const left = (state.T < HALF ? HALF : GAME) - state.T;
+    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n);
+    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n);
+    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n), b = predictSim(tables, { ...state, sb: null }, moment, n);
+    return a.map((v, i) => w * v + (1 - w) * b[i]);
+  }
+  function predictSim(tables, state, moment, n) {
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);

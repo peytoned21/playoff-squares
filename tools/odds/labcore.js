@@ -52,9 +52,15 @@
     const acc = s => R[s] || (R[s] = { n: 0, ll: 0, llb: 0, top: 0, brier: 0, late: [0, 0], byM: {}, byKind: {}, cal: edges.map(() => [0, 0, 0]) });
     for (const g of games) {
       const y = result(g);
+      let prevSnap = null; // for the 2:00 crossing metric: consecutive snaps in one period on either side of 2:00 left
       for (const s of states(O, g, { step: o.step, ...(o.buildOpt || {}) })) {
         const pr0 = O.predict(T, s.st, s.m, o.n || 1000, o.predictOpt || {}), yy = y[s.m];
         s.p = pr0[yy];
+        if (s.set === 'snap') {
+          const left = END[s.m] - s.st.T;
+          if (prevSnap && prevSnap.m === s.m && prevSnap.left > 120 && left <= 120 && prevSnap.left - left <= 90) { const c = acc('cross2'); c.n++; c.ll += Math.abs(pr0[yy] - prevSnap.p); c.llb += Math.abs(Math.log(Math.max(pr0[yy], 1e-3)) - Math.log(Math.max(prevSnap.p, 1e-3))); }
+          prevSnap = { m: s.m, left, p: pr0[yy] };
+        }
         if (s.after && s.after.p != null) { const w = acc('wobble'); w.n++; w.ll += Math.abs(pr0[yy] - s.after.p); w.llb += Math.abs(Math.log(Math.max(pr0[yy], 1e-3)) - Math.log(Math.max(s.after.p, 1e-3))); const bk = w.byKind[s.after.kind] || (w.byKind[s.after.kind] = [0, 0]); bk[0]++; bk[1] += Math.abs(pr0[yy] - s.after.p); }
         if (s.wobOnly) continue;
         for (const [pn, pf] of Object.entries(posts)) {
