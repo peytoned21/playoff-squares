@@ -392,20 +392,16 @@
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
   // The set seen is saved per pool; the card stays for this visit until dismissed.
   const SEEN_KEY = 'sq-seen' + (TEST ? '-test' : '');
-  let away = null;
+  const prevSeen = (() => { try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); return v && Array.isArray(v.keys) ? { at: v.at, keys: new Set(v.keys) } : null; } catch (e) { return null; } })();
+  let awayOff = false;
   function noteSeen() {
-    if (!S.payouts || REPLAY.on || !S.sq) return;
-    const keys = S.payouts.map(p => p.slot + '|' + p.moment);
-    if (away === null) {
-      let prev = null; try { prev = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { /* ignore */ }
-      const had = new Set(prev && prev.keys || []);
-      const fresh = prev ? S.payouts.filter(p => !had.has(p.slot + '|' + p.moment)) : [];
-      away = fresh.length ? { list: fresh, since: prev.at } : false;
-    }
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ at: Date.now(), keys })); } catch (e) { /* ignore */ }
+    if (!S.payouts || REPLAY.on || !S.sq || !S.payouts.length) return;
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ at: Date.now(), keys: S.payouts.map(p => p.slot + '|' + p.moment) })); } catch (e) { /* ignore */ }
   }
   function awayCard() {
-    if (!away || away.off) return '';
+    if (awayOff || !prevSeen || REPLAY.on || !S.payouts) return '';
+    const away = { list: S.payouts.filter(p => !prevSeen.keys.has(p.slot + '|' + p.moment)), since: prevSeen.at };
+    if (!away.list.length) return '';
     const abbr = n => (team(n) || {}).abbr || n;
     const mine = S.me ? away.list.filter(p => p.owner === S.me) : [];
     const pts = mine.reduce((a, p) => a + p.points, 0);
@@ -524,7 +520,7 @@
         + '&location=' + encodeURIComponent(s.venue || (s.host ? 'at ' + s.host : s.bowl || ''));
       return `<p class="calrow"><a class="btn ghost" href="${file}">Add to Apple Calendar</a> <a class="btn ghost" href="${gev}" target="_blank" rel="noopener">Add to Google Calendar</a></p>`;
     }
-    return `<section class="cal"><h2>Calendar</h2><p class="sub">All ${S.bracket.slots.length} games with a 30-minute heads-up. Subscribing keeps later rounds up to date as matchups are set.</p>
+    return `<section class="cal"><h2>Calendar</h2><p class="sub">${S.bracket.slots.length === 1 ? 'The game' : `All ${S.bracket.slots.length} games`} with a 30-minute heads-up. Subscribing keeps later rounds up to date as matchups are set.</p>
       <p class="calrow"><a class="btn" href="${webcal}">iPhone / Apple Calendar</a> <a class="btn" href="${gsub}" target="_blank" rel="noopener">Google Calendar</a> <a class="btn ghost" href="${file}">Download .ics</a></p>
       <details><summary>Google Calendar didn't work?</summary><p>On a computer, open <a href="https://calendar.google.com" target="_blank" rel="noopener">calendar.google.com</a>, click <b>+</b> next to "Other calendars", choose <b>From URL</b>, and paste:</p><p class="mono verify">${base}${file}</p><p>It then shows up in the Google Calendar app on your phone. Google refreshes subscribed calendars only every several hours, so new matchups can take up to a day to appear. Each game page also has a one-tap "Add to Google Calendar".</p></details></section>`;
   }
@@ -833,7 +829,7 @@
   }
 
   function render() {
-    if (!S.pool) return;
+    if (!S.pool || !S.bracket || !Object.keys(S.games).length) return; // e.g. the install prompt firing before the first data load
     const r = (location.hash || '#/').slice(2).split('/');
     let body;
     if (r[0] === 'game') body = viewGame(r[1]);
@@ -889,7 +885,7 @@
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
-    else if (a === 'away-off') { if (away) away.off = true; render(); }
+    else if (a === 'away-off') { awayOff = true; render(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
     else if (a === 'rec-dl') REC.download();
