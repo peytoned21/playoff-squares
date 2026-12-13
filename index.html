@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; }
 .mini { position: relative; min-height: 32px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; font-size: .78rem; }
 /* 44px touch area around the small pill buttons without making them look bigger */
 .mini::after { content: ''; position: absolute; left: -3px; right: -3px; top: -7px; bottom: -7px; }
-.btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--orange); color: #fff; font-weight: 600; cursor: pointer; }
+.btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--orange); color: var(--navy); font-weight: 600; cursor: pointer; }
 .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 8px; margin: 12px 0; }
 .sub, .hint { color: var(--muted); }
 
@@ -88,7 +88,7 @@ button { font: inherit; color: inherit; }
 .facts b { display: block; font-size: 1.35rem; } .facts span { font-size: .78rem; color: var(--muted); }
 .livebar { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .livebar a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--navy); color: var(--ivory); text-decoration: none; font-family: var(--mono); font-size: .9rem; }
-@media (prefers-color-scheme: dark) { .livebar a { background: var(--orange); color: #fff; } }
+@media (prefers-color-scheme: dark) { .livebar a { background: var(--orange); color: var(--navy); } }
 .bracket { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
 .rcol h2 { margin-top: .6em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 .game { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; min-height: 44px; }
@@ -199,7 +199,7 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(94vw, 460px); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 48px; padding: 10px 14px; border-radius: 14px; background: var(--navy); color: var(--ivory); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.35); border: 1px solid var(--gold); animation: tin .35s ease-out both; font-size: .92rem; }
 .toast .muted { color: #b9c1cf; }
-.toast.big { background: var(--orange); color: #fff; border-color: #fff; font-size: 1.05rem; }
+.toast.big { background: var(--orange); color: var(--navy); border-color: #fff; font-size: 1.05rem; }
 .toast.big .muted { color: #ffe9dc; }
 .toast.out { animation: tout .5s ease-in both; }
 @keyframes tin { from { transform: translateY(20px); opacity: 0; } }
@@ -287,7 +287,7 @@ table.ol td.b { position: relative; }
 .calsvg .cl { fill: none; stroke: var(--orange); stroke-width: 2.5; } .calsvg .cp { fill: var(--orange); stroke: var(--card); stroke-width: 1.5; } .calsvg .ct { font-size: 10px; fill: var(--muted); font-family: 'IBM Plex Mono', monospace; }
 .calm-cta { margin: 6px 0 10px; }
 .blead { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font-size: .74rem; background: color-mix(in srgb, var(--orange) 12%, transparent); color: var(--ink); white-space: nowrap; }
-.blead.me { background: var(--orange); color: #fff; font-weight: 600; } .blead .pdot { width: 8px; height: 8px; }
+.blead.me { background: var(--orange); color: var(--navy); font-weight: 600; } .blead .pdot { width: 8px; height: 8px; }
 .rn-odds { margin-top: 4px; font-size: .9rem; color: #dfe5ee; } .rn-odds b { color: #fff; }
 @media (max-width: 700px) { .pg-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pg-out, .rcard { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) { .stale { background: rgba(232,194,90,.12); color: #f3d27a; border-color: rgba(232,194,90,.35); } }
@@ -2085,7 +2085,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   function drawBanner() {
     if (S.randomness) return '';
     const t = C.drandTimeOf(S.pool.draw.round) * 1000;
-    if (!S.players.length) return `<div class="note">The player list goes up after the headcount deadline (${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { month: 'short', day: 'numeric' }))}). Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
+    if (!S.players.length) return `<div class="note">Sign-ups close ${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' }))}, and the player list goes up before the lock. Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
     if (t > Date.now()) return `<div class="note"><b>The draw is in ${until(t)}.</b> Squares and digits come from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET. Come back then to watch it. <a href="#/rules">How the draw works</a></div>`;
     return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
   }

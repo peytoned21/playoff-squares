@@ -47,7 +47,7 @@ p { margin: 0 0 1em; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 section { padding: 72px 0; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; border: 3px solid var(--orange); box-shadow: 0 0 0 3px var(--navy) inset; cursor: pointer; font-family: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: var(--navy); font-weight: 700; font-size: 1.05rem; text-decoration: none; border: 3px solid var(--orange); box-shadow: 0 0 0 3px var(--navy) inset; cursor: pointer; font-family: inherit; }
 .btn.ghost { background: transparent; color: var(--orange2); box-shadow: none; }
 .btn:hover { filter: brightness(1.08); }
 
@@ -59,6 +59,7 @@ section { padding: 72px 0; }
 .hero h1 { font-family: var(--title); font-weight: 400; font-size: clamp(2.2rem, 9.6vw, 4.3rem); line-height: .98; letter-spacing: -.01em; margin-bottom: 8px; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .deadline { font-family: var(--mono); font-size: .95rem; color: var(--gold); margin-top: 16px; }
+.deadline.top { margin: 12px 0 0; }
 
 .demo { width: 100%; max-width: 460px; margin: 0 auto; }
 .board { display: grid; grid-template-columns: 1.5em repeat(10, 1fr); gap: 3px; font-family: var(--mono); }
@@ -96,7 +97,7 @@ section { padding: 72px 0; }
 .rung .lab { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; text-transform: uppercase; font-size: 1.3rem; }
 .rung .lab small { font-family: var(--mono); font-weight: 400; text-transform: none; font-size: .8rem; color: var(--muted); }
 .bar { height: 38px; background: #12203a; border-radius: 6px; overflow: hidden; position: relative; }
-.bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--orange); border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-style: normal; font-family: var(--title); color: #fff; font-size: 1.15rem; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--orange); border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-style: normal; font-family: var(--title); color: var(--navy); font-size: 1.15rem; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
 .rung:nth-child(5) .bar i { background: var(--gold); color: var(--navy); }
 .ladder.go .bar i { width: var(--w); }
 .stat { margin-top: 28px; font-size: 1.15rem; max-width: 30em; }
@@ -164,6 +165,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
     <div class="h-head">
       <p class="brand">Playoff Squares</p>
       <h1>Every bowl. The whole playoff. One grid.</h1>
+      <p class="deadline top">Text Peyton "in" by tonight, Sun Dec 13. The draw locks Mon Dec 14, 9 PM ET.</p>
     </div>
 
     <div class="demo" aria-label="Interactive demo of a squares grid">
@@ -183,7 +185,6 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
         <a class="btn" href="#join">How to get in</a>
         <a class="btn ghost" href="./">Open the live site</a>
       </div>
-      <p class="deadline">Reply "in" by Sun Dec 13. The draw locks Mon Dec 14, 9 PM ET.</p>
     </div>
   </div>
 </header>
@@ -234,7 +235,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
     <div>
       <h2>Know your chances, play by play</h2>
       <p class="lede">Every game page has an Odds view. It shows each square's chance of winning the next payout as a heat map, plus your own chances for the half, the third quarter and the final.</p>
-      <p>The estimates come from a model trained on 3,592 college games. It reads the score, clock, possession, down, distance and field position, and it uses the betting line to account for team strength. Every phone shows the same numbers.</p>
+      <p>The estimates come from a model trained on 7,630 college games from 2017 to 2025. It reads the score, clock, possession, down, distance and field position, and it uses the betting line to account for team strength. Every phone shows the same numbers.</p>
     </div>
     <div class="phone"><img src="welcome/odds.webp" width="780" height="2495" alt="The Odds view: a heat map over the grid and a line showing the viewer's chance to win each payout" loading="lazy"></div>
   </div>
@@ -295,7 +296,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
 <section class="final" id="join">
   <div class="wrap" style="max-width:720px">
     <h2>Want in? Reply "in."</h2>
-    <p class="lede">Text Peyton "in" by Sun Dec 13. The draw locks Mon Dec 14 at 9 PM ET, and the first bowl kicks off the next day.</p>
+    <p class="lede">Text Peyton "in" by tonight, Sun Dec 13. The draw locks Mon Dec 14 at 9 PM ET, and the first bowl kicks off the next day.</p>
     <div class="cta-row">
       <a class="btn" href="./">Open the live site</a>
       <a class="btn ghost" href="./#/rules">Read the rules</a>

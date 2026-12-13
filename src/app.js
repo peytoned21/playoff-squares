@@ -466,7 +466,7 @@
   function drawBanner() {
     if (S.randomness) return '';
     const t = C.drandTimeOf(S.pool.draw.round) * 1000;
-    if (!S.players.length) return `<div class="note">The player list goes up after the headcount deadline (${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { month: 'short', day: 'numeric' }))}). Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
+    if (!S.players.length) return `<div class="note">Sign-ups close ${esc(fmtET(Date.parse(S.pool.headcount_deadline + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' }))}, and the player list goes up before the lock. Squares and digits are drawn at the lock, ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, from public drand round ${S.pool.draw.round}. <a href="#/rules">How the draw works</a></div>`;
     if (t > Date.now()) return `<div class="note"><b>The draw is in ${until(t)}.</b> Squares and digits come from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET. Come back then to watch it. <a href="#/rules">How the draw works</a></div>`;
     return `<div class="note">Squares and digits are drawn from public drand round ${S.pool.draw.round}, published ${esc(fmtET(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET${S.drawError ? ' — ' + esc(S.drawError) : ''}. <a href="#/rules">How the draw works</a></div>`;
   }
