@@ -20,8 +20,12 @@
       const base = { hs, as, recv2 };
       if (sb) base.sb = sb;
       if (opt.timeouts !== false) base.to = [3 - used[half][0], 3 - used[half][1]];
-      if (p[3] >= 1 && p[3] <= 4 && p[5] > 0 && p[2] >= 0 && i % step === 0)
-        out.push({ set: 'snap', m: MOM[p[0] - 1], st: { ...base, T: t, off: p[2], down: p[3], dist: p[4], ytg: p[5] } });
+      const pend = out.length && out[out.length - 1].set === 'live' && !out[out.length - 1].paired ? out[out.length - 1] : null;
+      if (p[3] >= 1 && p[3] <= 4 && p[5] > 0 && p[2] >= 0 && (i % step === 0 || pend)) {
+        const s = { set: 'snap', m: MOM[p[0] - 1], st: { ...base, T: t, off: p[2], down: p[3], dist: p[4], ytg: p[5] } };
+        if (pend && pend.m === s.m && p[2] === pend.st.off) { pend.paired = true; s.after = pend; if (i % step !== 0) s.wobOnly = true; }
+        out.push(s);
+      }
       const nh = Number.isFinite(p[6]) ? p[6] : hs, na = Number.isFinite(p[7]) ? p[7] : as;
       const scored = nh !== hs || na !== as, nx = P[i + 1];
       if (nx && nx[0] === p[0] && (scored || (p[13] & 8) || (nx[2] >= 0 && nx[2] !== p[2] && nx[3] === 1))) {
@@ -50,6 +54,9 @@
       const y = result(g);
       for (const s of states(O, g, { step: o.step, ...(o.buildOpt || {}) })) {
         const pr0 = O.predict(T, s.st, s.m, o.n || 1000, o.predictOpt || {}), yy = y[s.m];
+        s.p = pr0[yy];
+        if (s.after && s.after.p != null) { const w = acc('wobble'); w.n++; w.ll += Math.abs(pr0[yy] - s.after.p); w.llb += Math.abs(Math.log(Math.max(pr0[yy], 1e-3)) - Math.log(Math.max(s.after.p, 1e-3))); const bk = w.byKind[s.after.kind] || (w.byKind[s.after.kind] = [0, 0]); bk[0]++; bk[1] += Math.abs(pr0[yy] - s.after.p); }
+        if (s.wobOnly) continue;
         for (const [pn, pf] of Object.entries(posts)) {
           const pr = pf ? pf(pr0, s.m, baseP) : pr0, r = acc(s.set + '|' + pn), pa = Math.max(pr[yy], 1e-4), lp = -Math.log(pa);
           r.n++; r.ll += lp; r.llb -= Math.log(baseP[s.m][yy]);

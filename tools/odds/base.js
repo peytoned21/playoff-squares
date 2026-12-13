@@ -166,6 +166,10 @@ self.BaseOdds = (() => {
       let { T, hs, as, off, down, dist, ytg } = state;
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
       let first = off >= 0 && down >= 1;
+      // Between possessions (after a score, punt or turnover), start from the play table at 1st & 10: the same table the
+      // first snap will use, so the odds don't lurch when that snap happens (graded on 2025: wobble down ~30%, last 2 min better).
+      let kick = !first && off >= 0;
+      if (kick) { first = true; down = 1; dist = 10; }
       // A touchdown waiting for its try: about 92% kicked good, 2% two-point good, 6% no points (FBS rates).
       if (state.pat === 1 || state.pat === 0) {
         const sd = state.pat === 1 ? hs - 6 - as : as - 6 - hs;
@@ -174,11 +178,13 @@ self.BaseOdds = (() => {
         else { const pr = patRates(tables, ctxBin(T, sd)), r = rnd(); add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; }
         if (state.pat === 1) hs += add; else as += add;
       }
-      let guard = 0;
+      let guard = 0, lastCat = null;
       while (T < Te && guard++ < 60) {
         const halfEnd = T < HALF ? HALF : GAME;
         // A new possession with only a few seconds left in a half: almost always the half just ends (a kickoff or one snap).
-        if (!first && halfEnd - T < 8 && rnd() < .99) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
+        // Only after a score (a kickoff comes first): history says 1.7% score again with 1-7 s left. After a punt or turnover
+        // the team gets a real snap (Hail Mary, field goal), which the play table already handles.
+        if (((kick && state.kick) || (!first && !kick && lastCat === 'S')) && halfEnd - T < 8 && rnd() < .98) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
         if (off < 0) { off = rnd() < .5 ? 1 : 0; ytg = 75; first = false; }
         const diff = off ? hs - as : as - hs;
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
@@ -191,7 +197,7 @@ self.BaseOdds = (() => {
           !sk && tk ? `T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
           `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`], MIN);
         else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
-        first = false;
+        first = false; kick = false;
         let [op, dp, db] = parseO(pick(list, rnd));
         if (T >= LATE && op >= 6 && op <= 8) op = 6 + chartTry((off ? hs - as : as - hs) + 6, rnd);
         const dur = Math.min((db + rnd()) * DUR, halfEnd - T);
@@ -199,7 +205,7 @@ self.BaseOdds = (() => {
         if (tEnd > Te) break;                     // the period ends before this drive finishes
         if (off) { hs += op; as += dp; } else { as += op; hs += dp; }
         T = tEnd;
-        const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P';
+        const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P'; lastCat = cat;
         if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; continue; }
         if (T >= GAME) break;
         off = dp > 0 ? off : 1 - off;             // after a defensive score the scored-on team gets the kickoff
@@ -253,6 +259,8 @@ self.BaseOdds = (() => {
       else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
     }
     const out = { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
+    // Right after a score (kickoff to come): the "seconds left in a half" rule applies only then.
+    if (s.lastPlay && (s.lastPlay.scoringPlay || s.lastPlay.scoreValue > 0) && !(s.down >= 1 && s.down <= 4)) out.kick = true;
     // Team strength from the betting line (live feed first, then a stored fallback {line, ou}). Index 1 = rows team, 0 = cols.
     const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {};
     const line = od.details || fb.line, ou = Number(od.overUnder) || Number(fb.ou);
@@ -267,7 +275,7 @@ self.BaseOdds = (() => {
     if (patPending(s.lastPlay) && t.state === 'in') {
       const sc = patScorer(s.lastPlay); let side = sc ? (sc.id === String(rows.team.id) ? 1 : sc.id === String(cols.team.id) ? 0 : -1) : -1;
       if (side >= 0 && sc.flip) side = 1 - side;
-      if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; }
+      if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; out.kick = true; }
     }
     return out;
   }
@@ -339,8 +347,8 @@ self.BaseOdds = (() => {
       const score = dRows > 0 ? { side: 'rows', pts: dRows } : dCols > 0 ? { side: 'cols', pts: dCols } : null;
       // After a score the other team receives the kickoff (after a safety, the team that scored does).
       // A touchdown play still at +6 (its try not posted yet): count the try in the odds.
-      if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; }
-      if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; }
+      if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
+      if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
     const t = (comp.status || {}).type || {};

@@ -159,6 +159,8 @@ self.CandOdds = (() => {
       let { T, hs, as, off, down, dist, ytg } = state;
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
       let first = off >= 0 && down >= 1;
+      // kickPlay: between possessions, start from the play table at 1st & 10 (the same table the first snap will use).
+      if (popt.kickPlay && !first && off >= 0) { first = true; down = 1; dist = 10; }
       if (popt.kickNext && state.kick && !first) { const nl = tables.next[`S|${hbBin((T < HALF ? HALF : GAME) - T)}`]; if (nl) ytg = YTG[Number(pick(nl, rnd))] - 3; }
       // A touchdown waiting for its try: about 92% kicked good, 2% two-point good, 6% no points (FBS rates).
       if (state.pat === 1 || state.pat === 0) {
@@ -195,11 +197,12 @@ self.CandOdds = (() => {
         if (off) { hs += op; as += dp; } else { as += op; hs += dp; }
         T = tEnd;
         const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P';
-        if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; continue; }
+        if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; if (popt.allPlay) { first = true; down = 1; dist = 10; } continue; }
         if (T >= GAME) break;
         off = dp > 0 ? off : 1 - off;             // after a defensive score the scored-on team gets the kickoff
         const nl = tables.next[`${cat}|${hbBin(halfEnd - T)}`] || tables.next[`P|0`];
         ytg = nl ? YTG[Number(pick(nl, rnd))] - 3 : 70;
+        if (popt.allPlay) { first = true; down = 1; dist = 10; }
       }
       if (moment === 'FINAL' && hs === as && tables.ot.ot) {
         const [x, y] = pick(tables.ot.ot, rnd).split('|').map(Number);

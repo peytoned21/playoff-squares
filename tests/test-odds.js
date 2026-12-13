@@ -146,16 +146,16 @@ t('timeline: drops an early "End of Half" and a stray far-out-of-place play', ()
   assert.deepStrictEqual(tl.plays.map(p => p.id), ['1', '3', '5', '6', '7']);
 });
 t('few seconds left after a score: the half almost always just ends', () => {
-  const q = O.predict(T, { T: 1797, hs: 17, as: 17, off: 0, down: 0, dist: 10, ytg: 75, recv2: 1 }, 'HALF', 3000);
+  const q = O.predict(T, { T: 1797, hs: 17, as: 17, off: 0, down: 0, dist: 10, ytg: 75, recv2: 1, kick: true }, 'HALF', 3000);
   assert.ok(q[77] > 0.97, `17-17 holds: ${q[77]}`);
 });
 t('late 4th quarter TD: try follows the two-point chart', () => {
   // Rows down 8, score a TD with 3 s left (20-22): chart says go for two. No kicks; about 45% make it (then overtime).
-  const q = O.predict(T, { T: 3597, hs: 20, as: 22, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1 }, 'FINAL', 4000);
+  const q = O.predict(T, { T: 3597, hs: 20, as: 22, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1, kick: true }, 'FINAL', 4000);
   assert.ok(q[12] < 0.02, `no kick to 21-22: ${q[12]}`);
   assert.ok(Math.abs(q[2] - 0.55) < 0.05, `failed try stays 20-22 ~55%: ${q[2]}`);
   // Rows down 3, TD to lead by 3 (24-21): kick, ~96%.
-  const k = O.predict(T, { T: 3597, hs: 24, as: 21, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1 }, 'FINAL', 4000);
+  const k = O.predict(T, { T: 3597, hs: 24, as: 21, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1, kick: true }, 'FINAL', 4000);
   assert.ok(k[51] > 0.9, `25-21 after the kick: ${k[51]}`);
 });
 t('team strength from the numeric spread when the line text uses another abbreviation (AF -7.5 for AFA)', () => {
