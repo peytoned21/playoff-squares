@@ -1690,6 +1690,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // Simplification: payouts are drawn independently, so two moments of the same game don't move together.
   const PROJ_N = 4000;
   const PROJ = { pre: {}, val: null, key: null, busy: false, progress: 0, err: null };
+  // Pregame odds only change when a line moves: keep them in this browser (per pool and draw, rounded) so later visits are instant.
+  const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
+  function loadPre() { try { const v = JSON.parse(localStorage.getItem(PRE_KEY()) || '{}'); for (const [k, a] of Object.entries(v)) if (!PROJ.pre[k]) PROJ.pre[k] = a; } catch (e) { /* ignore */ } }
+  function savePre() { try { const out = {}; for (const [k, a] of Object.entries(PROJ.pre)) out[k] = a.map(x => Math.round(x * 1e4) / 1e4); localStorage.setItem(PRE_KEY(), JSON.stringify(out)); } catch (e) { /* storage full: fine */ } }
   const projTick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   function pregameSb(g) {
     const ev = g.ev, od = ev && ev.competitions && ev.competitions[0] && (ev.competitions[0].odds || [])[0];
@@ -1701,7 +1705,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // Pregame chance per cell for one moment of a game (cached; history alone when the teams aren't known).
   function pregameCells(g, m) {
     const d = S.digits[g.slot.id], T = S.odds.tables; if (!d || !T) return null;
-    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${g.ready ? 'r' : 'u'}|${sb ? sb.join() : '-'}`;
+    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${g.ready ? 'r' : 'u'}|${sb ? sb.join() : '-'}|${d.rows.join('')}${d.cols.join('')}`;
     if (PROJ.pre[key]) return PROJ.pre[key];
     let pairs;
     if (g.ready) pairs = SquaresOdds.predict(T, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, 1500);
@@ -1716,6 +1720,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (!S.odds.tables) { await ensureTables(); if (!S.odds.tables) return; }
     const key = projKey(); if (PROJ.val && PROJ.key === key) return;
     PROJ.busy = true; PROJ.progress = 0;
+    if (!PROJ.loaded) { loadPre(); PROJ.loaded = true; }
+    const nPre = Object.keys(PROJ.pre).length;
     try {
       const owners = S.sq.owners, ids = S.players.map(p => p.id), idx = Object.fromEntries(ids.map((id, i) => [id, i]));
       const own = owners.map(o => o == null ? -1 : idx[o] ?? -1);
@@ -1733,7 +1739,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
             const pc = live && live.by[m] ? live.by[m] : pregameCells(g, m);
             if (pc) open.push({ pts, pc });
           }
-          if (++k % 6 === 0) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
+          if (++k % 6 === 0 && Object.keys(PROJ.pre).length !== nPre) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
         }
       }
       // Expected final points (exact) and the chance to finish first (simulated).
@@ -1754,6 +1760,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       const actual = ids.map((id, i) => cur[i]);
       PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.win - a.win || b.exp - a.exp) };
       PROJ.key = key; PROJ.err = null;
+      if (Object.keys(PROJ.pre).length !== nPre) savePre();
     } catch (e) { PROJ.err = e.message; }
     PROJ.busy = false; render();
   }
