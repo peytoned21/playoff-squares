@@ -76,6 +76,15 @@ h1 { font-size: 2rem; margin: .4em 0 .2em; } h2 { font-size: 1.35rem; margin: 1.
 .newhere { margin: 10px 0; font-weight: 600; } .newhere a { color: var(--accent); }
 .roster { list-style: none; padding: 0; margin: 8px 0 20px; columns: 2; column-gap: 16px; } .roster li { padding: 6px 0; break-inside: avoid; }
 .bday.later summary { color: var(--muted); }
+.rn-spark { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--gold); }
+.yday { margin: 14px 0; } .yday .sub { margin-top: -4px; }
+.yd-g { display: block; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 12px; margin: 8px 0; color: inherit; text-decoration: none; line-height: 1.45; }
+.yd-h { margin-bottom: 2px; }
+.whokey { margin: 12px 0; } .whokey summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.wk-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.wk.on { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange) inset; } .wk.me { font-weight: 700; }
+.wk-i { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 6px; background: var(--pc); color: #fff; font-size: .75rem; font-weight: 700; }
 .mepick select { min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; max-width: 46vw; }
 .hlbar { margin-top: 8px; font-size: .9rem; }
 button { font: inherit; color: inherit; }
@@ -1534,7 +1543,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       const t0 = performance.now();
       while (todo.length && performance.now() - t0 < 24) { const p = todo.shift(); cache[chKey(p)] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, p.st, m, CH_N), d); }
       chPaint(id);
-      if (todo.length) setTimeout(step, 0); else { CH.busy[id + m] = false; const again = SquaresOdds.windowPoints(CH.sum[id].tl, m, g.final).some(p => !cache[chKey(p)]); if (again) chCompute(g); }
+      if (todo.length) setTimeout(step, 0); else { CH.busy[id + m] = false; const again = SquaresOdds.windowPoints(CH.sum[id].tl, m, g.final).some(p => !cache[chKey(p)]); if (again) chCompute(g); else if (/^(#\/?)?$/.test(location.hash) && S.me) render(); }
     };
     setTimeout(step, 0);
   }
@@ -2026,7 +2035,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -2105,6 +2114,59 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   }
 
   // "Right now": the live game(s) and who leads the next payout, or else the next kickoff and your numbers for it.
+  // Your numbers for the next game day: each of your squares gets its digit pair for each game, and the pregame odds
+  // (betting line included when ESPN has one) say how good they are. Only games not yet started.
+  function yourDay() {
+    if (!S.me || !S.sq) return '';
+    const owners = S.sq.owners, mine = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
+    if (!mine.length) return '';
+    const dayKey = t => fmtET(t, { year: 'numeric', month: 'numeric', day: 'numeric' });
+    const up = Object.values(S.games).filter(g => !g.final && !g.live && kick(g.slot) > now() && g.ready && S.digits[g.slot.id]).sort((a, b) => kick(a.slot) - kick(b.slot));
+    if (!up.length) return '';
+    const day = dayKey(kick(up[0].slot)), games = up.filter(g => dayKey(kick(g.slot)) === day).slice(0, 5);
+    const label = day === dayKey(now()) ? 'Your numbers today' : `Your numbers for ${fmtET(kick(up[0].slot), { weekday: 'long', month: 'short', day: 'numeric' })}`;
+    if (!S.odds.tables) { if (!S.odds.loading) setTimeout(() => ensureTables().then(render), 0); return `<section class="yday"><h2>${esc(label)}</h2><p class="muted">Working out your odds…</p></section>`; }
+    const abbr = n => (team(n) || {}).abbr || n;
+    const rows = games.map(g => {
+      const d = S.digits[g.slot.id], pcs = C.MOMENTS.map(m => pregameCells(g, m));
+      if (pcs.some(x => !x)) return '';
+      const pFin = pcs[3], rank = i => 1 + pFin.filter(v => v > pFin[i]).length;
+      const best = mine.slice().sort((a, b) => pFin[b] - pFin[a])[0], rk = rank(best);
+      const grade = rk <= 5 ? `one of the 5 best squares for the final` : rk <= 10 ? 'a top-10 square for the final' : rk <= 25 ? 'in the top quarter for the final' : 'a long shot for the final';
+      const pair = i => `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}`;
+      const per = pcs.map(pc => mine.reduce((a, i) => a + pc[i], 0));
+      const ev = per.reduce((a, p, k) => a + p * g.pts[k], 0);
+      return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
+        <div>Best: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
+        <div class="muted">All your squares: <span class="mono">${mine.map(pair).join('  ')}</span></div>
+        <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')} · expected <b class="mono">+${ev.toFixed(1)}</b> pts</div></a>`;
+    }).join('');
+    return rows ? `<section class="yday"><h2>${esc(label)}</h2><p class="sub">Digits are drawn fresh for every game, so your squares get new numbers each time. Pregame odds, with the betting line when ESPN has one.</p>${rows}</section>` : '';
+  }
+  // Sparkline of your chance at the next payout. Built from the game's play-by-play (the same points as the game page's
+  // Chart) so it covers the whole period; until that has loaded, from what this page has seen since it opened.
+  const SPARK = {};
+  function sparkSvg(vals, note, aria) {
+    const W = 120, H = 28, mx = Math.max(.05, ...vals);
+    const pts = vals.map((v, i) => `${(i * W / (vals.length - 1)).toFixed(1)},${(H - 2 - v / mx * (H - 4)).toFixed(1)}`).join(' ');
+    const last = pts.split(' ').pop().split(',');
+    return `<div class="rn-spark"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(aria)}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="currentColor"/></svg><span class="muted small">${esc(note)}</span></div>`;
+  }
+  function spark(g, p, tag) {
+    const id = g.slot.id, m = g.next, key = id + '|' + m + '|' + S.me;
+    chLoad(g); // play-by-play, at most every 30 s; works out the chart points for this period in the background
+    const sum = CH.sum[id], cache = CH.pts[id + m];
+    if (sum && cache) {
+      const vals = SquaresOdds.windowPoints(sum.tl, m, false).map(x => cache[chKey(x)]).filter(Boolean)
+        .map(pr => pr.reduce((a, v, i) => a + (S.sq.owners[i] === S.me ? v : 0), 0));
+      if (vals.length >= 3) { vals[vals.length - 1] = p; return sparkSvg(vals, 'your chance this quarter', `Your chance at ${C.MOMENT_LABEL[m]} through this period: from ${pct(vals[0])} to ${pct(p)}`); }
+    }
+    const a = SPARK[key] || (SPARK[key] = []);
+    if (!a.length || a[a.length - 1].tag !== tag || Math.abs(a[a.length - 1].p - p) > 1e-4) a.push({ p, tag });
+    if (a.length > 60) a.splice(0, a.length - 60);
+    if (a.length < 3) return '';
+    return sparkSvg(a.map(x => x.p), 'since you opened the page', `Your chance since you opened the page: from ${pct(a[0].p)} to ${pct(p)}`);
+  }
   function rightNow() {
     const games = Object.values(S.games), owners = S.sq ? S.sq.owners : null;
     const abbr = n => (team(n) || {}).abbr || n;
@@ -2132,7 +2194,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
             const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const ev = C.MOMENTS.reduce((a, m, k) => a + (od.by[m] ? g.pts[k] * cells.reduce((x, i) => x + od.by[m][i], 0) : 0), 0);
-            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
+            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>${spark(g, pNext, `${r}-${c}`)}`;
           }
         }
       }
@@ -2147,11 +2209,13 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const s = nx.slot, started = kick(s) <= now();
     let nums = '';
     if (owners && S.digits[s.id] && nx.ready) {
-      if (S.me) {
+      if (S.me && !started) nums = '<div class="rn-me">Your numbers and odds are below.</div>';
+      else if (S.me) {
         const d = S.digits[s.id];
         const pairs = owners.map((o, i) => o === S.me ? `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` : null).filter(Boolean);
         nums = `<div class="rn-me">Your numbers (${esc(abbr(nx.rowsName))}-${esc(abbr(nx.colsName))}): <span class="mono">${pairs.join('  ')}</span></div>`;
-      } else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
+      }
+      else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
     }
     return `<a class="rn" href="#/game/${s.id}"><div class="rn-k">${started ? (nx.parsed ? 'Kickoff' : 'Underway') : 'Next up'}</div>
       <div class="rn-score">${s.host ? `${esc(nx.labels[1])} at ${esc(nx.labels[0])}` : `${esc(nx.labels[0])} vs ${esc(nx.labels[1])}`}</div>
@@ -2415,7 +2479,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       ${owners && g.ready ? oddsBar(g) : ''}
       ${grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${cellInfo(g, d, owners, wins)}${foot}${g.final ? '' : calLinks(s.id)}`;
+      ${cellInfo(g, d, owners, wins)}${whoKey(owners)}${foot}${g.final ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {
@@ -2472,9 +2536,15 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${row('rows', g.rowsName)}${row('cols', g.colsName)}</div>`;
   }
 
+  // Who's who: initials can collide in a big pool, so list everyone; tapping a name lights up their squares on every grid.
+  function whoKey(owners) {
+    if (!owners || !S.players.length) return '';
+    const ps = S.players.slice().sort((a, b) => a.name.localeCompare(b.name));
+    return `<details class="whokey"${S.hl ? ' open' : ''}><summary>Who's who</summary><div class="wk-list">${ps.map(p => `<button class="wk${p.id === S.hl ? ' on' : ''}${p.id === S.me ? ' me' : ''}" data-act="hl" data-id="${esc(p.id)}" aria-pressed="${p.id === S.hl}"><span class="wk-i mono" style="--pc:${colorOf(p.id)}">${esc(p.initials)}</span>${esc(p.name)}</button>`).join('')}</div><p class="muted small">Tap a name to light up their squares.</p></details>`;
+  }
   function cellInfo(g, d, owners, wins) {
     const i = S.ui.sel;
-    if (i == null || !owners) return '<p class="hint">Tap a square to see whose it is.</p>';
+    if (i == null || !owners) return `<p class="hint">Tap a square to see whose it is${S.players.length ? ', or open Who\'s who below to light up anyone\'s squares' : ''}.</p>`;
     const o = owners[i], w = wins[i] || [];
     const all = S.payouts.filter(p => p.cell === i && p.owner === o && o);
     const od = S.odds.on ? gameOdds(g) : null;

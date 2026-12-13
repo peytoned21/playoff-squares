@@ -48,7 +48,7 @@
       const t0 = performance.now();
       while (todo.length && performance.now() - t0 < 24) { const p = todo.shift(); cache[chKey(p)] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, p.st, m, CH_N), d); }
       chPaint(id);
-      if (todo.length) setTimeout(step, 0); else { CH.busy[id + m] = false; const again = SquaresOdds.windowPoints(CH.sum[id].tl, m, g.final).some(p => !cache[chKey(p)]); if (again) chCompute(g); }
+      if (todo.length) setTimeout(step, 0); else { CH.busy[id + m] = false; const again = SquaresOdds.windowPoints(CH.sum[id].tl, m, g.final).some(p => !cache[chKey(p)]); if (again) chCompute(g); else if (/^(#\/?)?$/.test(location.hash) && S.me) render(); }
     };
     setTimeout(step, 0);
   }
