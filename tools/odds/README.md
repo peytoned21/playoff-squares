@@ -5,6 +5,30 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
+## v3.1 (Dec. 13, 2026, overnight) — on the site
+
+Two fixes from watching Army-Navy, graded on all 932 games of 2025 (2,000 simulations, `tools/odds/lab_node.js`):
+
+- **Kickoff wobble:** between possessions the model now starts from the play table at 1st & 10 (the table the first snap
+  uses) instead of the drive-start table, so odds no longer lurch at the first snap.
+- **Seconds left in a half:** the "half just ends" rule now applies only after a score (history: another score follows
+  only 1.7% of the time with 1-7 s left). After a punt or turnover the team gets a real snap, which the play table handles.
+
+| (2025, same harness) | v3.0 | **v3.1** |
+| --- | --- | --- |
+| Before a snap | 2.236 | **2.234** |
+| Last 2 min, before a snap | 1.161 | **1.151** |
+| Live, incl. after scores and possession changes | 2.151 | **2.147** |
+| Last 2 min, live | 1.053 | **1.031** |
+| Mean change in the actual square's chance, live → next snap | 1.6 pts | **1.0 pts** |
+
+v3.1 calibration (2025, before every snap): predicted 0.7% → won 0.7%; 1.4 → 1.4; 3.3 → 3.5; 7.1 → 7.1; 13.9 → 14.0;
+26.9 → 26.0; 48.6 → 46.2; 81.2 → 79.2. (Shown as a chart on the site's Under the hood page.)
+
+Node lab (no browser needed once the labdata branch is checked out):
+`node tools/odds/lab_node.js LABDATA_DIR '{"model":"base","trainYears":[2017,...,2024],"testYears":[2025],"nTest":932,"n":2000}'`
+(`model: "cand"` grades `tools/odds/cand.js`; prints snap, live and wobble metrics).
+
 ## v3 (Dec. 13, 2026) — on the site
 
 Same model as v2 (plus the Dec. 12 fixes: pending tries, two-point chart late, a half with seconds left just ends),

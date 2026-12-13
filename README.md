@@ -76,6 +76,15 @@ Live site: https://peytoned21.github.io/playoff-squares/
 - **Chart view** (game page: Owners | Odds | Chart): one line per square showing its chance to win the selected payout, play by play through that quarter (tabs: Q1, Half, Q3, Final). Built from ESPN's play-by-play (`summary?event=`), refetched every 15 s while a live game's chart is open, so it is complete whenever you open it; still there after the game. Top three squares in color, your best square dashed, the rest faint; scoring plays marked; tap or hover for the readout; a Table under it. Code: `src/chart.js`, plus `timelineFromSummary` / `windowPoints` in `src/odds.js` (which also clean ESPN quirks: one-play score blips, timeouts with no field position, plays out of clock order).
 - **Replay any past college game** through the site with its real play-by-play: `?pool=test&seed=<64 hex>&replay-espn=<ESPN event id>&as=TEST&speed=20`. Example, last season's title game: `replay-espn=401769076`. The two teams are shown as the slot's teams.
 
+## Outlook, recaps and the model page (Dec 13)
+
+- **The outlook** (Standings, and each My Tournament page): every player's chance to finish first and top 3, projected points and share, and **Luck** (points won minus what the pregame odds expected for payouts already locked). It plays out the rest of the tournament 4,000 times with the odds model: live odds for games in progress, pregame odds (with ESPN's line) for games not started, history alone for matchups not set. Payouts are drawn independently (a stated simplification). Pregame odds are cached in the browser per pool, draw and digits. Code: `src/proj.js`.
+- **Share standings**: a 1080x1350 image (top 10, points, chance to win, luckiest and snakebit) through the phone's share sheet.
+- **While you were away**: the home page lists payouts that locked since this browser's last visit, your own wins first (`sq-seen` in localStorage).
+- **Live days**: each live bowl row shows who leads its next payout (you highlighted); the Right now card shows your chance at the next payout and expected points for the rest of the game (loads the odds tables when a game is live and you've picked your name).
+- **Stale feed warning**: a live game whose score, clock and period haven't changed for 10 minutes (not at halftime or a quarter break) says the score may be behind the broadcast.
+- **Under the hood** (`#/model`, linked from Rules and every "How odds work"): an odds playground (set score, clock, ball, line; see all 100 digit pairs recompute in a few milliseconds), a heat map of how often each digit pair has hit at each payout in 7,630 games, how the model works, the report card with a calibration chart, and the experiments and bugs log. Code: `src/model.js`.
+
 ## Right now card and calendar
 
 - The home page opens with a **Right now** card. During a game it shows the score, the next payout, who leads it, and (once you pick your name) which next score would put you in front. Between games it shows the next kickoff and your digit pairs for it.
