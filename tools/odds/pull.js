@@ -46,7 +46,9 @@
     const D = [], P = [];
     drives.forEach((d, k) => {
       const s = d.start || {}, e = d.end || {};
-      D.push([side(d.team), (s.period || {}).number || 0, sec(s.clock), s.yardsToEndzone ?? (s.yardLine != null ? null : null), String(d.result || d.displayResult || '').toUpperCase(), (e.period || {}).number || 0, sec(e.clock)]);
+      // ESPN leaves the drive's own start spot blank; use its first snap (down 1-4) by the drive's team.
+      const dt = side(d.team), snap = (d.plays || []).find(p => p.start && p.start.down >= 1 && p.start.down <= 4 && side(p.start.team) === dt && p.start.yardsToEndzone > 0);
+      D.push([dt, (s.period || {}).number || 0, sec(s.clock), s.yardsToEndzone > 0 ? s.yardsToEndzone : snap ? snap.start.yardsToEndzone : null, String(d.result || d.displayResult || '').toUpperCase(), (e.period || {}).number || 0, sec(e.clock)]);
       for (const p of d.plays || []) {
         const st = p.start || {}, en = p.end || {}, tt = String((p.type || {}).text || ''), tx = String(p.text || '');
         const typeId = Number((p.type || {}).id) || 0;
