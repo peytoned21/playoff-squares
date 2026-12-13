@@ -60,7 +60,7 @@
     const top = pairs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]), worst = top.slice(-3).reverse();
     return `<div class="seg-row">${C.MOMENTS.map(m => `<button class="seg${PG.hist === m ? ' on' : ''}" data-act="hist" data-m="${m}">${esc(C.MOMENT_LABEL[m])}</button>`).join('')}</div>
       ${digitGrid(pairs, 'Home', 'Away')}
-      <p>Best squares at ${esc(C.MOMENT_LABEL[PG.hist].toLowerCase())}: ${top.slice(0, 3).map(([p, i]) => `<b class="mono">${Math.floor(i / 10)}-${i % 10}</b> (${(p * 100).toFixed(1)}%)`).join(', ')}. Worst: ${worst.map(([p, i]) => `<span class="mono">${Math.floor(i / 10)}-${i % 10}</span> (${(p * 100).toFixed(2)}%)`).join(', ')}. A fair square would hit 1% of the time.</p>
+      <p>Best squares at ${esc(lc1(C.MOMENT_LABEL[PG.hist]))}: ${top.slice(0, 3).map(([p, i]) => `<b class="mono">${Math.floor(i / 10)}-${i % 10}</b> (${(p * 100).toFixed(1)}%)`).join(', ')}. Worst: ${worst.map(([p, i]) => `<span class="mono">${Math.floor(i / 10)}-${i % 10}</span> (${(p * 100).toFixed(2)}%)`).join(', ')}. A fair square would hit 1% of the time.</p>
       <p class="muted small">${tot.toLocaleString()} games, ${T.built ? esc(T.built.seasons) : ''} seasons. That's why digits are redrawn for every game here: nobody is stuck with 2-2 all bowl season.</p>`;
   }
   function calSvg() {

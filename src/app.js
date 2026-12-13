@@ -325,6 +325,7 @@
     return val;
   }
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : t; // "End of Q1" -> "end of Q1"
   /*PROJ*/
   /*MODEL*/
 
@@ -498,7 +499,7 @@
             const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const ev = C.MOMENTS.reduce((a, m, k) => a + (od.by[m] ? g.pts[k] * cells.reduce((x, i) => x + od.by[m][i], 0) : 0), 0);
-            me += `<div class="rn-odds">Your chance at ${esc(C.MOMENT_LABEL[g.next].toLowerCase())}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
+            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
           }
         }
       }

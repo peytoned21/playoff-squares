@@ -1709,6 +1709,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return val;
   }
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : t; // "End of Q1" -> "end of Q1"
   // ---------- outlook: the rest of the tournament, simulated ----------
   // Every payout still open gets a chance per square: live odds for games in progress, pregame odds (with the betting
   // line when ESPN has one) for games not started, and history alone where the matchup isn't set yet. Then the rest of
@@ -1877,7 +1878,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const top = pairs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]), worst = top.slice(-3).reverse();
     return `<div class="seg-row">${C.MOMENTS.map(m => `<button class="seg${PG.hist === m ? ' on' : ''}" data-act="hist" data-m="${m}">${esc(C.MOMENT_LABEL[m])}</button>`).join('')}</div>
       ${digitGrid(pairs, 'Home', 'Away')}
-      <p>Best squares at ${esc(C.MOMENT_LABEL[PG.hist].toLowerCase())}: ${top.slice(0, 3).map(([p, i]) => `<b class="mono">${Math.floor(i / 10)}-${i % 10}</b> (${(p * 100).toFixed(1)}%)`).join(', ')}. Worst: ${worst.map(([p, i]) => `<span class="mono">${Math.floor(i / 10)}-${i % 10}</span> (${(p * 100).toFixed(2)}%)`).join(', ')}. A fair square would hit 1% of the time.</p>
+      <p>Best squares at ${esc(lc1(C.MOMENT_LABEL[PG.hist]))}: ${top.slice(0, 3).map(([p, i]) => `<b class="mono">${Math.floor(i / 10)}-${i % 10}</b> (${(p * 100).toFixed(1)}%)`).join(', ')}. Worst: ${worst.map(([p, i]) => `<span class="mono">${Math.floor(i / 10)}-${i % 10}</span> (${(p * 100).toFixed(2)}%)`).join(', ')}. A fair square would hit 1% of the time.</p>
       <p class="muted small">${tot.toLocaleString()} games, ${T.built ? esc(T.built.seasons) : ''} seasons. That's why digits are redrawn for every game here: nobody is stuck with 2-2 all bowl season.</p>`;
   }
   function calSvg() {
@@ -2113,7 +2114,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
             const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const ev = C.MOMENTS.reduce((a, m, k) => a + (od.by[m] ? g.pts[k] * cells.reduce((x, i) => x + od.by[m][i], 0) : 0), 0);
-            me += `<div class="rn-odds">Your chance at ${esc(C.MOMENT_LABEL[g.next].toLowerCase())}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
+            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>`;
           }
         }
       }
