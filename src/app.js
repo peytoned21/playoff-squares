@@ -325,6 +325,7 @@
   }
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
   /*PROJ*/
+  /*MODEL*/
 
   // ---------- rendering ----------
   function tcolor(name) { const t = name && team(name); return t && t.color ? '#' + t.color : 'transparent'; }
@@ -766,7 +767,7 @@
       mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')} · expected <b class="mono">${exp.toFixed(1)}</b> more points this game</div>`;
     }
     const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
-    return t + chart + `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/rules">How odds work</a></div></div>`;
+    return t + chart + `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/model">How odds work</a></div></div>`;
   }
 
   function chips(g, d, owners) {
@@ -799,7 +800,7 @@
       <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>
       <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
       <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
-      <h2 id="odds">Odds</h2><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 7,630 college games from the 2017–2025 seasons. It also uses the betting line to know which team is stronger (except in the last 2 minutes of a half), and timeouts left late in each half. Tested on games it had never seen, squares it called 10-20% won about 14% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>
+      <h2 id="odds">Odds</h2><p class="calm-cta"><a class="btn" href="#/model">Under the hood: the odds playground and report card →</a></p><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 7,630 college games from the 2017–2025 seasons. It also uses the betting line to know which team is stronger (except in the last 2 minutes of a half), and timeouts left late in each half. Tested on games it had never seen, squares it called 10-20% won about 14% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>
       <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>
       ${S.overrides.length ? `<ul>${S.overrides.map(o => `<li><span class="ast">*</span> ${esc(o.slot)} ${esc(C.MOMENT_LABEL[o.moment])}: ${o.rows}-${o.cols}. ${esc(o.reason)} (${esc(o.at)})</li>`).join('')}</ul>` : '<p class="muted">No manual fixes so far.</p>'}
       <h2 id="draw">How the draw works (and how to check it)</h2>
@@ -847,6 +848,7 @@
     else if (r[0] === 'standings') { body = viewStandings(); setTimeout(runOutlook, 0); }
     else if (r[0] === 'me') body = viewPlayer(decodeURIComponent(r[1] || S.me || ''));
     else if (r[0] === 'rules') body = viewRules();
+    else if (r[0] === 'model') body = viewModel();
     else body = viewHome();
     const keepY = window.scrollY;
     const routeKey = r.join('/'), before = {};
@@ -897,6 +899,7 @@
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
     else if (a === 'away-off') { awayOff = true; render(); }
+    else if (a === 'hist') { PG.hist = b.dataset.m; const h = document.getElementById('hist'); if (h) h.innerHTML = histOut(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
     else if (a === 'rp-faster') REPLAY.faster();
     else if (a === 'rec-dl') REC.download();
@@ -913,7 +916,9 @@
       } catch (err) { out.textContent = 'Could not reach drand: ' + err.message; }
     }
   });
+  document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.pg) pgInput(e.target); });
   document.addEventListener('change', e => {
+    if (e.target.dataset && e.target.dataset.pg && e.target.tagName === 'SELECT') return pgInput(e.target);
     if (e.target.dataset.act === 'me') { S.me = e.target.value; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
