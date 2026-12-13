@@ -158,4 +158,11 @@ t('late 4th quarter TD: try follows the two-point chart', () => {
   const k = O.predict(T, { T: 3597, hs: 24, as: 21, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1 }, 'FINAL', 4000);
   assert.ok(k[51] > 0.9, `25-21 after the kick: ${k[51]}`);
 });
+t('team strength from the numeric spread when the line text uses another abbreviation (AF -7.5 for AFA)', () => {
+  const o = { details: 'AF -7.5', spread: -7.5, overUnder: 53.5, homeTeamOdds: { favorite: true }, awayTeamOdds: { favorite: false } };
+  assert.deepStrictEqual(O.impliedOdds(o, true), [30.5, 23]);
+  assert.deepStrictEqual(O.impliedOdds(o, false), [23, 30.5]);
+  assert.deepStrictEqual(O.impliedOdds({ spread: 3, overUnder: 65.5, homeTeamOdds: { favorite: false }, awayTeamOdds: { favorite: true } }, true), [31.25, 34.25]);
+  assert.strictEqual(O.impliedOdds({ details: 'X -3' }, true), null);
+});
 console.log(`\n${n} odds tests passed`);

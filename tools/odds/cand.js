@@ -150,7 +150,7 @@ self.CandOdds = (() => {
   function lookupS(tab, keys, K, rnd) { let last = null; for (const k of keys) if (k && tab[k]) { const n = nOf(tab[k]); last = tab[k]; if (rnd() < n / (n + K)) return tab[k]; } return last; }
   function predict(tables, state, moment, n = 3000, popt = {}) {
     // Graded on 2025 games: the betting line helps early but hurts in the last 2 minutes of a half, so drop it there.
-    if (state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
+    if (!popt.lateSB && state.sb && (state.T < HALF ? HALF : GAME) - state.T <= 120) state = { ...state, sb: null };
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
