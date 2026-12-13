@@ -114,5 +114,24 @@
     LAB.out[label || key] = out; return out;
   };
   LAB.short = o => Object.fromEntries(Object.entries(o).filter(([k, v]) => v && typeof v === 'object' && v.logloss).map(([k, v]) => [k, `${v.logloss} late ${v.late2} top ${v.top} ${JSON.stringify(v.byKind)}`]));
+  // Older seasons (cfbfastR, converted) and consensus closing lines, from the repo's labdata branch.
+  const RAW = 'https://raw.githubusercontent.com/peytoned21/playoff-squares/labdata/';
+  LAB.addHist = async (years = [2014, 2015, 2016, 2017, 2018, 2019, 2020]) => {
+    let n = 0;
+    for (const y of years) {
+      const r = await fetch(RAW + `compact-${y}.json.gz`, { cache: 'no-store' });
+      const gs = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+      for (const g of gs) if (!LAB.H.games[g.id]) { LAB.H.games[g.id] = g; n++; }
+    }
+    return n;
+  };
+  // Replace every game's line with the consensus closing line (ESPN's archive has almost none for 2023-25).
+  LAB.applyLines = async () => {
+    const L = await (await fetch(RAW + 'lines.json', { cache: 'no-store' })).json(); let n = 0;
+    for (const g of Object.values(LAB.H.games)) { const x = L[g.id]; g.line0 = g.line0 !== undefined ? g.line0 : g.line; g.ou0 = g.ou0 !== undefined ? g.ou0 : g.ou;
+      if (x) { const [hsp, tot] = x; g.line = hsp < 0 ? `${g.ha} ${hsp}` : hsp > 0 ? `${g.aa} -${hsp}` : 'EVEN'; g.ou = tot; n++; } else { g.line = null; g.ou = null; } }
+    return n;
+  };
+  LAB.coverage = () => { const by = {}; for (const g of Object.values(LAB.H.games)) { const y = by[g.yr] || (by[g.yr] = [0, 0]); y[0]++; if (g.line && g.ou) y[1]++; } return by; };
   window.LAB = LAB;
 })();
