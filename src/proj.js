@@ -1,0 +1,98 @@
+  // ---------- outlook: the rest of the tournament, simulated ----------
+  // Every payout still open gets a chance per square: live odds for games in progress, pregame odds (with the betting
+  // line when ESPN has one) for games not started, and history alone where the matchup isn't set yet. Then the rest of
+  // the tournament is played out PROJ_N times to get each player's chance to finish first. Expected points and share
+  // need no simulation (they're sums). Luck = points won minus what the pregame odds expected, over payouts already locked.
+  // Simplification: payouts are drawn independently, so two moments of the same game don't move together.
+  const PROJ_N = 4000;
+  const PROJ = { pre: {}, val: null, key: null, busy: false, progress: 0, err: null };
+  const projTick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  function pregameSb(g) {
+    const ev = g.ev, od = ev && ev.competitions && ev.competitions[0] && (ev.competitions[0].odds || [])[0];
+    if (!od || !g.rowsId) return null;
+    const home = (ev.competitions[0].competitors || []).find(c => c.homeAway === 'home');
+    const imp = SquaresOdds.impliedOdds(od, home && String(home.team.id) === String(g.rowsId));
+    return imp ? [SquaresOdds.sbBin(imp[1]), SquaresOdds.sbBin(imp[0])] : null;
+  }
+  // Pregame chance per cell for one moment of a game (cached; history alone when the teams aren't known).
+  function pregameCells(g, m) {
+    const d = S.digits[g.slot.id], T = S.odds.tables; if (!d || !T) return null;
+    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${g.ready ? 'r' : 'u'}|${sb ? sb.join() : '-'}`;
+    if (PROJ.pre[key]) return PROJ.pre[key];
+    let pairs;
+    if (g.ready) pairs = SquaresOdds.predict(T, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, 1500);
+    else { const f = T.freq[m], tot = f.reduce((a, b) => a + b, 0); pairs = f.map(x => (x + .5) / (tot + 50)); }
+    return PROJ.pre[key] = SquaresOdds.cellOdds(pairs, d);
+  }
+  function projKey() {
+    return S.payouts.length + '|' + Object.values(S.games).filter(g => g.live && g.parsed).map(g => g.slot.id + g.parsed.live.join('-') + g.parsed.period + g.parsed.clock).join() + '|' + Object.values(S.games).filter(g => g.ready).length;
+  }
+  async function runOutlook() {
+    if (PROJ.busy || !S.standings || !S.sq || !S.players.length) return;
+    if (!S.odds.tables) { await ensureTables(); if (!S.odds.tables) return; }
+    const key = projKey(); if (PROJ.val && PROJ.key === key) return;
+    PROJ.busy = true; PROJ.progress = 0;
+    try {
+      const owners = S.sq.owners, ids = S.players.map(p => p.id), idx = Object.fromEntries(ids.map((id, i) => [id, i]));
+      const own = owners.map(o => o == null ? -1 : idx[o] ?? -1);
+      const open = [], luckExp = new Array(ids.length).fill(0);
+      const slots = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b));
+      let k = 0;
+      for (const s of slots) {
+        const g = S.games[s.id];
+        const live = g.live ? gameOdds(g) : null;
+        for (const [mi, m] of C.MOMENTS.entries()) {
+          const pts = g.pts[mi];
+          if (g.moments[m]) { // locked: what the pregame odds expected
+            if (g.ready) { const pc = pregameCells(g, m); if (pc) pc.forEach((p, c) => { if (own[c] >= 0) luckExp[own[c]] += p * pts; }); }
+          } else {
+            const pc = live && live.by[m] ? live.by[m] : pregameCells(g, m);
+            if (pc) open.push({ pts, pc });
+          }
+          if (++k % 6 === 0) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
+        }
+      }
+      // Expected final points (exact) and the chance to finish first (simulated).
+      const cur = ids.map(id => (S.standings.rows.find(r => r.id === id) || { points: 0 }).points);
+      const exp = cur.slice(); let expOwned = cur.reduce((a, b) => a + b, 0);
+      const cum = open.map(o => { const c = new Float64Array(100); let a = 0; for (let i = 0; i < 100; i++) { a += o.pc[i]; c[i] = a; } for (let i = 0; i < 100; i++) if (own[i] >= 0) { exp[own[i]] += o.pc[i] * o.pts / a; expOwned += o.pc[i] * o.pts / a; } return { c, tot: a, pts: o.pts }; });
+      const first = new Float64Array(ids.length), top3 = new Float64Array(ids.length), tot = new Float64Array(ids.length);
+      let seed = 0x9e3779b9 ^ open.length; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      for (let n = 0; n < PROJ_N; n++) {
+        for (let i = 0; i < ids.length; i++) tot[i] = cur[i];
+        for (const o of cum) { const r = rnd() * o.tot; let c = 0; while (c < 99 && o.c[c] < r) c++; if (own[c] >= 0) tot[own[c]] += o.pts; }
+        let best = -1, nb = 0; for (let i = 0; i < ids.length; i++) { if (tot[i] > best) { best = tot[i]; nb = 1; } else if (tot[i] === best) nb++; }
+        for (let i = 0; i < ids.length; i++) if (tot[i] === best) first[i] += 1 / nb;
+        const sorted = Array.from(tot).sort((a, b) => b - a), cut = sorted[Math.min(2, sorted.length - 1)];
+        for (let i = 0; i < ids.length; i++) if (tot[i] >= cut) top3[i]++;
+        if (n % 500 === 499) { PROJ.progress = 0.9 + 0.1 * n / PROJ_N; await projTick(); }
+      }
+      const actual = ids.map((id, i) => cur[i]);
+      PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.win - a.win || b.exp - a.exp) };
+      PROJ.key = key; PROJ.err = null;
+    } catch (e) { PROJ.err = e.message; }
+    PROJ.busy = false; render();
+  }
+  function renderOutlook() { const el = document.getElementById('outlook'); if (el) el.outerHTML = outlookHtml(); }
+  const sgn = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1);
+  function outlookHtml(onlyMe) {
+    if (!S.standings || !S.players.length) return '';
+    if (!PROJ.val) return `<section id="outlook" class="outlook"><h2>The outlook</h2><p class="muted">${PROJ.err ? esc('Could not simulate: ' + PROJ.err) : PROJ.busy ? `Simulating the rest of the tournament… ${Math.round(PROJ.progress * 100)}%` : 'Simulating the rest of the tournament…'}</p></section>`;
+    const V = PROJ.val, pc = x => x >= 0.995 ? '>99%' : x < 0.005 ? (x > 0 ? '<1%' : '0%') : Math.round(x * 100) + '%';
+    if (onlyMe) {
+      const r = V.rows.find(x => x.id === onlyMe); if (!r) return '';
+      const rank = V.rows.indexOf(r) + 1;
+      return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${(r.share * 100).toFixed(1)}%</b><span>projected share</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
+        <p class="muted small">#${rank} of ${V.rows.length} by chance to win. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
+    }
+    const maxW = Math.max(...V.rows.map(r => r.win), 0.01);
+    const body = V.rows.map(r => `<tr class="${r.id === S.me ? 'me' : ''}"><td data-l="Player"><a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a></td>
+      <td data-l="Win %" class="mono b"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
+      <td data-l="Now" class="mono">${r.points}</td><td data-l="Projected" class="mono">${Math.round(r.exp)}</td><td data-l="Proj. share" class="mono">${(r.share * 100).toFixed(1)}%</td>
+      <td data-l="Luck" class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</td></tr>`).join('');
+    const luckiest = V.rows.slice().sort((a, b) => b.luck - a.luck)[0], unluckiest = V.rows.slice().sort((a, b) => a.luck - b.luck)[0];
+    const callout = luckiest && Math.abs(luckiest.luck) > 0.5 ? `<p class="ol-call">Luckiest so far: ${pTag(luckiest.id)} <b class="mono good">${sgn(luckiest.luck)}</b> · Snakebit: ${pTag(unluckiest.id)} <b class="mono bad">${sgn(unluckiest.luck)}</b></p>` : '';
+    return `<section id="outlook" class="outlook"><h2>The outlook</h2>${callout}
+      <table class="st ol"><thead><tr><th>Player</th><th>Win %</th><th>Top 3</th><th>Now</th><th>Projected</th><th>Proj. share</th><th>Luck</th></tr></thead><tbody>${body}</tbody></table>
+      <details class="ol-how"><summary>How this works</summary><p>The rest of the tournament is played out ${PROJ_N.toLocaleString()} times with the same odds model as the game pages: live odds for games in progress, pregame odds (with the betting line when ESPN has one) for games not started, and history alone where the matchup isn't set. <b>Projected</b> and <b>Proj. share</b> are expected values, so they need no luck; <b>Win %</b> counts how often each player finishes first (ties split). <b>Luck</b> is points won minus what the pregame odds expected for the payouts already locked: above zero means your numbers hit more than they should have. Each payout is drawn on its own, so this slightly understates how much one wild game can swing things.</p></details></section>`;
+  }

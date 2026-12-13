@@ -254,6 +254,16 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .away .muted { color: #b9c1cf; }
 @keyframes awayIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .away { animation: none; } }
+.outlook { margin: 18px 0; }
+.ol-call { margin: 4px 0 10px; }
+table.ol td.b { position: relative; }
+.wbar { display: inline-block; vertical-align: middle; width: 56px; height: 8px; margin-right: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--pc) var(--w), color-mix(in srgb, var(--pc) 14%, transparent) var(--w)); }
+.good { color: var(--good, #2f8f4f); } .bad { color: var(--bad, #c23b3b); }
+.ol-how { margin-top: 8px; font-size: .9rem; } .ol-how summary { cursor: pointer; color: var(--accent); }
+.ol-big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.ol-big > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.ol-big b { display: block; font-size: 1.5rem; } .ol-big span { font-size: .78rem; color: var(--muted); }
+@media (max-width: 560px) { .ol-big { grid-template-columns: repeat(2, 1fr); } .wbar { width: 34px; } }
 @media (prefers-color-scheme: dark) { .stale { background: rgba(232,194,90,.12); color: #f3d27a; border-color: rgba(232,194,90,.35); } }
 @media (prefers-color-scheme: dark) { .rn { background: var(--card); } }
 .calrow .btn { display: inline-flex; align-items: center; text-decoration: none; margin: 0 6px 8px 0; }

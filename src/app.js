@@ -188,6 +188,7 @@
       if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
       if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
       compute(); noteSeen(); FX.ready = true; render();
+      if (/^#\/(standings|me)/.test(location.hash)) runOutlook();
       const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       timer = setTimeout(() => tick(false), wait);
     } finally { busy = false; }
@@ -293,6 +294,13 @@
   /*CHART*/
 
   // ---------- odds (display only) ----------
+  async function ensureTables() {
+    if (S.odds.tables) return;
+    if (S.odds.loading) { while (S.odds.loading) await new Promise(r => setTimeout(r, 100)); return; }
+    S.odds.loading = true;
+    try { S.odds.tables = await getJSON('data/odds-tables.json'); } catch (e) { S.odds.error = 'Could not load the odds tables.'; }
+    S.odds.loading = false;
+  }
   async function ensureOdds() {
     if (!S.odds.on || S.odds.tables || S.odds.loading) return;
     S.odds.loading = true; render();
@@ -316,6 +324,7 @@
     return val;
   }
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  /*PROJ*/
 
   // ---------- rendering ----------
   function tcolor(name) { const t = name && team(name); return t && t.color ? '#' + t.color : 'transparent'; }
@@ -556,6 +565,7 @@
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
     return `<h1>Standings</h1><p class="sub">${S.remaining} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+      ${outlookHtml()}
       ${board()}
       <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
   }
@@ -599,7 +609,8 @@
       return `<div class="pg${g.live ? ' live' : ''}"><a href="#/game/${s.id}" class="pgh"><b>${lab}</b><span class="mono muted">${g.final ? 'Final' : g.live ? 'Live' : esc(fmtET(kick(s), { month: 'short', day: 'numeric' }))}${got ? ` · +${got}` : ''}</span></a><div class="pairs mono">${pairs.map(x => `<span class="${hit.has(x.i) ? 'hit' : ''}">${x.t}</span>`).join('')}</div></div>`;
     }).join('');
     const mini = `<div class="bgrid mine">${S.sq.owners.map((o, i) => { const w = S.cellWins[i] || 0; return `<span class="cell ${o === id ? 'own' : 'other'}${w && o === id ? ' tier-' + Math.min(w, 5) : ''}" style="--pc:${o === id ? colorOf(id) : 'transparent'}">${o === id ? esc(p.initials) : ''}${w && o === id ? `<i class="wb">${w}</i>` : ''}</span>`; }).join('')}</div>`;
-    return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${share}
+    setTimeout(runOutlook, 0);
+    return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}
       <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Row digit (higher seed) - column digit (lower seed). Gold = paid out.</p><div class="pgs">${games}</div>
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}`;
@@ -833,7 +844,7 @@
     const r = (location.hash || '#/').slice(2).split('/');
     let body;
     if (r[0] === 'game') body = viewGame(r[1]);
-    else if (r[0] === 'standings') body = viewStandings();
+    else if (r[0] === 'standings') { body = viewStandings(); setTimeout(runOutlook, 0); }
     else if (r[0] === 'me') body = viewPlayer(decodeURIComponent(r[1] || S.me || ''));
     else if (r[0] === 'rules') body = viewRules();
     else body = viewHome();
