@@ -361,7 +361,7 @@
     return `<header class="top"><a href="#/" class="brand"><span class="t1">${esc(S.pool.title)}</span></a>
       <div class="status mono" aria-live="polite">${statusLine()}</div>
       <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${route === 'me' ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
-        ${S.me && !S.ui.pick ? `<span class="mepick set">You: <b>${esc(nameOf(S.me))}</b> <button class="mini" data-act="me-change">Change</button></span>` : `<label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label>`}</nav>
+        ${S.me && !S.ui.pick ? `<span class="mepick set">You: <b>${esc(nameOf(S.me))}</b> <button class="mini" data-act="me-change">Change</button></span>` : !S.players.length ? '' : `<label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label>`}</nav>
       ${S.hl ? `<div class="hlbar">Highlighting <b>${esc(nameOf(S.hl))}</b> <button class="mini" data-act="hl-clear">Clear</button></div>` : ''}</header>`;
   }
 
@@ -647,7 +647,7 @@
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
       ${outlookHtml()}
       ${board()}
       <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
@@ -669,8 +669,8 @@
     const status = !S.payouts.length ? 'No games played yet.'
       : !S.remaining ? `Finished ${tied ? 'tied for ' : ''}${ord(st.rank)} of ${n}${st.rank === 1 ? '. Champion!' : '.'}`
       : st.rank === 1 ? (gap === 0 && S.standings.rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead.' : 'Leading the pool.')
-      : gap > S.remaining ? `${gap} behind the leader, with ${S.remaining} left in play: out of the running for first.`
-      : `${gap} behind the leader, with ${S.remaining} points still in play.`;
+      : gap > S.remaining ? `${gap.toLocaleString()} behind the leader, with ${S.remaining.toLocaleString()} left in play: out of the running for first.`
+      : `${gap.toLocaleString()} behind the leader, with ${S.remaining.toLocaleString()} points still in play.`;
     const tiles = `<div class="facts"><div><b class="mono">${S.payouts.length ? `${st.rank}<small>/${n}</small>` : '—'}</b><span>place</span></div><div><b class="mono">${st.points}</b><span>points</span></div><div><b class="mono">${st.wins}</b><span>wins (${st.finalWins} finals)</span></div><div><b class="mono">${st.best}</b><span>best game</span></div></div>`;
     // Points by round as one bar, a segment per round
     const tot = Math.max(1, st.points);
@@ -695,7 +695,7 @@
     setTimeout(runOutlook, 0);
     return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}
-      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Row digit (higher seed) - column digit (lower seed). Gold = paid out.</p><div class="pgs">${games}</div>
+      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">First digit is the rows team (higher seed in the playoff, ESPN's home team in bowls). Gold = paid out.</p><div class="pgs">${games}</div>
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}`;
   }
 
@@ -769,7 +769,7 @@
     x.fillStyle = GOLD; x.font = '600 28px "IBM Plex Mono", monospace'; x.fillText((S.pool.title || 'Playoff Squares').toUpperCase(), 70, 80);
     x.fillStyle = IVORY; x.font = '96px "Bowlby One", sans-serif'; x.fillText('STANDINGS', 66, 190);
     const done = S.bracket.slots.filter(s2 => S.games[s2.id].final).length;
-    x.fillStyle = MUTE; x.font = '800 40px "Big Shoulders Display", sans-serif'; x.fillText(`${done} OF ${S.bracket.slots.length} GAMES FINAL · ${S.remaining.toLocaleString()} POINTS STILL IN PLAY`.toUpperCase(), 70, 250);
+    x.fillStyle = MUTE; x.font = '800 40px "Big Shoulders Display", sans-serif'; x.fillText(`${done} OF ${S.bracket.slots.length} GAMES FINAL · ${S.remaining.toLocaleString()} POINTS STILL IN PLAY`.toUpperCase(), 70, 250, W - 140);
     const V = PROJ.val, win = id => { const r = V && V.rows.find(z => z.id === id); return r ? (r.win >= 0.995 ? '>99%' : r.win < 0.005 ? '<1%' : Math.round(r.win * 100) + '%') : null; };
     const rows = S.standings.rows.slice(0, 10), y0 = 410, rh = 80;
     x.font = '600 24px "IBM Plex Mono", monospace'; x.fillStyle = MUTE; x.textAlign = 'right'; x.fillText('PTS', 820, y0 - 72); if (V) x.fillText('WIN %', 1010, y0 - 72);
@@ -923,14 +923,14 @@
   function viewRules() {
     const P = S.pool.points, d = S.pool.draw;
     const k = S.players.length ? Math.floor(100 / S.players.length) : null;
-    const ptsRows = [0, 1, 2, 3, 4].filter(r => P[r] && S.bracket.slots.some(s => s.round === r)).map(r => { const n = S.bracket.slots.filter(s => s.round === r).length; const t = P[r].reduce((a, b) => a + b, 0); return `<tr><td>${ROUND_NAME[r]}</td><td class="mono">${n}</td><td class="mono">${P[r].join(' / ')}</td><td class="mono">${t}</td><td class="mono">${t * n}</td></tr>`; }).join('');
+    const ptsRows = [0, 1, 2, 3, 4].filter(r => P[r] && S.bracket.slots.some(s => s.round === r)).map(r => { const n = S.bracket.slots.filter(s => s.round === r).length; const t = P[r].reduce((a, b) => a + b, 0); return `<tr><td>${ROUND_NAME[r]}</td><td class="mono">${n}</td><td class="mono nw">${P[r].join('/')}</td><td class="mono">${t}</td><td class="mono">${t * n}</td></tr>`; }).join('');
     const players = S.players.slice().sort((a, b) => a.id < b.id ? -1 : 1);
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
       <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
       <p>Free to play, points only. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
-      <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
+      <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1/Half/Q3/Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
       <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>
       <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
       <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
@@ -1079,7 +1079,7 @@
     if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
     compute(); render(); ensureOdds();
     const firstKick = Math.min(...S.bracket.slots.map(kick));
-    const deepLink = /^#\/(game|me|model)/.test(location.hash) && now() >= firstKick;
+    const deepLink = /^#\/(game|me|model|standings)/.test(location.hash) && now() >= firstKick;
     if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();

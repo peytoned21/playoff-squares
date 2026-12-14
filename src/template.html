@@ -182,6 +182,13 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 .calm p, .calm li { line-height: 1.6; }
 .verify { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: .8rem; overflow-wrap: anywhere; }
 details { margin: 10px 0; } summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+/* Disclosure cue: flex summaries lose the browser's triangle, so draw a chevron */
+summary { list-style: none; gap: 8px; } summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .6; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
+td.nw { white-space: nowrap; }
+footer a { display: inline-block; padding: 12px 2px; margin: -12px 0; }
 .admin textarea { width: 100%; font-size: .75rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
 .admin pre { white-space: pre-wrap; font-size: .75rem; }
 footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }

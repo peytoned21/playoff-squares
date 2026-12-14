@@ -18,7 +18,7 @@
       if (!have || have.key !== key) { CH.sum[id] = { tl, key, at: Date.now() }; chCompute(g); }
       return;
     }
-    if (!g.ev) return;
+    if (!g.ev) { if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk) && !CH.err[id]) { CH.err[id] = "Couldn't reach ESPN's play-by-play. Retrying."; chPaint(id); } return; }
     const fresh = have && (g.final ? have.tl.final : Date.now() - have.at < 30000);
     if (fresh || CH.busy['load' + id]) return;
     CH.busy['load' + id] = true;
