@@ -65,7 +65,7 @@
       ov.innerHTML = `<div class="rv-in"><div class="rv-k mono">${esc(S.pool.title)}</div><h2 class="rv-h">The draw</h2>
         <div class="rv-src mono">drand round ${S.pool.draw.round}${S.drawSource === 'test-seed' ? ' (TEST SEED)' : ''}<br><span id="rvhex" class="rv-hex"></span></div>
         <div class="rv-board"><div class="rv-cols mono">${d.cols.map(() => '<span>?</span>').join('')}</div><div class="rv-body"><div class="rv-rows mono">${d.rows.map(() => '<span>?</span>').join('')}</div><div class="rv-grid">${cells}</div></div></div>
-        <p class="rv-msg" id="rvmsg">Shuffling ${S.players.length} players onto 100 squares...</p>
+        <p class="rv-msg" id="rvmsg">Shuffling ${S.players.length} players onto 100 squares…</p>
         <button class="btn" data-act="rv-close">See the bracket</button></div>`;
       document.body.appendChild(ov);
       document.documentElement.style.overflow = 'hidden';
@@ -81,7 +81,7 @@
       const wait = ms => new Promise(r => setTimeout(r, ms));
       for (let i = 0; i <= 64; i += 2) { hex.textContent = S.randomness.slice(0, i); await wait(18); }
       for (let i = 0; i < 100; i++) { fill(order[i]); await wait(i < 10 ? 60 : 18); }
-      msg.textContent = 'Drawing the digits for the next game...';
+      msg.textContent = 'Drawing the digits for the next game…';
       const spans = [...ov.querySelectorAll('.rv-cols span, .rv-rows span')];
       const spin = setInterval(() => spans.forEach(s => { if (!s.classList.contains('on')) s.textContent = Math.floor(Math.random() * 10); }), 60);
       const all = [...d.cols.map((v, i) => [ov.querySelectorAll('.rv-cols span')[i], v]), ...d.rows.map((v, i) => [ov.querySelectorAll('.rv-rows span')[i], v])];

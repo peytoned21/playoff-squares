@@ -1041,7 +1041,7 @@
     else if (a === 'rec-dl') REC.download();
     else if (a === 'rec-clear') REC.clear();
     else if (a === 'verify') {
-      const out = $('#vres'); out.textContent = 'Fetching drand...';
+      const out = $('#vres'); out.textContent = 'Fetching drand…';
       try {
         const j = await (await fetch(C.DRAND.url + S.pool.draw.round)).json();
         const sq = await C.assignSquares(j.randomness, S.players.map(p => p.id));

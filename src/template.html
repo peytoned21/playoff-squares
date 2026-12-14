@@ -105,7 +105,7 @@ button { font: inherit; color: inherit; }
 .bracket { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
 .rcol h2 { margin-top: .6em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 .game { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; min-height: 44px; }
-.game:hover { border-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .game:hover { border-color: var(--gold); } }
 .game.live { border: 2px solid var(--orange); }
 .gmeta { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-bottom: 4px; gap: 6px; }
 .tm { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 6px; align-items: baseline; padding: 2px 0; }
@@ -190,6 +190,15 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 td.nw { white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 footer a { display: inline-block; padding: 12px 2px; margin: -12px 0; }
+/* Press feedback: a quick squeeze on tap so buttons feel physical on a phone */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.btn, .mini, .seg, .wk, .game, .yd-g, .rn { transition: transform 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.btn:active, .mini:active, .seg:active, .wk:active { transform: scale(.97); }
+.game:active, .yd-g:active, .rn:active { transform: scale(.985); }
+.cell:active { filter: brightness(.92); }
+html, body { overflow-x: clip; }
+h1, h2 { text-wrap: balance; }
+table.st, .status, .pch-table table, .facts b { font-variant-numeric: tabular-nums; }
 .admin textarea { width: 100%; font-size: .75rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
 .admin pre { white-space: pre-wrap; font-size: .75rem; }
 footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
@@ -222,10 +231,10 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .toast .muted { color: #b9c1cf; }
 .toast.big { background: var(--orange); color: var(--navy); border-color: #fff; font-size: 1.05rem; }
 .toast.big .muted { color: #ffe9dc; }
-.toast.out { animation: tout .5s ease-in both; }
+.toast.out { animation: tout .4s ease both; }
 @keyframes tin { from { transform: translateY(20px); opacity: 0; } }
 @keyframes tout { to { transform: translateY(20px); opacity: 0; } }
-.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
 /* draw reveal */
 .reveal { position: fixed; inset: 0; z-index: 60; background: var(--navy); color: var(--ivory); overflow-y: auto; display: flex; justify-content: center; padding: calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); animation: tin .3s ease-out; }
@@ -467,7 +476,7 @@ button, a, select { touch-action: manipulation; }
 </style>
 </head>
 <body>
-<div id="app"><p class="mono" style="padding:20px">Loading the grid...</p></div>
+<div id="app"><p class="mono" style="padding:20px">Loading the grid…</p></div>
 <script>
 /*CORE*/
 </script>
