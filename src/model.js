@@ -2,10 +2,10 @@
   const PG = { m: 'HALF', per: 2, clock: 420, hs: 14, as: 10, ball: 1, down: 1, dist: 10, yl: 35, spread: -3.5, total: 52.5, res: null, key: '', hist: 'FINAL' };
   // Graded on 2025 games the model never saw (tools/odds/README.md). [average predicted, actually won, squares]
   const CAL = /*CAL*/[[0.001, 0.001, 3273959], [0.007, 0.007, 193547], [0.014, 0.014, 139281], [0.033, 0.035, 139272], [0.071, 0.071, 87014], [0.139, 0.14, 56740], [0.269, 0.261, 23192], [0.487, 0.461, 5847], [0.811, 0.793, 7848]]; // v3.2 on all 932 games of 2025, before every snap (tools/odds/README.md)
-  const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? '#fff' : 'var(--ink)'}`; };
+  const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? 'var(--navy)' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
-    let h = `<div class="dgwrap"><div class="dgrid" role="table" aria-label="Chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
+    let h = `<div class="dgwrap"><div class="dgrid" role="img" aria-label="Heat map: chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
     for (let r = 0; r < 10; r++) {
       h += `<span class="dg-h mono">${r}</span>`;
       for (let c = 0; c < 10; c++) { const p = pairs[r * 10 + c]; h += `<span class="dg-c mono${mark === r * 10 + c ? ' now' : ''}" style="${heat(p, max)}" title="${rowLab} ${r}, ${colLab} ${c}: ${(p * 100).toFixed(1)}%">${p >= 0.0095 ? Math.round(p * 100) : p >= 0.002 ? '·' : ''}</span>`; }
@@ -92,7 +92,7 @@
       <li><b>Same everywhere.</b> The simulation is seeded from the game situation, so every phone shows the same numbers.</li></ol>
       <h2>Report card</h2>
       <p>Graded on all 932 games of the 2025 season, which the model never saw while it was being built, at every snap and right after every score and change of possession.</p>
-      <div class="rcard"><div><table class="st plain"><thead><tr><th></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
+      <div class="rcard"><div><table class="st plain"><thead><tr><th><span class="vh">Measure</span></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
       <tr><td>Log loss before a snap <span class="muted small">(lower is better; guessing from history alone: 3.91)</span></td><td class="mono">2.287</td><td class="mono b">2.258</td></tr>
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>

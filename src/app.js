@@ -403,7 +403,7 @@
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -705,7 +705,7 @@
     let h = '<section class="boardsec"><h2>The board</h2><p class="sub">Your squares stay put all playoff. The more a square wins, the brighter it glows.</p><div class="bgrid">';
     for (let i = 0; i < 100; i++) {
       const o = S.sq.owners[i], n = S.cellWins[i] || 0;
-      h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc(C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
+      h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc((o ? initials(o) + ', ' : '') + C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
     }
     return h + '</div></section>';
   }
@@ -868,7 +868,7 @@
         const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
-        const aria = `${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
         h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
       }
       h += '</tr>';

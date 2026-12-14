@@ -38,7 +38,7 @@
 <style>
 :root {
   --navy: #0f1b2d; --ivory: #f6f0e3; --orange: #e8641b; --gold: #b8963e;
-  --bg: var(--ivory); --card: #fffaf0; --ink: var(--navy); --muted: #5d6676; --line: #d9cfbb; --accent: #c4500f; --goldtxt: #8a6d22;
+  --bg: var(--ivory); --card: #fffaf0; --ink: var(--navy); --muted: #5d6676; --line: #d9cfbb; --accent: #b3470b; --goldtxt: #8a6d22;
   --good: #2f7a45; --bad: #b3261e;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --head: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
@@ -84,7 +84,7 @@ h1 { font-size: 2rem; margin: .4em 0 .2em; } h2 { font-size: 1.35rem; margin: 1.
 .wk-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .wk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
 .wk.on { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange) inset; } .wk.me { font-weight: 700; }
-.wk-i { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 6px; background: var(--pc); color: #fff; font-size: .75rem; font-weight: 700; }
+.wk-i { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 6px; background: color-mix(in srgb, var(--pc) 26%, var(--card)); box-shadow: inset 0 0 0 2px var(--pc); color: var(--ink); font-size: .75rem; font-weight: 700; }
 .mepick select { min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; max-width: 46vw; }
 .hlbar { margin-top: 8px; font-size: .9rem; }
 button { font: inherit; color: inherit; }
@@ -188,6 +188,7 @@ summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right:
 details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
 td.nw { white-space: nowrap; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 footer a { display: inline-block; padding: 12px 2px; margin: -12px 0; }
 .admin textarea { width: 100%; font-size: .75rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
 .admin pre { white-space: pre-wrap; font-size: .75rem; }
@@ -1852,10 +1853,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const PG = { m: 'HALF', per: 2, clock: 420, hs: 14, as: 10, ball: 1, down: 1, dist: 10, yl: 35, spread: -3.5, total: 52.5, res: null, key: '', hist: 'FINAL' };
   // Graded on 2025 games the model never saw (tools/odds/README.md). [average predicted, actually won, squares]
   const CAL = /*CAL*/[[0.001, 0.001, 3273959], [0.007, 0.007, 193547], [0.014, 0.014, 139281], [0.033, 0.035, 139272], [0.071, 0.071, 87014], [0.139, 0.14, 56740], [0.269, 0.261, 23192], [0.487, 0.461, 5847], [0.811, 0.793, 7848]]; // v3.2 on all 932 games of 2025, before every snap (tools/odds/README.md)
-  const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? '#fff' : 'var(--ink)'}`; };
+  const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? 'var(--navy)' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
-    let h = `<div class="dgwrap"><div class="dgrid" role="table" aria-label="Chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
+    let h = `<div class="dgwrap"><div class="dgrid" role="img" aria-label="Heat map: chance for each pair of last digits"><span class="dg-c"></span>${[...Array(10).keys()].map(c => `<span class="dg-h mono">${c}</span>`).join('')}`;
     for (let r = 0; r < 10; r++) {
       h += `<span class="dg-h mono">${r}</span>`;
       for (let c = 0; c < 10; c++) { const p = pairs[r * 10 + c]; h += `<span class="dg-c mono${mark === r * 10 + c ? ' now' : ''}" style="${heat(p, max)}" title="${rowLab} ${r}, ${colLab} ${c}: ${(p * 100).toFixed(1)}%">${p >= 0.0095 ? Math.round(p * 100) : p >= 0.002 ? '·' : ''}</span>`; }
@@ -1942,7 +1943,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <li><b>Same everywhere.</b> The simulation is seeded from the game situation, so every phone shows the same numbers.</li></ol>
       <h2>Report card</h2>
       <p>Graded on all 932 games of the 2025 season, which the model never saw while it was being built, at every snap and right after every score and change of possession.</p>
-      <div class="rcard"><div><table class="st plain"><thead><tr><th></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
+      <div class="rcard"><div><table class="st plain"><thead><tr><th><span class="vh">Measure</span></th><th>Old (Dec 6)</th><th>Now</th></tr></thead><tbody>
       <tr><td>Log loss before a snap <span class="muted small">(lower is better; guessing from history alone: 3.91)</span></td><td class="mono">2.287</td><td class="mono b">2.258</td></tr>
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>
@@ -2052,7 +2053,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -2354,7 +2355,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     let h = '<section class="boardsec"><h2>The board</h2><p class="sub">Your squares stay put all playoff. The more a square wins, the brighter it glows.</p><div class="bgrid">';
     for (let i = 0; i < 100; i++) {
       const o = S.sq.owners[i], n = S.cellWins[i] || 0;
-      h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc(C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
+      h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc((o ? initials(o) + ', ' : '') + C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
     }
     return h + '</div></section>';
   }
@@ -2517,7 +2518,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
-        const aria = `${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
         h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
       }
       h += '</tr>';
