@@ -24,12 +24,17 @@ for j in range(10):
 win = [(3, 6), (7, 2), (5, 5)]
 for i, j in win: d.rounded_rectangle([gx + i * cs + 2, gy + j * cs + 2, gx + i * cs + cs - 2, gy + j * cs + cs - 2], 4, outline=GOLD, width=4)
 i, j = 6, 8; d.rounded_rectangle([gx + i * cs + 2, gy + j * cs + 2, gx + i * cs + cs - 2, gy + j * cs + cs - 2], 4, fill=ORANGE)
-# words
-d.text((60, 120), "PLAYOFF", fill=IVORY, font=title)
-d.text((60, 235), "SQUARES", fill=IVORY, font=title)
-d.text((64, 365), "ONE GRID. 47 GAMES.", fill=ORANGE, font=head)
-d.text((64, 415), "ALL THE WAY TO LAS VEGAS.", fill=ORANGE, font=head)
-d.text((64, 500), "Free · points only · live scores & odds", fill=GOLD, font=mono)
-d.rectangle([0, H - 14, W, H], fill=ORANGE)
-im.save(os.path.join(R, "og.png"), optimize=True)
-print("og.png", os.path.getsize(os.path.join(R, "og.png")), "bytes")
+# words: one image per page (site and welcome page share the art, not the headline)
+TAG = "Live scores · live odds · 188 payouts"  # no "free" / money wording: the site never names the buy-in
+base = im.copy()
+for name, lines in [("og.png", ["ONE GRID. 47 GAMES.", "ALL THE WAY TO LAS VEGAS."]),
+                    ("og-welcome.png", ["EVERY BOWL. THE WHOLE PLAYOFF.", "ONE GRID."])]:
+    im = base.copy(); d = ImageDraw.Draw(im)
+    d.text((60, 120), "PLAYOFF", fill=IVORY, font=title)
+    d.text((60, 235), "SQUARES", fill=IVORY, font=title)
+    d.text((64, 365), lines[0], fill=ORANGE, font=head)
+    d.text((64, 415), lines[1], fill=ORANGE, font=head)
+    d.text((64, 500), TAG, fill=GOLD, font=mono)
+    d.rectangle([0, H - 14, W, H], fill=ORANGE)
+    im.save(os.path.join(R, name), optimize=True)
+    print(name, os.path.getsize(os.path.join(R, name)), "bytes")
