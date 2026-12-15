@@ -1,0 +1,81 @@
+# The Last Digit
+
+The pool's morning email. One issue the morning after every game day, in Peyton's Gmail drafts by 6:30 a.m. ET.
+This folder holds everything that makes it; the private parts (recipients, house rules about people) live in
+the CFP Squares project doc `claude/morning-squares-email.md` and the scheduled task's prompt, not here.
+
+## How an issue gets made
+
+```
+ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js ──▶ facts.json ──▶ (Claude writes) copy.json ──▶ render.py ──▶ email.html + images ──▶ Gmail draft
+```
+
+1. **Data.** `fetch_feed.py` saves ESPN's scoreboard and full game summaries (play-by-play) for bracket games to the
+   `feed` branch (`scoreboard/`, `raw/`, `games/`). It runs in GitHub Actions because Claude's sandbox can't reach ESPN.
+   If the feed is missing a game, fall back to `manual_feed.py`: read the ESPN game page with WebFetch
+   (`https://www.espn.com/college-football/game/_/gameId/<espn_event_id>`), write `manual/<slot>.json`, check the
+   scoring plays add up to the line score, run it, and commit the result to the `feed` branch so later issues have it.
+2. **Facts.** `node tools/last-digit/facts.js --day <ET date of the games> --feed <feed checkout> --out out/<day>`
+   computes, with the site's own code (`src/core.js`, `src/odds.js`): every payout, standings before and after,
+   each payout's pregame odds, how each payout moment's odds moved play by play (`moment_swings`, `peaks_*`),
+   each person's chance at the final through the game (`final_chart`), a Monte Carlo of the race to first place
+   before and after the day, and the next game day (betting-line projected score and whose square it lands on,
+   expected points per person). Everything is by name.
+3. **Copy.** Claude reads `facts.json` and `feed/games/<event>.json` (scoring plays, leaders, team stats) and writes
+   `out/<day>/copy.json`. Words only. Every number and name in it must be in those two files.
+4. **Render.** `python3 tools/last-digit/render.py out/<day>` builds `email.html`, the images (lead chart, the lead
+   game's board) and `attachments.json`, plus `preview.png` (390 px wide, how it looks on a phone). Look at the preview.
+5. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
+   in `attachments.json` order (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`.
+
+## copy.json
+
+```json
+{
+ "subject": "The Last Digit: Keith and Shannon Each Sweep a Bowl",
+ "preheader": "one line that shows in the inbox",
+ "headline": "Keith and Shannon Each Sweep a Bowl",
+ "dek": "One or two sentences under the headline.",
+ "tiles": [["8","GAMES"],["+72","SHANNON'S DAY"],["12","SLUSH CUP"]],
+ "intro": "Good morning. Eight games yesterday, from 11 a.m. until well after midnight. The short version:",
+ "bullets": ["three, each one specific fact with a name in it", "...", "..."],
+ "lead": {"slot": "B06", "title": "Pinstripe and Gator", "paragraphs": ["..."],
+          "chart": {"people": ["Keith","Peyton","Casey"], "caption": "..."}, "board": true},
+ "games": {"B07": "one or two sentences for each other game"},
+ "race_note": "what the race table means today",
+ "storylines": [{"label": "Bryce, still waiting", "text": "..."}],
+ "next_up": ["**Monday, 2 p.m., ESPN:** ..."],
+ "signoff": "That's it for today. Reply with complaints; they go straight to Peyton."
+}
+```
+In any text: `{7-3}` is a square chip, `{7-3!}` an orange (winning) chip, `**bold**`. `tiles` is optional (default:
+games, the day's top gain, points left). `banner` (optional) puts a strip above the header, e.g. for a correction.
+
+## Day types
+
+- **Several games:** everything above. THE LEAD is the best one or two games (most money moved, a sweep, a late
+  swing, a longshot); every other game gets a line in THE OTHER N.
+- **One game:** the lead is the game (card, chart, board); skip `games`. Shorter race note.
+- **No games yesterday:** no issue. Long gaps get a "state of the race" issue the morning before the
+  semifinals and before the title game.
+
+## Writing
+
+- Open like a person: "Good morning. Two games last night, and the second one took until 12:40."
+- Headlines name people and say what happened ("Keith and Shannon Each Sweep a Bowl"). No tidy triplets.
+- Each game note says one specific thing: the play that moved the money, with the clock and the score; who was
+  favored and lost it (`peaks_FINAL`); a sweep; a payout on a square under 2% before kickoff (`pregame_p`); a drought
+  ended (`last_paid_before`). Vary the shape: not "moved from X's square to Y's square" every time.
+- Recap the football too, briefly: the play, the player (`espn.leaders`, scoring play text), the score. People didn't watch.
+- One thing per paragraph, told once. Vary sentence length. Fragments are fine. No em dashes, no "not X but Y",
+  no colon-heavy sentences, no paragraph that ends on a zinger every time. About two jokes per issue; never mean.
+- Odds talk: say "was 44% to win the final with five minutes left", not decimals. Late-quarter odds without play-by-play
+  (manual feed) are rough; don't quote them.
+- NEXT UP rotates its angle: the betting-line score and whose square it lands on; who has the most riding on the day
+  (`next.expected_points`); the game that moves the race most; who's due.
+- Never repeat yesterday's storylines word for word. Read the last two issues first (Gmail: `subject:"The Last Digit"`).
+
+## Testing without real games
+
+`test/fake_feed.py` dresses last season's real games (labdata branch, `espn.json.gz`) up as this year's slots:
+`python3 tools/last-digit/test/fake_feed.py --espn espn.json.gz --out /tmp/feed --map B01=401778303 B02=401778311`

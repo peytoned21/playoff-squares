@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// The Last Digit, step 1: everything true about one game day, computed the same way the site computes it.
+//   node tools/last-digit/facts.js --day 2026-12-15 --feed feed --out out/2026-12-15
+// --day is the ET date the games kicked off (the email goes out the next morning).
+// Reads pool.json, bracket.json, results.json, overrides.json from the repo, and the feed folder
+// (scoreboard/*.json, raw/<event>.json.gz) that tools/last-digit/fetch_feed.py writes.
+// Writes <out>/facts.json. Names, never player ids. Squares are "rows-cols" digits, rows team first.
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const ROOT = path.resolve(__dirname, '../..');
+const C = require(path.join(ROOT, 'src/core.js'));
+const O = require(path.join(ROOT, 'src/odds.js'));
+
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const DAY = arg('day'), FEED = path.resolve(arg('feed', path.join(ROOT, 'feed'))), OUT = path.resolve(arg('out', path.join(ROOT, 'out', DAY || 'x')));
+const N_LIVE = +arg('n', 1200), N_PRE = 3000, N_RACE = +arg('race', 6000);
+if (!DAY) { console.error('usage: facts.js --day YYYY-MM-DD [--feed dir] [--out dir]'); process.exit(2); }
+const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (d !== undefined) return d; throw e; } };
+const pool = J(arg('pool', path.join(ROOT, 'pool.json'))), bracket = J(arg('bracket', path.join(ROOT, 'bracket.json')));
+const results = J(path.join(ROOT, 'results.json'), {}), overrides = J(path.join(ROOT, 'overrides.json'), []);
+const TABLES = J(path.join(ROOT, 'data/odds-tables.json'));
+const MOM = C.MOMENTS, PER = { Q1: 900, HALF: 1800, Q3: 2700, FINAL: 3600 };
+const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
+const who = id => id ? NAME[id] : 'Slush Cup';
+const teamName = s => String(s || '').replace(/^\d+\s+/, '');
+const team = n => (bracket.teams || {})[n] || {};
+const seedOf = n => team(n).seed == null ? '' : team(n).seed;
+const kick = s => Date.parse(`${s.date}T${s.kickoff_et}:00-05:00`);
+const r4 = x => Math.round(x * 1e4) / 1e4;
+
+// ---------- feed ----------
+const events = [];
+for (const f of fs.existsSync(path.join(FEED, 'scoreboard')) ? fs.readdirSync(path.join(FEED, 'scoreboard')).sort() : [])
+  for (const e of J(path.join(FEED, 'scoreboard', f)).events || []) { const i = events.findIndex(x => x.id === e.id); if (i >= 0) events[i] = e; else events.push(e); }
+const raw = id => { const f = path.join(FEED, 'raw', `${id}.json.gz`); return fs.existsSync(f) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(f))) : null; };
+const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
+
+(async () => {
+  const rnd = pool.draw.randomness;
+  if (!rnd) throw new Error('pool.json has no draw.randomness yet');
+  const ids = pool.players.map(p => p.id);
+  const sq = await C.assignSquares(rnd, ids), owners = sq.owners;
+  const digits = {}; for (const s of bracket.slots) digits[s.id] = await C.drawDigits(rnd, s.id);
+  const sqName = (slot, cell) => `${digits[slot].rows[Math.floor(cell / 10)]}-${digits[slot].cols[cell % 10]}`;
+  // Probability by owner, from a digit-pair distribution (index rowsDigit*10+colsDigit).
+  const byOwner = (slot, pair) => { const o = {}; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { const id = owners[C.cellFor(digits[slot], r, c)]; const k = who(id); o[k] = (o[k] || 0) + pair[r * 10 + c]; } return o; };
+  const ownerOfScore = (slot, r, c) => who(owners[C.cellFor(digits[slot], r, c)]);
+
+  // ---------- every game, exactly like the site (src/app.js compute) ----------
+  const G = {}, allPay = [];
+  for (const s of bracket.slots) {
+    const g = { slot: s, pts: pool.points[s.round] };
+    let names;
+    if (s.rows) names = [teamName(s.rows), teamName(s.cols)];
+    else names = s.from.map(f => f.startsWith('winner ') ? (G[f.slice(7)] || {}).winner || null : teamName(f));
+    if (names[0] && names[1] && seedOf(names[0]) !== '' && seedOf(names[1]) !== '' && seedOf(names[1]) < seedOf(names[0])) names.reverse();
+    g.names = names; g.ready = !!(names[0] && names[1]);
+    if (g.ready) {
+      const tm = names.map(n => ({ name: n, abbr: team(n).abbr, espn_id: team(n).espn_id }));
+      const m = C.matchEvent(events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
+      if (m) { g.ev = m.ev; g.rowsId = m.rowsId; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.parseError = e.message; } }
+    }
+    g.moments = C.resolveMoments(s.id, { results, overrides, parsed: g.parsed });
+    g.final = g.moments.FINAL ? g.moments.FINAL.score : null;
+    g.winner = g.final ? (g.final[0] > g.final[1] ? names[0] : names[1]) : null;
+    g.payouts = g.ready ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: digits[s.id], owners, moments: g.moments, points: g.pts }) : [];
+    allPay.push(...g.payouts); G[s.id] = g;
+  }
+  const dayStart = Date.parse(`${DAY}T00:00:00-05:00`), dayEnd = dayStart + 864e5;
+  const daySlots = bracket.slots.filter(s => kick(s) >= dayStart && kick(s) < dayEnd).sort((a, b) => kick(a) - kick(b));
+  const before = allPay.filter(p => kick(G[p.slot].slot) < dayStart), through = allPay.filter(p => kick(G[p.slot].slot) < dayEnd);
+  const stand = list => C.standings(ids, list);
+  const sB = stand(before), sA = stand(through);
+
+  // ---------- pregame distributions (for longshots and the race) ----------
+  const preCache = {};
+  const sbFor = g => {
+    if (!g.ev) return null;
+    const comp = g.ev.competitions[0], rows = comp.competitors.find(c => String(c.team.id) === String(g.rowsId)), cols = comp.competitors.find(c => c !== rows);
+    const od = (comp.odds || [])[0] || {};
+    let imp = O.impliedOdds(od, rows.homeAway === 'home') || O.implied(od.details, Number(od.overUnder), rows.team.abbreviation, cols.team.abbreviation);
+    if (!imp) { const sum = raw(g.ev.id); const pc = sum && (sum.pickcenter || []).find(x => x && x.details); if (pc) imp = O.impliedOdds(pc, rows.homeAway === 'home'); }
+    return imp ? { sb: [O.sbBin(imp[1]), O.sbBin(imp[0])], imp, line: od.details || null, ou: Number(od.overUnder) || null } : null;
+  };
+  const pregame = sb => { const k = JSON.stringify(sb); if (!preCache[k]) { preCache[k] = {}; for (const m of MOM) preCache[k][m] = O.predict(TABLES, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, N_PRE); } return preCache[k]; };
+
+  // ---------- the day's games in detail ----------
+  const lastPaid = {}; // name -> kickoff ms of their last payout before this day
+  for (const p of before) { const k = G[p.slot].slot.date, n = who(p.owner); if (!lastPaid[n] || k > lastPaid[n]) lastPaid[n] = k; }
+  const games = [];
+  for (const s of daySlots) {
+    const g = G[s.id], out = { slot: s.id, round: s.round, bowl: s.bowl || null, bowl_full: s.bowl_full || s.bowl || null, venue: s.venue || null,
+      kickoff_et: s.kickoff_et, tv: s.tv, rows: g.names[0], cols: g.names[1], points: g.pts };
+    if (!g.parsed) { out.status = 'no data'; games.push(out); continue; }
+    const P = g.parsed, rd = readable(g.ev.id);
+    out.status = P.detail; out.final = g.final; out.completed = P.completed;
+    out.rows_team = { name: P.rows.name, abbr: P.rows.abbr, color: P.rows.color, periods: P.rows.periods, score: P.rows.score };
+    out.cols_team = { name: P.cols.name, abbr: P.cols.abbr, color: P.cols.color, periods: P.cols.periods, score: P.cols.score };
+    out.rows_is_home = P.rows.homeAway === 'home';
+    const L = sbFor(g); out.line = L ? { details: L.line, ou: L.ou, implied_rows_cols: L.imp.map(x => Math.round(x * 10) / 10) } : null;
+    const pre = pregame(L && L.sb);
+    out.pregame_top = Object.fromEntries(MOM.map(m => [m, pre[m].map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i, v]) => ({ square: `${Math.floor(i / 10)}-${i % 10}`, owner: ownerOfScore(s.id, Math.floor(i / 10), i % 10), p: r4(v) }))]));
+    out.pregame_by_owner = Object.fromEntries(MOM.map(m => [m, Object.entries(byOwner(s.id, pre[m])).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, r4(v)])]));
+    out.payouts = g.payouts.map(p => ({ moment: p.moment, score: [p.rows, p.cols], square: `${p.rowDigit}-${p.colDigit}`, owner: who(p.owner), points: p.points,
+      pregame_p: r4(pre[p.moment][p.rowDigit * 10 + p.colDigit]), source: p.source,
+      last_paid_before: p.owner ? (lastPaid[who(p.owner)] || 'never') : null }));
+    const own = {}; for (const p of out.payouts) own[p.owner] = (own[p.owner] || 0) + p.points;
+    out.points_by_owner = own;
+    out.sweep = out.payouts.length === 4 && new Set(out.payouts.map(p => p.owner)).size === 1 ? out.payouts[0].owner : null;
+
+    // Odds through the game, from the play-by-play (the same model and code as the site's Odds view).
+    const sum = raw(g.ev.id);
+    if (sum) {
+      const tl = O.timelineFromSummary(sum, out.rows_is_home);
+      out.moment_swings = {}; out.moment_chart = {};
+      for (const m of MOM) {
+        const pts = O.windowPoints(tl, m, P.completed); if (!pts.length) continue;
+        const rowsOut = []; let prevHold = null; const swings = []; const peak = {};
+        for (const pt of pts) {
+          const pr = pt.done ? (() => { const a = new Array(100).fill(0); a[(pt.st.hs % 10) * 10 + pt.st.as % 10] = 1; return a; })() : O.predict(TABLES, pt.st, m, N_LIVE);
+          const bo = byOwner(s.id, pr), hold = ownerOfScore(s.id, pt.st.hs, pt.st.as);
+          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: [pt.st.hs, pt.st.as] };
+          rowsOut.push([pt.T, Object.fromEntries(Object.entries(bo).filter(([, v]) => v >= 0.005).map(([k, v]) => [k, r4(v)]))]);
+          if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: [pt.st.hs, pt.st.as],
+            text: pt.play.text.slice(0, 200), square_now: `${pt.st.hs % 10}-${pt.st.as % 10}`, from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]) });
+          prevHold = hold;
+        }
+        out.moment_chart[m] = rowsOut;
+        out.moment_swings[m] = swings;
+        const winner = (out.payouts.find(p => p.moment === m) || {}).owner;
+        out[`peaks_${m}`] = Object.entries(peak).filter(([k, v]) => v.p >= 0.15).sort((a, b) => b[1].p - a[1].p).map(([k, v]) => ({ owner: k, ...v, won: k === winner }));
+      }
+      // Whole-game chance at the FINAL, by owner, for the lead chart: every scoring play plus every 2 game minutes.
+      const full = []; let last = -1e9;
+      for (const p of tl.plays) {
+        if (!(p.score || p.T - last >= 120)) continue; last = p.T;
+        const pr = O.predict(TABLES, p.st, 'FINAL', 800);
+        full.push({ T: p.T, q: p.per, clock: p.clock, score: [p.st.hs, p.st.as], scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) });
+      }
+      if (P.completed) full.push({ T: 3600, q: 4, clock: 'Final', score: g.final, scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
+      out.final_chart = full;
+      out.model_mismatch = tl.mismatch;
+    } else out.no_pbp = true;
+    if (rd) out.espn = { scoring: rd.scoring, leaders: rd.leaders, stats: rd.stats, venue: rd.venue, city: rd.city, attendance: rd.attendance,
+      weather: rd.weather, records: { [rd.home.abbr]: rd.home.record, [rd.away.abbr]: rd.away.record }, ranks: { [rd.home.abbr]: rd.home.rank, [rd.away.abbr]: rd.away.rank },
+      drives: rd.drives, espn_headline: rd.espn_headline };
+    games.push(out);
+  }
+
+  // ---------- standings ----------
+  const rankB = Object.fromEntries(sB.rows.map(r => [r.id, r.rank]));
+  const dayPts = {}; for (const p of through.filter(p => kick(G[p.slot].slot) >= dayStart)) { const n = who(p.owner); dayPts[n] = (dayPts[n] || 0) + p.points; }
+  const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, wins: r.wins, final_wins: r.finalWins,
+    prev_rank: rankB[r.id], day_points: dayPts[NAME[r.id]] || 0,
+    last_paid: through.filter(p => p.owner === r.id).map(p => G[p.slot].slot.date).sort().pop() || null }));
+  const totalPts = bracket.slots.reduce((a, s) => a + pool.points[s.round].reduce((x, y) => x + y, 0), 0);
+  const paidPts = through.reduce((a, p) => a + p.points, 0);
+
+  // ---------- the race: Monte Carlo over every payout not yet decided ----------
+  function race(paid, seed) {
+    let st = seed >>> 0; const rand = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const idx = Object.fromEntries(ids.map((id, i) => [id, i])), base = new Float64Array(ids.length);
+    const done = new Set(paid.map(p => p.slot + '|' + p.moment));
+    for (const p of paid) if (p.owner) base[idx[p.owner]] += p.points;
+    const open = [];
+    for (const s of bracket.slots) MOM.forEach((m, mi) => {
+      if (done.has(s.id + '|' + m)) return;
+      const g = G[s.id], L = g.ready ? sbFor(g) : null, pr = pregame(L && L.sb)[m];
+      const cdf = []; let a = 0; for (let i = 0; i < 100; i++) { a += pr[i]; cdf.push(a); }
+      const lut = []; for (let i = 0; i < 100; i++) { const o = owners[C.cellFor(digits[s.id], Math.floor(i / 10), i % 10)]; lut.push(o ? idx[o] : -1); }
+      open.push({ cdf, tot: a, lut, pts: pool.points[s.round][mi] });
+    });
+    const first = new Float64Array(ids.length), share = new Float64Array(ids.length), tot = new Float64Array(ids.length);
+    for (let it = 0; it < N_RACE; it++) {
+      tot.set(base);
+      for (const o of open) { const u = rand() * o.tot; let lo = 0, hi = 99; while (lo < hi) { const md = (lo + hi) >> 1; if (o.cdf[md] < u) lo = md + 1; else hi = md; } const w = o.lut[lo]; if (w >= 0) tot[w] += o.pts; }
+      let mx = -1, nmx = 0, sum = 0; for (let i = 0; i < tot.length; i++) { sum += tot[i]; if (tot[i] > mx) { mx = tot[i]; nmx = 1; } else if (tot[i] === mx) nmx++; }
+      for (let i = 0; i < tot.length; i++) { if (tot[i] === mx) first[i] += 1 / nmx; share[i] += sum ? tot[i] / sum : 0; }
+    }
+    return Object.fromEntries(ids.map((id, i) => [NAME[id], { win: r4(first[i] / N_RACE), share: r4(share[i] / N_RACE) }]));
+  }
+  const raceB = race(before, 7), raceA = race(through, 7);
+  for (const r of standings) { r.win_before = raceB[r.name].win; r.win = raceA[r.name].win; r.expected_share = raceA[r.name].share; }
+
+  // ---------- next game day ----------
+  const later = bracket.slots.filter(s => kick(s) >= dayEnd).sort((a, b) => kick(a) - kick(b));
+  let next = null;
+  if (later.length) {
+    const nd = later[0].date, ns = later.filter(s => s.date === nd);
+    const exp = {};
+    next = { date: nd, games: ns.map(s => {
+      const g = G[s.id], L = g.ready ? sbFor(g) : null, pre = pregame(L && L.sb);
+      const o = { slot: s.id, round: s.round, bowl: s.bowl || null, kickoff_et: s.kickoff_et, tv: s.tv, rows: g.names[0], cols: g.names[1], points: pool.points[s.round],
+        line: L ? { details: L.line, ou: L.ou, implied_rows_cols: L.imp.map(x => Math.round(x * 10) / 10) } : null };
+      if (L) { const [r, c] = L.imp.map(Math.round); o.projected = { score: [r, c], square: `${r % 10}-${c % 10}`, owner: ownerOfScore(s.id, r, c) }; }
+      o.final_favorites = Object.entries(byOwner(s.id, pre.FINAL)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => [k, r4(v)]);
+      MOM.forEach((m, mi) => { for (const [k, v] of Object.entries(byOwner(s.id, pre[m]))) exp[k] = (exp[k] || 0) + v * pool.points[s.round][mi]; });
+      return o; }) };
+    next.expected_points = Object.entries(exp).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(v * 10) / 10]);
+    next.game_days_after = [...new Set(later.map(s => s.date))].slice(0, 6);
+  }
+
+  // ---------- squares each person owns (rows digit-cols digit differ per game, so just the count) ----------
+  const facts = {
+    day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
+    points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
+    games, standings, next,
+    next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
+    grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),
+    season: { games_played: bracket.slots.filter(s => G[s.id].final).length, games_total: bracket.slots.length },
+  };
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'facts.json'), JSON.stringify(facts, null, 1));
+  console.log(`facts: ${games.length} games on ${DAY}, ${games.filter(g => g.payouts && g.payouts.length).length} with payouts -> ${path.join(OUT, 'facts.json')}`);
+})().catch(e => { console.error(e.stack || e); process.exit(1); });

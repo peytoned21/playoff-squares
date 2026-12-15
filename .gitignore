@@ -1,2 +1,7 @@
 espn-recording-*.json
 __pycache__/
+
+# The Last Digit working dirs
+/out/
+/feed/
+__pycache__/
