@@ -1,0 +1,118 @@
+{
+ "id": "401874403",
+ "date": "2026-12-15T22:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "10:16 - 1st",
+ "home": {
+  "id": "202",
+  "name": "Tulsa",
+  "nick": "Golden Hurricane",
+  "abbr": "TLSA",
+  "color": "003595",
+  "score": 0,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "away": {
+  "id": "338",
+  "name": "Kennesaw State",
+  "nick": "Owls",
+  "abbr": "KENN",
+  "color": "fdbb30",
+  "score": 0,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "venue": "Cramton Bowl",
+ "city": "Montgomery",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "TLSA -3.5",
+  "ou": 56.5,
+  "spread": -3.5
+ },
+ "scoring": [],
+ "drives": [
+  {
+   "team": "TLSA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "12 plays, 62 yards, 4:44",
+   "result": "Downs"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "TLSA",
+   "cat": "Passing Yards",
+   "who": "Dexter Williams II",
+   "line": "3/6, 22 YDS"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Rushing Yards",
+   "who": "Damari Alston",
+   "line": "3 CAR, 20 YDS"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Receiving Yards",
+   "who": "Javon Ross",
+   "line": "2 REC, 15 YDS"
+  },
+  {
+   "team": "KENN",
+   "cat": "Tackles",
+   "who": "Baron Hopson",
+   "line": "2"
+  }
+ ],
+ "stats": {
+  "KENN": {
+   "1st Downs": "0",
+   "3rd down efficiency": "0-0",
+   "4th down efficiency": "0-0",
+   "Total Yards": "0",
+   "Passing": "0",
+   "Comp/Att": "0/0",
+   "Yards per pass": "0.0",
+   "Rushing": "0",
+   "Rushing Attempts": "0",
+   "Yards per rush": "0.0",
+   "Penalties": "1-15",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 0:00"
+  },
+  "TLSA": {
+   "1st Downs": "4",
+   "3rd down efficiency": "1-2",
+   "4th down efficiency": "0-1",
+   "Total Yards": "47",
+   "Passing": "22",
+   "Comp/Att": "3/6",
+   "Yards per pass": "3.7",
+   "Rushing": "25",
+   "Rushing Attempts": "6",
+   "Yards per rush": "4.2",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 4:44"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B01"
+}
