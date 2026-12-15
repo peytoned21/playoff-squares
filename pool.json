@@ -57,7 +57,7 @@
     },
     {
       "id": "john",
-      "name": "John",
+      "name": "John Th.",
       "initials": "JT"
     },
     {
@@ -169,6 +169,11 @@
       "id": "christopher",
       "name": "Christopher",
       "initials": "CJ"
+    },
+    {
+      "id": "john-ta",
+      "name": "John Ta.",
+      "initials": "JTA"
     }
   ]
 }
