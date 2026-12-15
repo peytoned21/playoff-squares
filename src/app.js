@@ -326,6 +326,16 @@
     return val;
   }
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  // One plain line about your squares in a game: leading now, your best shot, or a long shot.
+  // list: [{ m: moment, p: your chance, pts }] for the payouts still open; leading: the moment your square holds right now.
+  function bestShot(list, leading) {
+    const L = m => lc1(C.MOMENT_LABEL[m]).replace(/^end of Q/, 'the end of Q').replace(/^final$/, 'the final');
+    if (leading) { const x = list.find(y => y.m === leading); return `<b>You're leading</b> for ${esc(L(leading))}${x ? ` (${x.pts} pts)` : ''}.`; }
+    if (!list.length) return '';
+    if (Math.max(...list.map(x => x.p)) < 0.02) return '<b>Long shot</b> this game: under 2% on everything.';
+    const b = list.slice().sort((a, c) => c.p * c.pts - a.p * a.pts)[0];
+    return `<b>Your best shot:</b> ${esc(L(b.m))}, ${pct(b.p)} for ${b.pts} points.`;
+  }
   const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : t; // "End of Q1" -> "end of Q1"
   /*PROJ*/
   /*MODEL*/
@@ -504,11 +514,11 @@
       const grade = rk <= 5 ? `one of the 5 best squares for the final` : rk <= 10 ? 'a top-10 square for the final' : rk <= 25 ? 'in the top quarter for the final' : 'a long shot for the final';
       const pair = i => `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}`;
       const per = pcs.map(pc => mine.reduce((a, i) => a + pc[i], 0));
-      const ev = per.reduce((a, p, k) => a + p * g.pts[k], 0);
       return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
         <div>Best: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
         <div class="muted">All your squares: <span class="mono">${mine.map(pair).join('  ')}</span></div>
-        <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')} · expected <b class="mono">+${ev.toFixed(1)}</b> pts</div></a>`;
+        <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')}</div>
+        <div>${bestShot(C.MOMENTS.map((m, k) => ({ m, p: per[k], pts: g.pts[k] })))}</div></a>`;
     }).join('');
     return rows ? `<section class="yday"><h2>${esc(label)}</h2><p class="sub">Digits are drawn fresh for every game, so your squares get new numbers each time. Pregame odds, with the betting line when ESPN has one.</p>${rows}</section>` : '';
   }
@@ -562,8 +572,8 @@
           if (od && od.by[g.next]) {
             const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
-            const ev = C.MOMENTS.reduce((a, m, k) => a + (od.by[m] ? g.pts[k] * cells.reduce((x, i) => x + od.by[m][i], 0) : 0), 0);
-            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b> · expected <b class="mono">+${ev.toFixed(1)}</b> pts the rest of this game</div>${spark(g, pNext, `${r}-${c}`)}`;
+            const rest = C.MOMENTS.map((m, k) => od.by[m] ? { m, p: cells.reduce((x, i) => x + od.by[m][i], 0), pts: g.pts[k] } : null).filter(Boolean);
+            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b>${o === S.me ? '' : ` · ${bestShot(rest)}`}</div>${spark(g, pNext, `${r}-${c}`)}`;
           }
         }
       }
@@ -890,9 +900,9 @@
     const nxt = g.next && od.by[g.next] ? `<div><b>${esc(C.MOMENT_LABEL[g.next])}:</b> ${top(g.next)}</div>` : '';
     let mine = '';
     if (S.me) {
-      const my = od.open.map(m => { const p = od.by[m].reduce((a, v, i) => a + (owners[i] === S.me ? v : 0), 0); return { m, p, ev: p * g.pts[C.MOMENTS.indexOf(m)] }; });
-      const exp = my.reduce((a, x) => a + x.ev, 0);
-      mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')} · expected <b class="mono">${exp.toFixed(1)}</b> more points this game</div>`;
+      const my = od.open.map(m => { const p = od.by[m].reduce((a, v, i) => a + (owners[i] === S.me ? v : 0), 0); return { m, p, pts: g.pts[C.MOMENTS.indexOf(m)] }; });
+      const live = g.live && g.next && g.parsed ? owners[C.cellFor(S.digits[g.slot.id], g.parsed.live[0], g.parsed.live[1])] : null;
+      mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')}<br>${bestShot(my, live === S.me ? g.next : null)}</div>`;
     }
     const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
     return t + chart + `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/model">How odds work</a></div></div>`;
