@@ -2509,15 +2509,17 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const ovs = S.overrides.filter(o => o.slot === id);
     const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(C.MOMENT_LABEL[o.moment])} set by hand to ${o.rows}-${o.cols}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
     const warn = g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '';
+    // Chart view is just the chart (its legend names each square's owner); the grid lives in Owners and Odds.
+    const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
     return `<p class="back"><a href="#/">← Bracket</a></p>
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       ${owners && g.ready ? oddsBar(g) : ''}
-      ${grid(g, d, owners, wins, lead)}
+      ${chartOnly ? '' : grid(g, d, owners, wins, lead)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${cellInfo(g, d, owners, wins)}${whoKey(owners)}${foot}${g.final ? '' : calLinks(s.id)}`;
+      ${chartOnly ? '' : cellInfo(g, d, owners, wins) + whoKey(owners)}${foot}${g.final ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {
