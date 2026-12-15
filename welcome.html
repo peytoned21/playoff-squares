@@ -166,7 +166,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
     <div class="h-head">
       <p class="brand">Playoff Squares</p>
       <h1>Every bowl. The whole playoff. One grid.</h1>
-      <p class="deadline top" id="dl-top">Get in with Peyton by Tue Dec 15, 3:30 PM ET. The draw locks at 4:30, an hour before the first kickoff.</p>
+      <p class="deadline top" id="dl-top">Get in with Peyton by Tue Dec 15, 3:30 PM ET. The draw locks at 5:15, before the first kickoff.</p>
     </div>
 
     <div class="demo" aria-label="Interactive demo of a squares grid">
@@ -270,8 +270,8 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
     <h2>Why nobody can rig it</h2>
     <p class="lede" style="margin-top:18px">The squares and every game's digits come from a public random number that no one controls.</p>
     <ol>
-      <li>At the lock, the player list is frozen. Tue Dec 15, 4:30 PM ET.</li>
-      <li>At that moment, drand, a public randomness beacon, publishes round <b class="mono">6731306</b>.</li>
+      <li>At the lock, the player list is frozen. Tue Dec 15, 5:15 PM ET.</li>
+      <li>At that moment, drand, a public randomness beacon, publishes round <b class="mono">6731396</b>.</li>
       <li>The site feeds that number into the draw, so everyone who runs it gets the same grid.</li>
       <li>Anyone can re-run it from the Rules page and see a match or a mismatch.</li>
     </ol>
@@ -286,7 +286,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
       <details><summary>Do I need to know football?</summary><p>No. Your squares either hit or they don't. The site tells you when a score is one play away from paying you.</p></details>
       <details><summary>What's in the pool?</summary><p>All 36 bowl games from the Salute to Veterans Bowl on Tue Dec 15 through Jan 2, plus all 11 playoff games, ending with the title game on Mon Jan 25. The Celebration Bowl on Dec 12 isn't included.</p></details>
       <details><summary>How many squares do I get?</summary><p>100 divided by the number of players, rounded down. It's the same for everyone. Any squares left over are blank and feed the Slush Cup.</p></details>
-      <details><summary>When does it lock?</summary><p>Tue Dec 15 at 4:30 PM ET, an hour before the first game. Get in with Peyton by 3:30 PM so there's time to put you on the board. After the draw, no one can be added.</p></details>
+      <details><summary>When does it lock?</summary><p>Tue Dec 15 at 5:15 PM ET, before the first game. Get in with Peyton by 3:30 PM so there's time to put you on the board. After the draw, no one can be added.</p></details>
       <details><summary>What happens in overtime?</summary><p>Overtime counts toward the final.</p></details>
       <details><summary>What does it cost?</summary><p>The site only keeps track of points. Ask Peyton about the buy-in.</p></details>
       <details><summary>Do I need an account or an app?</summary><p>No. It's a web page. Open the link, pick your name, and add it to your home screen if you like.</p></details>
@@ -298,7 +298,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
 <section class="final" id="join">
   <div class="wrap" style="max-width:720px">
     <h2 id="fin-h">Want in? Get in with Peyton.</h2>
-    <p class="lede" id="fin-p">Get in with Peyton by Tue Dec 15 at 3:30 PM ET. The draw locks at 4:30 PM, and the first bowl kicks off at 5:30.</p>
+    <p class="lede" id="fin-p">Get in with Peyton by Tue Dec 15 at 3:30 PM ET. The draw locks at 5:15 PM, and the first bowl kicks off at 5:30.</p>
     <div class="cta-row">
       <a class="btn" href="./">Open the live site</a>
       <a class="btn ghost" href="./#/rules">Read the rules</a>
@@ -312,14 +312,14 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
 <script>
 document.documentElement.classList.add('js');
 (function () {
-  // Sign-up phases: open until 3:30 PM ET Tue Dec 15, closed until the 4:30 PM lock, then locked.
-  var CLOSE = Date.parse('2026-12-15T15:30:00-05:00'), LOCK = Date.parse('2026-12-15T16:30:00-05:00'), t = Date.now();
+  // Sign-up phases: open until 3:30 PM ET Tue Dec 15, closed until the 5:15 PM lock, then locked.
+  var CLOSE = Date.parse('2026-12-15T15:30:00-05:00'), LOCK = Date.parse('2026-12-15T17:15:00-05:00'), t = Date.now();
   if (t >= CLOSE) {
     var locked = t >= LOCK;
     var set = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
-    set('dl-top', locked ? 'The pool is locked. The draw ran Tue Dec 15 at 4:30 PM ET.' : 'Sign-ups are closed. The draw locks today at 4:30 PM ET.');
+    set('dl-top', locked ? 'The pool is locked. The draw ran Tue Dec 15 at 5:15 PM ET.' : 'Sign-ups are closed. The draw locks today at 5:15 PM ET.');
     set('fin-h', locked ? 'The pool is locked.' : 'Sign-ups are closed.');
-    set('fin-p', locked ? 'The draw ran Tue Dec 15 at 4:30 PM ET. Follow every game on the live site.' : 'The draw locks Tue Dec 15 at 4:30 PM ET. Watch it on the live site.');
+    set('fin-p', locked ? 'The draw ran Tue Dec 15 at 5:15 PM ET. Follow every game on the live site.' : 'The draw locks Tue Dec 15 at 5:15 PM ET. Watch it on the live site.');
     var cta = document.getElementById('cta-join'); if (cta) cta.remove();
   }
 })();
