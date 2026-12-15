@@ -25,7 +25,11 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
    `out/<day>/copy.json`. Words only. Every number and name in it must be in those two files.
 4. **Render.** `python3 tools/last-digit/render.py out/<day>` builds `email.html`, the images (lead chart, the lead
    game's board) and `attachments.json`, plus `preview.png` (390 px wide, how it looks on a phone). Look at the preview.
-5. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
+5. **Lock.** `python3 tools/last-digit/lock_results.py out/<day>/facts.json --write`, then commit `results.json` to main
+   and push. This is the site's locked-results file (the Rules page promises it): once a game is in it, the site no
+   longer depends on ESPN for that game. It only locks games ESPN calls final whose play-by-play agrees with the
+   line score, and never overwrites an entry; anything it skips is printed, and goes in the finish line.
+6. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
    in `attachments.json` order (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`.
 
 ## copy.json

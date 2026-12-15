@@ -1306,6 +1306,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   async function tick(initial) {
     clearTimeout(timer);
     if (REPLAY.on) return;
+    if (!S.bracket || !S.pool) return; // files not loaded yet (e.g. the tab came back to the front mid-load); boot calls tick itself
     if (document.hidden && !initial) return; // resumes on visibilitychange
     if (busy) return; busy = true;
     try {
@@ -2309,7 +2310,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
       ${outlookHtml()}
       ${board()}
-      <section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`;
+      ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
   }
   // My Tournament: one page per player, shareable as #/me/<id>.
   function viewPlayer(id) {
@@ -2510,7 +2511,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   }
 
   function grid(g, d, owners, wins, lead) {
-    const od = S.odds.on && owners ? gameOdds(g) : null, om = od && g.next && od.by[g.next] ? od.by[g.next] : null;
+    const od = S.odds.view === 'odds' && owners ? gameOdds(g) : null, om = od && g.next && od.by[g.next] ? od.by[g.next] : null; // Chart view shows owners: the chart already has the odds
     const omax = om ? Math.max(...om) : 1;
     const fr = FX.sweepFor(g.slot.id).pop();
     const sweep = fr ? { r: Math.floor(fr.cell / 10), c: fr.cell % 10 } : null;
@@ -2532,7 +2533,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       }
       h += '</tr>';
     }
-    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span><span><i class="lg lg-blank"></i>blank → slush</span><span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
+    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span>${S.sq && S.sq.blanks ? '<span><i class="lg lg-blank"></i>blank → slush</span>' : ''}<span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
     return h;
   }
 
@@ -2587,11 +2588,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
       <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
-      <p>Free to play, points only. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
+      <p>The site keeps score in points; the buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1/Half/Q3/Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
       <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>
-      <p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>
+      ${S.sq && !S.sq.blanks ? `<p>This year's ${S.players.length} players split the board evenly (${S.sq.perPlayer} squares each), so there are no blank squares and no Slush Cup.</p>` : `<p>If a payout lands on a blank square, the points go to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>`}
       <p>Ties in the standings are broken by points in the title game, then points in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
       <h2 id="odds">Odds</h2><p class="calm-cta"><a class="btn" href="#/model">Under the hood: the odds playground and report card →</a></p><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 7,630 college games from the 2017–2025 seasons. It also uses the betting line to know which team is stronger (except in the last 2 minutes of a half), and timeouts left late in each half. Tested on games it had never seen, squares it called 10-20% won about 14% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>
       <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>
@@ -2647,7 +2648,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const routeKey = r.join('/'), before = {};
     if (routeKey === S.lastRoute) document.querySelectorAll('table.st tr[data-id]').forEach(tr => { before[tr.closest('table').className + '|' + tr.dataset.id] = { top: tr.getBoundingClientRect().top - tr.closest('table').getBoundingClientRect().top, pts: Number(tr.dataset.pts) }; });
     S.lastRoute = routeKey;
-    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Points only, no money. Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
+    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
     window.scrollTo(0, keepY);
     slideRows(before);
     chMount();

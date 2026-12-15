@@ -94,6 +94,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     if (!g.parsed) { out.status = 'no data'; games.push(out); continue; }
     const P = g.parsed, rd = readable(g.ev.id);
     out.status = P.detail; out.final = g.final; out.completed = P.completed;
+    out.event_id = P.eventId; out.moments = Object.fromEntries(MOM.map(m => [m, g.moments[m] ? { score: g.moments[m].score, source: g.moments[m].source } : null]));
     out.rows_team = { name: P.rows.name, abbr: P.rows.abbr, color: P.rows.color, periods: P.rows.periods, score: P.rows.score };
     out.cols_team = { name: P.cols.name, abbr: P.cols.abbr, color: P.cols.color, periods: P.cols.periods, score: P.cols.score };
     out.rows_is_home = P.rows.homeAway === 'home';
