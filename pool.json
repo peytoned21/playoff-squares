@@ -2,6 +2,7 @@
   "_note": "Edit this file to run the pool. Players: first names or nicknames only (the repo is public). Ids must stay fixed once the draw is locked. Initials: 2-3 letters, unique. The draw uses drand round draw.round; paste its randomness into draw.randomness after it is published (the site also fetches it by itself). Money, if any, is settled offline: each person's share of the pot = their points / all points won by someone's square, with the Slush Cup raffling the points that land on blank squares.",
   "title": "Playoff Squares",
   "subtitle": "36 bowls and the playoff, all the way to Las Vegas",
+  "pot": 2500,
   "site_url": "https://peytoned21.github.io/playoff-squares/",
   "headcount_deadline": "2026-12-15T15:30:00-05:00",
   "draw": {

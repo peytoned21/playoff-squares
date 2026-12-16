@@ -92,7 +92,7 @@
     if (onlyMe) {
       const r = V.rows.find(x => x.id === onlyMe); if (!r) return '';
       const rank = V.rows.indexOf(r) + 1;
-      return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${(r.share * 100).toFixed(1)}%</b><span>projected share</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
+      return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</b><span>${perPt() ? 'projected winnings' : 'projected share'}</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
         <p class="muted small">#${rank} of ${V.rows.length} by chance to win. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
     }
     const maxW = Math.max(...V.rows.map(r => r.win), 0.01);

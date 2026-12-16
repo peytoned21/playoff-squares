@@ -77,6 +77,8 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
   (manual feed) are rough; don't quote them.
 - NEXT UP rotates its angle: the betting-line score and whose square it lands on; who has the most riding on the day
   (`next.expected_points`); the game that moves the race most; who's due.
+- Money: `standings[].dollars` is what each person has already won (points × pot ÷ 3,140; exact, since every square has an
+  owner). Fine to mention, e.g. "Shannon's final was worth $19"; a title-game final is about $143.
 - Scores and squares read like ESPN: away team first, home team second. Every `score` and `square` in facts.json is
   already away-home (`away_team`, `home_team`; `next.games[].away/home`). Write "Kennesaw State 23, Tulsa 29" and
   a {3-9} chip in that order (winner-first is fine in a plain sentence like "Tulsa won 29-23").

@@ -154,7 +154,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   // ---------- standings ----------
   const rankB = Object.fromEntries(sB.rows.map(r => [r.id, r.rank]));
   const dayPts = {}; for (const p of through.filter(p => kick(G[p.slot].slot) >= dayStart)) { const n = who(p.owner); dayPts[n] = (dayPts[n] || 0) + p.points; }
-  const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, wins: r.wins, final_wins: r.finalWins,
+  const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, dollars: pool.pot ? Math.round(r.points * pool.pot / bracket.slots.reduce((a, s) => a + pool.points[s.round].reduce((x, y) => x + y, 0), 0) * 100) / 100 : null, wins: r.wins, final_wins: r.finalWins,
     prev_rank: rankB[r.id], day_points: dayPts[NAME[r.id]] || 0,
     last_paid: through.filter(p => p.owner === r.id).map(p => G[p.slot].slot.date).sort().pop() || null }));
   const totalPts = bracket.slots.reduce((a, s) => a + pool.points[s.round].reduce((x, y) => x + y, 0), 0);
