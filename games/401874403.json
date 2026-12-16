@@ -40,7 +40,7 @@
  },
  "venue": "Cramton Bowl",
  "city": "Montgomery",
- "attendance": 0,
+ "attendance": 10098,
  "weather": null,
  "line": {
   "details": "TLSA -3.5",
@@ -53,7 +53,7 @@
    "clock": "10:00",
    "team": "TLSA",
    "type": "Touchdown",
-   "text": "D. Alston run for 2 yds, for a TD (O. Carey KICK)",
+   "text": "Damari Alston 2 Yd Run (Owen Carey Kick)",
    "home": 7,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "6:40",
    "team": "KENN",
    "type": "Touchdown",
-   "text": "L. Varnes pass to D. Gary for 9 yds, for a TD (D. Kinney KICK)",
+   "text": "Dylan Gary 9 Yd pass from Landon Varnes (Daniel Kinney Kick)",
    "home": 7,
    "away": 7
   },
@@ -71,16 +71,16 @@
    "clock": "1:29",
    "team": "KENN",
    "type": "Field Goal",
-   "text": "D. Kinney 41 yd FG GOOD",
+   "text": "Daniel Kinney 41 Yd Field Goal  ",
    "home": 7,
    "away": 10
   },
   {
    "q": 2,
-   "clock": "14:15",
+   "clock": "8:45",
    "team": "KENN",
    "type": "Touchdown",
-   "text": "L. Varnes pass to B. Munroe for 6 yds, for a TD (D. Kinney KICK)",
+   "text": "Brayden Munroe 6 Yd pass from Landon Varnes (Daniel Kinney Kick)",
    "home": 7,
    "away": 17
   },
@@ -89,7 +89,7 @@
    "clock": "3:45",
    "team": "TLSA",
    "type": "Touchdown",
-   "text": "D. Alston run for 1 yd, for a TD (O. Carey KICK)",
+   "text": "Damari Alston 1 Yd Run (Owen Carey Kick)",
    "home": 14,
    "away": 17
   },
@@ -98,16 +98,16 @@
    "clock": "9:58",
    "team": "KENN",
    "type": "Field Goal",
-   "text": "D. Kinney 36 yd FG GOOD",
+   "text": "Daniel Kinney 36 Yd Field Goal  ",
    "home": 14,
    "away": 20
   },
   {
    "q": 3,
-   "clock": "9:58",
+   "clock": "9:22",
    "team": "TLSA",
    "type": "Touchdown",
-   "text": "D. Williams II pass to J. Calloway for 70 yds, for a TD (O. Carey KICK)",
+   "text": "Jimmy Calloway 70 Yd pass from Dexter Williams II (Owen Carey Kick)",
    "home": 21,
    "away": 20
   },
@@ -116,7 +116,7 @@
    "clock": "2:37",
    "team": "KENN",
    "type": "Field Goal",
-   "text": "D. Kinney 51 yd FG GOOD",
+   "text": "Daniel Kinney 51 Yd Field Goal  ",
    "home": 21,
    "away": 23
   },
@@ -125,7 +125,7 @@
    "clock": "0:14",
    "team": "TLSA",
    "type": "Touchdown",
-   "text": "D. Williams II pass to O. Singleton Jr. for 31 yds, for a TD (D. Alston Run For Two-point Conversion)",
+   "text": "Oran Singleton Jr. 31 Yd pass from Dexter Williams II (Damari Alston Run for Two-Point Conversion)",
    "home": 29,
    "away": 23
   }
@@ -192,7 +192,7 @@
    "q": 2,
    "start": "0:24",
    "desc": "1 play, 7 yards, 0:24",
-   "result": "End Of Half"
+   "result": "End of Half"
   },
   {
    "team": "KENN",
@@ -254,22 +254,22 @@
    "team": "KENN",
    "q": 4,
    "start": "6:24",
-   "desc": "8 plays, 38 yards, 3:47",
+   "desc": "8 plays, 33 yards, 3:47",
    "result": "Field Goal"
   },
   {
    "team": "TLSA",
    "q": 4,
    "start": "2:37",
-   "desc": "13 plays, 57 yards, 2:23",
+   "desc": "13 plays, 88 yards, 2:23",
    "result": "Touchdown"
   },
   {
    "team": "KENN",
    "q": 4,
    "start": "0:14",
-   "desc": "2 plays, -59 yards, 0:14",
-   "result": "End Of Quarter"
+   "desc": "2 plays, 8 yards, 0:14",
+   "result": "Fumble"
   }
  ],
  "leaders": [
@@ -350,7 +350,7 @@
    "Turnovers": "1",
    "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "31:17"
+   "Possession": "32:17"
   },
   "TLSA": {
    "1st Downs": "23",
@@ -367,9 +367,9 @@
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "26:43"
+   "Possession": "27:43"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Williams' TD pass to Singleton with 14 seconds left helps Tulsa beats Kennesaw St. at Veterans Bowl",
  "slot": "B01"
 }

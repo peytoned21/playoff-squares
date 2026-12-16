@@ -3,18 +3,20 @@
  "date": "2026-12-16T02:00Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "13:13 - 1st",
+ "detail": "8:36 - 3rd",
  "home": {
   "id": "249",
   "name": "North Texas",
   "nick": "Mean Green",
   "abbr": "UNT",
   "color": "068f33",
-  "score": 0,
+  "score": 28,
   "winner": false,
   "record": "8-5",
   "rank": null,
   "ls": [
+   14,
+   14,
    0
   ]
  },
@@ -24,12 +26,14 @@
   "nick": "Bulls",
   "abbr": "BUFF",
   "color": "005bbb",
-  "score": 0,
+  "score": 23,
   "winner": false,
   "record": "9-4",
   "rank": null,
   "ls": [
-   0
+   3,
+   17,
+   3
   ]
  },
  "venue": "Ford Center At The Star",
@@ -41,76 +45,314 @@
   "ou": 56.5,
   "spread": -13.5
  },
- "scoring": [],
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:26",
+   "team": "UNT",
+   "type": "Touchdown",
+   "text": "C. Milliner run for 13 yds, for a TD (D. De Freitas KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "7:18",
+   "team": "BUFF",
+   "type": "Field Goal",
+   "text": "O. Hautanen 38 yd FG GOOD",
+   "home": 7,
+   "away": 3
+  },
+  {
+   "q": 1,
+   "clock": "5:10",
+   "team": "UNT",
+   "type": "Touchdown",
+   "text": "T. Jackson pass to B. Tipton for 9 yds, for a TD (D. De Freitas KICK)",
+   "home": 14,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "13:30",
+   "team": "UNT",
+   "type": "Touchdown",
+   "text": "J. White run for 80 yds, for a TD (D. De Freitas KICK)",
+   "home": 21,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "10:02",
+   "team": "BUFF",
+   "type": "Field Goal",
+   "text": "O. Hautanen 43 yd FG GOOD",
+   "home": 21,
+   "away": 6
+  },
+  {
+   "q": 2,
+   "clock": "9:52",
+   "team": "BUFF",
+   "type": "Touchdown",
+   "text": "T. Jackson pass intercepted, K. Blackwell return  for 32 yds, for a TD (O. Hautanen KICK)",
+   "home": 21,
+   "away": 13
+  },
+  {
+   "q": 2,
+   "clock": "2:36",
+   "team": "BUFF",
+   "type": "Touchdown",
+   "text": "J. Wright pass to T. Shelton Jr. for 9 yds, for a TD (O. Hautanen KICK)",
+   "home": 21,
+   "away": 20
+  },
+  {
+   "q": 2,
+   "clock": "0:02",
+   "team": "UNT",
+   "type": "Touchdown",
+   "text": "B. Haygood run for 5 yds, for a TD (D. De Freitas KICK)",
+   "home": 28,
+   "away": 20
+  },
+  {
+   "q": 3,
+   "clock": "9:47",
+   "team": "BUFF",
+   "type": "Field Goal",
+   "text": "O. Hautanen 44 yd FG GOOD",
+   "home": 28,
+   "away": 23
+  }
+ ],
  "drives": [
   {
    "team": "BUFF",
    "q": 1,
+   "start": "14:53",
+   "desc": "5 plays, 18 yards, 2:28",
+   "result": "Interception"
+  },
+  {
+   "team": "UNT",
+   "q": 1,
+   "start": "12:14",
+   "desc": "5 plays, 48 yards, 1:59",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BUFF",
+   "q": 1,
+   "start": "10:22",
+   "desc": "8 plays, 64 yards, 3:04",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNT",
+   "q": 1,
+   "start": "7:18",
+   "desc": "6 plays, 75 yards, 2:08",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BUFF",
+   "q": 1,
+   "start": "5:10",
+   "desc": "7 plays, 23 yards, 3:17",
+   "result": "Punt"
+  },
+  {
+   "team": "UNT",
+   "q": 1,
+   "start": "1:49",
+   "desc": "3 plays, 7 yards, 1:32",
+   "result": "Punt"
+  },
+  {
+   "team": "BUFF",
+   "q": 1,
+   "start": "0:22",
+   "desc": "3 plays, 0 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "UNT",
+   "q": 2,
+   "start": "13:42",
+   "desc": "2 plays, 80 yards, 0:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BUFF",
+   "q": 2,
+   "start": "13:30",
+   "desc": "7 plays, 51 yards, 3:28",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNT",
+   "q": 2,
+   "start": "10:02",
+   "desc": "1 play, 0 yards, 0:10",
+   "result": "Interception Touchdown"
+  },
+  {
+   "team": "UNT",
+   "q": 2,
+   "start": "9:52",
+   "desc": "5 plays, 15 yards, 1:45",
+   "result": "Punt"
+  },
+  {
+   "team": "BUFF",
+   "q": 2,
+   "start": "8:02",
+   "desc": "10 plays, 90 yards, 5:31",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNT",
+   "q": 2,
+   "start": "2:36",
+   "desc": "3 plays, 1 yard, 0:41",
+   "result": "Interception"
+  },
+  {
+   "team": "BUFF",
+   "q": 2,
+   "start": "1:48",
+   "desc": "3 plays, 16 yards, 0:21",
+   "result": "Interception"
+  },
+  {
+   "team": "UNT",
+   "q": 2,
+   "start": "1:28",
+   "desc": "9 plays, 75 yards, 1:29",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BUFF",
+   "q": 2,
+   "start": "0:05",
+   "desc": "1 play, -1 yard, 0:05",
+   "result": "End Of Half"
+  },
+  {
+   "team": "UNT",
+   "q": 3,
+   "start": "15:00",
+   "desc": "5 plays, 34 yards, 1:55",
+   "result": "Interception"
+  },
+  {
+   "team": "BUFF",
+   "q": 3,
+   "start": "12:58",
+   "desc": "9 plays, 26 yards, 3:18",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNT",
+   "q": 3,
    "start": null,
-   "desc": "3 plays, 18 yards, 1:07",
+   "desc": "3 plays, 12 yards, 1:10",
    "result": null
   }
  ],
  "leaders": [
   {
    "team": "UNT",
+   "cat": "Passing Yards",
+   "who": "Tayven Jackson",
+   "line": "14/26, 202 YDS, 1 TD, 3 INT"
+  },
+  {
+   "team": "UNT",
+   "cat": "Rushing Yards",
+   "who": "Jahiem White",
+   "line": "11 CAR, 132 YDS, 1 TD"
+  },
+  {
+   "team": "UNT",
+   "cat": "Receiving Yards",
+   "who": "Baron Tipton",
+   "line": "4 REC, 90 YDS, 1 TD"
+  },
+  {
+   "team": "UNT",
+   "cat": "Sacks",
+   "who": "Brenden Reese",
+   "line": "1"
+  },
+  {
+   "team": "UNT",
    "cat": "Tackles",
    "who": "CJ Coombes",
-   "line": "1"
+   "line": "7"
   },
   {
    "team": "BUFF",
    "cat": "Passing Yards",
    "who": "Jason Wright",
-   "line": "1/1, 4 YDS"
+   "line": "11/23, 158 YDS, 1 TD, 2 INT"
   },
   {
    "team": "BUFF",
    "cat": "Rushing Yards",
    "who": "Jason Wright",
-   "line": "2 CAR, 14 YDS"
+   "line": "10 CAR, 63 YDS"
   },
   {
    "team": "BUFF",
    "cat": "Receiving Yards",
-   "who": "Dwayne Early Jr.",
-   "line": "1 REC, 4 YDS"
+   "who": "Phillip Folmar",
+   "line": "3 REC, 60 YDS"
+  },
+  {
+   "team": "BUFF",
+   "cat": "Tackles",
+   "who": "Stevie Bracey",
+   "line": "5"
   }
  ],
  "stats": {
   "BUFF": {
-   "1st Downs": "1",
-   "3rd down efficiency": "0-0",
+   "1st Downs": "14",
+   "3rd down efficiency": "4-10",
    "4th down efficiency": "0-0",
-   "Total Yards": "18",
-   "Passing": "4",
-   "Comp/Att": "1/1",
-   "Yards per pass": "4.0",
-   "Rushing": "14",
-   "Rushing Attempts": "3",
-   "Yards per rush": "4.7",
-   "Penalties": "0-0",
-   "Turnovers": "0",
+   "Total Yards": "280",
+   "Passing": "158",
+   "Comp/Att": "11/23",
+   "Yards per pass": "6.9",
+   "Rushing": "122",
+   "Rushing Attempts": "27",
+   "Yards per rush": "4.5",
+   "Penalties": "4-20",
+   "Turnovers": "2",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 1:47"
+   "Interceptions thrown": "2",
+   "Possession": "23:17"
   },
   "UNT": {
-   "1st Downs": "0",
-   "3rd down efficiency": "0-0",
-   "4th down efficiency": "0-0",
-   "Total Yards": "0",
-   "Passing": "0",
-   "Comp/Att": "0/0",
-   "Yards per pass": ".0",
-   "Rushing": "0",
-   "Rushing Attempts": "0",
-   "Yards per rush": ".0",
-   "Penalties": "0-0",
-   "Turnovers": "0",
+   "1st Downs": "15",
+   "3rd down efficiency": "2-6",
+   "4th down efficiency": "1-1",
+   "Total Yards": "353",
+   "Passing": "202",
+   "Comp/Att": "14/26",
+   "Yards per pass": "7.8",
+   "Rushing": "151",
+   "Rushing Attempts": "16",
+   "Yards per rush": "9.4",
+   "Penalties": "2-30",
+   "Turnovers": "3",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 0:00"
+   "Interceptions thrown": "3",
+   "Possession": "13:06"
   }
  },
  "espn_headline": null,
