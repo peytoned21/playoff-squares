@@ -1218,6 +1218,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const ROUND_NAME = { 0: 'Bowl games', 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
   const RCOL = { 0: 'Bowls', 1: 'R1', 2: 'QF', 3: 'SF', 4: 'Title' };
   const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
+  const SCORE_HOW = { 2: 'safety', 3: 'field goal', 6: 'TD, no PAT', 7: 'TD', 8: 'TD + 2' };
   const BADGE = { Q1: '1', HALF: 'H', Q3: '3', FINAL: 'F' };
   const PALETTE = ['#e8641b', '#2a7fb8', '#3a9a5b', '#b8963e', '#a2457e', '#5b5fc7', '#c23b3b', '#1f9e9e', '#7a8f2a', '#d0782a', '#6d4fa3', '#2f8f6f', '#b5527a', '#4a7fa8', '#8f6a2a', '#3d8fc4', '#c45a5a', '#5a9a3a', '#9a4ab0', '#c08a1a', '#2a6f9a', '#a86a4a', '#4aa08a', '#8a3a6a', '#6a8ac4'];
 
@@ -2164,7 +2165,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const nxTile = `<div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? `next kickoff · ${esc(matchup(S.games[nx.id], tab))}` : 'next kickoff'}</span></div>`;
     // Third tile while a game is live: your chance at its next payout; otherwise projected winnings, else square count.
     const lgm = liveG.find(g => g.next && g.parsed);
-    const lgo = lgm && S.me && S.sq && S.odds.on ? gameOdds(lgm) : null;
+    const lgo = lgm && S.me && S.sq && S.odds.tables ? gameOdds(lgm) : null;
     const myLive = lgo && lgo.by[lgm.next] ? lgo.by[lgm.next].reduce((a, v, i) => a + (S.sq.owners[i] === S.me ? v : 0), 0) : null;
     const pv = PROJ.val && S.me ? PROJ.val.rows.find(r => r.id === S.me) : null;
     const t3 = myLive != null ? `<div><b class="mono">${pct(myLive)}</b><span>your chance at ${esc(C.MOMENT_LABEL[lgm.next].toLowerCase())} · ${esc(matchup(lgm, tab))}</span></div>`
@@ -2342,8 +2343,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         if (S.me) {
           if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
           else {
-            const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} +${x.delta}`);
-            me = `<div class="rn-me">${mine.length ? `You take the lead if: <b>${mine.join(', ')}</b>` : 'None of your squares is one score away.'}</div>`;
+            const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} scores ${x.delta}${SCORE_HOW[x.delta] ? ` (${SCORE_HOW[x.delta]})` : ''}`);
+            me = `<div class="rn-me">${mine.length ? `You take the lead if <b>${mine.join('</b> or <b>')}</b>` : 'None of your squares is one score away.'}</div>`;
           }
           const od = S.odds.tables ? gameOdds(g) : null;
           if (od && od.by[g.next]) {
