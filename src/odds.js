@@ -266,9 +266,18 @@ const SquaresOdds = (() => {
     if (s.possession != null && s.possession !== '') off = String(s.possession) === String(rows.team.id) ? 1 : String(s.possession) === String(cols.team.id) ? 0 : -1;
     const pt = String(s.possessionText || ''), mm = pt.match(/^\s*([A-Za-z0-9&.'()-]+)\s+(\d+)\s*$/);
     if (off >= 0) {
-      if (mm) { const side = mm[1].toUpperCase(), yl = +mm[2], offAbbr = String((off ? rows : cols).team.abbreviation || '').toUpperCase(); ytg = side === offAbbr ? 100 - yl : yl; }
-      else if (/\b50\b/.test(pt)) ytg = 50;
+      // possessionText's team code can differ from team.abbreviation ("BUF 37" vs "BUFF"), so match loosely and
+      // fall back to yardLine, which ESPN measures from the home goal line (UNT own 37 = 37; BUF own 37 = 63).
+      const ab = t => String(t.team.abbreviation || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const offA = ab(off ? rows : cols), defA = ab(off ? cols : rows);
+      const same = (x, a) => !!a && (x === a || (x.length >= 2 && a.length >= 2 && (a.startsWith(x) || x.startsWith(a))));
+      const side = mm ? mm[1].toUpperCase().replace(/[^A-Z0-9]/g, '') : '', yl = mm ? +mm[2] : NaN;
+      const isOff = mm && same(side, offA), isDef = mm && same(side, defA);
+      const homeOff = (off ? rows : cols).homeAway === 'home';
+      if (mm && isOff !== isDef) ytg = isOff ? 100 - yl : yl;
       else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
+      else if (Number(s.yardLine) > 0 && Number(s.yardLine) < 100) ytg = homeOff ? 100 - Number(s.yardLine) : Number(s.yardLine);
+      else if (/\b50\b/.test(pt)) ytg = 50;
     }
     const out = { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
     // Right after a score (kickoff to come): the "seconds left in a half" rule applies only then.

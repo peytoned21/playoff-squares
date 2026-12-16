@@ -158,6 +158,15 @@ t('late 4th quarter TD: try follows the two-point chart', () => {
   const k = O.predict(T, { T: 3597, hs: 24, as: 21, off: 0, down: 0, dist: 10, ytg: 75, recv2: -1, pat: 1, kick: true }, 'FINAL', 4000);
   assert.ok(k[51] > 0.9, `25-21 after the kick: ${k[51]}`);
 });
+t('field position when possessionText uses another team code (live BUFF @ UNT, Dec 15: "BUF 37", yardLine 63)', () => {
+  const g = sit => ({ id: '1', status: { period: 2, displayClock: '5:00', type: { name: 'STATUS_IN_PROGRESS', state: 'in' } },
+    competitions: [{ competitors: [{ homeAway: 'home', score: '7', team: { id: '249', abbreviation: 'UNT' } }, { homeAway: 'away', score: '3', team: { id: '2084', abbreviation: 'BUFF' } }], situation: sit }] });
+  assert.strictEqual(O.stateFromScoreboard(g({ possession: '2084', down: 3, distance: 9, possessionText: 'BUF 37', yardLine: 63 }), '249').ytg, 63, 'Buffalo at its own 37');
+  assert.strictEqual(O.stateFromScoreboard(g({ possession: '2084', down: 1, distance: 10, possessionText: 'UNT 20', yardLine: 20 }), '249').ytg, 20, 'Buffalo at the UNT 20');
+  assert.strictEqual(O.stateFromScoreboard(g({ possession: '249', down: 1, distance: 10, possessionText: 'BUF 20', yardLine: 80 }), '249').ytg, 20, 'UNT at the BUF 20');
+  assert.strictEqual(O.stateFromScoreboard(g({ possession: '249', down: 2, distance: 10, possessionText: 'UNT 37', yardLine: 37 }), '249').ytg, 63, 'UNT at its own 37');
+  assert.strictEqual(O.stateFromScoreboard(g({ possession: '2084', down: 2, distance: 5, possessionText: 'ZZZ 30', yardLine: 70 }), '249').ytg, 70, 'unknown code: yardLine from the home goal line');
+});
 t('team strength from the numeric spread when the line text uses another abbreviation (AF -7.5 for AFA)', () => {
   const o = { details: 'AF -7.5', spread: -7.5, overUnder: 53.5, homeTeamOdds: { favorite: true }, awayTeamOdds: { favorite: false } };
   assert.deepStrictEqual(O.impliedOdds(o, true), [30.5, 23]);
