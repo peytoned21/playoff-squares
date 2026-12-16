@@ -93,7 +93,7 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
 ## Day types
 
 - **Several games:** everything above. THE LEAD is the best one or two games (most money moved, a sweep, a late
-  swing, a longshot); every other game gets a line in THE OTHER N.
+  swing, a hot-potato payout); every other game gets a line in THE OTHER N.
 - **One game:** the lead is the game (card, chart, board); skip `games`. Shorter race note.
 - **No games yesterday:** no issue. Long gaps get a "state of the race" issue the morning before the
   semifinals and before the title game.
@@ -103,8 +103,9 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
 - Open like a person: "Good morning. Two games last night, and the second one took until 12:40."
 - Headlines name people and say what happened ("Keith and Shannon Each Sweep a Bowl"). No tidy triplets.
 - Each game note says one specific thing: the play that moved the money, with the clock and the score; who was
-  favored and lost it (`peaks_FINAL`); a sweep; a payout on a square under 2% before kickoff (`pregame_p`); a drought
-  ended (`last_paid_before`). Vary the shape: not "moved from X's square to Y's square" every time.
+  favored and lost it (`peaks_FINAL`); a sweep; a drought ended (`last_paid_before`).
+  Pregame odds are NOT a story: every square starts the night near 1% for a final, so "only 0.4% before kickoff" just
+  means slightly below average. The drama is how chances moved during the game; `pregame_p` is a footnote at most.
 - Recap the football too, briefly: the play, the player (`espn.leaders`, scoring play text), the score. People didn't watch.
 - One thing per paragraph, told once. Vary sentence length. Fragments are fine. No em dashes, no "not X but Y",
   no colon-heavy sentences, no paragraph that ends on a zinger every time. About two jokes per issue; never mean.

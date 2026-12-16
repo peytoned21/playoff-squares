@@ -75,7 +75,7 @@ Return, in this order:
    rhythm, too long) and a rewritten version that fixes it using a specific detail from the facts.
 3. **The headline:** keep it or offer a better one (names a person, says what happened, could only be written today).
 4. **One missed opportunity:** the best story or stat in facts.json that the draft didn't use (a heartbreak, a
-   drought, a longshot payout, a swing, a callback to a prior issue), and where it would go.
+   drought, a late swing, a hot-potato payout, a callback to a prior issue), and where it would go.
 5. **Grade** 1–10 against the quality bar, with one sentence why.
 
 The writer applies the fact fixes always, the rewrites unless they'd introduce an error, and the missed opportunity

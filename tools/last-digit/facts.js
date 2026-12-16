@@ -242,7 +242,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
 
   // Story seeds: every candidate story from the day, scored roughly by money and surprise, for the writer to rank.
   // Not a script: the writer reads all of them (and the plays) before choosing the lead.
-  const seeds = []; const add = (kind, score, o) => seeds.push({ kind, score: Math.round(score * 10) / 10, ...o });
+  const seeds = []; const add = (kind, w, o) => seeds.push({ ...o, kind, weight: Math.round(w * 10) / 10 }); // weight, not score: many seeds carry a game score
   const usd = pts => pool.pot ? Math.round(pts * pool.pot / totalPts) : null;
   const dayWins = {};
   for (const g of games) {
@@ -272,7 +272,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     if (r.prev_rank && r.rank && r.prev_rank - r.rank >= 5) add('climber', (r.prev_rank - r.rank) * 3, { owner: r.name, from_rank: r.prev_rank, to_rank: r.rank, day_points: r.day_points });
     if (r.win != null && r.win_before != null && r.win - r.win_before >= 0.03) add('odds_jump', (r.win - r.win_before) * 300, { owner: r.name, win_before: r.win_before, win: r.win });
   }
-  seeds.sort((a, b) => b.score - a.score);
+  seeds.sort((a, b) => b.weight - a.weight);
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
     points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
