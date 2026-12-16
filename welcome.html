@@ -55,6 +55,11 @@ section { padding: 72px 0; }
 .hero { padding: 40px 0 56px; background: radial-gradient(120% 60% at 50% 0%, #15294a 0%, var(--navy) 62%); }
 .hero .grid2 { display: grid; gap: 22px; grid-template-areas: 'head' 'demo' 'body'; }
 .h-head { grid-area: head; } .demo { grid-area: demo; } .h-body { grid-area: body; }
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left)); background: #f6f0e3; color: #0f1b2d; border-bottom: 3px solid var(--orange); }
+.appbar a { color: #0f1b2d; text-decoration: none; }
+.ab-brand { font-family: var(--title); font-size: 1.25rem; line-height: 1; }
+.ab-link { font-weight: 700; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; }
+.ab-link:hover { text-decoration: underline; }
 .brand { font-family: var(--mono); font-size: .85rem; color: var(--gold); margin: 0 0 14px; }
 .hero h1 { font-family: var(--title); font-weight: 400; font-size: clamp(2.2rem, 9.6vw, 4.3rem); line-height: .98; letter-spacing: -.01em; margin-bottom: 8px; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
@@ -161,6 +166,7 @@ footer { padding: 28px 0 40px; font-family: var(--mono); font-size: .8rem; color
 </head>
 <body>
 
+<nav class="appbar" aria-label="Playoff Squares"><a class="ab-brand" href="./">Playoff Squares</a><a class="ab-link" href="./">Scores, board &amp; standings →</a></nav>
 <header class="hero">
   <div class="wrap grid2">
     <div class="h-head">

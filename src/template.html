@@ -233,6 +233,19 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 }
 @media (max-width: 899px) { .ci-wide { display: none; } }
 @media (min-width: 768px) and (max-width: 899px) { .gridwrap { margin-left: auto; margin-right: auto; } }
+.sbar { position: sticky; top: 0; z-index: 6; height: 40px; margin: 0 -14px -40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: var(--navy); color: var(--ivory); font-size: .9rem; box-shadow: 0 4px 12px -6px rgba(0,0,0,.4); opacity: 0; transform: translateY(-100%); pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; overflow: hidden; }
+.sbar.on { opacity: 1; transform: none; }
+.sbar .sb-l { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.sbar .pname, .sbar a { color: inherit; }
+@media (min-width: 900px) { .sbar { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sbar { transition: none; } }
+.rn-spark:empty { min-height: 28px; }
+/* phones: nothing smaller than 13px except inside the grid and table labels */
+@media (max-width: 600px) {
+  .status, .facts span, .gmeta, .gfoot, .gsub, .legend, .small, .brow .bt, .brow .bb, .bwin, .blead, .ol-big span, footer, .tm .seed, .pch-table table, .verify, .rleg, .mh .mono { font-size: .8125rem; }
+  .mv { font-size: .75rem; }
+  table.st:not(.compact):not(.plain) td::before { font-size: .7rem; }
+}
 .cfptag { color: var(--accent); font-weight: 700; }
 /* glow tiers: how many payouts a square has won across the playoff */
 .cell.tier-1 { box-shadow: 0 0 0 1px var(--gold); }

@@ -618,8 +618,8 @@
             const cells = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const rest = C.MOMENTS.map((m, k) => od.by[m] ? { m, p: cells.reduce((x, i) => x + od.by[m][i], 0), pts: g.pts[k] } : null).filter(Boolean);
-            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b>${o === S.me ? '' : ` · ${bestShot(rest)}`}</div>${spark(g, pNext, `${r}-${c}`)}`;
-          }
+            me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b>${o === S.me ? '' : ` · ${bestShot(rest)}`}</div>${spark(g, pNext, `${r}-${c}`) || '<div class="rn-spark" aria-hidden="true"></div>'}`;
+          } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
@@ -910,11 +910,13 @@
     const warn = g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '';
     // Chart view is just the chart (its legend names each square's owner); the grid lives in Owners and Odds.
     const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
+    const tab2 = n => (team(n) || {}).abbr || n;
     const ob = owners && g.ready ? oddsBar(g) : { t: '', chart: '', box: '' };
     return `<p class="back"><a href="#/">← Bracket</a></p>
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
+      ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       <div class="gcols"><div class="gleft">${ob.t}${ob.chart}${chartOnly ? '' : grid(g, d, owners, wins, lead) + `<div class="ci-narrow">${cellInfo(g, d, owners, wins)}</div>`}</div>
       <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
@@ -1065,6 +1067,16 @@
     window.scrollTo(0, keepY);
     slideRows(before);
     chMount();
+    sbarWatch();
+  }
+  let sbarIO = null;
+  function sbarWatch() {
+    if (sbarIO) { sbarIO.disconnect(); sbarIO = null; }
+    const bar = document.querySelector('.sbar'), board = document.querySelector('.ghead .board');
+    if (!bar || !board || !('IntersectionObserver' in window)) return;
+    bar.classList.toggle('on', board.getBoundingClientRect().bottom < 0); // set before first paint so a re-render doesn't blink
+    sbarIO = new IntersectionObserver(([e]) => bar.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
+    sbarIO.observe(board);
   }
 
   // Leaderboard slide (FLIP): rows start where they were and glide to their new place; points that went up flash "+n".
