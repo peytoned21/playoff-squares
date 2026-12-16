@@ -389,7 +389,7 @@
       <div class="status mono" aria-live="polite">${statusLine()}</div>
       <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${route === 'me' ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
         ${S.me && !S.ui.pick ? `<span class="mepick set">You: <b>${esc(nameOf(S.me))}</b> <button class="mini" data-act="me-change">Change</button></span>` : !S.players.length ? '' : `<label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label>`}</nav>
-      ${S.hl ? `<div class="hlbar">Highlighting <b>${esc(nameOf(S.hl))}</b> <button class="mini" data-act="hl-clear">Clear</button></div>` : ''}</header>`;
+      ${S.hl ? `<div class="hlbar"><span><span class="pdot" style="--pc:${colorOf(S.hl)}"></span>Highlighting <b>${esc(nameOf(S.hl))}</b>'s squares</span><button class="mini hl-x" data-act="hl-clear" aria-label="Stop highlighting ${esc(nameOf(S.hl))}">✕ Clear</button></div>` : ''}</header>`;
   }
 
   function scoreOf(g) {
@@ -715,9 +715,10 @@
   function viewPlayer(id) {
     const p = player(id);
     if (!p) return S.players.length ? `<h1>My Tournament</h1><p class="note">Pick your name under "This is me", or open someone from the <a href="#/standings">standings</a>.</p>` : `<h1>My Tournament</h1>${drawBanner() || ''}`;
-    if (S.hl !== id && id !== S.me) S.hl = id; // tap-a-name: their squares glow on every grid
+    // (Visiting someone's page used to switch on "highlight them everywhere" silently, and re-armed it on every
+    // refresh, so Clear seemed not to work. Highlighting is now only ever turned on by a tap.)
     const head = `${id === S.me ? '' : '<p class="back"><a href="#/standings">← Standings</a></p>'}<h1 class="ptitle"><span class="pdot big" style="--pc:${colorOf(id)}"></span>${esc(p.name)}${id === S.me ? ' <span class="muted">(you)</span>' : ''}</h1>`;
-    const share = `<p class="prow"><button class="btn" data-act="share" data-id="${esc(id)}">Share this page</button>${id !== S.me ? ` <button class="btn ghost" data-act="set-me" data-id="${esc(id)}">This is me</button>` : ''}</p>`;
+    const share = `<p class="prow"><button class="btn" data-act="share" data-id="${esc(id)}">Share this page</button>${id !== S.me ? ` <button class="btn ghost" data-act="hl" data-id="${esc(id)}" aria-pressed="${S.hl === id}">${S.hl === id ? 'Stop highlighting' : `Highlight ${esc(p.name)} on every grid`}</button>` : ''}${id !== S.me ? ` <button class="btn ghost" data-act="set-me" data-id="${esc(id)}">This is me</button>` : ''}</p>`;
     if (!S.sq) return head + (drawBanner() || '') + share;
     const st = S.standings.rows.find(r => r.id === id), lead = S.standings.rows[0].points, n = S.standings.rows.length;
     const myPay = S.payouts.filter(x => x.owner === id);
