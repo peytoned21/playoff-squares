@@ -27,6 +27,16 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.deepStrictEqual(C.parseEvent(e, c0.competitors[0].team.id).moments.Q1, [7, 6]);
   });
 
+  await t('a touchdown later in the next quarter does not reopen a locked quarter', () => {
+    const e = ev(fx.events[0].id);
+    const c0 = e.competitions[0];
+    e.status = { period: 2, displayClock: '0:05', type: { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false } };
+    c0.competitors.forEach((c, i) => { c.linescores = [{ value: i ? 3 : 14, period: 1 }, { value: i ? 17 : 12, period: 2 }]; c.score = String(i ? 20 : 26); });
+    c0.situation = { lastPlay: { text: 'X 5 yd run, TOUCHDOWN', scoreValue: 6, team: { id: c0.competitors[0].team.id } } };
+    const p = C.parseEvent(e, c0.competitors[0].team.id);
+    assert.deepStrictEqual(p.moments.Q1, [14, 3]); assert.ok(!p.pat);
+  });
+
   await t('drand round formula matches observed round', () => {
     assert.strictEqual(C.drandRoundAt(1796588804), 6705259);
     assert.ok(C.drandTimeOf(6705259) <= 1796588804 && C.drandTimeOf(6705260) > 1796588804);

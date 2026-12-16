@@ -233,7 +233,7 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 }
 @media (max-width: 899px) { .ci-wide { display: none; } }
 @media (min-width: 768px) and (max-width: 899px) { .gridwrap { margin-left: auto; margin-right: auto; } }
-.sbar { position: sticky; top: 0; z-index: 6; height: 40px; margin: 0 -14px -40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: var(--navy); color: var(--ivory); font-size: .9rem; box-shadow: 0 4px 12px -6px rgba(0,0,0,.4); opacity: 0; transform: translateY(-100%); pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; overflow: hidden; }
+.sbar { position: sticky; top: 0; z-index: 6; height: 40px; margin: 0 -14px -40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: var(--navy); color: var(--ivory); font-size: .85rem; box-shadow: 0 4px 12px -6px rgba(0,0,0,.4); opacity: 0; transform: translateY(-100%); pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; overflow: hidden; }
 .sbar.on { opacity: 1; transform: none; }
 .sbar .sb-l { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
 .sbar .pname, .sbar a { color: inherit; }
@@ -655,7 +655,12 @@ const SquaresCore = (() => {
       }
       const p = MOMENT_PERIOD[m];
       // A quarter that ended on a touchdown: the try still counts toward that quarter, so wait for it.
-      const lastEnded = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME' ? status.period : status.period - 1;
+      // Only the period that has just ended can be waiting: the status says end of period/halftime, or ESPN has already
+      // moved to the next period but its clock hasn't started. A touchdown later in the next quarter must not reopen
+      // a locked quarter (seen live Dec 15: a UNT TD at 0:05 of Q2 briefly unlocked the Q1 payout).
+      const atEnd = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME';
+      const freshPeriod = /^15:00$/.test(String(status.displayClock || '')) || status.clock === 900;
+      const lastEnded = atEnd ? status.period : freshPeriod ? status.period - 1 : null;
       if (p === lastEnded && patPending((comp.situation || {}).lastPlay)) { out.moments[m] = null; out.pat = true; out.warnings.push(`${m}: waiting for the extra point`); continue; }
       const have = k => k.periods.slice(0, p).filter(v => Number.isFinite(v)).length === p;
       if (!have(rows) || !have(cols)) { out.moments[m] = null; out.warnings.push(`${m}: status says over but linescores incomplete; waiting`); continue; }
@@ -2693,7 +2698,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
-      ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
+      ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       <div class="gcols"><div class="gleft">${ob.t}${ob.chart}${chartOnly ? '' : grid(g, d, owners, wins, lead) + `<div class="ci-narrow">${cellInfo(g, d, owners, wins)}</div>`}</div>
       <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;

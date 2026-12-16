@@ -127,7 +127,12 @@ const SquaresCore = (() => {
       }
       const p = MOMENT_PERIOD[m];
       // A quarter that ended on a touchdown: the try still counts toward that quarter, so wait for it.
-      const lastEnded = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME' ? status.period : status.period - 1;
+      // Only the period that has just ended can be waiting: the status says end of period/halftime, or ESPN has already
+      // moved to the next period but its clock hasn't started. A touchdown later in the next quarter must not reopen
+      // a locked quarter (seen live Dec 15: a UNT TD at 0:05 of Q2 briefly unlocked the Q1 payout).
+      const atEnd = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME';
+      const freshPeriod = /^15:00$/.test(String(status.displayClock || '')) || status.clock === 900;
+      const lastEnded = atEnd ? status.period : freshPeriod ? status.period - 1 : null;
       if (p === lastEnded && patPending((comp.situation || {}).lastPlay)) { out.moments[m] = null; out.pat = true; out.warnings.push(`${m}: waiting for the extra point`); continue; }
       const have = k => k.periods.slice(0, p).filter(v => Number.isFinite(v)).length === p;
       if (!have(rows) || !have(cols)) { out.moments[m] = null; out.warnings.push(`${m}: status says over but linescores incomplete; waiting`); continue; }
