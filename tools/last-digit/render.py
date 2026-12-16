@@ -250,8 +250,7 @@ def compact_row(g, note):
 
 def race_table(F, note):
     st = F['standings']
-    top = st[:10]
-    movers = [r for r in st[10:] if r['day_points'] > 0]
+    top = st[:5]
 
     def mv(r):
         d = round(r['win'] * 100) - round(r['win_before'] * 100)
@@ -269,12 +268,25 @@ def race_table(F, note):
                 f'<td align="right" width="36" style="padding:8px 0;border-bottom:1px solid {RULE};{SANS}font-size:12px">{mv(r)}</td></tr>')
     hdr = f'<tr><td></td><td></td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 8px 2px">PTS</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">WIN</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">±</td></tr>'
     body = ''.join(row(r) for r in top)
-    if movers:
-        body += f'<tr><td colspan="5" style="padding:14px 0 2px;{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};font-weight:bold">ALSO PAID YESTERDAY</td></tr>' + ''.join(row(r) for r in movers)
-    rest = [r for r in st[10:] if r['day_points'] == 0]
+    rest = st[5:]
     tail = ''
     if rest:
-        tail = f'<div style="{SANS}font-size:13px;line-height:20px;color:{MUTED};padding-top:12px"><b style="color:{SOFT};font-size:10px;letter-spacing:1.5px">EVERYONE ELSE&nbsp;&nbsp;</b>' + ' &nbsp;·&nbsp; '.join(f'{html.escape(r["name"])} {r["points"]}' for r in rest) + '</div>'
+        def item(r):
+            day = r['day_points']
+            plus = f' <span style="color:#2e8b57;font-size:11px">+{day}</span>' if day else ''
+            return f'<span style="white-space:nowrap">{r["rank"]}.&nbsp;{html.escape(r["name"])}&nbsp;<b style="color:{INK}">{r["points"]}</b>{plus}</span>'
+        from itertools import groupby
+        groups = []
+        for pts, grp in groupby(rest, key=lambda r: r['points']):
+            grp = list(grp)
+            if len(grp) == 1:
+                groups.append(item(grp[0]))
+            else:
+                names = ', '.join(html.escape(r['name']) + (f' <span style="color:#2e8b57;font-size:11px">+{r["day_points"]}</span>' if r['day_points'] else '') for r in grp)
+                groups.append(f'<b style="color:{INK}">{pts}</b>&nbsp;pts: {names}')
+        tail = (f'<div style="{SANS}font-size:13px;line-height:22px;color:{MUTED};padding-top:12px"><b style="color:{SOFT};font-size:10px;letter-spacing:1.5px">EVERYONE ELSE&nbsp;&nbsp;</b>'
+                + ' &nbsp;·&nbsp; '.join(groups) + '</div>'
+                + f'<div style="{SANS}font-size:13px;padding-top:10px"><a href="{SITE}#/standings" style="color:{NAVY};font-weight:bold;text-decoration:none">Full standings, odds and projections &rarr;</a></div>')
     out = head('THE RACE', 'points · chance to finish first') + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{hdr}{body}</table>{tail}<div style="height:14px"></div>'
     if note:
         out += P(rich(note), f'font-size:14px;color:{MUTED}')
