@@ -333,6 +333,15 @@
     const last = S.odds.last || (S.odds.last = {});
     if (g.ev && g.rowsId) state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId, { line: g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null, prev: last[g.slot.id] });
     if (state && state.off >= 0 && !state.held && !state.kick) last[g.slot.id] = state;
+    // Match the chart. ESPN's scoreboard drops the betting line at kickoff (B02: odds gone by Q3) and keeps showing
+    // first-half timeouts after halftime (B02 at 8:36 Q3: 0 and 1 left, none used yet). The play-by-play the chart
+    // uses has both right, so take team strength and timeouts from its latest play while it is current.
+    if (state && g.live) {
+      const keep = S.odds.sbKeep || (S.odds.sbKeep = {}), tl = CH.sum[g.slot.id] && CH.sum[g.slot.id].tl;
+      const lp = tl && tl.plays.length ? tl.plays[tl.plays.length - 1] : null;
+      if (state.sb) keep[g.slot.id] = state.sb; else if (tl && tl.sb) state.sb = tl.sb; else if (keep[g.slot.id]) state.sb = keep[g.slot.id];
+      if (lp && lp.st.to && (lp.st.T < 1800) === (state.T < 1800) && Math.abs(state.T - lp.st.T) <= 120) state.to = lp.st.to;
+    } else if (state && state.sb) (S.odds.sbKeep || (S.odds.sbKeep = {}))[g.slot.id] = state.sb;
     if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();

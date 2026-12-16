@@ -86,6 +86,12 @@
     if (!all.length) { plot.innerHTML = `<p class="muted small pch-msg">Starts when ${esc(SHORT[m] === 'Q1' ? 'the game kicks off' : 'this quarter begins')}.</p>`; return; }
     if (pts.length < 2) { plot.innerHTML = `<p class="muted small pch-msg">Working out the odds for ${all.length} plays…</p>`; return; }
     const pending = all.length - pts.length;
+    // While live, the latest point shows the same numbers as the odds box under the chart (same situation, one run),
+    // instead of a second, smaller simulation that can differ by a few points.
+    if (g.live && !pending) {
+      const od = gameOdds(g), lp = pts[pts.length - 1];
+      if (od && !od.pre && od.by[m] && !lp.done && od.state.hs === lp.st.hs && od.state.as === lp.st.as && Math.abs(od.state.T - lp.st.T) <= 60) pts[pts.length - 1] = { ...lp, c: od.by[m] };
+    }
 
     // Which squares get a line: the three most likely right now (or the winner and the two that came closest),
     // colored in board order so a square keeps its color while it stays in the top three.
