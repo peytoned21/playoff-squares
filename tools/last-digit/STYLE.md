@@ -35,7 +35,7 @@ Study how Peyton's favorite newsletters do it (The Pulse: "Yesterday's 2 dumbest
 - **Different from the headline.** The headline reports; the subject makes you open it. They can share a person.
 - **No brand prefix** ("The Last Digit: …"); the email itself carries the masthead.
 - **Preheader** (the gray line after the subject in the inbox): "Plus: " and a tease of the second-best story,
-  under ~70 characters. E.g. subject "Balin was 36 seconds from $19", preheader "Plus: Kevin C. and the catch
+  under ~70 characters. E.g. subject "Balin was 36 seconds from $19", preheader "Plus: Kevin and the catch
   nobody saw coming."
 Shapes that work (rotate them; never the same shape two days running): a person and a number ("Shannon's $19
 touchdown"), a question ("Is Tuesday cursed?"), a dry understatement ("A quiet night, mostly"), a tease ("The 14
