@@ -77,6 +77,9 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
   (manual feed) are rough; don't quote them.
 - NEXT UP rotates its angle: the betting-line score and whose square it lands on; who has the most riding on the day
   (`next.expected_points`); the game that moves the race most; who's due.
+- Scores and squares read like ESPN: away team first, home team second. Every `score` and `square` in facts.json is
+  already away-home (`away_team`, `home_team`; `next.games[].away/home`). Write "Kennesaw State 23, Tulsa 29" and
+  a {3-9} chip in that order (winner-first is fine in a plain sentence like "Tulsa won 29-23").
 - Never repeat yesterday's storylines word for word. Read the last two issues first (Gmail: `subject:"The Last Digit"`).
 
 ## Testing without real games

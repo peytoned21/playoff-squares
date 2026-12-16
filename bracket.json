@@ -543,6 +543,7 @@
       "round": 0,
       "rows": "Buffalo",
       "cols": "North Texas",
+      "espn_home": "cols",
       "bowl": "Frisco Football Classic",
       "bowl_full": "Frisco Football Classic",
       "venue": "Frisco, TX",

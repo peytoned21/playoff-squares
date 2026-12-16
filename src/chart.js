@@ -80,7 +80,7 @@
     const g = S.games[id], m = chTab(g), s = CH.sum[id], plot = el.querySelector('.pch-plot');
     if (!s) { plot.innerHTML = `<p class="muted small pch-msg">${esc(CH.err[id] || 'Loading the play-by-play…')}</p>`; return; }
     const owners = S.sq && S.sq.owners; if (!owners) return;
-    const dg = S.digits[id], sc = i => `${dg.rows[Math.floor(i / 10)]}-${dg.cols[i % 10]}`;
+    const dg = S.digits[id], sc = i => pairOf(g, dg, i);
     const all = SquaresOdds.windowPoints(s.tl, m, g.final || s.tl.final), cache = CH.pts[id + m] || {};
     const pts = all.filter(p => cache[chKey(p)]).map(p => ({ ...p, c: cache[chKey(p)] }));
     if (!all.length) { plot.innerHTML = `<p class="muted small pch-msg">Starts when ${esc(SHORT[m] === 'Q1' ? 'the game kicks off' : 'this quarter begins')}.</p>`; return; }
@@ -152,9 +152,9 @@
   const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? 'OT' : 'Q' + p.play.per} ${p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
   function chPlayText(p, g) {
     if (!p.play || p.play.kickoff) return 'Kickoff';
-    if (p.play.end) return `End: ${p.st.hs}-${p.st.as}`;
+    if (p.play.end) return `End: ${ah(g, p.st.hs, p.st.as).join('-')}`;  // st.hs/as = rows/cols score
     const s = p.st, t = String(p.play.text || '').replace(/\s+/g, ' ');
-    return `${s.hs}-${s.as} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
+    return `${ah(g, s.hs, s.as).join('-')} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
   }
 
   // Crosshair + readout: follows the pointer (or a finger) to the nearest play and lists every line's value there.

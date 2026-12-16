@@ -96,7 +96,7 @@ def board_png(g, facts, path):
     fb = ImageFont.truetype(F + 'Bold.otf', 15 * S); fs = ImageFont.truetype(F + 'SemiBold.otf', 10 * S); ft = ImageFont.truetype(F + 'Bold.otf', 11 * S); fx = ImageFont.truetype(F + 'Medium.otf', 8 * S)
     wins = {}
     for p in g.get('payouts', []):
-        wins.setdefault(p['square'], []).append(p['moment'])
+        wins.setdefault(p.get('board_square') or p['square'], []).append(p['moment'])
     for j, cd in enumerate(grid['cols']):
         d.text((pad + j * cell + cell / 2, top + pad / 2), str(cd), font=fb, fill=OR, anchor='mm')
     for i, rd in enumerate(grid['rows']):
@@ -137,6 +137,7 @@ def game_block(g, note_html, extra=''):
     r, c = g['rows_team'], g['cols_team']
     win_r = r['score'] > c['score']
     teams = [(r['name'], r.get('color') or '14213d', r['score'], win_r, None), (c['name'], c.get('color') or '8a8577', c['score'], not win_r, None)]
+    if g.get('rows_is_home', True): teams.reverse()  # away team on top, like ESPN
     meta = ' · '.join(x for x in [g.get('status'), g.get('tv'), (g.get('espn') or {}).get('city') or g.get('venue')] if x)
     tb = ''.join(teambar(*t) for t in teams)
     return f'''<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {RULE};border-radius:14px"><tr><td style="padding:18px 18px 16px">

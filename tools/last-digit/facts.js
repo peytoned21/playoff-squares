@@ -98,11 +98,14 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     out.rows_team = { name: P.rows.name, abbr: P.rows.abbr, color: P.rows.color, periods: P.rows.periods, score: P.rows.score };
     out.cols_team = { name: P.cols.name, abbr: P.cols.abbr, color: P.cols.color, periods: P.cols.periods, score: P.cols.score };
     out.rows_is_home = P.rows.homeAway === 'home';
+    // Every score and square below is written away-home, like ESPN (and the site). Board images keep rows/cols.
+    const AH = (rv, cv) => out.rows_is_home ? [cv, rv] : [rv, cv];
+    out.away_team = out.rows_is_home ? out.cols_team : out.rows_team; out.home_team = out.rows_is_home ? out.rows_team : out.cols_team;
     const L = sbFor(g); out.line = L ? { details: L.line, ou: L.ou, implied_rows_cols: L.imp.map(x => Math.round(x * 10) / 10) } : null;
     const pre = pregame(L && L.sb);
-    out.pregame_top = Object.fromEntries(MOM.map(m => [m, pre[m].map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i, v]) => ({ square: `${Math.floor(i / 10)}-${i % 10}`, owner: ownerOfScore(s.id, Math.floor(i / 10), i % 10), p: r4(v) }))]));
+    out.pregame_top = Object.fromEntries(MOM.map(m => [m, pre[m].map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i, v]) => ({ square: AH(Math.floor(i / 10), i % 10).join('-'), owner: ownerOfScore(s.id, Math.floor(i / 10), i % 10), p: r4(v) }))]));
     out.pregame_by_owner = Object.fromEntries(MOM.map(m => [m, Object.entries(byOwner(s.id, pre[m])).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, r4(v)])]));
-    out.payouts = g.payouts.map(p => ({ moment: p.moment, score: [p.rows, p.cols], square: `${p.rowDigit}-${p.colDigit}`, owner: who(p.owner), points: p.points,
+    out.payouts = g.payouts.map(p => ({ moment: p.moment, score: AH(p.rows, p.cols), square: AH(p.rowDigit, p.colDigit).join('-'), board_square: `${p.rowDigit}-${p.colDigit}`, owner: who(p.owner), points: p.points,
       pregame_p: r4(pre[p.moment][p.rowDigit * 10 + p.colDigit]), source: p.source,
       last_paid_before: p.owner ? (lastPaid[who(p.owner)] || 'never') : null }));
     const own = {}; for (const p of out.payouts) own[p.owner] = (own[p.owner] || 0) + p.points;
@@ -120,10 +123,10 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         for (const pt of pts) {
           const pr = pt.done ? (() => { const a = new Array(100).fill(0); a[(pt.st.hs % 10) * 10 + pt.st.as % 10] = 1; return a; })() : O.predict(TABLES, pt.st, m, N_LIVE);
           const bo = byOwner(s.id, pr), hold = ownerOfScore(s.id, pt.st.hs, pt.st.as);
-          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: [pt.st.hs, pt.st.as] };
+          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as) };
           rowsOut.push([pt.T, Object.fromEntries(Object.entries(bo).filter(([, v]) => v >= 0.005).map(([k, v]) => [k, r4(v)]))]);
-          if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: [pt.st.hs, pt.st.as],
-            text: pt.play.text.slice(0, 200), square_now: `${pt.st.hs % 10}-${pt.st.as % 10}`, from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]) });
+          if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: AH(pt.st.hs, pt.st.as),
+            text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]) });
           prevHold = hold;
         }
         out.moment_chart[m] = rowsOut;
@@ -136,7 +139,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       for (const p of tl.plays) {
         if (!(p.score || p.T - last >= 120)) continue; last = p.T;
         const pr = O.predict(TABLES, p.st, 'FINAL', 800);
-        full.push({ T: p.T, q: p.per, clock: p.clock, score: [p.st.hs, p.st.as], scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) });
+        full.push({ T: p.T, q: p.per, clock: p.clock, score: AH(p.st.hs, p.st.as), scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) });
       }
       if (P.completed) full.push({ T: 3600, q: 4, clock: 'Final', score: g.final, scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
       out.final_chart = full;
@@ -193,7 +196,9 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       const g = G[s.id], L = g.ready ? sbFor(g) : null, pre = pregame(L && L.sb);
       const o = { slot: s.id, round: s.round, bowl: s.bowl || null, kickoff_et: s.kickoff_et, tv: s.tv, rows: g.names[0], cols: g.names[1], points: pool.points[s.round],
         line: L ? { details: L.line, ou: L.ou, implied_rows_cols: L.imp.map(x => Math.round(x * 10) / 10) } : null };
-      if (L) { const [r, c] = L.imp.map(Math.round); o.projected = { score: [r, c], square: `${r % 10}-${c % 10}`, owner: ownerOfScore(s.id, r, c) }; }
+      const rh = C.rowsIsHome(s, g.ev, g.rowsId), AH = (rv, cv) => rh ? [cv, rv] : [rv, cv];
+      o.away = rh ? g.names[1] : g.names[0]; o.home = rh ? g.names[0] : g.names[1];
+      if (L) { const [r, c] = L.imp.map(Math.round); o.projected = { score: AH(r, c), square: AH(r % 10, c % 10).join('-'), owner: ownerOfScore(s.id, r, c) }; }
       o.final_favorites = Object.entries(byOwner(s.id, pre.FINAL)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => [k, r4(v)]);
       MOM.forEach((m, mi) => { for (const [k, v] of Object.entries(byOwner(s.id, pre[m]))) exp[k] = (exp[k] || 0) + v * pool.points[s.round][mi]; });
       return o; }) };

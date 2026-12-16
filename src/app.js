@@ -37,8 +37,16 @@
   const when = s => `${fmtET(kick(s), { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtET(kick(s), { hour: 'numeric', minute: '2-digit' })} ET`;
   const teamName = str => str.replace(/^\d+\s+/, '');
   const team = name => (S.bracket.teams || {})[name];
-  // A square named by its score digits for one game (rows team first), e.g. "7-4".
-  const dg = (slotId, i) => { const d = S.digits[slotId]; return d ? `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` : ''; };
+  // Display order follows ESPN: away team first (left/top), home team second. The rows/cols assignment (and so the
+  // draw) is unchanged; this only decides which side is written first. Before ESPN data loads, bracket.json says (espn_home).
+  function rowsHome(g) { return g ? C.rowsIsHome(g.slot, g.ev, g.rowsId) : true; }
+  // A rows/cols pair put in away-home order.
+  function ah(g, rowsVal, colsVal) { return rowsHome(g) ? [colsVal, rowsVal] : [rowsVal, colsVal]; }
+  // Square digits for one game, away digit first, e.g. "4-7".
+  const pairOf = (g, d, i) => ah(g, d.rows[Math.floor(i / 10)], d.cols[i % 10]).join('-');
+  const dg = (slotId, i) => { const d = S.digits[slotId]; return d ? pairOf(S.games && S.games[slotId], d, i) : ''; };
+  // "AWAY-HOME" abbreviations for a game.
+  const matchup = (g, ab) => ah(g, ab(g.rowsName), ab(g.colsName)).join('-');
   const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
   const player = id => S.byId[id];
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
@@ -394,7 +402,7 @@
       return `<div class="tm${won ? ' won' : ''}${g.winner && !won ? ' lost' : ''}" style="--tc:${tcolor(n)}"><span class="seed mono">${n ? seedOf(n) : ''}</span><span class="nm">${esc(n || lab)}</span><span class="sc mono">${sc ? sc[i] : ''}</span></div>`;
     };
     const lbl = gameLabel(g);
-    return `<a class="game${g.live ? ' live' : ''}" href="#/game/${s.id}"><div class="gmeta"><span>${esc(s.bowl || ('at ' + (s.host || '')))}</span><span class="mono">${s.id}</span></div>${row(0)}${row(1)}<div class="gfoot mono${g.live ? ' livetxt' : ''}">${esc(lbl)}${!g.live && !g.final ? ' · ' + esc(s.tv) : ''}</div></a>`;
+    return `<a class="game${g.live ? ' live' : ''}" href="#/game/${s.id}"><div class="gmeta"><span>${esc(s.bowl || ('at ' + (s.host || '')))}</span><span class="mono">${s.id}</span></div>${ah(g, 0, 1).map(row).join('')}<div class="gfoot mono${g.live ? ' livetxt' : ''}">${esc(lbl)}${!g.live && !g.final ? ' · ' + esc(s.tv) : ''}</div></a>`;
   }
 
   function viewHome() {
@@ -433,7 +441,7 @@
     const abbr = n => (team(n) || {}).abbr || n;
     const mine = S.me ? away.list.filter(p => p.owner === S.me) : [];
     const pts = mine.reduce((a, p) => a + p.points, 0);
-    const line = p => { const g = S.games[p.slot]; return `<li>${pTag(p.owner)} <b class="mono">+${p.points}</b> <span class="muted">${esc(SHORT[p.moment])} · ${esc(abbr(g.rowsName))} ${p.rows}-${p.cols} ${esc(abbr(g.colsName))}</span></li>`; };
+    const line = p => { const g = S.games[p.slot]; return `<li>${pTag(p.owner)} <b class="mono">+${p.points}</b> <span class="muted">${esc(SHORT[p.moment])} · ${ah(g, `${esc(abbr(g.rowsName))} ${p.rows}`, `${esc(abbr(g.colsName))} ${p.cols}`).join(', ')}</span></li>`; };
     const top = away.list.slice().sort((a, b) => b.points - a.points).filter(p => !mine.includes(p)).slice(0, mine.length ? 3 : 5);
     const r = S.me && S.standings ? S.standings.rows.find(x => x.id === S.me) : null;
     const head = mine.length ? `You won <b class="mono">${pts}</b> point${pts === 1 ? '' : 's'} while you were away.` : `${away.list.length} payout${away.list.length === 1 ? '' : 's'} locked while you were away.`;
@@ -474,7 +482,7 @@
         const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(abbr(n))}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
         let chip = '';
         if (g.live && g.next && S.sq && S.digits[s.id]) { const [r, c] = g.parsed.live, o = S.sq.owners[C.cellFor(S.digits[s.id], r, c)]; chip = `<span class="blead${o && o === S.me ? ' me' : ''}" title="Leading ${esc(C.MOMENT_LABEL[g.next])}">${esc(SHORT[g.next])}: ${o ? `<span class="pdot" style="--pc:${colorOf(o)}"></span>${esc(o === S.me ? 'You' : nameOf(o))}` : 'Slush'}</span>`; }
-        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${side(0)} <span class="muted">vs</span> ${side(1)}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
+        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
       if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>`;
@@ -512,9 +520,9 @@
       const pFin = pcs[3], rank = i => 1 + pFin.filter(v => v > pFin[i]).length;
       const best = mine.slice().sort((a, b) => pFin[b] - pFin[a])[0], rk = rank(best);
       const grade = rk <= 5 ? `one of the 5 best squares for the final` : rk <= 10 ? 'a top-10 square for the final' : rk <= 25 ? 'in the top quarter for the final' : 'a long shot for the final';
-      const pair = i => `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}`;
+      const pair = i => pairOf(g, d, i);
       const per = pcs.map(pc => mine.reduce((a, i) => a + pc[i], 0));
-      return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
+      return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(matchup(g, abbr))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
         <div>Best: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
         <div class="muted">All your squares: <span class="mono">${mine.map(pair).join('  ')}</span></div>
         <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')}</div>
@@ -552,7 +560,7 @@
     const byKick = games.slice().sort((a, b) => kick(a.slot) - kick(b.slot));
     let last = null;
     for (const g of byKick) for (const p of g.payouts) last = { p, g };
-    const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${last.p.points}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${esc(abbr(last.g.rowsName))} ${last.p.rows}-${last.p.cols} ${esc(abbr(last.g.colsName))}</span></div>` : '';
+    const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${last.p.points}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${ah(last.g, `${esc(abbr(last.g.rowsName))} ${last.p.rows}`, `${esc(abbr(last.g.colsName))} ${last.p.cols}`).join(', ')}</span></div>` : '';
     const live = byKick.filter(g => g.live);
     if (live.length && S.me && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
     if (live.length) return live.map(g => {
@@ -578,7 +586,7 @@
         }
       }
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
-        <div class="rn-score mono">${esc(abbr(g.rowsName))} ${r} · ${esc(abbr(g.colsName))} ${c} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${lead}${me}${lastLine}</a>`;
+        <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
     const nx = byKick.find(g => !g.final && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final);
     if (!nx) {
@@ -591,8 +599,8 @@
       if (S.me && !started) nums = '<div class="rn-me">Your numbers and odds are below.</div>';
       else if (S.me) {
         const d = S.digits[s.id];
-        const pairs = owners.map((o, i) => o === S.me ? `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` : null).filter(Boolean);
-        nums = `<div class="rn-me">Your numbers (${esc(abbr(nx.rowsName))}-${esc(abbr(nx.colsName))}): <span class="mono">${pairs.join('  ')}</span></div>`;
+        const pairs = owners.map((o, i) => o === S.me ? pairOf(nx, d, i) : null).filter(Boolean);
+        nums = `<div class="rn-me">Your numbers (${esc(matchup(nx, abbr))}): <span class="mono">${pairs.join('  ')}</span></div>`;
       }
       else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
     }
@@ -658,7 +666,7 @@
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(((g) => `${(team(g.rowsName) || {}).abbr || g.rowsName}-${(team(g.colsName) || {}).abbr || g.colsName}`)(S.games[S.moveSlot]))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
       ${outlookHtml()}
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
@@ -692,13 +700,13 @@
     const order = S.bracket.slots.slice().sort((a, b) => kick(b) - kick(a)).map(s => s.id);
     const wins = myPay.slice().sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot) || C.MOMENTS.indexOf(b.moment) - C.MOMENTS.indexOf(a.moment));
     const abbr = nm => (team(nm) || {}).abbr || nm || '?';
-    const winRows = wins.length ? `<table class="st plain wins"><thead><tr><th>Game</th><th>When</th><th>Score</th><th>Pts</th></tr></thead><tbody>${wins.map(w => { const g = S.games[w.slot]; return `<tr><td><a href="#/game/${w.slot}">${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}</a></td><td>${esc(SHORT[w.moment])}${w.source === 'override' ? '<span class="ast">*</span>' : ''}</td><td class="mono">${w.rows}-${w.cols}</td><td class="mono b">+${w.points}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No wins yet.</p>';
+    const winRows = wins.length ? `<table class="st plain wins"><thead><tr><th>Game</th><th>When</th><th>Score</th><th>Pts</th></tr></thead><tbody>${wins.map(w => { const g = S.games[w.slot]; return `<tr><td><a href="#/game/${w.slot}">${esc(matchup(g, abbr))}</a></td><td>${esc(SHORT[w.moment])}${w.source === 'override' ? '<span class="ast">*</span>' : ''}</td><td class="mono">${ah(g, w.rows, w.cols).join('-')}</td><td class="mono b">+${w.points}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No wins yet.</p>';
     // Their numbers in every game
     const games = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b)).map(s => {
       const g = S.games[s.id], d = S.digits[s.id];
       const hit = new Set(g.payouts.filter(x => x.owner === id).map(x => x.cell));
-      const pairs = mine.map(i => ({ i, t: `${d.rows[Math.floor(i / 10)]}-${d.cols[i % 10]}` })).sort((a, b) => a.t.localeCompare(b.t));
-      const lab = g.ready ? `${esc(abbr(g.rowsName))}-${esc(abbr(g.colsName))}` : esc(s.bowl ? s.bowl.replace(/\s*\(.*\)/, '') : s.id);
+      const pairs = mine.map(i => ({ i, t: pairOf(g, d, i) })).sort((a, b) => a.t.localeCompare(b.t));
+      const lab = g.ready ? esc(matchup(g, abbr)) : esc(s.bowl ? s.bowl.replace(/\s*\(.*\)/, '') : s.id);
       const got = g.payouts.filter(x => x.owner === id).reduce((a, x) => a + x.points, 0);
       return `<div class="pg${g.live ? ' live' : ''}"><a href="#/game/${s.id}" class="pgh"><b>${lab}</b><span class="mono muted">${g.final ? 'Final' : g.live ? 'Live' : esc(fmtET(kick(s), { month: 'short', day: 'numeric' }))}${got ? ` · +${got}` : ''}</span></a><div class="pairs mono">${pairs.map(x => `<span class="${hit.has(x.i) ? 'hit' : ''}">${x.t}</span>`).join('')}</div></div>`;
     }).join('');
@@ -706,7 +714,7 @@
     setTimeout(runOutlook, 0);
     return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}
-      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">First digit is the rows team (higher seed in the playoff, ESPN's home team in bowls). Gold = paid out.</p><div class="pgs">${games}</div>
+      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = paid out.</p><div class="pgs">${games}</div>
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}`;
   }
 
@@ -745,7 +753,7 @@
     x.fillStyle = '#a7b0bf'; fit(sub, '800 $px "Big Shoulders Display", sans-serif', 44, W - 120); x.fillText(sub, W / 2, 128);
     // Score line
     const rn = g.rowsName || g.labels[0], cn = g.colsName || g.labels[1];
-    const line = `${(team(rn) || {}).abbr || rn} ${mm.score[0]}  ·  ${(team(cn) || {}).abbr || cn} ${mm.score[1]}`.toUpperCase();
+    const line = ah(g, `${(team(rn) || {}).abbr || rn} ${mm.score[0]}`, `${(team(cn) || {}).abbr || cn} ${mm.score[1]}`).join('  ·  ').toUpperCase();
     x.fillStyle = IVORY; fit(line, '$px "Bowlby One", sans-serif', 84, W - 120); x.fillText(line, W / 2, 232);
     // Winner
     const who = p.owner ? nameOf(p.owner) : 'Slush Cup', col = p.owner ? colorOf(p.owner) : GOLD;
@@ -831,7 +839,7 @@
     if (!g) return '<p>Game not found. <a href="#/">Back to the bracket</a></p>';
     const s = g.slot, d = S.digits[id], owners = S.sq ? S.sq.owners : null;
     const sc = scoreOf(g);
-    const title = `${g.rowsName ? `<span class="seed">${seedOf(g.rowsName)}</span> ${esc(g.rowsName)}` : esc(g.labels[0])} <span class="vs">vs</span> ${g.colsName ? `<span class="seed">${seedOf(g.colsName)}</span> ${esc(g.colsName)}` : esc(g.labels[1])}`;
+    const title = ah(g, g.rowsName ? `<span class="seed">${seedOf(g.rowsName)}</span> ${esc(g.rowsName)}` : esc(g.labels[0]), g.colsName ? `<span class="seed">${seedOf(g.colsName)}</span> ${esc(g.colsName)}` : esc(g.labels[1])).join(' <span class="vs">vs</span> ');
     const lbl = gameLabel(g);
     // Win marks per cell for this game
     const wins = {};
@@ -842,7 +850,7 @@
     const strip = C.MOMENTS.map((m, i) => {
       const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
       let body;
-      if (mm) body = `<span class="mono">${mm.score[0]}-${mm.score[1]}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
+      if (mm) body = `<span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
@@ -855,7 +863,7 @@
     return `<p class="back"><a href="#/">← Bracket</a></p>
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
-      <div class="board"><span class="mono big">${sc ? `${sc[0]} - ${sc[1]}` : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
+      <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       ${owners && g.ready ? oddsBar(g) : ''}
       ${chartOnly ? '' : grid(g, d, owners, wins, lead)}
@@ -914,7 +922,7 @@
     const [r, c] = g.parsed.live;
     const all = C.nextScoreChips(d, owners, r, c);
     const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<span class="chip${x.owner === S.me && S.me ? ' mine' : ''}"><b class="mono">+${x.delta}</b> <span class="mono">→ ${dg(g.slot.id, x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</span>`).join('')}</div>`;
-    return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${row('rows', g.rowsName)}${row('cols', g.colsName)}</div>`;
+    return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${ah(g, row('rows', g.rowsName), row('cols', g.colsName)).join('')}</div>`;
   }
 
   // Who's who: initials can collide in a big pool, so list everyone; tapping a name lights up their squares on every grid.
@@ -941,7 +949,7 @@
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
       <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
-      <p>The site keeps score in points; the buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team ESPN lists as home is on the rows.</p>
+      <p>The site keeps score in points; the buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team listed first in the bracket is on the rows. Scores and squares are written like ESPN, away team first: a 4-7 square wins when the away team's score ends in 4 and the home team's in 7.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1/Half/Q3/Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
       <p>The playoff carries most of the points: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${cfp.toLocaleString()} of ${all.toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. Your share of the pot is your share of the points won by someone's square (the Share column in Standings).</p>

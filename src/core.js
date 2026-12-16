@@ -92,6 +92,14 @@ const SquaresCore = (() => {
     return status.period === p && (t.name === 'STATUS_END_PERIOD' || t.name === 'STATUS_HALFTIME');
   }
 
+  // Is the rows team ESPN's home team? Scores and squares are written away-first, like ESPN. From the ESPN event when
+  // there is one; otherwise from the slot (espn_home: "cols" where ESPN lists the cols team at home; default rows).
+  function rowsIsHome(slot, ev, rowsId) {
+    const cs = ev && ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
+    if (cs && rowsId != null) { const r = cs.find(c => String(c.team.id) === String(rowsId)); if (r) return r.homeAway === 'home'; }
+    return !(slot && slot.espn_home === 'cols');
+  }
+
   // Parse one ESPN scoreboard event. rowsTeamId = ESPN team id of the row (higher-seed) team.
   function parseEvent(ev, rowsTeamId) {
     const comp = ev.competitions[0], status = ev.status || comp.status;
@@ -239,7 +247,7 @@ const SquaresCore = (() => {
     return c ? String(c.team.id) : null;
   }
 
-  return { patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  return { patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==
