@@ -52,6 +52,8 @@
   const allPts = () => S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
   const perPt = () => S.pool && S.pool.pot ? S.pool.pot / allPts() : 0;
   const money = pts => '$' + Math.round(pts * perPt()).toLocaleString();
+  // Place as shown: "T5" when tied, "—" for no points yet.
+  const placeOf = r => { if (!r || !r.points) return '—'; const t = S.standings.rows.filter(x => x.rank === r.rank).length > 1; return (t ? 'T' : '') + r.rank; };
   const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
   const player = id => S.byId[id];
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
@@ -421,8 +423,8 @@
     const meRow = S.me && S.standings ? S.standings.rows.find(r => r.id === S.me) : null;
     const nSq = meRow && S.sq ? S.sq.owners.filter(o => o === S.me).length : 0;
     const anyPay = (S.payouts || []).length;
-    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points</span></div><div><b class="mono">${anyPay ? '#' + meRow.rank : '—'}</b><span>${anyPay ? `of ${S.standings.rows.length} players` : 'your place'}</span></div><div><b class="mono">${nSq}</b><span>your squares</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`
-      : `<div class="facts"><div><b class="mono">${pts.toLocaleString()}</b><span>points in play</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
+    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `of ${S.standings.rows.length} players` : anyPay ? 'no points yet' : 'your place'}</span></div><div><b class="mono">${nSq}</b><span>your squares</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`
+      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
@@ -467,6 +469,12 @@
     return '';
   }
 
+  // Who took each payout of a finished game, on one line.
+  function bowlWinners(g) {
+    const ps = (S.payouts || []).filter(p => p.slot === g.slot.id);
+    if (!ps.length) return '';
+    return `<span class="bwin small">${C.MOMENTS.map(m => { const p = ps.find(x => x.moment === m); return p ? `<span class="bw1"><span class="muted">${esc(SHORT[m])}</span> <span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span>${esc(p.owner ? (p.owner === S.me ? 'You' : nameOf(p.owner)) : 'Slush')}</span>` : ''; }).filter(Boolean).join('')}</span>`;
+  }
   // Bowl season: one row per game, grouped by day; days already finished fold away.
   function bowlSection() {
     const bowls = S.bracket.slots.filter(s => s.round === 0).sort((a, b) => kick(a) - kick(b));
@@ -487,7 +495,7 @@
         const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(abbr(n))}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
         let chip = '';
         if (g.live && g.next && S.sq && S.digits[s.id]) { const [r, c] = g.parsed.live, o = S.sq.owners[C.cellFor(S.digits[s.id], r, c)]; chip = `<span class="blead${o && o === S.me ? ' me' : ''}" title="Leading ${esc(C.MOMENT_LABEL[g.next])}">${esc(SHORT[g.next])}: ${o ? `<span class="pdot" style="--pc:${colorOf(o)}"></span>${esc(o === S.me ? 'You' : nameOf(o))}` : 'Slush'}</span>`; }
-        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span></a>`;
+        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span>${g.final ? bowlWinners(g) : ''}</a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
       if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>`;
@@ -574,7 +582,7 @@
       if (owners && d && g.next) {
         const cell = C.cellFor(d, r, c), o = owners[cell];
         const pts = g.pts[C.MOMENTS.indexOf(g.next)];
-        lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${pts} pts. Leading: <span class="mono">${dg(g.slot.id, cell)}</span> ${pTag(o)}</div>`;
+        lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${pts} pts${perPt() ? ` (${money(pts)})` : ''}. Leading: <span class="mono">${dg(g.slot.id, cell)}</span> ${pTag(o)}</div>`;
         if (S.me) {
           if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
           else {
@@ -638,7 +646,7 @@
 
   function miniStandings() {
     if (!S.standings || !(S.payouts || []).length) return '';
-    const rows = S.standings.rows.slice(0, 5);
+    const rows = S.standings.rows.filter(r => r.points).slice(0, 5);
     return `<section class="mini-st"><h2>Standings</h2>${standTable(rows, true)}<a class="more" href="#/standings">Full standings →</a></section>`;
   }
 
@@ -655,8 +663,8 @@
       const cls = (r.id === S.me ? ' me' : '') + (r.id === S.hl ? ' hl' : '');
       const mv = S.move[r.id] ? `<span class="mv ${S.move[r.id] > 0 ? 'up' : 'down'}" title="${S.move[r.id] > 0 ? 'Up' : 'Down'} ${Math.abs(S.move[r.id])} since the last game">${S.move[r.id] > 0 ? '▲' : '▼'}${Math.abs(S.move[r.id])}</span>` : '';
       const nm = `<a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a>`;
-      if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td></tr>`;
-      return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${r.rank}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td>${rk.map(k => `<td data-l="${RCOL[k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
+      if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${placeOf(r)}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td></tr>`;
+      return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${placeOf(r)}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td>${rk.map(k => `<td data-l="${RCOL[k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
     }).join('');
     return `<table class="st${compact ? ' compact' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   }
@@ -672,7 +680,7 @@
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${perPt() ? ` Each point is worth $${perPt().toFixed(2)} (${money(allPts())} pot ÷ ${allPts().toLocaleString()} points), so Won is what's already yours.` : ''}${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${standTable(S.standings.rows, false)}
+    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button></p><p class="sub">${S.remaining.toLocaleString()} points still in play.${perPt() ? ` Each point is worth $${perPt().toFixed(2)} (${money(allPts())} pot ÷ ${allPts().toLocaleString()} points), so Won is what's already yours.` : ''}${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''} Ties: title-game points, then semifinal points, then final-score wins.</p>${(() => { const has = S.standings.rows.filter(r => r.points || r.id === S.me), zero = S.standings.rows.filter(r => !r.points && r.id !== S.me); return zero.length > 5 ? standTable(has, false) + `<details class="zeros"><summary>${zero.length} players with no points yet</summary>${standTable(zero, false)}</details>` : standTable(S.standings.rows, false); })()}
       ${outlookHtml()}
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
@@ -696,7 +704,7 @@
       : st.rank === 1 ? (gap === 0 && S.standings.rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead.' : 'Leading the pool.')
       : gap > S.remaining ? `${gap.toLocaleString()} behind the leader, with ${S.remaining.toLocaleString()} left in play: out of the running for first.`
       : `${gap.toLocaleString()} behind the leader, with ${S.remaining.toLocaleString()} points still in play.`;
-    const tiles = `<div class="facts"><div><b class="mono">${S.payouts.length ? `${st.rank}<small>/${n}</small>` : '—'}</b><span>place</span></div><div><b class="mono">${st.points}</b><span>points${perPt() ? ` · ${money(st.points)} won` : ''}</span></div><div><b class="mono">${st.wins}</b><span>wins (${st.finalWins} finals)</span></div><div><b class="mono">${st.best}</b><span>best game</span></div></div>`;
+    const tiles = `<div class="facts"><div><b class="mono">${S.payouts.length && st.points ? `${placeOf(st)}<small>/${n}</small>` : '—'}</b><span>${S.payouts.length && !st.points ? 'no points yet' : 'place'}</span></div><div><b class="mono">${st.points}</b><span>points${perPt() ? ` · ${money(st.points)} won` : ''}</span></div><div><b class="mono">${st.wins}</b><span>wins (${st.finalWins} finals)</span></div><div><b class="mono">${st.best}</b><span>best game</span></div></div>`;
     // Points by round as one bar, a segment per round
     const tot = Math.max(1, st.points);
     const rcol = { 0: '#3a9a5b', 1: 'var(--gold)', 2: 'var(--orange)', 3: '#2a7fb8', 4: '#a2457e' };
@@ -859,7 +867,7 @@
       if (mm) body = `<span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
-      return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts</span></div><div class="mb">${body}</div></div>`;
+      return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts${perPt() ? ` · ${money(g.pts[i])}` : ''}</span></div><div class="mb">${body}</div></div>`;
     }).join('');
     const ovs = S.overrides.filter(o => o.slot === id);
     const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(C.MOMENT_LABEL[o.moment])} set by hand to ${o.rows}-${o.cols}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
