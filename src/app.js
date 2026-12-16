@@ -1100,6 +1100,7 @@
     if (a === 'cell') { const i = Number(b.dataset.i); S.ui.sel = S.ui.sel === i ? null : i; render(); }
     else if (a === 'hl') { S.hl = S.hl === b.dataset.id ? '' : b.dataset.id; render(); }
     else if (a === 'hl-clear') { S.hl = ''; render(); }
+    else if (a === 'ch-now') { chNow(b.dataset.slot); }
     else if (a === 'share') {
       const url = 'https://peytoned21.github.io/playoff-squares/#/me/' + encodeURIComponent(b.dataset.id);
       const title = `${nameOf(b.dataset.id)}'s playoff squares`;

@@ -147,12 +147,13 @@
       <rect class="pch-hit" x="${L}" y="0" width="${W - L - Rm}" height="${H}" fill="transparent"/>
     </svg>`;
     const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.</p>` : '';
-    plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div>` + note;
+    plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div><div class="pch-read" aria-live="off"></div>` + note;
     el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:var(--s${colorOfCell[i]})"></i><b class="mono">${sc(i)}</b> ${esc(who(i))}</span>`).join('') +
       (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${sc(mine)}</b></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
     const tb = el.querySelector('.pch-table > div');
     if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${sc(i)}<br><span class="muted">${esc(who(i))}</span></th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, X, Y, W, H, T, B, L, Rm, m, who, sc };
+    chReadoutAfterPaint(id);
   }
   const chAbbr = (g, side) => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n || (side === 'rows' ? 'rows' : 'columns'); };
   const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? 'OT' : 'Q' + p.play.per} ${p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
@@ -163,49 +164,82 @@
     return `${ah(g, s.hs, s.as).join('-')} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
   }
 
-  // Crosshair + readout: follows the pointer (or a finger) to the nearest play and lists every line's value there.
-  function chHover(e) {
-    const svg = e.target.closest('.pch-svg'); if (!svg) return;
-    const box = svg.closest('.pchart'), id = box.dataset.slot, v = CH.view && CH.view[id]; if (!v) return;
-    const r = svg.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].T) - x) < Math.abs(v.X(v.pts[best].T) - x)) best = j;
-    const p = v.pts[best], hx = v.X(p.T), hair = svg.querySelector('.pch-hair');
-    hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
-    const tip = box.querySelector('.pch-tip'); tip.hidden = false; tip.textContent = '';
-    const h = document.createElement('div'); h.className = 'tt-h mono'; h.textContent = chWhen(p, v.m); tip.appendChild(h);
-    const pl = document.createElement('div'); pl.className = 'tt-p'; pl.textContent = chPlayText(p, S.games[id]); tip.appendChild(pl);
-    // The four most likely squares at THIS moment (not just the lines drawn, which are picked by where things stand now),
-    // plus your best square at this moment if none of the four is yours.
+  // Crosshair + readout. Wide charts: a floating box next to the pointer. Phones: a fixed strip under the chart,
+  // so a finger never hides the lines; the strip shows the latest play at rest and keeps a scrubbed moment after the
+  // finger lifts (tap "Now" to go back). Either way it lists the 4 most likely squares at THAT play, plus your best then.
+  const chNarrow = v => v.W < 520 || window.matchMedia('(max-width: 600px)').matches;
+  const chNearest = (v, x) => { let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].T) - x) < Math.abs(v.X(v.pts[best].T) - x)) best = j; return v.pts[best]; };
+  function chRows(v, p) {
     const owners = S.sq ? S.sq.owners : [];
     const lead = [...Array(100).keys()].sort((a, b) => p.c[b] - p.c[a]).slice(0, 4);
     let myNow = null;
     if (S.me && !lead.some(i => owners[i] === S.me)) { for (let i = 0; i < 100; i++) if (owners[i] === S.me && (myNow == null || p.c[i] > p.c[myNow])) myNow = i; }
-    const rows = [...lead.map(i => ({ i, k: v.colorOfCell[i], me: owners[i] === S.me && !!S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
-    const sub = document.createElement('div'); sub.className = 'tt-s'; sub.textContent = 'Most likely right here'; tip.appendChild(sub);
+    return [...lead.map(i => ({ i, k: v.colorOfCell[i], me: !!S.me && owners[i] === S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
+  }
+  const chSw = (v, row) => row.k ? `<i class="sw" style="background:var(--s${row.k})"></i>` : `<i class="sw${row.mineOnly || row.i === v.mine ? ' me' : ' rest'}"></i>`;
+  function chClearMarks(svg) {
     svg.querySelectorAll('.pch-hdot').forEach(n => n.remove());
     svg.querySelectorAll('.pch-rest.hot').forEach(n => n.classList.remove('hot'));
-    const NS = 'http://www.w3.org/2000/svg';
+    const hair = svg.querySelector('.pch-hair'); if (hair) hair.style.display = 'none';
+  }
+  function chMarks(svg, v, p, rows) {
+    chClearMarks(svg);
+    const hx = v.X(p.T), hair = svg.querySelector('.pch-hair'), NS = 'http://www.w3.org/2000/svg';
+    hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
+    for (const row of rows) {
+      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('class', 'pch-hdot' + (row.k ? '' : ' off')); dot.setAttribute('cx', hx); dot.setAttribute('cy', v.Y(p.c[row.i])); dot.setAttribute('r', row.k ? 4.5 : 3.5);
+      if (row.k) dot.style.fill = `var(--s${row.k})`;
+      svg.appendChild(dot);
+      if (!row.k) { const rp = svg.querySelector(`.pch-rest[data-i="${row.i}"]`); if (rp) rp.classList.add('hot'); }
+    }
+    return hx;
+  }
+  function chStrip(box, v, p, rows, scrubbed) {
+    const el = box.querySelector('.pch-read'); if (!el) return;
+    const id = box.dataset.slot, cell = row => `<div class="pr-r${row.mineOnly ? ' pr-me' : ''}">${chSw(v, row)}<b class="mono">${pct(p.c[row.i])}</b><span class="mono">${esc(v.sc(row.i))}</span><span class="pr-n">${esc(v.who(row.i))}${row.me ? ' (you)' : ''}</span></div>`;
+    el.innerHTML = `<div class="pr-h"><b class="mono">${esc(chWhen(p, v.m))}</b>${scrubbed ? `<button class="mini pr-now" data-act="ch-now" data-slot="${esc(id)}">Now</button>` : `<span class="pr-tag">${S.games[id] && S.games[id].live ? 'Latest' : 'Last play'} · slide the chart</span>`}</div>
+      <div class="pr-p">${esc(chPlayText(p, S.games[id]))}</div>
+      <div class="pr-g">${rows.filter(r => !r.mineOnly).map(cell).join('')}</div>${rows.filter(r => r.mineOnly).map(cell).join('')}`;
+    el.classList.toggle('scrub', !!scrubbed);
+  }
+  // Called at the end of every paint: phones get the strip filled (latest play, or the moment being looked at).
+  function chReadoutAfterPaint(id) {
+    const box = document.querySelector(`.pchart[data-slot="${id}"]`), v = CH.view && CH.view[id]; if (!box || !v || !v.pts.length) return;
+    if (!chNarrow(v)) return;
+    const svg = box.querySelector('.pch-svg'), key = id + '|' + v.m;
+    CH.scrub = CH.scrub || {};
+    if (CH.scrub[key] != null) { const p = chNearest(v, v.X(CH.scrub[key])), rows = chRows(v, p); chMarks(svg, v, p, rows); chStrip(box, v, p, rows, true); }
+    else { const p = v.pts[v.pts.length - 1]; chStrip(box, v, p, chRows(v, p), false); }
+  }
+  function chHover(e) {
+    const svg = e.target.closest('.pch-svg'); if (!svg) return;
+    const box = svg.closest('.pchart'), id = box.dataset.slot, v = CH.view && CH.view[id]; if (!v) return;
+    const r = svg.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const p = chNearest(v, x), rows = chRows(v, p);
+    const hx = chMarks(svg, v, p, rows);
+    const tip = box.querySelector('.pch-tip');
+    if (chNarrow(v)) { tip.hidden = true; CH.scrub = CH.scrub || {}; CH.scrub[id + '|' + v.m] = p.T; chStrip(box, v, p, rows, true); return; }
+    tip.hidden = false; tip.textContent = '';
+    const h = document.createElement('div'); h.className = 'tt-h mono'; h.textContent = chWhen(p, v.m); tip.appendChild(h);
+    const pl = document.createElement('div'); pl.className = 'tt-p'; pl.textContent = chPlayText(p, S.games[id]); tip.appendChild(pl);
+    const sub = document.createElement('div'); sub.className = 'tt-s'; sub.textContent = 'Most likely right here'; tip.appendChild(sub);
     for (const row of rows) {
       const d = document.createElement('div'); d.className = 'tt-r' + (row.mineOnly ? ' tt-me' : '');
       const sw = document.createElement('i'); sw.className = 'sw' + (row.k ? '' : row.mineOnly || row.i === v.mine ? ' me' : ' rest'); if (row.k) sw.style.background = `var(--s${row.k})`;
       const val = document.createElement('b'); val.className = 'mono'; val.textContent = pct(p.c[row.i]);
       const nm = document.createElement('span'); nm.textContent = ` ${v.sc(row.i)} ${v.who(row.i)}${row.me ? ' (you)' : ''}`;
       d.append(sw, val, nm); tip.appendChild(d);
-      // mark each one on the chart at this moment, and light up its faint line if it isn't one of the drawn ones
-      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('class', 'pch-hdot' + (row.k ? '' : ' off')); dot.setAttribute('cx', hx); dot.setAttribute('cy', v.Y(p.c[row.i])); dot.setAttribute('r', row.k ? 4 : 3.5);
-      if (row.k) dot.style.fill = `var(--s${row.k})`;
-      svg.appendChild(dot);
-      if (!row.k) { const rp = svg.querySelector(`.pch-rest[data-i="${row.i}"]`); if (rp) rp.classList.add('hot'); }
     }
     const tw = tip.offsetWidth || 180, left = hx + 12 + tw > v.W ? hx - 12 - tw : hx + 12;
     tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
   }
   function chLeave(e) {
     const box = e.target.closest('.pchart'); if (!box) return;
-    const hair = box.querySelector('.pch-hair'); if (hair) hair.style.display = 'none';
-    box.querySelectorAll('.pch-hdot').forEach(n => n.remove()); box.querySelectorAll('.pch-rest.hot').forEach(n => n.classList.remove('hot'));
+    const v = CH.view && CH.view[box.dataset.slot]; if (v && chNarrow(v)) return; // phones keep the moment until "Now"
+    const svg = box.querySelector('.pch-svg'); if (svg) chClearMarks(svg);
     const tip = box.querySelector('.pch-tip'); if (tip) tip.hidden = true;
   }
+  function chNow(id) { const v = CH.view && CH.view[id]; if (CH.scrub && v) delete CH.scrub[id + '|' + v.m]; const box = document.querySelector(`.pchart[data-slot="${id}"]`); if (box) { const svg = box.querySelector('.pch-svg'); if (svg) chClearMarks(svg); } chReadoutAfterPaint(id); }
   document.addEventListener('pointermove', e => { if (e.target.closest && e.target.closest('.pch-hit')) chHover(e); });
   document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.pch-hit')) chHover(e); });
   document.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.pch-hit')) chLeave(e); });
