@@ -619,6 +619,7 @@
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const rest = C.MOMENTS.map((m, k) => od.by[m] ? { m, p: cells.reduce((x, i) => x + od.by[m][i], 0), pts: g.pts[k] } : null).filter(Boolean);
             me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b>${o === S.me ? '' : ` · ${bestShot(rest)}`}</div>${spark(g, pNext, `${r}-${c}`) || '<div class="rn-spark" aria-hidden="true"></div>'}`;
+            const sw = chSwing(g); if (sw) me += sw;
           } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
@@ -711,6 +712,26 @@
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
   }
+  // Closest calls: the payouts this player came nearest to winning without winning, from each locked game's play-by-play
+  // odds (results.json "peaks", written each morning with The Last Digit). Biggest first.
+  function closestCalls(id) {
+    const calls = []; let any = false;
+    for (const [slot, r] of Object.entries(S.results || {})) {
+      const g = S.games[slot]; if (!g || !r || !r.peaks) continue; any = true;
+      C.MOMENTS.forEach((m, mi) => {
+        const pay = g.payouts.find(x => x.moment === m);
+        for (const [pid, p, q, clock, sc] of (r.peaks[m] || [])) if (pid === id && !(pay && pay.owner === id)) calls.push({ g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
+      });
+    }
+    if (!any) return '';
+    calls.sort((a, b) => b.p - a.p);
+    const ab = n => (team(n) || {}).abbr || n;
+    const me = id === S.me, who = me ? 'You' : esc(nameOf(id));
+    if (!calls.length || calls[0].p < 0.05) return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">No near-misses yet: ${who} never got above 5% on a payout ${me ? 'you' : 'they'} didn't win.</p>`;
+    const li = c => `<li><b class="mono cc-p">${pct(c.p)}</b><span>for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.sc ? `, <span class="mono">${c.sc.join('-')}</span>` : ''}. ${c.pay && c.pay.owner ? `Went to ${pTag(c.pay.owner)} (${c.pts} pts${perPt() ? `, ${money(c.pts)}` : ''}).` : ''}</span></li>`;
+    return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">The payouts ${me ? 'you' : who} came nearest to winning, with the chance at that moment.</p><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
+  }
+
   // My Tournament: one page per player, shareable as #/me/<id>.
   function viewPlayer(id) {
     const p = player(id);
@@ -763,7 +784,7 @@
     return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
-      <h2>Wins</h2>${winRows}
+      <h2>Wins</h2>${winRows}${closestCalls(id)}
       <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = paid out.</p>${games}`;
   }
 

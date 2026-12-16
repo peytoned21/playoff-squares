@@ -26,10 +26,13 @@ for g in F['games']:
         problems.append(f"{g['slot']}: play-by-play disagrees with the line score at quarter(s) {', '.join(g['model_mismatch'])}; not locking"); continue
     entry = {'eventId': g.get('event_id'), 'rows': g['rows'], 'cols': g['cols'], 'moments': {k: m[k]['score'] for k in ('Q1', 'HALF', 'Q3', 'FINAL')},
              'lockedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'lockedBy': 'the-last-digit'}
+    if g.get('peak_by_id'): entry['peaks'] = g['peak_by_id']  # each player's best moment per payout: [id, p, quarter, clock, away-home score]
     old = R.get(g['slot'])
     if old:
         if old.get('moments') != entry['moments']:
             problems.append(f"{g['slot']}: already locked as {old.get('moments')} but ESPN now says {entry['moments']}; left as is")
+        elif 'peaks' not in old and entry.get('peaks'):
+            old['peaks'] = entry['peaks']; added.append(f"{g['slot']} peaks (closest calls) added to the existing lock")  # adds a field, never changes a result
         continue
     R[g['slot']] = entry; added.append(f"{g['slot']} {g['rows']} vs {g['cols']} {entry['moments']}")
 for a in added: print('lock', a)

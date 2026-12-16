@@ -46,9 +46,11 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
  "lead": {"slot": "B06", "title": "Pinstripe and Gator", "paragraphs": ["..."],
           "chart": {"people": ["Keith","Peyton","Casey"], "caption": "..."}, "board": true},
  "games": {"B07": "one or two sentences for each other game"},
+ "heartbreak": {"label": "Balin, 36 seconds away", "text": "the day's best near-miss, 2-4 sentences"},
  "race_note": "what the race table means today",
  "storylines": [{"label": "Bryce, still waiting", "text": "..."}],
  "next_up": ["**Monday, 2 p.m., ESPN:** ..."],
+ "everyone_note": "optional: one line above EVERYONE'S SHOT (default explains the columns)",
  "signoff": "That's it for today. Reply with complaints; they go straight to Peyton."
 }
 ```
@@ -75,6 +77,13 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
   no colon-heavy sentences, no paragraph that ends on a zinger every time. About two jokes per issue; never mean.
 - Odds talk: say "was 44% to win the final with five minutes left", not decimals. Late-quarter odds without play-by-play
   (manual feed) are rough; don't quote them.
+- HEARTBREAK OF THE DAY (`heartbreak`): pick from `heartbreaks[]` (each: who, how likely they were, the clock and score,
+  who it went to, the winning square, the points). Tell it as a tiny story: where they stood, the play that took it away
+  (find it in `moment_swings` / the scoring plays), who got it. Rotate people; don't pick the same person two days running
+  unless it's truly the story. Skip the section (leave `heartbreak` out) when nobody topped about 30%.
+- EVERYONE'S SHOT is automatic (from `next.everyone`): every player, alphabetical, best single square for a final on the
+  next game day, its pregame chance, and expected points across the day. No copy needed; `everyone_note` can add a line
+  ("Keith has the best number in the pool tonight"). Set `"everyone": false` only on the last issue.
 - NEXT UP rotates its angle: the betting-line score and whose square it lands on; who has the most riding on the day
   (`next.expected_points`); the game that moves the race most; who's due.
 - Money: `standings[].dollars` is what each person has already won (points × pot ÷ 3,140; exact, since every square has an

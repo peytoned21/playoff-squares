@@ -22,6 +22,7 @@ const TABLES = J(path.join(ROOT, 'data/odds-tables.json'));
 const MOM = C.MOMENTS, PER = { Q1: 900, HALF: 1800, Q3: 2700, FINAL: 3600 };
 const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
 const who = id => id ? NAME[id] : 'Slush Cup';
+const IDOF = Object.fromEntries(pool.players.map(p => [p.name, p.id]));
 const teamName = s => String(s || '').replace(/^\d+\s+/, '');
 const team = n => (bracket.teams || {})[n] || {};
 const seedOf = n => team(n).seed == null ? '' : team(n).seed;
@@ -133,6 +134,8 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         out.moment_swings[m] = swings;
         const winner = (out.payouts.find(p => p.moment === m) || {}).owner;
         out[`peaks_${m}`] = Object.entries(peak).filter(([k, v]) => v.p >= 0.15).sort((a, b) => b[1].p - a[1].p).map(([k, v]) => ({ owner: k, ...v, won: k === winner }));
+        // Everyone's best moment for this payout (by player id), for the site's "closest calls"; lock_results.py stores it in results.json.
+        (out.peak_by_id = out.peak_by_id || {})[m] = Object.entries(peak).filter(([k, v]) => v.p >= 0.03 && IDOF[k]).sort((a, b) => b[1].p - a[1].p).map(([k, v]) => [IDOF[k], v.p, v.q || null, v.clock || null, v.score]);
       }
       // Whole-game chance at the FINAL, by owner, for the lead chart: every scoring play plus every 2 game minutes.
       const full = []; let last = -1e9;
@@ -203,14 +206,33 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       MOM.forEach((m, mi) => { for (const [k, v] of Object.entries(byOwner(s.id, pre[m]))) exp[k] = (exp[k] || 0) + v * pool.points[s.round][mi]; });
       return o; }) };
     next.expected_points = Object.entries(exp).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(v * 10) / 10]);
+    // "Everyone's shot today": each person's single best square for a final on the next game day (pregame odds with the
+    // line), and their expected points for the day. Alphabetical so people can find themselves.
+    const best = {};
+    for (const s of ns) {
+      const g = G[s.id]; if (!g.ready) continue;
+      const L = sbFor(g), pre = pregame(L && L.sb).FINAL, rh = C.rowsIsHome(s, g.ev, g.rowsId), AH = (rv, cv) => rh ? [cv, rv] : [rv, cv];
+      const ab = i => { const n = g.names[i]; const c = g.ev && g.ev.competitions[0].competitors.find(x => String(x.team.id) === (i === 0 ? String(g.rowsId) : String(x.team.id)) && (i === 0 || String(x.team.id) !== String(g.rowsId))); return (c && c.team.abbreviation) || (team(n).abbr) || n; };
+      const label = AH(ab(0), ab(1)).join('-');
+      for (let i = 0; i < 100; i++) { const r = Math.floor(i / 10), c = i % 10, n = ownerOfScore(s.id, r, c); if (n === 'Slush Cup') continue;
+        if (!best[n] || pre[i] > best[n].p_final) best[n] = { game: label, slot: s.id, square: AH(r, c).join('-'), p_final: r4(pre[i]), points: pool.points[s.round][3] }; }
+    }
+    next.everyone = ids.map(id => NAME[id]).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, ...(best[n] || {}), expected_points: Math.round((exp[n] || 0) * 10) / 10 }));
     next.game_days_after = [...new Set(later.map(s => s.date))].slice(0, 6);
   }
 
   // ---------- squares each person owns (rows digit-cols digit differ per game, so just the count) ----------
+  // The day's near-misses: someone was well placed for a payout and didn't get it (biggest first). For HEARTBREAK OF THE DAY.
+  const heartbreaks = [];
+  for (const g of games) for (const m of MOM) for (const pk of (g[`peaks_${m}`] || [])) if (!pk.won && pk.p >= 0.25 && pk.owner !== 'Slush Cup') {
+    const pay = (g.payouts || []).find(p => p.moment === m);
+    heartbreaks.push({ slot: g.slot, bowl: g.bowl, game: g.away_team && g.home_team ? `${g.away_team.abbr}-${g.home_team.abbr}` : g.slot, moment: m, owner: pk.owner, p: pk.p, q: pk.q, clock: pk.clock, score: pk.score, went_to: pay ? pay.owner : null, square_won: pay ? pay.square : null, points: pay ? pay.points : null });
+  }
+  heartbreaks.sort((a, b) => b.p * (b.points || 1) - a.p * (a.points || 1));
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
     points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
-    games, standings, next,
+    games, standings, next, heartbreaks: heartbreaks.slice(0, 5),
     next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
     grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),
     season: { games_played: bracket.slots.filter(s => G[s.id].final).length, games_total: bracket.slots.length },

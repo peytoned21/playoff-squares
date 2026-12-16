@@ -248,6 +248,11 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
   .mv { font-size: .75rem; }
   table.st:not(.compact):not(.plain) td::before { font-size: .7rem; }
 }
+.rn-swing { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); font-size: .85rem; color: #dfe5ee; }
+.rn-swing b { color: #fff; }
+.ccalls { list-style: none; padding: 0; margin: 6px 0 14px; }
+.ccalls li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.ccalls .cc-p { min-width: 3.2em; font-size: 1.05rem; color: var(--accent); }
 .cfptag { color: var(--accent); font-weight: 700; }
 /* glow tiers: how many payouts a square has won across the playoff */
 .cell.tier-1 { box-shadow: 0 0 0 1px var(--gold); }
@@ -1843,6 +1848,32 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `${ah(g, s.hs, s.as).join('-')} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
   }
 
+  // Biggest swing this quarter, for the live card: the single play that moved one person's chance at the next payout
+  // the most (their squares summed). Needs the play-by-play the chart already loads; nothing until it's there.
+  CH.swing = {};
+  function chSwing(g) {
+    const id = g.slot.id, m = g.next, sum = CH.sum[id], cache = CH.pts[id + m];
+    if (!sum || !cache || !S.sq) return '';
+    const pts = SquaresOdds.windowPoints(sum.tl, m, false).filter(x => cache[chKey(x)]);
+    const key = id + m + pts.length; if (CH.swing[id] && CH.swing[id].key === key) return CH.swing[id].html;
+    const owners = S.sq.owners; let best = null, prev = null;
+    for (const x of pts) {
+      const pr = cache[chKey(x)], bo = {};
+      for (let i = 0; i < 100; i++) if (owners[i]) bo[owners[i]] = (bo[owners[i]] || 0) + pr[i];
+      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x }; }
+      prev = bo;
+    }
+    let html = '';
+    if (best && Math.abs(best.d) >= 0.12 && best.x.play) {
+      const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
+      const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
+        : (String(pl.text || '').replace(/\s+/g, ' ').replace(/^\(\d+:\d+\)\s*/, '').split(/[.(]/)[0].slice(0, 48) || 'one play');
+      html = `<div class="rn-swing">Biggest swing this quarter: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> on ${esc(what)}${pl.clock ? ` <span class="mono">(${pl.per > 4 ? 'OT' : 'Q' + pl.per} ${esc(pl.clock)})</span>` : ''}</div>`;
+    }
+    CH.swing[id] = { key, html };
+    return html;
+  }
+
   // Crosshair + readout. Wide charts: a floating box next to the pointer. Phones: a fixed strip under the chart,
   // so a finger never hides the lines; the strip shows the latest play at rest and keeps a scrubbed moment after the
   // finger lifts (tap "Now" to go back). Either way it lists the 4 most likely squares at THAT play, plus your best then.
@@ -2480,6 +2511,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
             const pNext = cells.reduce((a, i) => a + od.by[g.next][i], 0);
             const rest = C.MOMENTS.map((m, k) => od.by[m] ? { m, p: cells.reduce((x, i) => x + od.by[m][i], 0), pts: g.pts[k] } : null).filter(Boolean);
             me += `<div class="rn-odds">Your chance at ${esc(lc1(C.MOMENT_LABEL[g.next]))}: <b class="mono">${pct(pNext)}</b>${o === S.me ? '' : ` · ${bestShot(rest)}`}</div>${spark(g, pNext, `${r}-${c}`) || '<div class="rn-spark" aria-hidden="true"></div>'}`;
+            const sw = chSwing(g); if (sw) me += sw;
           } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
@@ -2572,6 +2604,26 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${S.standings.slush}</b> points have landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
   }
+  // Closest calls: the payouts this player came nearest to winning without winning, from each locked game's play-by-play
+  // odds (results.json "peaks", written each morning with The Last Digit). Biggest first.
+  function closestCalls(id) {
+    const calls = []; let any = false;
+    for (const [slot, r] of Object.entries(S.results || {})) {
+      const g = S.games[slot]; if (!g || !r || !r.peaks) continue; any = true;
+      C.MOMENTS.forEach((m, mi) => {
+        const pay = g.payouts.find(x => x.moment === m);
+        for (const [pid, p, q, clock, sc] of (r.peaks[m] || [])) if (pid === id && !(pay && pay.owner === id)) calls.push({ g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
+      });
+    }
+    if (!any) return '';
+    calls.sort((a, b) => b.p - a.p);
+    const ab = n => (team(n) || {}).abbr || n;
+    const me = id === S.me, who = me ? 'You' : esc(nameOf(id));
+    if (!calls.length || calls[0].p < 0.05) return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">No near-misses yet: ${who} never got above 5% on a payout ${me ? 'you' : 'they'} didn't win.</p>`;
+    const li = c => `<li><b class="mono cc-p">${pct(c.p)}</b><span>for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.sc ? `, <span class="mono">${c.sc.join('-')}</span>` : ''}. ${c.pay && c.pay.owner ? `Went to ${pTag(c.pay.owner)} (${c.pts} pts${perPt() ? `, ${money(c.pts)}` : ''}).` : ''}</span></li>`;
+    return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">The payouts ${me ? 'you' : who} came nearest to winning, with the chance at that moment.</p><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
+  }
+
   // My Tournament: one page per player, shareable as #/me/<id>.
   function viewPlayer(id) {
     const p = player(id);
@@ -2624,7 +2676,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
-      <h2>Wins</h2>${winRows}
+      <h2>Wins</h2>${winRows}${closestCalls(id)}
       <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = paid out.</p>${games}`;
   }
 

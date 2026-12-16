@@ -164,6 +164,32 @@
     return `${ah(g, s.hs, s.as).join('-')} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
   }
 
+  // Biggest swing this quarter, for the live card: the single play that moved one person's chance at the next payout
+  // the most (their squares summed). Needs the play-by-play the chart already loads; nothing until it's there.
+  CH.swing = {};
+  function chSwing(g) {
+    const id = g.slot.id, m = g.next, sum = CH.sum[id], cache = CH.pts[id + m];
+    if (!sum || !cache || !S.sq) return '';
+    const pts = SquaresOdds.windowPoints(sum.tl, m, false).filter(x => cache[chKey(x)]);
+    const key = id + m + pts.length; if (CH.swing[id] && CH.swing[id].key === key) return CH.swing[id].html;
+    const owners = S.sq.owners; let best = null, prev = null;
+    for (const x of pts) {
+      const pr = cache[chKey(x)], bo = {};
+      for (let i = 0; i < 100; i++) if (owners[i]) bo[owners[i]] = (bo[owners[i]] || 0) + pr[i];
+      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x }; }
+      prev = bo;
+    }
+    let html = '';
+    if (best && Math.abs(best.d) >= 0.12 && best.x.play) {
+      const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
+      const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
+        : (String(pl.text || '').replace(/\s+/g, ' ').replace(/^\(\d+:\d+\)\s*/, '').split(/[.(]/)[0].slice(0, 48) || 'one play');
+      html = `<div class="rn-swing">Biggest swing this quarter: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> on ${esc(what)}${pl.clock ? ` <span class="mono">(${pl.per > 4 ? 'OT' : 'Q' + pl.per} ${esc(pl.clock)})</span>` : ''}</div>`;
+    }
+    CH.swing[id] = { key, html };
+    return html;
+  }
+
   // Crosshair + readout. Wide charts: a floating box next to the pointer. Phones: a fixed strip under the chart,
   // so a finger never hides the lines; the strip shows the latest play at rest and keeps a scrubbed moment after the
   // finger lifts (tap "Now" to go back). Either way it lists the 4 most likely squares at THAT play, plus your best then.

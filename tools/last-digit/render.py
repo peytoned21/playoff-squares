@@ -8,7 +8,8 @@ Every number in the email comes from facts.json. copy.json holds only words; in 
   {7-3}   a square chip        {7-3!}  a highlighted (winning) square chip       **bold**
 copy.json keys (all optional except headline): subject, preheader, banner, headline, dek, tiles,
   intro, bullets[], lead{slot, title, paragraphs[], chart{people[], caption}, board(bool)},
-  games{slot: note}, race_note, storylines[{label, text}], next_up[], signoff
+  games{slot: note}, heartbreak{label, text}, race_note, storylines[{label, text}], next_up[], everyone_note, signoff
+  (EVERYONE'S SHOT is built from facts next.everyone; set "everyone": false to leave it out)
 """
 import json, os, re, sys, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -238,6 +239,11 @@ def main():
         sb = ''.join(compact_row(g, (Cp.get('games') or {}).get(g['slot'], '')) for g in others)
         rows.append(block(head(f'THE OTHER {word}' if len(others) > 1 else 'THE OTHER GAME', 'quickly') + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{sb}</table>', '20px 24px 8px 24px'))
 
+    # Heartbreak of the day: one near-miss, told as a short story (facts heartbreaks[] has the candidates)
+    hb = Cp.get('heartbreak')
+    if hb and hb.get('text'):
+        rows.append(block(head('HEARTBREAK OF THE DAY', hb.get('label', '')) + f'''<div style="height:12px"></div><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbf6ea;border-left:4px solid {GOLD};border-radius:8px;padding:14px 16px;{SANS}font-size:15px;line-height:23px;color:{INK}">{rich(hb['text'])}</td></tr></table>''', '20px 24px 8px 24px'))
+
     rows.append(block(race_table(F, Cp.get('race_note')), '20px 24px 0 24px'))
 
     if Cp.get('storylines'):
@@ -248,6 +254,24 @@ def main():
         nx = F.get('next') or {}
         sub = fmt_day(nx['date']) if nx.get('date') else ''
         rows.append(block(head('NEXT UP', sub) + '<div style="height:12px"></div>' + ''.join(P(rich(p)) for p in Cp['next_up']), '20px 24px 8px 24px'))
+
+    # Everyone's shot today: every player, alphabetical, with their best square for a final on the next game day
+    ev = (F.get('next') or {}).get('everyone') or []
+    if ev and Cp.get('everyone', True) is not False and any(e.get('square') for e in ev):
+        th = f'{SANS}font-size:10px;letter-spacing:1.5px;font-weight:bold;color:{SOFT};padding:0 0 6px;text-align:left'
+        td = f'{SANS}font-size:14px;line-height:20px;color:{INK};padding:7px 0;border-top:1px solid {RULE}'
+        def erow(e):
+            if not e.get('square'):
+                return f'<tr><td style="{td}">{html.escape(e["name"])}</td><td colspan="3" style="{td};color:{SOFT}">no squares in play</td></tr>'
+            pc = kit.pct(e['p_final'])
+            return (f'<tr><td style="{td};font-weight:bold">{html.escape(e["name"])}</td>'
+                    f'<td style="{td};white-space:nowrap"><span style="color:{SOFT};font-size:12px">{html.escape(e["game"])}</span> {chip(e["square"], None)}</td>'
+                    f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{e["expected_points"]:.1f}</td></tr>')
+        nx = F.get('next') or {}
+        note = Cp.get('everyone_note') or "Your single best square for a final today, its chance before kickoff, and the points you'd expect across every payout today."
+        rows.append(block(head("EVERYONE'S SHOT", fmt_day(nx['date']) if nx.get('date') else '') + f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 10px">{rich(note)}</div>'
+            + f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><th style="{th}">NAME</th><th style="{th}">BEST SQUARE</th><th style="{th};text-align:right">FINAL</th><th style="{th};text-align:right">EXP PTS</th></tr>'
+            + ''.join(erow(e) for e in ev) + '</table>', '20px 24px 8px 24px'))
 
     rows.append(button(SITE))
     rows.append(footer(rich(Cp.get('signoff') or "That's it for today. Reply with complaints; they go straight to Peyton.")))
