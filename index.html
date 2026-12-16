@@ -1075,7 +1075,9 @@ const SquaresOdds = (() => {
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
     if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
-    const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+    const per = st.period || 1, dc = String(st.displayClock || '0:00'), m = dc.match(/(\d+):(\d+)/), ss = dc.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
+    // Prefer ESPN's numeric clock (seconds); displayClock can read "40.0" instead of "0:40" late in a quarter.
+    const clk = Number.isFinite(Number(st.clock)) && st.clock !== null && st.clock !== '' ? Math.max(0, Math.min(QTR, Number(st.clock))) : m ? +m[1] * 60 + +m[2] : ss ? Math.floor(+ss[1]) : 0;
     let T = Math.min(GAME, gameT(per, clk));
     if (t.name === 'STATUS_HALFTIME') T = HALF;
     if (t.name === 'STATUS_END_PERIOD') T = Math.min(GAME, per * QTR);

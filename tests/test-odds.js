@@ -167,6 +167,10 @@ t('field position when possessionText uses another team code (live BUFF @ UNT, D
   assert.strictEqual(O.stateFromScoreboard(g({ possession: '249', down: 2, distance: 10, possessionText: 'UNT 37', yardLine: 37 }), '249').ytg, 63, 'UNT at its own 37');
   assert.strictEqual(O.stateFromScoreboard(g({ possession: '2084', down: 2, distance: 5, possessionText: 'ZZZ 30', yardLine: 70 }), '249').ytg, 70, 'unknown code: yardLine from the home goal line');
 });
+t('clock: numeric status.clock wins; "40.0" display format still parses', () => {
+  const e = ev({}, 2, '40.0'); assert.strictEqual(O.stateFromScoreboard(e, '61').T, 1800 - 40);
+  const f = ev({}, 2, '8:36'); f.status.clock = 516; assert.strictEqual(O.stateFromScoreboard(f, '61').T, 900 + 900 - 516);
+});
 t('team strength from the numeric spread when the line text uses another abbreviation (AF -7.5 for AFA)', () => {
   const o = { details: 'AF -7.5', spread: -7.5, overUnder: 53.5, homeTeamOdds: { favorite: true }, awayTeamOdds: { favorite: false } };
   assert.deepStrictEqual(O.impliedOdds(o, true), [30.5, 23]);
