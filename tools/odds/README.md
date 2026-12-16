@@ -10,6 +10,10 @@ Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2
 - **Clock after a play.** ESPN stamps a play with the clock at its snap. In play-by-play timelines (Chart view, The Last
   Digit) the odds after a play now use the next listed play's clock in the same period; points stay plotted at the snap.
   B01's last play (0:08, fumble, game over) had Shannon at 34% with "8 seconds left"; now 100%.
+- **Unstamped plays (later the same night).** In thin feeds ESPN clocks only the first play of a drive (B01: 122 of 200
+  plays had no clock of their own). `playTimes` fixes points (new clocks, "(mm:ss)" in the text, each drive's end
+  clock, period ends) and places the rest by ESPN's real-world timestamp per play, each gap capped at 45 s so TV breaks
+  don't count. B01's Q1 chart went from 7 distinct times to 38. Fully clocked games come out as before.
 - **Victory formation.** A team ahead with the ball (a snap, not a kickoff) in the last 30 seconds of the game ends it.
   Applies to live odds too.
 
