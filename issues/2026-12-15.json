@@ -1,0 +1,84 @@
+{
+ "subject": "Peyton had it until 1:15",
+ "preheader": "Plus: Balin gets $3 of his $19 back from Shannon.",
+ "headline": "Shannon Takes Balin's Final With 14 Seconds Left",
+ "dek": "Dustin took the other final, from a square the commissioner held at 77% with two minutes left.",
+ "tiles": [
+  [
+   "2",
+   "GAMES"
+  ],
+  [
+   "+32",
+   "SHANNON'S DAY"
+  ],
+  [
+   "0:14",
+   "WHEN IT FLIPPED"
+  ]
+ ],
+ "intro": "Good morning, and welcome to the first Last Digit: what yesterday's games did to your squares, every morning after a game day. Two bowls, eight payouts, seven people paid.",
+ "bullets": [
+  "**Shannon** won the Veterans Bowl final on a touchdown with 14 seconds left, then the Frisco halftime on a touchdown with 5 seconds left. 32 points, $25, first place.",
+  "**Dustin** took the Frisco final ($19) on a 49-yard Buffalo touchdown with 1:15 to go.",
+  "**Bryce** was 71% to win the very first payout of the season and is still waiting on his first dollar."
+ ],
+ "lead": {
+  "slot": "B01",
+  "title": "Veterans Bowl: Kennesaw State 23, Tulsa 29",
+  "paragraphs": [
+   "With 36 seconds left in Montgomery, Balin was 74.5% to win the first $19 of the season. Daniel Kinney had just put Kennesaw State up 23-21 from 51 yards at 2:37 (no Owl had ever made a longer one), and that made {3-1} Balin's square. Shannon, at that moment, was at 0.6%.",
+   "Tulsa needed 88 yards and took 13 plays, one a fourth-and-1 throw to Oran Singleton Jr. The last one went to Singleton too: Dexter Williams II (he started four games for the Owls last year) threw deep left for 31 yards with 14 seconds left. Damari Alston's two-point run made it 29-23. Shannon went from 0.6% to 92% on one throw, and to $19 when the Owls fumbled away the last play.",
+   "(Larry I. was the field-goal square. He was 18% at the 25-second mark and spent the next eleven seconds learning Tulsa's thoughts on settling.)",
+   "Nathan had his own shot. Williams hit Jimmy Calloway for 70 yards in the third quarter, which put Nathan on {0-1!} for the quarter and at 47% for the final with 3:25 left. Then Kinney's kick went through. 5%.",
+   "Balin got some back later. In Frisco, Shannon's {3-8} was 91% to win the third quarter until Chance Morrow caught a 2-yard touchdown with 18 seconds left. Failed two-point pass, 29-28, {9-8!}, Balin. $3 back on a $19 loss. A start."
+  ],
+  "chart": {
+   "people": [
+    "Shannon",
+    "Balin",
+    "Nathan"
+   ],
+   "caption": "Each person's chance at the Veterans Bowl final, play by play. Balin had it until the last 14 seconds."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "B01",
+  "moment": "FINAL",
+  "swing": 1,
+  "person": "Shannon",
+  "card_text": "Dexter Williams II hits Oran Singleton Jr. deep left for a 31-yard touchdown with 14 seconds left.",
+  "style": "team",
+  "placement": "lead",
+  "label": "PLAY OF THE DAY"
+ },
+ "games": {
+  "B02": "North Texas won 44-35. The halftime money was Christopher's to lose: he was 60% on {0-1} after D. Onuoha picked off Jason Wright at the North Texas 12 with 1:34 left. Then Tayven Jackson hit Baron Tipton for 46 yards, Brendon Haygood scored with 5 seconds left, and the $6 went to Shannon on {0-8!}. John Ta. took the first quarter on {3-4!}."
+ },
+ "heartbreak": {
+  "label": "Peyton, 77% with 2:02 left",
+  "text": "The commissioner's square, {9-4}, came up at 12:56 of the Frisco fourth quarter, left on a field goal, and came back at 2:21 on Brendon Haygood's 1-yard run, 29-44. With 2:02 left Peyton was 77% to win $19. Then Wright found Jasaiah Gathings for 49 yards, 35-44, and Peyton fell under 1%. Dustin held the Buffalo touchdown square whether the two-point pass worked or not. (It didn't. Dustin was fine either way. Peyton was not.)",
+  "chart": true,
+  "slot": "B02",
+  "moment": "FINAL",
+  "person": "Peyton",
+  "style": "gold"
+ },
+ "race_note": "Shannon's night took his chance to finish first from 3.3% to 5.4%. Tony is still the favorite at 5.9% without a point. 3,060 of 3,140 points are still to play.",
+ "storylines": [
+  {
+   "label": "Larry E. and No. 76",
+   "text": "Larry E. had the Veterans Bowl halftime ({7-4!}, 17-14) as long as Kennesaw State's last drive of the half went nowhere. A roughing-the-passer flag on Tulsa at 1:29 dropped him from 42% to 19%. On the next snap the Owls' No. 76, N. Milovac, was called for holding, and Larry E. was back to 39%. Eight points, $6, and a thank-you note owed to a Kennesaw State lineman."
+  },
+  {
+   "label": "The first $3",
+   "text": "The season's first payout went to Kevin C. on {0-7!} in the Veterans Bowl first quarter, and it came out of Bryce's pocket. Bryce was 71% on {7-7} at 2:48. One 9-yard completion later he was 36% and Kevin C. was 57%. A 41-yard field goal at 1:29 finished it."
+  }
+ ],
+ "next_up": [
+  "**Tonight, 7:30 p.m., CBSSN:** San Juan Bowl, South Alabama at Fresno State. Fresno by 4, total 55.5, which works out to about South Alabama 26, Fresno 30. That's {6-0}: Dustin's. Again. (He's 21st in expected points tonight, so relax.)",
+  "Jessica has the most riding on tonight (3 expected points), and Keith holds the best single final square in the pool, {4-7}, at 2.9%."
+ ],
+ "signoff": "That's it for today. Reply with complaints; they go straight to Peyton."
+}
