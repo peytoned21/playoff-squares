@@ -1119,6 +1119,14 @@ const SquaresOdds = (() => {
       if (side >= 0 && sc.flip) side = 1 - side;
       if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; out.kick = true; }
     }
+    // ESPN drops possession after a timeout (and some penalties): 24 of 24 timeouts on Dec 15 had no team.
+    // Keep the last known ball (opts.prev, a state this function returned earlier for the same game) while the
+    // score is unchanged, it's the same half, no kickoff is coming and under 2 game minutes have passed.
+    const pv = opts.prev;
+    if (out.off < 0 && t.state === 'in' && !out.kick && pv && pv.off >= 0 && !pv.kick && pv.hs === out.hs && pv.as === out.as
+      && (pv.T < HALF) === (out.T < HALF) && out.T >= pv.T && out.T - pv.T <= 120 && per <= 4) {
+      Object.assign(out, { off: pv.off, down: pv.down, dist: pv.dist, ytg: pv.ytg, held: true });
+    }
     return out;
   }
   // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
@@ -1996,7 +2004,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const d = S.digits[g.slot.id];
     if (!S.odds.tables || !d || !g.ready || g.final) return null;
     let state = null;
-    if (g.ev && g.rowsId) state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId, { line: g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null });
+    const last = S.odds.last || (S.odds.last = {});
+    if (g.ev && g.rowsId) state = SquaresOdds.stateFromScoreboard(g.ev, g.rowsId, { line: g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null, prev: last[g.slot.id] });
+    if (state && state.off >= 0 && !state.held && !state.kick) last[g.slot.id] = state;
     if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();

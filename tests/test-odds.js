@@ -171,6 +171,15 @@ t('clock: numeric status.clock wins; "40.0" display format still parses', () => 
   const e = ev({}, 2, '40.0'); assert.strictEqual(O.stateFromScoreboard(e, '61').T, 1800 - 40);
   const f = ev({}, 2, '8:36'); f.status.clock = 516; assert.strictEqual(O.stateFromScoreboard(f, '61').T, 900 + 900 - 516);
 });
+t('possession held through a timeout (ESPN drops the team), but not across a score, the half or 2+ minutes', () => {
+  const prev = O.stateFromScoreboard(ev({ possession: '61', down: 3, distance: 4, possessionText: 'TEX 30' }, 2, '1:10'), '61');
+  const held = O.stateFromScoreboard(ev({}, 2, '1:10'), '61', { prev });
+  assert.deepStrictEqual([held.off, held.down, held.dist, held.ytg, held.held], [1, 3, 4, 30, true]);
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 2, '0:00', 'STATUS_HALFTIME'), '61', { prev }).off, -1, 'halftime');
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 2, '0:30'), '61', { prev: { ...prev, T: prev.T - 200 } }).off, -1, 'stale');
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 2, '1:10'), '61', { prev: { ...prev, hs: 7 } }).off, -1, 'score changed');
+  assert.strictEqual(O.stateFromScoreboard(ev({}, 2, '1:10'), '61').off, -1, 'nothing to hold');
+});
 t('team strength from the numeric spread when the line text uses another abbreviation (AF -7.5 for AFA)', () => {
   const o = { details: 'AF -7.5', spread: -7.5, overUnder: 53.5, homeTeamOdds: { favorite: true }, awayTeamOdds: { favorite: false } };
   assert.deepStrictEqual(O.impliedOdds(o, true), [30.5, 23]);

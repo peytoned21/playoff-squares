@@ -300,6 +300,14 @@ const SquaresOdds = (() => {
       if (side >= 0 && sc.flip) side = 1 - side;
       if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; out.kick = true; }
     }
+    // ESPN drops possession after a timeout (and some penalties): 24 of 24 timeouts on Dec 15 had no team.
+    // Keep the last known ball (opts.prev, a state this function returned earlier for the same game) while the
+    // score is unchanged, it's the same half, no kickoff is coming and under 2 game minutes have passed.
+    const pv = opts.prev;
+    if (out.off < 0 && t.state === 'in' && !out.kick && pv && pv.off >= 0 && !pv.kick && pv.hs === out.hs && pv.as === out.as
+      && (pv.T < HALF) === (out.T < HALF) && out.T >= pv.T && out.T - pv.T <= 120 && per <= 4) {
+      Object.assign(out, { off: pv.off, down: pv.down, dist: pv.dist, ytg: pv.ytg, held: true });
+    }
     return out;
   }
   // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
