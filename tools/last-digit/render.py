@@ -8,7 +8,7 @@ Every number in the email comes from facts.json. copy.json holds only words; in 
   {7-3}   a square chip        {7-3!}  a highlighted (winning) square chip       **bold**
 copy.json keys (all optional except headline): subject, preheader, banner, headline, dek, tiles,
   intro, bullets[], lead{slot, title, paragraphs[], chart{people[], caption}, board(bool)},
-  games{slot: note}, heartbreak{label, text}, race_note, storylines[{label, text}], next_up[], everyone_note, signoff
+  games{slot: note}, heartbreak{label, text, chart, slot, moment, person, style}, play{slot, moment, swing, person, card_text, style, placement, label, text}, race_note, storylines[{label, text}], next_up[], everyone_note, signoff
   (EVERYONE'S SHOT is built from facts next.everyone; set "everyone": false to leave it out)
 """
 import json, os, re, sys, html
@@ -113,6 +113,100 @@ def board_png(g, facts, path):
             if w:
                 d.text((x + c / 2, y + c / 2 + 9 * S), ' '.join({'Q1': 'Q1', 'HALF': 'H', 'Q3': 'Q3', 'FINAL': 'F'}[m] for m in w), font=fx, fill='#ffffff', anchor='mm')
     im.save(path)
+
+
+PER = {'Q1': 900, 'HALF': 1800, 'Q3': 2700, 'FINAL': 3600}
+MNAME = {'Q1': 'Q1 payout', 'HALF': 'halftime payout', 'Q3': 'Q3 payout', 'FINAL': 'final'}
+
+
+def _clock(T):
+    """Game seconds -> 'Q3 4:52'."""
+    q = min(4, int(T // 900) + 1); left = 900 * q - T
+    return f'Q{q} {int(left // 60)}:{int(left % 60):02d}'
+
+
+def heartbreak_chart(g, moment, person, path, style='line', winner=None):
+    """One person's chance at one payout through its window, with the peak marked; the eventual winner in a thin line."""
+    import matplotlib; matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager as fm
+    for f in fm.findSystemFonts():
+        if 'Inter' in f: fm.fontManager.addfont(f)
+    plt.rcParams['font.family'] = 'Inter'
+    rows = (g.get('moment_chart') or {}).get(moment) or []
+    if len(rows) < 3: return False
+    xs = [r[0] / 60 for r in rows]; ys = [100 * r[1].get(person, 0) for r in rows]
+    if winner is None: winner = next((p['owner'] for p in g['payouts'] if p['moment'] == moment), None)
+    fig, ax = plt.subplots(figsize=(5.0, 2.7), dpi=220)
+    col = {'line': OR, 'area': NAVY, 'gold': GOLDD}.get(style, OR)
+    if winner and winner != person:
+        ax.plot(xs, [100 * r[1].get(winner, 0) for r in rows], color='#9fb8a6', lw=1.4, zorder=2)
+        ax.annotate(winner, (xs[-1], 100 * rows[-1][1].get(winner, 0)), xytext=(-4, 6), textcoords='offset points', ha='right', fontsize=8.5, color='#5f7f68')
+    if style == 'area': ax.fill_between(xs, ys, color=col, alpha=0.12, lw=0, zorder=1)
+    ax.plot(xs, ys, color=col, lw=2.6, zorder=3, solid_capstyle='round')
+    k = max(range(len(ys)), key=lambda i: ys[i])
+    ax.scatter([xs[k]], [ys[k]], s=34, color=col, zorder=4, edgecolors='white', linewidths=1.2)
+    ax.annotate(f'{int(ys[k] + 0.5)}% · {_clock(rows[k][0])}', (xs[k], ys[k]), xytext=(-8 if xs[k] > (xs[0] + xs[-1]) / 2 else 8, 8), textcoords='offset points',
+                ha='right' if xs[k] > (xs[0] + xs[-1]) / 2 else 'left', fontsize=9.5, fontweight='bold', color=INK)
+    lo, hi = xs[0], max(xs[-1], PER[moment] / 60)
+    ax.set_xlim(lo, hi); ax.set_ylim(-2, max(104, ys[k] + 14))
+    ticks = [t for t in (0, 15, 30, 45, 60) if lo - 0.01 <= t <= hi + 0.01]
+    ax.set_xticks(ticks); ax.set_xticklabels([{0: 'Kickoff', 15: 'End Q1', 30: 'Half', 45: 'End Q3', 60: 'Final'}[t] for t in ticks], fontsize=8.5, color=SOFT)
+    ax.set_yticks([0, 50, 100]); ax.set_yticklabels(['0', '50', '100%'], fontsize=8.5, color=SOFT)
+    ax.tick_params(length=0, pad=4)
+    for sp in ax.spines.values(): sp.set_visible(False)
+    ax.grid(axis='y', color='#f0ebe1', lw=0.8, zorder=0)
+    ax.set_title(f"{person}'s chance at the {MNAME[moment]}", fontsize=10.5, color=INK, loc='left', fontweight='bold', pad=8)
+    plt.subplots_adjust(left=0.09, right=0.97, top=0.86, bottom=0.13)
+    fig.savefig(path, dpi=200); plt.close(fig)
+    return True
+
+
+def play_card(g, sw, path, style='team', person=None, card_text=None, won=None):
+    """'Play of the day' graphic: clock, score after, the play, and whose chance it moved. Styles: team, navy, cream."""
+    from PIL import Image, ImageDraw, ImageFont
+    import textwrap
+    S = 2; W = 552 * S; F = '/usr/share/fonts/opentype/inter/Inter-'
+    fk = ImageFont.truetype(F + 'Bold.otf', 11 * S); fsc = ImageFont.truetype(F + 'ExtraBold.otf', 30 * S)
+    ft = ImageFont.truetype(F + 'Medium.otf', 14 * S); fm_ = ImageFont.truetype(F + 'Bold.otf', 15 * S); fmv = ImageFont.truetype(F + 'Regular.otf', 13 * S)
+    side_team = g['rows_team'] if sw.get('side') == 'rows' else g['cols_team']
+    tc = '#' + (side_team.get('color') or '14213d').lstrip('#')
+    bg, fg, sub, acc = {'team': (tc, '#ffffff', '#ffffffcc', '#ffffff'), 'navy': (NAVY, '#ffffff', '#c9cfdb', GOLD), 'cream': ('#fbf6ea', INK, MUTED, OR)}.get(style, (NAVY, '#ffffff', '#c9cfdb', GOLD))
+    # a team color that's too light for white text falls back to navy
+    if style == 'team':
+        r_, g_, b_ = (int(tc[i:i + 2], 16) for i in (1, 3, 5))
+        if 0.299 * r_ + 0.587 * g_ + 0.114 * b_ > 160: bg, fg, sub, acc = NAVY, '#ffffff', '#c9cfdb', GOLD
+    if card_text:
+        words = card_text
+    else:  # ESPN's play text, cut at the score so it doesn't trail into the next play
+        words = re.sub(r'\s+', ' ', sw.get('text') or '').strip()
+        words = re.sub(r'^\(\d+:\d+\)\s*', '', words)
+        words = re.split(r'(?<=TOUCHDOWN)|(?<=GOOD)|, clock', words)[0].strip(' ,')
+    lines = textwrap.wrap(words, 52)[:3]
+    mv = None
+    for k, a, b in (sw.get('moved') or []):
+        if person is None or k == person: mv = (k, a, b); break
+    H = (30 + 24 + 48 + 24 * len(lines) + (44 if mv else 0) + (22 if mv and won else 0) + 24) * S
+    im = Image.new('RGB', (W, H), bg); d = ImageDraw.Draw(im)
+    y = 30 * S; x = 28 * S
+    q = sw.get('q'); clk = sw.get('clock') or ''
+    d.text((x, y), f"PLAY OF THE DAY  ·  {('OT' if q and q > 4 else 'Q' + str(q)) if q else ''} {clk}".upper(), font=fk, fill=acc); y += 24 * S
+    aw, hm = g['away_team'], g['home_team']; sc = sw.get('score') or [aw['score'], hm['score']]
+    d.text((x, y), f"{aw['abbr']} {sc[0]}  ·  {hm['abbr']} {sc[1]}", font=fsc, fill=fg); y += 48 * S
+    ft = ImageFont.truetype(F + 'SemiBold.otf', 16 * S)
+    for ln in lines:
+        d.text((x, y), ln, font=ft, fill=sub if card_text is None else fg); y += 24 * S
+    if mv:
+        y += 12 * S
+        k, a, b = mv
+        pc = lambda v: '<1%' if 0 < v < 0.005 else f'{round(v * 100)}%'
+        d.text((x, y), k, font=fm_, fill=fg)
+        tw = d.textlength(k, font=fm_)
+        d.text((x + tw + 10 * S, y + 1 * S), f"{pc(a)}  →  {pc(b)} to win the {MNAME.get(sw.get('_moment', 'FINAL'), 'final')}", font=fmv, fill=acc)
+        if won:
+            y += 22 * S; d.text((x, y), won, font=fmv, fill=sub)
+    im.save(path)
+    return True
 
 
 # ---------------- sections ----------------
@@ -230,7 +324,29 @@ def main():
             cid = add_img('board_lead.png')
             extra += f'<div style="height:18px"></div><div style="{SANS}font-size:11px;letter-spacing:2px;color:{NAVY};font-weight:bold;padding-bottom:8px">THE {html.escape((lg.get("bowl") or "GAME").upper())} BOARD</div>' + f'<div style="{SANS}font-size:12px;line-height:18px;color:{SOFT};padding:0 2px 8px">Rows: {html.escape(lg["rows_team"]["name"])} score. Columns: {html.escape(lg["cols_team"]["name"])} score.</div>' + img(cid, 'The board for this game, with the payouts lit') + f'<div style="{SANS}font-size:12px;line-height:18px;color:{SOFT};padding:8px 2px 0">Orange paid the final; gold paid a quarter. Every game has its own digits.</div>'
         card = game_block(lg, '', '')
-        rows.append(block(head('THE LEAD', L.get('title', '')) + '<div style="height:14px"></div>' + card + '<div style="height:18px"></div>' + paras + extra, '22px 24px 8px 24px'))
+        lead_play = ''
+        pl0 = Cp.get('play') or {}
+        if pl0.get('placement') == 'lead':
+            lead_play = '<<LEADPLAY>>'
+        rows.append(block(head('THE LEAD', L.get('title', '')) + '<div style="height:14px"></div>' + card + '<div style="height:18px"></div>' + paras + lead_play + extra, '22px 24px 8px 24px'))
+
+    # Play of the day (optional): a graphic of one scoring play and whose chance it moved, with a caption.
+    pl = Cp.get('play')
+    play_html = ''
+    if pl and pl.get('slot') and pl.get('moment') is not None:
+        pg = next((g for g in F['games'] if g['slot'] == pl['slot']), None)
+        sws = ((pg or {}).get('moment_swings') or {}).get(pl['moment']) or []
+        i = pl.get('swing', len(sws) - 1)
+        if pg and 0 <= i < len(sws):
+            sw = dict(sws[i]); sw['_moment'] = pl['moment']
+            pay = next((p for p in pg['payouts'] if p['moment'] == pl['moment']), None)
+            usd = (F.get('pool') or {}).get('pot'); tot = F.get('points_total')
+            won = (f"Went on to win it: {pay['points']} points" + (f", ${round(pay['points'] * usd / tot)}" if usd and tot else '')) if pay and pl.get('person') and pay['owner'] == pl['person'] else None
+            play_card(pg, sw, os.path.join(d, 'play.png'), pl.get('style', 'team'), pl.get('person'), pl.get('card_text'), won)
+            play_html = img(add_img('play.png'), 'Play of the day') + (f'<div style="{SANS}font-size:14px;line-height:21px;color:{INK};padding:10px 2px 0">{rich(pl["text"])}</div>' if pl.get('text') else '')
+    rows[:] = [r.replace('<<LEADPLAY>>', ('<div style="height:16px"></div>' + play_html) if play_html else '') for r in rows]
+    if play_html and pl.get('placement', 'section') == 'section':
+        rows.append(block(head(pl.get('label', 'PLAY OF THE DAY').upper(), pl.get('sub', '')) + '<div style="height:12px"></div>' + play_html, '20px 24px 8px 24px'))
 
     # The other games
     others = [g for g in games if not lg or g['slot'] != lg['slot']]
@@ -242,7 +358,12 @@ def main():
     # Heartbreak of the day: one near-miss, told as a short story (facts heartbreaks[] has the candidates)
     hb = Cp.get('heartbreak')
     if hb and hb.get('text'):
-        rows.append(block(head('HEARTBREAK OF THE DAY', hb.get('label', '')) + f'''<div style="height:12px"></div><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbf6ea;border-left:4px solid {GOLD};border-radius:8px;padding:14px 16px;{SANS}font-size:15px;line-height:23px;color:{INK}">{rich(hb['text'])}</td></tr></table>''', '20px 24px 8px 24px'))
+        hbimg = ''
+        if hb.get('chart') and hb.get('slot') and hb.get('moment') and hb.get('person'):
+            hg = next((g for g in F['games'] if g['slot'] == hb['slot']), None)
+            if hg and heartbreak_chart(hg, hb['moment'], hb['person'], os.path.join(d, 'chart_heartbreak.png'), hb.get('style', 'line')):
+                hbimg = '<div style="height:14px"></div>' + img(add_img('chart_heartbreak.png'), f"{hb['person']}'s chance at the {MNAME[hb['moment']]}")
+        rows.append(block(head('HEARTBREAK OF THE DAY', hb.get('label', '')) + f'''<div style="height:12px"></div><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbf6ea;border-left:4px solid {GOLD};border-radius:8px;padding:14px 16px;{SANS}font-size:15px;line-height:23px;color:{INK}">{rich(hb['text'])}</td></tr></table>''' + hbimg, '20px 24px 8px 24px'))
 
     rows.append(block(race_table(F, Cp.get('race_note')), '20px 24px 0 24px'))
 

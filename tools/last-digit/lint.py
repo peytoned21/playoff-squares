@@ -154,6 +154,26 @@ if feed:
             a = (Cp['heartbreak'].get('label') or '').split()[:1]; b = (old['heartbreak'].get('label') or '').split()[:1]
             if a and a == b: warns.append(f'HEARTBREAK features {a[0]} again (also in {os.path.basename(f)}); rotate people')
 
+# ---- visuals: vary them day to day ----
+def visuals(c):
+    v = set()
+    L = c.get('lead') or {}
+    if L.get('chart'): v.add('lead chart')
+    if L.get('board', True): v.add('board')
+    if (c.get('heartbreak') or {}).get('chart'): v.add('heartbreak chart')
+    if c.get('play'): v.add(f"play card ({(c['play'].get('style') or 'team')})")
+    return v
+today = visuals(Cp)
+if len(today) < 2: warns.append(f'only {len(today)} visual(s) today ({", ".join(sorted(today)) or "none"}); use 2-3')
+if feed:
+    prev = sorted(glob.glob(os.path.join(feed, 'issues', '*.json')))
+    prev = [f for f in prev if os.path.basename(f) < os.path.basename(d.rstrip('/')) + '.json']
+    if prev:
+        try:
+            last = visuals(json.load(open(prev[-1])))
+            if last == today: warns.append(f'same visuals as {os.path.basename(prev[-1])} ({", ".join(sorted(today))}); change at least one')
+        except Exception: pass
+
 for e in errors: print('ERROR', e)
 for w in warns: print('WARN ', w)
 print(f'lint: {len(errors)} error(s), {len(warns)} warning(s), {words} words')

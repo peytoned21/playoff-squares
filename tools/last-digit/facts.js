@@ -120,15 +120,17 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       out.moment_swings = {}; out.moment_chart = {};
       for (const m of MOM) {
         const pts = O.windowPoints(tl, m, P.completed); if (!pts.length) continue;
-        const rowsOut = []; let prevHold = null; const swings = []; const peak = {};
+        const rowsOut = []; let prevHold = null; const swings = []; const peak = {}; let prevBo = null;
         for (const pt of pts) {
           const pr = pt.done ? (() => { const a = new Array(100).fill(0); a[(pt.st.hs % 10) * 10 + pt.st.as % 10] = 1; return a; })() : O.predict(TABLES, pt.st, m, N_LIVE);
           const bo = byOwner(s.id, pr), hold = ownerOfScore(s.id, pt.st.hs, pt.st.as);
           if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as) };
           rowsOut.push([pt.T, Object.fromEntries(Object.entries(bo).filter(([, v]) => v >= 0.005).map(([k, v]) => [k, r4(v)]))]);
           if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: AH(pt.st.hs, pt.st.as),
-            text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]) });
-          prevHold = hold;
+            text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]),
+            T: pt.T, // the people this play moved most for this payout: [name, chance before, chance after]
+            moved: prevBo ? [...new Set([...Object.keys(bo), ...Object.keys(prevBo)])].map(k => [k, r4(prevBo[k] || 0), r4(bo[k] || 0)]).sort((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1])).slice(0, 3) : [] });
+          prevHold = hold; prevBo = bo;
         }
         out.moment_chart[m] = rowsOut;
         out.moment_swings[m] = swings;

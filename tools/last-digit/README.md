@@ -62,6 +62,9 @@ That archive is what lint.py and the editor use to catch repeats; read the last 
           "chart": {"people": ["Keith","Peyton","Casey"], "caption": "..."}, "board": true},
  "games": {"B07": "one or two sentences for each other game"},
  "heartbreak": {"label": "Balin, 36 seconds away", "text": "the day's best near-miss, 2-4 sentences"},
+ "heartbreak": {"label": "...", "text": "...", "chart": true, "slot": "B01", "moment": "FINAL", "person": "Balin", "style": "line|area|gold"},
+ "play": {"slot": "B01", "moment": "FINAL", "swing": 1, "person": "Shannon", "card_text": "D. Williams II finds O. Singleton for a 31-yard touchdown with 14 seconds left.",
+          "style": "team|navy|cream", "placement": "lead|section", "label": "PLAY OF THE DAY", "text": "optional caption under the card"},
  "race_note": "what the race table means today",
  "storylines": [{"label": "Bryce, still waiting", "text": "..."}],
  "next_up": ["**Monday, 2 p.m., ESPN:** ..."],
@@ -96,6 +99,15 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
   who it went to, the winning square, the points). Tell it as a tiny story: where they stood, the play that took it away
   (find it in `moment_swings` / the scoring plays), who got it. Rotate people; don't pick the same person two days running
   unless it's truly the story. Skip the section (leave `heartbreak` out) when nobody topped about 30%.
+- VISUALS change day to day. The menu: the lead chart (`lead.chart`), the lead game's board (`lead.board`, default on),
+  the heartbreak chart (`heartbreak.chart`: that person's chance through the payout window, peak marked, the winner
+  faint), and the play card (`play`: one scoring play from `moment_swings[moment][swing]`, the score after it, your own
+  one-line `card_text` describing it, and the person it moved, from `moved`). Use 2 or 3, picked for the day's story,
+  and never the same set two days running (lint checks). Vary the styles too: play card `team` (scoring team's color;
+  falls back to navy if the color is too light), `navy` or `cream`; heartbreak chart `line`, `area` or `gold`; put the
+  play card in the lead (`placement: "lead"`) when it IS the lead story, otherwise as its own section. A one-game day
+  might be lead chart + play card in the lead; a busy day lead chart + heartbreak chart; a dull day board + play card.
+  `card_text` is written like a sports desk caption (who, what, how far, when), never ESPN's raw play text.
 - EVERYONE'S SHOT is automatic (from `next.everyone`): every player, alphabetical, best single square for a final on the
   next game day, its pregame chance, and expected points across the day. No copy needed; `everyone_note` can add a line
   ("Keith has the best number in the pool tonight"). Set `"everyone": false` only on the last issue.
