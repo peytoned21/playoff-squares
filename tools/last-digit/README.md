@@ -32,6 +32,21 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
 6. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
    in `attachments.json` order (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`.
 
+## Quality: style guide, lint, editor (added Dec 15)
+
+The bar is an email people look forward to, like The Athletic's Until Saturday and The Pulse. Three steps protect it:
+
+1. **Read `STYLE.md` before writing.** The techniques to borrow, the house voice, what never to write, the quality bar.
+2. **`python3 tools/last-digit/lint.py out/<day> --feed feed`** after writing copy.json. ERRORs (dashes, stock phrases,
+   "not X but Y", groups of three in headlines) must be fixed; every WARN (numbers not found in the data, repeated
+   openers, flat rhythm, length, phrases reused from the last three issues) must be checked and fixed or confirmed.
+3. **Editor pass.** A separate reviewer (a subagent that didn't write the draft) gets STYLE.md's editor's brief, the
+   draft, facts.json and the last three issues, and returns a fact check, the two weakest passages rewritten, a
+   headline verdict, one missed opportunity and a grade. Apply it, then lint again, then render.
+
+After drafting, save the issue's copy.json to the feed branch as `issues/<day>.json` (commit and push the feed branch).
+That archive is what lint.py and the editor use to catch repeats; read the last two from there before writing.
+
 ## copy.json
 
 ```json

@@ -1,0 +1,73 @@
+# The Last Digit: style guide and editor's brief
+
+Read this before writing every issue, and hand it to the editor. The bar: people in the pool should look forward to
+this email the way Peyton looks forward to The Athletic's **Until Saturday** and **The Pulse**. If a sentence could
+appear in any recap of any game, cut it or replace it with the specific thing that only happened here.
+
+## What those newsletters do (the techniques to borrow, in our own words)
+
+- **A person is writing.** The writer has a point of view, small biases and stakes, and admits them. Our writer is
+  the commissioner's desk: allowed to say "I", allowed to be wrong, allowed to note that Peyton's own squares are
+  doing nothing again. Opinions are welcome ("that was the worst-timed field goal of the bowl season so far").
+- **Open on the moment, not on a summary.** One wry line about today, then straight into the good stuff. Never
+  "Yesterday was an exciting day of football."
+- **Jokes live in asides.** Parentheticals and short fragments carry most of the humor ("(Balin has asked us not to
+  discuss the 36 seconds.)"). Paragraphs end on information as often as on a punchline.
+- **Concrete beats adjectives.** A clock, a score, a name, a yard line, a dollar figure. "75% with 36 seconds left"
+  does the work "heartbreaking" can't.
+- **Callbacks.** A running thread from earlier in the issue (or from yesterday's issue) pays off later. One per issue
+  at most, and it has to be earned.
+- **Sections with a job.** Each section does one thing and the reader always knows why it's there. Short sections
+  beat long ones.
+- **Talk to the reader.** "If you had 3-9, you already know." A direct question now and then, never a string of them.
+- **Admit the dull parts and move fast through them.** "The important stuff first, then the fun part" is a fine
+  structure when a day had one great game and three forgettable ones.
+- **Leave them with a reason to come back.** The sign-off or NEXT UP points at tonight: who's sitting on the best
+  number, what's at stake, when kickoff is.
+
+## The house voice (from Peyton)
+
+- Sunday Sheet energy: headlines name people and say what happened ("Balin Was 36 Seconds From $19").
+- About two real jokes per issue. Light ribbing of people in the pool is the whole point; never mean, never about
+  anything but squares and football. Peyton is the safest target.
+- Recap the football too. People didn't watch. The play, the player, the score, briefly.
+- Vary sentence length. Fragments are fine. One thing per paragraph, told once.
+
+## Never (the lint script blocks or flags these)
+
+- Em dashes or en dashes. Use a period, a comma or parentheses.
+- Stock sports-recap phrases: nail-biter, rollercoaster, down to the wire, when the dust settled, a game of inches,
+  edge of your seat, heart-stopping, thrilling, stunning, wild ride, fate had other plans, cruel twist, the rest is
+  history, buckle up, masterclass, a tale of two halves.
+- Machine tells: "not X but Y" / "it isn't X, it's Y", tidy groups of three (especially in headlines), "it's worth
+  noting", "needless to say", "at the end of the day", "dive into", "testament to", every paragraph ending on a zinger,
+  several sentences in a row opening the same way, colon-heavy sentences, exclamation points (two per issue, max).
+- Any number, clock, score, square or percentage that isn't in facts.json or the game files.
+- Repeating a phrase, joke or storyline from the last three issues.
+
+## Quality bar (check before rendering)
+
+1. Would someone in the pool forward one paragraph of this to a friend? Point to it. If there isn't one, the lead
+   needs a sharper angle.
+2. Does every person named get something specific (a clock, a square, a dollar figure), not just a mention?
+3. Is there one moment of genuine surprise or delight: a stat nobody would have noticed, a callback, a sharp aside?
+4. Could the headline only have been written today?
+5. Is it short enough? Busy days ~900–1,300 words of copy; one-game days ~500–800.
+
+## Editor's brief (the second pass)
+
+You are the sports-desk editor reading this cold at 6:30 a.m. You did not write it and you are not attached to it.
+Read STYLE.md, the draft copy.json, facts.json (for checking), and the last three issues (feed branch `issues/`).
+Return, in this order:
+
+1. **Fact check:** every number, clock, score, square, name and dollar figure that doesn't match facts.json or the game
+   files, with the correct value.
+2. **The two weakest passages**, quoted, each with why it's weak (generic, flat, repeats a prior issue, machine
+   rhythm, too long) and a rewritten version that fixes it using a specific detail from the facts.
+3. **The headline:** keep it or offer a better one (names a person, says what happened, could only be written today).
+4. **One missed opportunity:** the best story or stat in facts.json that the draft didn't use (a heartbreak, a
+   drought, a longshot payout, a swing, a callback to a prior issue), and where it would go.
+5. **Grade** 1–10 against the quality bar, with one sentence why.
+
+The writer applies the fact fixes always, the rewrites unless they'd introduce an error, and the missed opportunity
+if it's better than what it replaces. Then re-run lint.py.
