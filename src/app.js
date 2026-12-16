@@ -989,7 +989,10 @@
       const live = g.live && g.next && g.parsed ? owners[C.cellFor(S.digits[g.slot.id], g.parsed.live[0], g.parsed.live[1])] : null;
       mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')}<br>${bestShot(my, live === S.me ? g.next : null)}</div>`;
     }
-    const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
+    const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const ab = n => (team(n) || {}).abbr || n, who = s.off ? g.rowsName : g.colsName, opp = s.off ? g.colsName : g.rowsName;
+      if (s.pat != null || s.kick) return `with a ${s.pat != null ? 'try and ' : ''}kickoff coming`;
+      const spot = s.ytg === 50 ? 'midfield' : s.ytg > 50 ? `${ab(who)} ${100 - s.ytg}` : `${ab(opp)} ${s.ytg}`;
+      return `${ab(who)} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist >= s.ytg ? 'goal' : s.dist}` : ''} at ${spot}`; })();
     return { t, chart, box: `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/model">How odds work</a></div></div>` };
   }
 
