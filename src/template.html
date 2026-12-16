@@ -178,6 +178,12 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 .chips .cl { font-size: .85rem; color: var(--muted); width: 100%; }
 .chip { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 4px 10px; font-size: .82rem; }
 .chip.mine { border: 2px solid var(--gold); }
+button.chip { font: inherit; font-size: .82rem; color: var(--ink); cursor: pointer; min-height: 32px; }
+button.chip.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { button.chip:hover { border-color: var(--accent); } }
+.cell .oi { position: absolute; left: 0; right: 0; bottom: 1px; font-size: .45rem; line-height: 1; color: var(--muted); font-weight: 600; }
+.tldr { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 10px 30px; margin: 10px 0 18px; line-height: 1.55; }
+.tldr li + li { margin-top: 4px; }
 .foot { font-size: .85rem; color: var(--muted); }
 
 /* rules */

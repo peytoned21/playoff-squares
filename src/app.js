@@ -384,7 +384,7 @@
   function header() {
     const opts = S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}"${p.id === S.me ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
     const route = (location.hash || '#/').split('/')[1] || '';
-    const tab = (h, l) => `<a href="#/${h}" class="tab${route === h ? ' on' : ''}">${l}</a>`;
+    const tab = (h, l) => `<a href="#/${h}" class="tab${route === h || (h === '' && route === 'game') ? ' on' : ''}">${l}</a>`;
     return `<header class="top"><a href="#/" class="brand"><span class="t1">${esc(S.pool.title)}</span></a>
       <div class="status mono" aria-live="polite">${statusLine()}</div>
       <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${route === 'me' ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
@@ -557,7 +557,7 @@
       const pair = i => pairOf(g, d, i);
       const per = pcs.map(pc => mine.reduce((a, i) => a + pc[i], 0));
       return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(matchup(g, abbr))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
-        <div>Best: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
+        <div>Best single square: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
         <div class="muted">All your squares: <span class="mono">${mine.map(pair).join('  ')}</span></div>
         <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')}</div>
         <div>${bestShot(C.MOMENTS.map((m, k) => ({ m, p: per[k], pts: g.pts[k] })))}</div></a>`;
@@ -682,7 +682,7 @@
     const body = rows.map(r => {
       const out = r.points + S.remaining < lead;
       const cls = (r.id === S.me ? ' me' : '') + (r.id === S.hl ? ' hl' : '');
-      const mv = S.move[r.id] ? `<span class="mv ${S.move[r.id] > 0 ? 'up' : 'down'}" title="${S.move[r.id] > 0 ? 'Up' : 'Down'} ${Math.abs(S.move[r.id])} since the last game">${S.move[r.id] > 0 ? '▲' : '▼'}${Math.abs(S.move[r.id])}</span>` : '';
+      const mv = S.move[r.id] && r.points ? `<span class="mv ${S.move[r.id] > 0 ? 'up' : 'down'}" title="${S.move[r.id] > 0 ? 'Up' : 'Down'} ${Math.abs(S.move[r.id])} since the last game">${S.move[r.id] > 0 ? '▲' : '▼'}${Math.abs(S.move[r.id])}</span>` : '';
       const nm = `<a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a>`;
       if (compact) return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="#" class="mono">${placeOf(r)}${mv}</td><td data-l="Player">${nm}</td><td data-l="Pts" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td></tr>`;
       return `<tr class="${cls}" data-id="${esc(r.id)}" data-pts="${r.points}"><td data-l="Rank" class="mono">${placeOf(r)}${mv}</td><td data-l="Player">${nm}</td><td data-l="Points" class="mono b pts">${r.points}</td><td data-l="${SH}" class="mono">${share(r)}</td>${rk.map(k => `<td data-l="${RCOL[k]}" class="mono">${r.byRound[k]}</td>`).join('')}<td data-l="Wins" class="mono">${r.wins}</td><td data-l="Final wins" class="mono">${r.finalWins}</td><td data-l="Best game" class="mono">${r.best}</td><td data-l="Behind" class="mono">${lead - r.points ? (out ? `${lead - r.points} (out)` : lead - r.points) : '—'}</td></tr>`;
@@ -711,7 +711,7 @@
     const p = player(id);
     if (!p) return S.players.length ? `<h1>My Tournament</h1><p class="note">Pick your name under "This is me", or open someone from the <a href="#/standings">standings</a>.</p>` : `<h1>My Tournament</h1>${drawBanner() || ''}`;
     if (S.hl !== id && id !== S.me) S.hl = id; // tap-a-name: their squares glow on every grid
-    const head = `<p class="back"><a href="#/standings">← Standings</a></p><h1 class="ptitle"><span class="pdot big" style="--pc:${colorOf(id)}"></span>${esc(p.name)}${id === S.me ? ' <span class="muted">(you)</span>' : ''}</h1>`;
+    const head = `${id === S.me ? '' : '<p class="back"><a href="#/standings">← Standings</a></p>'}<h1 class="ptitle"><span class="pdot big" style="--pc:${colorOf(id)}"></span>${esc(p.name)}${id === S.me ? ' <span class="muted">(you)</span>' : ''}</h1>`;
     const share = `<p class="prow"><button class="btn" data-act="share" data-id="${esc(id)}">Share this page</button>${id !== S.me ? ` <button class="btn ghost" data-act="set-me" data-id="${esc(id)}">This is me</button>` : ''}</p>`;
     if (!S.sq) return head + (drawBanner() || '') + share;
     const st = S.standings.rows.find(r => r.id === id), lead = S.standings.rows[0].points, n = S.standings.rows.length;
@@ -928,7 +928,7 @@
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
         const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${twPrev ? `, won ${twPrev} earlier payout${twPrev > 1 ? 's' : ''}` : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
-        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${twPrev ? `<i class="tw" aria-hidden="true">★${twPrev > 1 ? twPrev : ''}</i>` : ''}${badge}</button></td>`;
+        h += `<td><button class="${cls}" style="--pc:${o && op == null ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>${o ? `<span class="oi">${esc(initials(o))}</span>` : ''}` : (o ? esc(initials(o)) : '')}${twPrev ? `<i class="tw" aria-hidden="true">★${twPrev > 1 ? twPrev : ''}</i>` : ''}${badge}</button></td>`;
         if (twPrev) anyPrev = true;
       }
       h += '</tr>';
@@ -960,7 +960,7 @@
   function chips(g, d, owners) {
     const [r, c] = g.parsed.live;
     const all = C.nextScoreChips(d, owners, r, c);
-    const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<span class="chip${x.owner === S.me && S.me ? ' mine' : ''}"><b class="mono">+${x.delta}</b> <span class="mono">→ ${dg(g.slot.id, x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</span>`).join('')}</div>`;
+    const row = (side, name) => `<div class="chips"><span class="cl">If ${esc(name)} scores:</span>${all.filter(x => x.side === side).map(x => `<button class="chip${x.owner === S.me && S.me ? ' mine' : ''}${S.ui.sel === x.cell ? ' on' : ''}" data-act="cell" data-i="${x.cell}" aria-label="${esc(`${SCORE_HOW[x.delta] || '+' + x.delta}: ${dg(g.slot.id, x.cell)}, ${x.owner ? nameOf(x.owner) : 'blank'}`)}"><b class="mono">+${x.delta}</b> <span class="mono">→ ${dg(g.slot.id, x.cell)}</span> ${x.owner ? esc(initials(x.owner)) : '–'}</button>`).join('')}</div>`;
     return `<div class="next"><h3>Next score takes the lead for ${esc(C.MOMENT_LABEL[g.next])}</h3>${ah(g, row('rows', g.rowsName), row('cols', g.colsName)).join('')}</div>`;
   }
 
@@ -988,6 +988,7 @@
     const digitsRows = S.randomness ? S.bracket.slots.map(s => `<tr><td class="mono">${s.id}</td><td class="mono">${S.digits[s.id].rows.join(' ')}</td><td class="mono">${S.digits[s.id].cols.join(' ')}</td></tr>`).join('') : '';
     return `<article class="calm"><h1>Rules</h1>
       <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
+      <ul class="tldr"><li><b>Same squares all season.</b> Your ${k || ''} square${k === 1 ? '' : 's'} stay put from the first bowl to the title game.</li><li><b>New digits every game.</b> Each game draws fresh 0-9 numbers across and down.</li><li><b>Four payouts a game:</b> end of Q1, halftime, end of Q3, final. The last digit of each score picks the square. Playoff games pay more.</li></ul>
       <p>The site keeps score in points; the buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team listed first in the bracket is on the rows. Scores and squares are written like ESPN, away team first: a 4-7 square wins when the away team's score ends in 4 and the home team's in 7.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins the points. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Points</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1/Half/Q3/Final</th><th>Per game</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>

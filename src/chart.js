@@ -94,7 +94,12 @@
     const done = !!pts[pts.length - 1].done;
     const rank = done ? [...Array(100).keys()].sort((a, b) => (last[b] - last[a]) || (peak[b] - peak[a])) : [...Array(100).keys()].sort((a, b) => last[b] - last[a]);
     const top = rank.slice(0, CH_COLORS).sort((a, b) => a - b);
-    const colorOfCell = {}; top.forEach((c, k) => { colorOfCell[c] = k + 1; });
+    // Sticky colors: a square keeps its color for as long as it stays in the top three of this chart; a newcomer takes the freed color.
+    CH.sticky = CH.sticky || {}; const sk = id + '|' + m, prev = CH.sticky[sk] || {};
+    const colorOfCell = {}, used = new Set();
+    top.forEach(c => { if (prev[c]) { colorOfCell[c] = prev[c]; used.add(prev[c]); } });
+    top.forEach(c => { if (!colorOfCell[c]) { let k = 1; while (used.has(k)) k++; colorOfCell[c] = k; used.add(k); } });
+    CH.sticky[sk] = colorOfCell;
     let mine = null;
     if (S.me) { const my = [...Array(100).keys()].filter(i => owners[i] === S.me && !top.includes(i)).sort((a, b) => last[b] - last[a] || peak[b] - peak[a]); if (my.length && !top.some(i => owners[i] === S.me)) mine = my[0]; }
     const rest = [...Array(100).keys()].filter(i => !top.includes(i) && i !== mine && peak[i] >= 0.02);
@@ -107,7 +112,8 @@
     const ymax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find(v => v >= ymaxRaw - 1e-9) || 1;
     const X = t => L + (Math.min(x1, Math.max(x0, t)) - x0) / (x1 - x0) * (W - L - Rm), Y = v => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
     const path = i => pts.map((p, j) => `${j ? 'L' : 'M'}${X(p.T).toFixed(1)},${Y(p.c[i]).toFixed(1)}`).join('');
-    const yt = ymax <= 0.2 ? [0, ymax / 2, ymax] : [0, ymax / 4, ymax / 2, ymax * 3 / 4, ymax];
+    const step = { 0.1: 0.05, 0.2: 0.1, 0.3: 0.1, 0.4: 0.1, 0.5: 0.1, 0.6: 0.2, 0.8: 0.2, 1: 0.25 }[ymax] || ymax / 4; // round ticks: 0/10/20/30%, not 8/15/22
+    const yt = []; for (let v = 0; v <= ymax + 1e-9; v += step) yt.push(Math.round(v * 100) / 100);
     const grid = yt.map(v => `<line class="pch-grid" x1="${L}" x2="${W - Rm + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="pch-ax" x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${Math.round(v * 100)}%</text>`).join('');
     const xt = [0, 300, 600, 900].map(o => `<text class="pch-ax" x="${X(x0 + o)}" y="${H - 8}" text-anchor="${o === 0 ? 'start' : o === 900 ? 'end' : 'middle'}">${['15:00', '10:00', '5:00', '0:00'][o / 300]}</text>`).join('');
     const ra = (team(g.rowsName) || {}).abbr || g.rowsName, ca = (team(g.colsName) || {}).abbr || g.colsName;
