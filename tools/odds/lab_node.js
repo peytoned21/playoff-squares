@@ -7,6 +7,7 @@ const { Worker, isMainThread, parentPort, workerData } = require('worker_threads
 const fs = require('fs'), zlib = require('zlib'), path = require('path'), os = require('os');
 global.self = global;
 require(path.join(__dirname, 'labcore.js'));
+const { fixClocks } = require(path.join(__dirname, 'clockfix.js'));
 const loadModel = m => { require(path.join(__dirname, m === 'cand' ? 'cand.js' : 'base.js')); return m === 'cand' ? self.CandOdds : self.BaseOdds; };
 if (!isMainThread) {
   const { model, tables, games, o } = workerData;
@@ -22,7 +23,8 @@ if (!isMainThread) {
   const usable = g => g.ls && g.ls[0].length >= 4 && g.ls[1].length >= 4 && g.plays.length > 50 && g.drives.length > 8;
   const all = Object.values(games).filter(usable).sort((a, b) => String(a.id).localeCompare(String(b.id)));
   for (const g of all) { const x = L[g.id]; if (x) { const [h, t] = x; g.line = h < 0 ? `${g.ha} ${h}` : h > 0 ? `${g.aa} -${h}` : 'EVEN'; g.ou = t; } else { g.line = null; g.ou = null; } }
-  const train = all.filter(g => (cfg.trainYears || [2017, 2018, 2019, 2020, 2021, 2022, 2023]).includes(g.yr));
+  // Training clocks are repaired as in production (build_tables.js); pass "rawClocks": true to compare against the old way.
+  const train = all.filter(g => (cfg.trainYears || [2017, 2018, 2019, 2020, 2021, 2022, 2023]).includes(g.yr)).map(g => cfg.rawClocks ? g : fixClocks(g));
   const test = all.filter(g => (cfg.testYears || [2024]).includes(g.yr)).filter((g, i) => i % (cfg.every || 1) === 0).slice(0, cfg.nTest || 400);
   const O = loadModel(cfg.model || 'base'), t0 = Date.now();
   const tables = O.build(train, cfg.buildOpt || {});

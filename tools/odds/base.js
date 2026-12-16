@@ -196,6 +196,9 @@ self.BaseOdds = (() => {
         if (((kick && state.kick) || (!first && !kick && lastCat === 'S')) && halfEnd - T < 8 && rnd() < .98) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
         if (off < 0) { off = rnd() < .5 ? 1 : 0; ytg = 75; first = false; }
         const diff = off ? hs - as : as - hs;
+        // Victory formation: a team ahead with the ball in the last 30 seconds of the game kneels it out (seen: B01, Tulsa
+        // recovered a fumble at the KSU 6 up 29-23 with the clock running out; the play table had them scoring again 65%).
+        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) break; // not on a kickoff: that team must kick first
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
         let list;
         const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
@@ -253,7 +256,9 @@ self.BaseOdds = (() => {
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
     if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
-    const per = st.period || 1, m = String(st.displayClock || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
+    const per = st.period || 1, dc = String(st.displayClock || '0:00'), m = dc.match(/(\d+):(\d+)/), ss = dc.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
+    // Prefer ESPN's numeric clock (seconds); displayClock can read "40.0" instead of "0:40" late in a quarter.
+    const clk = Number.isFinite(Number(st.clock)) && st.clock !== null && st.clock !== '' ? Math.max(0, Math.min(QTR, Number(st.clock))) : m ? +m[1] * 60 + +m[2] : ss ? Math.floor(+ss[1]) : 0;
     let T = Math.min(GAME, gameT(per, clk));
     if (t.name === 'STATUS_HALFTIME') T = HALF;
     if (t.name === 'STATUS_END_PERIOD') T = Math.min(GAME, per * QTR);
@@ -263,9 +268,18 @@ self.BaseOdds = (() => {
     if (s.possession != null && s.possession !== '') off = String(s.possession) === String(rows.team.id) ? 1 : String(s.possession) === String(cols.team.id) ? 0 : -1;
     const pt = String(s.possessionText || ''), mm = pt.match(/^\s*([A-Za-z0-9&.'()-]+)\s+(\d+)\s*$/);
     if (off >= 0) {
-      if (mm) { const side = mm[1].toUpperCase(), yl = +mm[2], offAbbr = String((off ? rows : cols).team.abbreviation || '').toUpperCase(); ytg = side === offAbbr ? 100 - yl : yl; }
-      else if (/\b50\b/.test(pt)) ytg = 50;
+      // possessionText's team code can differ from team.abbreviation ("BUF 37" vs "BUFF"), so match loosely and
+      // fall back to yardLine, which ESPN measures from the home goal line (UNT own 37 = 37; BUF own 37 = 63).
+      const ab = t => String(t.team.abbreviation || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const offA = ab(off ? rows : cols), defA = ab(off ? cols : rows);
+      const same = (x, a) => !!a && (x === a || (x.length >= 2 && a.length >= 2 && (a.startsWith(x) || x.startsWith(a))));
+      const side = mm ? mm[1].toUpperCase().replace(/[^A-Z0-9]/g, '') : '', yl = mm ? +mm[2] : NaN;
+      const isOff = mm && same(side, offA), isDef = mm && same(side, defA);
+      const homeOff = (off ? rows : cols).homeAway === 'home';
+      if (mm && isOff !== isDef) ytg = isOff ? 100 - yl : yl;
       else if (s.yardsToEndzone > 0) ytg = s.yardsToEndzone;
+      else if (Number(s.yardLine) > 0 && Number(s.yardLine) < 100) ytg = homeOff ? 100 - Number(s.yardLine) : Number(s.yardLine);
+      else if (/\b50\b/.test(pt)) ytg = 50;
     }
     const out = { T, hs: Number(rows.score) || 0, as: Number(cols.score) || 0, off, down: s.down > 0 && s.down <= 4 ? s.down : 0, dist: s.distance > 0 ? s.distance : 10, ytg: Math.max(1, Math.min(99, ytg)), recv2: -1 };
     // Right after a score (kickoff to come): the "seconds left in a half" rule applies only then.
@@ -286,6 +300,14 @@ self.BaseOdds = (() => {
       if (side >= 0 && sc.flip) side = 1 - side;
       if (side >= 0) { out.pat = side; out.off = 1 - side; out.down = 0; out.dist = 10; out.ytg = 75; out.kick = true; }
     }
+    // ESPN drops possession after a timeout (and some penalties): 24 of 24 timeouts on Dec 15 had no team.
+    // Keep the last known ball (opts.prev, a state this function returned earlier for the same game) while the
+    // score is unchanged, it's the same half, no kickoff is coming and under 2 game minutes have passed.
+    const pv = opts.prev;
+    if (out.off < 0 && t.state === 'in' && !out.kick && pv && pv.off >= 0 && !pv.kick && pv.hs === out.hs && pv.as === out.as
+      && (pv.T < HALF) === (out.T < HALF) && out.T >= pv.T && out.T - pv.T <= 120 && per <= 4) {
+      Object.assign(out, { off: pv.off, down: pv.down, dist: pv.dist, ytg: pv.ytg, held: true });
+    }
     return out;
   }
   // Probabilities per grid cell (0-99, A1 = 0) for one moment, given the game's drawn digits.
@@ -293,6 +315,54 @@ self.BaseOdds = (() => {
 
   // Every play of a game as a model state, from ESPN's summary (play-by-play), oriented so index 1 / "hs" is the ROWS team.
   // Used to draw how each square's chance moved through a quarter. rowsIsHome: is the rows team ESPN's home team.
+  // Game time for every play: { snap, end, est } (seconds into the game). ESPN stamps a play with the clock at its snap,
+  // and in thin feeds only the first play of a drive gets a clock at all (B01: a 13-play drive all at 14:15). Fixed
+  // points: a play whose clock is new or written "(mm:ss)" in its text, a drive's end clock, the end of a period. A play
+  // ends when the next one snaps. Between fixed points, end times follow ESPN's real-world timestamp (wallclock) for each
+  // play, or even spacing without one; est marks a play whose snap time was worked out this way.
+  const clockOf = (T, per) => { const r = Math.max(0, Math.min(QTR, Math.round(Math.min(per, 4) * QTR - T))); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
+  function playTimes(plays) {
+    const sec = q => { const m = String((q.clock || {}).displayValue || '0:00').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; };
+    const n = plays.length, per = plays.map(p => p.period.number), raw = plays.map(p => gameT(p.period.number, sec(p)));
+    const wall = plays.map(p => { const w = Date.parse(p.wallclock || ''); return Number.isFinite(w) ? w : null; });
+    const noClock = /kickoff|extra point|two-point|2pt|timeout|end of|end period|official/i;
+    const stamped = plays.map((p, i) => i === 0 || per[i] !== per[i - 1] || raw[i] !== raw[i - 1] || /^\s*\(\d+:\d\d\)/.test(String(p.text || '')) || noClock.test(String((p.type || {}).text || ''))
+      // a NO PLAY penalty posted right after a score, at the score's clock, happened before it: leave it at that clock
+      || (/NO PLAY/i.test(String(p.text || '')) && i > 1 && (plays[i - 1].homeScore !== plays[i - 2].homeScore || plays[i - 1].awayScore !== plays[i - 2].awayScore)));
+    // Known end times.
+    const end = new Array(n).fill(null);
+    for (let i = 0; i < n; i++) {
+      const tt = String((plays[i].type || {}).text || '');
+      if (/end of|end period/i.test(tt)) { end[i] = Math.min(GAME, per[i] * QTR); continue; }
+      if (/timeout/i.test(tt) && stamped[i]) { end[i] = raw[i]; continue; } // the clock is stopped
+      const de = plays[i]._dEnd;
+      if (de && de.period.number === per[i]) { end[i] = gameT(per[i], sec(de)); continue; }
+      const j = i + 1;
+      if (j < n && per[j] === per[i] && stamped[j]) end[i] = raw[j];
+    }
+    // Interpolate the rest, within a period, between the nearest known ends. Each play's share is the real time since
+    // the play before it (wallclock), capped at 45 s so a TV break or review doesn't count as game time; 25 s without one.
+    const gap = k => { const w0 = wall[k - 1], w1 = wall[k]; return w0 != null && w1 != null && w1 >= w0 ? Math.max(1, Math.min(45, (w1 - w0) / 1000)) : 25; };
+    for (let i = 0; i < n; i++) {
+      if (end[i] != null) continue;
+      const a = i - 1; // end[a] is known or already filled (left to right)
+      const At = a >= 0 && per[a] === per[i] ? end[a] : raw[i];
+      let b = i + 1; while (b < n && per[b] === per[i] && end[b] == null) b++;
+      if (!(b < n && per[b] === per[i])) { end[i] = Math.max(raw[i], At); continue; } // nothing later yet (live): keep the snap
+      let tot = 0; for (let k = i; k <= b; k++) tot += gap(k);
+      end[i] = At + gap(i) / tot * (end[b] - At);
+    }
+    // Snap = the stamped clock, else the previous play's end. Keep both in order within a period.
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const est = !stamped[i] && i > 0 && per[i - 1] === per[i];
+      let snap = est ? end[i - 1] : raw[i];
+      if (out.length && per[i - 1] === per[i]) snap = Math.max(snap, out[i - 1].end); // a stale clock (kickoff after a drive) can't go back
+      const e = Math.max(snap, end[i] == null ? snap : end[i]);
+      out.push({ snap, end: e, est });
+    }
+    return out.map(o => ({ snap: Math.round(o.snap), end: Math.round(o.end), est: o.est }));
+  }
   function timelineFromSummary(sum, rowsIsHome) {
     const comp = sum.header.competitions[0], R = !!rowsIsHome;
     const H = comp.competitors.find(c => c.homeAway === 'home'), A = comp.competitors.find(c => c.homeAway === 'away');
@@ -301,7 +371,8 @@ self.BaseOdds = (() => {
     const imp = impliedOdds(pc, true) || implied(pc.details, Number(pc.overUnder), H.team.abbreviation, A.team.abbreviation);
     const sb = imp ? (R ? [sbBin(imp[1]), sbBin(imp[0])] : [sbBin(imp[0]), sbBin(imp[1])]) : null;
     const dr = sum.drives || {}, seen = new Set();
-    const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].flatMap(d => d.plays || [])
+    const plays = [...(dr.previous || []), ...(dr.current ? [dr.current] : [])]
+      .flatMap(d => (d.plays || []).map((p, i, a) => i === a.length - 1 && d.end && d.end.clock && d.end.period ? { ...p, _dEnd: d.end } : p))
       .filter(p => p.period && p.clock && !seen.has(p.id) && seen.add(p.id))
       // ESPN sometimes re-lists a stretch of plays under new ids while it corrects the feed (seen at Army-Navy halftime).
       .filter((p, i, all) => { const k = `${p.period.number}|${p.clock.displayValue}|${p.text}`; return all.findIndex(q => `${q.period.number}|${q.clock.displayValue}|${q.text}` === k) === i; })
@@ -323,12 +394,13 @@ self.BaseOdds = (() => {
       for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1]);                              // a score a later play takes back
       return v; };
     const HS = clean('homeScore'), AS = clean('awayScore');
+    const TT = playTimes(plays);
     const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
     let ph = 0, pa = 0;
     const out = [];
     plays.forEach((p, ix) => {
       const per = p.period.number, m = String(p.clock.displayValue || '0:00').match(/(\d+):(\d+)/), clk = m ? +m[1] * 60 + +m[2] : 0;
-      let T = Math.min(GAME, gameT(per, clk)); const half = per <= 2 ? 1 : 2;
+      let T = Math.min(GAME, TT[ix] ? TT[ix].snap : gameT(per, clk)); const half = per <= 2 ? 1 : 2;
       if (out.length && out[out.length - 1].per === per && T < out[out.length - 1].T) T = out[out.length - 1].T; // ESPN lists a few plays out of clock order
       if (p.type && Number(p.type.id) === 21 && p.start && p.start.team && per <= 4) used[half][String(p.start.team.id) === hid ? 0 : 1]++;
       const h = HS[ix], a = AS[ix];
@@ -358,8 +430,10 @@ self.BaseOdds = (() => {
       // A touchdown play still at +6 (its try not posted yet): count the try in the odds.
       if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
-      out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
+      if (TT[ix] && TT[ix].end > st.T) st.T = Math.min(GAME, TT[ix].end);
+      out.push({ id: String(p.id), per, clock: TT[ix] && TT[ix].est ? clockOf(T, per) : p.clock.displayValue, est: !!(TT[ix] && TT[ix].est), T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
+    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
     const t = (comp.status || {}).type || {};
     // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
     // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).

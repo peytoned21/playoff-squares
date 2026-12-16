@@ -1,7 +1,7 @@
   // ---------- Under the hood (#/model): playground, history heat map, how it works, report card ----------
   const PG = { m: 'HALF', per: 2, clock: 420, hs: 14, as: 10, ball: 1, down: 1, dist: 10, yl: 35, spread: -3.5, total: 52.5, res: null, key: '', hist: 'FINAL' };
   // Graded on 2025 games the model never saw (tools/odds/README.md). [average predicted, actually won, squares]
-  const CAL = /*CAL*/[[0.001, 0.001, 3273959], [0.007, 0.007, 193547], [0.014, 0.014, 139281], [0.033, 0.035, 139272], [0.071, 0.071, 87014], [0.139, 0.14, 56740], [0.269, 0.261, 23192], [0.487, 0.461, 5847], [0.811, 0.793, 7848]]; // v3.2 on all 932 games of 2025, before every snap (tools/odds/README.md)
+  const CAL = /*CAL*/[[0.001, 0.001, 2763238], [0.007, 0.006, 182209], [0.014, 0.014, 124025], [0.032, 0.033, 123920], [0.071, 0.07, 77813], [0.139, 0.139, 50081], [0.269, 0.265, 19578], [0.486, 0.488, 4746], [0.811, 0.815, 6290]]; // v3.3 on the 795 fully clocked games of 2025, before every snap (tools/odds/README.md)
   const heat = (p, max) => { const t = Math.min(1, Math.sqrt(p / max)); return `background: color-mix(in srgb, var(--orange) ${Math.round(t * 92)}%, var(--card)); color: ${t > .55 ? 'var(--navy)' : 'var(--ink)'}`; };
   function digitGrid(pairs, rowLab, colLab, mark) {
     const max = Math.max(...pairs, 1e-9);
@@ -97,7 +97,7 @@
       <tr><td>Log loss, live situations incl. kickoffs</td><td class="mono">2.170</td><td class="mono b">2.146</td></tr>
       <tr><td>Last 2 minutes of a period</td><td class="mono">1.232</td><td class="mono b">1.208</td></tr>
       <tr><td>Top pick right</td><td class="mono">35.4%</td><td class="mono b">35.7%</td></tr></tbody></table>
-      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations). And on Dec 13 the betting line stopped switching off at exactly 2:00 left in a half; it now fades out between 3:00 and 1:00, so the odds don't jump at the 2:00 mark (last 2 minutes 1.151 → 1.145).</p></div>
+      <p class="small">Then, after watching Army-Navy (Dec 13): the odds lurch at the first snap after a score or change of possession is down 37%, and the last 2 minutes of each period got sharper (log loss 1.053 → 1.031 in live situations). And on Dec 13 the betting line stopped switching off at exactly 2:00 left in a half; it now fades out between 3:00 and 1:00, so the odds don't jump at the 2:00 mark (last 2 minutes 1.151 → 1.145). On Dec 16, after the first bowl: most older games in the history had only the first play of each drive clocked, so the model learned late-drive plays as if they came earlier. Training on repaired clocks fixed its habit of being a little overconfident about the favorite square (shown 49%, won 44% before; 49% now) and sharpened the last 2 minutes again (1.147 → 1.138, graded on 2025's fully clocked games).</p></div>
       <figure>${calSvg()}<figcaption class="small muted">Calibration: when it says 20%, it should win 20% of the time. Dots on the dashed line = honest odds.</figcaption></figure></div>
       <details><summary>What was tried and didn't make it</summary><ul>
       <li>Weighting recent seasons more (2x, 3x): no gain. The 2023 clock-rule change matters less than more data.</li>

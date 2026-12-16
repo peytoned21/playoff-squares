@@ -5,7 +5,30 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
-## v3.2 patch (Dec. 15, 2026, night) — on the site
+## v3.3 (Dec. 16, 2026) — on the site
+
+**Training clocks repaired.** In thin ESPN feeds most plays in a drive carry the drive's first clock (seen live in B01). The
+history has the same problem: 2017–2023 about two games in three are thin (55% of scrimmage plays share the previous play's
+clock; 2024–25 about 17–20%, which is normal). So late-drive plays were learned as if they happened earlier, and the top end
+ran hot. `tools/odds/clockfix.js` spreads each run of same-clock plays evenly to the next different clock in the period
+(or the period end); `build_tables.js` and `lab_node.js` apply it to training games (`"rawClocks": true` for the old way).
+Same production model otherwise; the old build reproduces the previous tables exactly.
+
+Graded on fully clocked test games only (same-clock rate ≤ 20%), n = 1,000, step 5:
+
+| | 2025 (train 2017–24, 795 games): raw → **repaired** | 2024 (train 2017–23, 704 games): raw → **repaired** |
+| --- | --- | --- |
+| Before a snap | 2.243 → **2.235** | 2.346 → **2.340** |
+| Last 2 min, before a snap | 1.147 → **1.138** | 1.300 → **1.287** |
+| Live | 2.154 → **2.150** | 2.224 → **2.222** |
+| 40–60% group: predicted → won | 48.7 → 44.3 vs **48.6 → 48.8** | 48.9 → 43.1 vs **48.7 → 47.2** |
+| 60%+ group | 81.4 → 78.7 vs **81.1 → 81.5** | 80.9 → 75.6 vs **80.5 → 78.9** |
+
+Also tried: training on clean games only (2,731 games): 2.245 / last 2 min 1.155, worse than either (less data).
+This fixes the overconfidence that v3.2's unshipped "top correction" was aimed at. Thin games also have worse drive end
+clocks (24% of drives with zero or negative duration vs 2% in clean games); not repaired yet.
+
+## v3.2 patch (Dec. 15, 2026, night) — still on the site
 Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2025.
 - **Clock after a play.** ESPN stamps a play with the clock at its snap. In play-by-play timelines (Chart view, The Last
   Digit) the odds after a play now use the next listed play's clock in the same period; points stay plotted at the snap.
@@ -17,7 +40,7 @@ Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2
 - **Victory formation.** A team ahead with the ball (a snap, not a kickoff) in the last 30 seconds of the game ends it.
   Applies to live odds too.
 
-## v3.2 (Dec. 13, 2026, afternoon) — on the site
+## v3.2 (Dec. 13, 2026, afternoon)
 
 **The betting line fades out instead of switching off.** v3.1 dropped team strength at exactly 2:00 left in a half (it tests
 worse late), which made the odds jump at the 2:00 mark. Now `predict` blends the with-line and without-line simulations
@@ -117,7 +140,7 @@ in the last 2 minutes of a half, timeouts left. The line is read from the live E
 stored `line`/`ou` on the bracket slot as a fallback. It is ignored in the last 2 minutes of a half,
 where grading showed it made things slightly worse.
 
-Production tables: 3,592 games, 2022–2025 (`data/odds-tables.json`, ~2.7 MB, ~405 KB gzipped).
+Production tables (before v3): 3,592 games, 2022–2025 (`data/odds-tables.json`, ~2.7 MB, ~405 KB gzipped).
 
 Graded by training on 2022–24 (2,660 games) and testing on 13,780 situations from 400 held-out 2025 games:
 
