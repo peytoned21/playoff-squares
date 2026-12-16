@@ -167,8 +167,8 @@ def play_card(g, sw, path, style='team', person=None, card_text=None, won=None):
     from PIL import Image, ImageDraw, ImageFont
     import textwrap
     S = 2; W = 552 * S; F = '/usr/share/fonts/opentype/inter/Inter-'
-    fk = ImageFont.truetype(F + 'Bold.otf', 11 * S); fsc = ImageFont.truetype(F + 'ExtraBold.otf', 30 * S)
-    ft = ImageFont.truetype(F + 'Medium.otf', 14 * S); fm_ = ImageFont.truetype(F + 'Bold.otf', 15 * S); fmv = ImageFont.truetype(F + 'Regular.otf', 13 * S)
+    fk = ImageFont.truetype(F + 'Bold.otf', 15 * S); fsc = ImageFont.truetype(F + 'ExtraBold.otf', 40 * S)
+    ft = ImageFont.truetype(F + 'Medium.otf', 14 * S); fm_ = ImageFont.truetype(F + 'Bold.otf', 21 * S); fmv = ImageFont.truetype(F + 'Medium.otf', 18 * S)
     side_team = g['rows_team'] if sw.get('side') == 'rows' else g['cols_team']
     tc = '#' + (side_team.get('color') or '14213d').lstrip('#')
     bg, fg, sub, acc = {'team': (tc, '#ffffff', '#ffffffcc', '#ffffff'), 'navy': (NAVY, '#ffffff', '#c9cfdb', GOLD), 'cream': ('#fbf6ea', INK, MUTED, OR)}.get(style, (NAVY, '#ffffff', '#c9cfdb', GOLD))
@@ -182,29 +182,29 @@ def play_card(g, sw, path, style='team', person=None, card_text=None, won=None):
         words = re.sub(r'\s+', ' ', sw.get('text') or '').strip()
         words = re.sub(r'^\(\d+:\d+\)\s*', '', words)
         words = re.split(r'(?<=TOUCHDOWN)|(?<=GOOD)|, clock', words)[0].strip(' ,')
-    lines = textwrap.wrap(words, 52)[:3]
+    lines = textwrap.wrap(words, 40)[:3]
     mv = None
     for k, a, b in (sw.get('moved') or []):
         if person is None or k == person: mv = (k, a, b); break
-    H = (30 + 24 + 48 + 24 * len(lines) + (44 if mv else 0) + (22 if mv and won else 0) + 24) * S
+    H = (30 + 30 + 60 + 31 * len(lines) + (54 if mv else 0) + (28 if mv and won else 0) + 26) * S
     im = Image.new('RGB', (W, H), bg); d = ImageDraw.Draw(im)
     y = 30 * S; x = 28 * S
     q = sw.get('q'); clk = sw.get('clock') or ''
-    d.text((x, y), f"PLAY OF THE DAY  ·  {('OT' if q and q > 4 else 'Q' + str(q)) if q else ''} {clk}".upper(), font=fk, fill=acc); y += 24 * S
+    d.text((x, y), f"PLAY OF THE DAY  ·  {('OT' if q and q > 4 else 'Q' + str(q)) if q else ''} {clk}".upper(), font=fk, fill=acc); y += 30 * S
     aw, hm = g['away_team'], g['home_team']; sc = sw.get('score') or [aw['score'], hm['score']]
-    d.text((x, y), f"{aw['abbr']} {sc[0]}  ·  {hm['abbr']} {sc[1]}", font=fsc, fill=fg); y += 48 * S
-    ft = ImageFont.truetype(F + 'SemiBold.otf', 16 * S)
+    d.text((x, y), f"{aw['abbr']} {sc[0]}  ·  {hm['abbr']} {sc[1]}", font=fsc, fill=fg); y += 62 * S
+    ft = ImageFont.truetype(F + 'SemiBold.otf', 21 * S)
     for ln in lines:
-        d.text((x, y), ln, font=ft, fill=sub if card_text is None else fg); y += 24 * S
+        d.text((x, y), ln, font=ft, fill=sub if card_text is None else fg); y += 31 * S
     if mv:
-        y += 12 * S
+        y += 16 * S
         k, a, b = mv
         pc = lambda v: '<1%' if 0 < v < 0.005 else f'{round(v * 100)}%'
         d.text((x, y), k, font=fm_, fill=fg)
         tw = d.textlength(k, font=fm_)
         d.text((x + tw + 10 * S, y + 1 * S), f"{pc(a)}  →  {pc(b)} to win the {MNAME.get(sw.get('_moment', 'FINAL'), 'final')}", font=fmv, fill=acc)
         if won:
-            y += 22 * S; d.text((x, y), won, font=fmv, fill=sub)
+            y += 30 * S; d.text((x, y), won, font=fmv, fill=sub)
     im.save(path)
     return True
 
