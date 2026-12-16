@@ -226,6 +226,9 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       for (let i = 0; i < 100; i++) { const r = Math.floor(i / 10), c = i % 10, n = ownerOfScore(s.id, r, c); if (n === 'Slush Cup') continue;
         if (!best[n] || pre[i] > best[n].p_final) best[n] = { game: label, slot: s.id, square: AH(r, c).join('-'), p_final: r4(pre[i]), points: pool.points[s.round][3] }; }
     }
+    // "Sweating tonight": who has the most riding on the next game day (expected points and dollars across every payout)
+    const rate = pool.pot ? pool.pot / bracket.slots.reduce((a, sl) => a + pool.points[sl.round].reduce((x, y) => x + y, 0), 0) : null;
+    next.sweating = Object.entries(exp).filter(([k]) => k !== 'Slush Cup').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ name: k, expected_points: Math.round(v * 10) / 10, expected_dollars: rate ? Math.round(v * rate * 100) / 100 : null, best: best[k] || null }));
     next.everyone = ids.map(id => NAME[id]).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, ...(best[n] || {}), expected_points: Math.round((exp[n] || 0) * 10) / 10 }));
     next.game_days_after = [...new Set(later.map(s => s.date))].slice(0, 6);
   }
@@ -273,10 +276,77 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     if (r.win != null && r.win_before != null && r.win - r.win_before >= 0.03) add('odds_jump', (r.win - r.win_before) * 300, { owner: r.name, win_before: r.win_before, win: r.win });
   }
   seeds.sort((a, b) => b.weight - a.weight);
+
+  // ---------- season: record book, hot and cold board, streaks and droughts ----------
+  // Everything through this day. new_today marks a record set on this day (only then is it news).
+  const doneSlots = bracket.slots.filter(sl => kick(sl) < dayEnd && G[sl.id].payouts.length).sort((a, b) => kick(a) - kick(b));
+  const isToday = sl => kick(sl) >= dayStart;
+  const labelOf = sl => { const g = G[sl.id], rh = g.ev ? C.rowsIsHome(sl, g.ev, g.rowsId) : true, ab = i => { const n = g.names[i]; const c = g.ev && g.ev.competitions[0].competitors.find(x => (String(x.team.id) === String(g.rowsId)) === (i === 0)); return (c && c.team.abbreviation) || team(n).abbr || n; }; return (rh ? [ab(1), ab(0)] : [ab(0), ab(1)]).join('-'); };
+  const ahOf = (sl, r, c) => { const g = G[sl.id]; const rh = g.ev ? C.rowsIsHome(sl, g.ev, g.rowsId) : true; return rh ? [c, r] : [r, c]; };
+  const recs = {};
+  const better = (key, val, o, cmp = (a, b) => a > b) => { const cur = recs[key]; if (!cur || cmp(val, cur.value)) recs[key] = { value: val, ...o }; else if (val === cur.value && !cur.tied) cur.tied = true; };
+  // per payout: biggest single payout; per game day per person: best day; per payout from play-by-play: latest decider, most hands
+  const perDay = {};
+  for (const sl of doneSlots) {
+    const g = G[sl.id], lab = labelOf(sl);
+    for (const p of g.payouts) {
+      if (!p.owner) continue;
+      const k = sl.date + '|' + p.owner; perDay[k] = (perDay[k] || 0) + p.points;
+      better('biggest_payout', p.points, { owner: who(p.owner), game: lab, moment: p.moment, date: sl.date, new_today: isToday(sl) });
+    }
+    if (g.payouts.length === 4 && g.payouts.every(p => p.owner && p.owner === g.payouts[0].owner)) better('sweeps', 1, { owner: who(g.payouts[0].owner), game: lab, date: sl.date, new_today: isToday(sl) }, () => false);
+    const sum = g.ev ? raw(g.ev.id) : null;
+    if (sum && g.parsed && g.parsed.completed) {
+      const tl = O.timelineFromSummary(sum, g.parsed.rows.homeAway === 'home');
+      for (const m of MOM) {
+        const pts = O.windowPoints(tl, m, true); if (!pts.length) continue;
+        let prev = null, changes = 0, lastT = null, lastClock = null, lastQ = null;
+        for (const pt of pts) { if (pt.done) continue; const h = ownerOfScore(sl.id, pt.st.hs, pt.st.as); if (prev !== null && h !== prev) { changes++; lastT = pt.T; lastClock = pt.play && pt.play.clock; lastQ = pt.play && pt.play.per; } prev = h; }
+        const pay = g.payouts.find(p => p.moment === m); if (!pay) continue;
+        better('most_hands', changes, { game: lab, moment: m, winner: who(pay.owner), date: sl.date, new_today: isToday(sl) });
+        if (lastT != null) { const left = PER[m] - lastT; better('latest_decider', left, { game: lab, moment: m, clock: lastClock, q: lastQ, winner: who(pay.owner), date: sl.date, new_today: isToday(sl) }, (a, b) => a < b); }
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(perDay)) { const [date, id] = k.split('|'); better('best_day', v, { owner: who(id), date, new_today: date === DAY }); }
+  if (recs.latest_decider) recs.latest_decider.seconds_left = recs.latest_decider.value;
+  if (recs.sweeps) recs.sweeps.note = 'value is just a flag: the first sweep of the season';
+  // hot and cold board: score digits (away and home) and pairs that paid; the fixed board squares that keep winning
+  const digitHits = Array(10).fill(0), pairHits = {}, cellWins = {};
+  for (const sl of doneSlots) for (const p of G[sl.id].payouts) {
+    const [a, h] = ahOf(sl, p.rowDigit, p.colDigit); digitHits[a]++; digitHits[h]++;
+    const pk = `${a}-${h}`; pairHits[pk] = (pairHits[pk] || 0) + 1;
+    if (p.owner) cellWins[p.cell] = { owner: who(p.owner), wins: ((cellWins[p.cell] || {}).wins || 0) + 1, board: `row ${Math.floor(p.cell / 10) + 1}, column ${p.cell % 10 + 1}` };
+  }
+  const payCount = doneSlots.reduce((a, sl) => a + G[sl.id].payouts.length, 0);
+  const board = { payouts: payCount, digit_hits: digitHits, never_hit: digitHits.map((n, i) => n ? null : i).filter(x => x !== null),
+    hottest_digit: digitHits.indexOf(Math.max(...digitHits)), pairs: Object.entries(pairHits).sort((a, b) => b[1] - a[1]).slice(0, 6),
+    hottest_squares: Object.values(cellWins).filter(c => c.wins >= 2).sort((a, b) => b.wins - a.wins).slice(0, 5),
+    note: 'digits = last digit of a score (away and home both counted); squares = a person\'s fixed spot on the board, which gets new digits every game' };
+  // streaks and droughts, in game days
+  const gameDays = [...new Set(doneSlots.map(sl => sl.date))];
+  const paidDays = {}; for (const sl of doneSlots) for (const p of G[sl.id].payouts) if (p.owner) (paidDays[p.owner] = paidDays[p.owner] || new Set()).add(sl.date);
+  const streaks = ids.map(id => {
+    const set = paidDays[id] || new Set(); let streak = 0; for (let i = gameDays.length - 1; i >= 0 && set.has(gameDays[i]); i--) streak++;
+    let since = 0; for (let i = gameDays.length - 1; i >= 0 && !set.has(gameDays[i]); i--) since++;
+    return { name: NAME[id], paid_days: set.size, current_streak: streak, game_days_since_paid: set.size ? since : null, never_paid: !set.size };
+  });
+  const season = {
+    game_days: gameDays.length, records: recs, board,
+    hot: streaks.filter(x => x.current_streak >= 2).sort((a, b) => b.current_streak - a.current_streak),
+    droughts: streaks.filter(x => !x.never_paid && x.game_days_since_paid >= 3).sort((a, b) => b.game_days_since_paid - a.game_days_since_paid),
+    never_paid: streaks.filter(x => x.never_paid).map(x => x.name),
+    drought_ended_today: (through.filter(p => G[p.slot].slot.date === DAY && p.owner).map(p => p.owner).filter((o, i, a) => a.indexOf(o) === i))
+      .map(o => ({ name: NAME[o], game_days_without: (() => { const set = paidDays[o] || new Set(); let n = 0; for (let i = gameDays.length - 2; i >= 0 && !set.has(gameDays[i]); i--) n++; return n; })() }))
+      .filter(x => x.game_days_without >= 3),
+  };
+  for (const [k, r] of Object.entries(recs)) if (r.new_today && gameDays.length > 1) add('record', 22, { record: k, ...r });
+  for (const x of season.drought_ended_today) add('drought_ended', 12 + x.game_days_without, x);
+  seeds.sort((a, b) => b.weight - a.weight);
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
     points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
-    games, standings, next, heartbreaks: heartbreaks.slice(0, 5), story_seeds: seeds.slice(0, 25),
+    games, standings, next, heartbreaks: heartbreaks.slice(0, 5), story_seeds: seeds.slice(0, 25), book: season,
     next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
     grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),
     season: { games_played: bracket.slots.filter(s => G[s.id].final).length, games_total: bracket.slots.length },

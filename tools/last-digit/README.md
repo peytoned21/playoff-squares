@@ -43,6 +43,24 @@ The best story is rarely the obvious one, so survey everything first and write t
   two minutes of a quarter, sweeps, first wins, doubles squares like 7-7, hot-potato payouts that changed hands 4+
   times, non-scoring swings, heartbreaks, big days, big climbers, jumps in the chance to finish first).
 - The football itself (`feed/games`: scoring plays, leaders, stats) and the last issues (callbacks, running threads).
+- `book` (the season so far) and `next.sweating`, for the RUNNING FEATURES below.
+
+### Running features (sporadic, never all at once)
+These make the season feel like a story, but only when there's news. Use at most one or two per issue, as a
+STORYLINES item (`label` like "RECORD BOOK", "THE BOARD", "DROUGHT WATCH") or a line in the bullets or NEXT UP:
+- **Record book** (`book.records`: biggest payout, best day, latest decider in seconds left, most hands a payout
+  changed, first sweep). Mention a record ONLY on the day it's set (`new_today`), and not on the first game day
+  (everything is a record then). Phrase it as a pool record: "New pool record: a final decided with 14 seconds left."
+- **The board** (`book.board`: how often each score digit has paid, digits that never have, repeat digit pairs, a
+  person's fixed square that keeps winning). Roughly twice a week, or when something is genuinely odd ("no one has
+  been paid on a 5, 6 or 8 all bowl season"). Remember the digits are redrawn every game; a fixed square winning
+  often is luck, and that's the joke.
+- **Streaks and droughts** (`book.hot`, `book.droughts`, `book.never_paid`, `book.drought_ended_today`). A drought
+  ending (3+ game days) is a great one-liner; a long drought can become a gentle running joke (rotate who). The
+  never-paid count is good early in the season and stops being interesting once it's small.
+- **Sweating tonight** (`next.sweating`: who has the most riding on the next game day, in expected points and dollars,
+  with their best square). Most days, one line in NEXT UP, phrased differently each time.
+
 Write at least 8 candidates, one line each with the people, the numbers and why it's interesting, ranked. Then assign:
 the lead, the heartbreak, the play card (if used), an angle for each other game, and one surprising stat for the bullets.
 Hand stories.md to the editor too, so "missed opportunity" can be checked against it.
