@@ -1069,15 +1069,13 @@
     chMount();
     sbarWatch();
   }
-  let sbarIO = null;
+  // Sticky score bar: shown once the big score has scrolled off the top. A plain scroll check (cheap: two lookups)
+  // works everywhere, including background tabs where IntersectionObserver callbacks can stall.
   function sbarWatch() {
-    if (sbarIO) { sbarIO.disconnect(); sbarIO = null; }
     const bar = document.querySelector('.sbar'), board = document.querySelector('.ghead .board');
-    if (!bar || !board || !('IntersectionObserver' in window)) return;
-    bar.classList.toggle('on', board.getBoundingClientRect().bottom < 0); // set before first paint so a re-render doesn't blink
-    sbarIO = new IntersectionObserver(([e]) => bar.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
-    sbarIO.observe(board);
+    if (bar && board) bar.classList.toggle('on', board.getBoundingClientRect().bottom < 0); // set before first paint so a re-render doesn't blink
   }
+  window.addEventListener('scroll', sbarWatch, { passive: true });
 
   // Leaderboard slide (FLIP): rows start where they were and glide to their new place; points that went up flash "+n".
   function slideRows(before) {
