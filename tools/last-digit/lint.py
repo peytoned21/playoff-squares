@@ -93,7 +93,7 @@ if len(sents) >= 8:
     lens = [len(s.split()) for s in sents]
     mean = sum(lens) / len(lens); sd = (sum((x - mean) ** 2 for x in lens) / len(lens)) ** .5
     if sd < 4.5: warns.append(f'sentence lengths are too even (avg {mean:.0f} words, spread {sd:.1f}). Mix short and long.')
-excl = allprose.count('!')
+excl = clean(allprose).count('!')  # {3-9!} chips aren't exclamation points
 if excl > 2: warns.append(f'{excl} exclamation points (max 2 per issue)')
 colons = len(re.findall(r'[a-z]: [a-z]', allprose))
 if colons > 4: warns.append(f'{colons} mid-sentence colons. Rewrite some as two sentences.')

@@ -380,16 +380,18 @@ def main():
     ev = (F.get('next') or {}).get('everyone') or []
     if ev and Cp.get('everyone', True) is not False and any(e.get('square') for e in ev):
         th = f'{SANS}font-size:10px;letter-spacing:1.5px;font-weight:bold;color:{SOFT};padding:0 0 6px;text-align:left'
+        games_ev = {e.get('game') for e in ev if e.get('game')}; one_game = len(games_ev) == 1
         td = f'{SANS}font-size:14px;line-height:20px;color:{INK};padding:7px 0;border-top:1px solid {RULE}'
         def erow(e):
             if not e.get('square'):
                 return f'<tr><td style="{td}">{html.escape(e["name"])}</td><td colspan="3" style="{td};color:{SOFT}">no squares in play</td></tr>'
-            pc = kit.pct(e['p_final'])
+            pc = html.escape(kit.pct(e['p_final']))
+            gl = '' if one_game else f'<span style="color:{SOFT};font-size:12px">{html.escape(e["game"])}</span> '
             return (f'<tr><td style="{td};font-weight:bold">{html.escape(e["name"])}</td>'
-                    f'<td style="{td};white-space:nowrap"><span style="color:{SOFT};font-size:12px">{html.escape(e["game"])}</span> {chip(e["square"], None)}</td>'
+                    f'<td style="{td};white-space:nowrap">{gl}{chip(e["square"], None)}</td>'
                     f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{e["expected_points"]:.1f}</td></tr>')
         nx = F.get('next') or {}
-        note = Cp.get('everyone_note') or "Your single best square for a final today, its chance before kickoff, and the points you'd expect across every payout today."
+        note = Cp.get('everyone_note') or ((f"One game today ({next(iter(games_ev))}). " if one_game else '') + "Your single best square for a final, its chance before kickoff, and the points you'd expect across every payout today.")
         rows.append(block(head("EVERYONE'S SHOT", fmt_day(nx['date']) if nx.get('date') else '') + f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 10px">{rich(note)}</div>'
             + f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><th style="{th}">NAME</th><th style="{th}">BEST SQUARE</th><th style="{th};text-align:right">FINAL</th><th style="{th};text-align:right">EXP PTS</th></tr>'
             + ''.join(erow(e) for e in ev) + '</table>', '20px 24px 8px 24px'))
