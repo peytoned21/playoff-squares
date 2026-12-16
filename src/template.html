@@ -218,6 +218,19 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .tbar { display: inline-block; width: 22px; height: 6px; border-radius: 3px; background: var(--tc); margin-right: 8px; vertical-align: middle; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); }
 .axleft { border-right: 4px solid var(--tc, transparent); border-radius: 2px; margin-right: 2px; }
 
+/* home: main column + standings beside it on wide screens; stacked on phones */
+.hcols { display: block; }
+@media (min-width: 900px) { .hcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; } .hside { position: sticky; top: 12px; } .hside .mini-st { max-width: none; } }
+.pgfold { margin: 8px 0; } .pgfold > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 8px 0; } .pgfold .pgs { margin-top: 6px; }
+/* game page: grid (or chart) on the left, odds, next score and who's who on the right, on iPad landscape and up */
+@media (min-width: 900px) {
+  .gcols { display: grid; grid-template-columns: minmax(0, 640px) minmax(260px, 1fr); gap: 24px; align-items: start; }
+  .gleft { position: sticky; top: 8px; }
+  .gright > :first-child { margin-top: 0; }
+  .gright .oddsbox, .gright .next, .gright .cellinfo { max-width: none; }
+}
+@media (min-width: 768px) and (max-width: 899px) { .gridwrap { margin-left: auto; margin-right: auto; } }
+.cfptag { color: var(--accent); font-weight: 700; }
 /* glow tiers: how many payouts a square has won across the playoff */
 .cell.tier-1 { box-shadow: 0 0 0 1px var(--gold); }
 .cell.tier-2 { box-shadow: 0 0 0 2px var(--gold), 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent); }

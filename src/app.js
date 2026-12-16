@@ -440,7 +440,7 @@
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${recentResults()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}<div class="hcols"><div class="hmain">${rightNow()}${recentResults()}${yourDay()}${facts}</div><aside class="hside">${miniStandings()}</aside></div>${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -502,7 +502,10 @@
     if (!bowls.length) return '';
     const abbr = n => (team(n) || {}).abbr || n;
     const byDay = {};
-    for (const s of bowls) (byDay[s.date] = byDay[s.date] || []).push(s);
+    // Playoff games played during bowl season sit under their day too, so "what's on Friday" is one list.
+    const lastBowl = bowls[bowls.length - 1].date;
+    const cfpIn = S.bracket.slots.filter(s => s.round > 0 && s.date && s.date <= lastBowl);
+    for (const s of bowls.concat(cfpIn).sort((a, b) => kick(a) - kick(b))) (byDay[s.date] = byDay[s.date] || []).push(s);
     const done = bowls.filter(s => S.games[s.id].final).length;
     const pts = S.pool.points[0].reduce((a, b) => a + b, 0);
     let opened = 0;
@@ -513,16 +516,16 @@
       const rows = list.map(s => {
         const g = S.games[s.id], sc = scoreOf(g);
         const st = g.final || g.live ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
-        const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(abbr(n))}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
+        const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(n ? abbr(n) : 'TBD')}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
         let chip = '';
         if (g.live && g.next && S.sq && S.digits[s.id]) { const [r, c] = g.parsed.live, o = S.sq.owners[C.cellFor(S.digits[s.id], r, c)]; chip = `<span class="blead${o && o === S.me ? ' me' : ''}" title="Leading ${esc(C.MOMENT_LABEL[g.next])}">${esc(SHORT[g.next])}: ${o ? `<span class="pdot" style="--pc:${colorOf(o)}"></span>${esc(o === S.me ? 'You' : nameOf(o))}` : 'Slush'}</span>`; }
-        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${esc(s.bowl)} · ${esc(s.tv)}</span>${g.final ? bowlWinners(g) : ''}</a>`;
+        return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${s.round ? `<b class="cfptag">CFP ${esc(ROUND_NAME[s.round])}</b> · ` : ''}${esc(s.bowl || ('at ' + (s.host || '')))} · ${esc(s.tv)}</span>${g.final ? bowlWinners(g) : ''}</a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
       if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>`;
       return showDay ? `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>` : `<details class="bday later"><summary>${esc(label)} · ${list.length} game${list.length === 1 ? '' : 's'}</summary>${rows}</details>`;
     }).join('');
-    return `<section class="bowls"><h2 class="sech">Bowl season</h2><p class="sub">${bowls.length} games, ${pts} points each (Q1 ${S.pool.points[0][0]} · Half ${S.pool.points[0][1]} · Q3 ${S.pool.points[0][2]} · Final ${S.pool.points[0][3]}) · ${done} final</p>${days}</section>`;
+    return `<section class="bowls"><h2 class="sech">Bowl season</h2><p class="sub">${bowls.length} games, ${pts} points each (Q1 ${S.pool.points[0][0]} · Half ${S.pool.points[0][1]} · Q3 ${S.pool.points[0][2]} · Final ${S.pool.points[0][3]}) · ${done} final${cfpIn.length ? ' · playoff games are listed on their day too' : ''}</p>${days}</section>`;
   }
 
   function dlTime() { const s = S.pool.headcount_deadline || ''; return Date.parse(/T/.test(s) ? s : s + 'T12:00:00-05:00'); }
@@ -668,12 +671,14 @@
   function miniStandings() {
     if (!S.standings || !(S.payouts || []).length) return '';
     const rows = S.standings.rows.filter(r => r.points).slice(0, 5);
+    const meR = S.me && !rows.some(r => r.id === S.me) ? S.standings.rows.find(r => r.id === S.me) : null;
+    if (meR) rows.push(meR);
     return `<section class="mini-st"><h2>Standings</h2>${standTable(rows, true)}<a class="more" href="#/standings">Full standings →</a></section>`;
   }
 
   function standTable(rows, compact) {
     const lead = S.standings.rows[0] ? S.standings.rows[0].points : 0;
-    const rk = [0, 1, 2, 3, 4].filter(k => S.bracket.slots.some(s => s.round === k));
+    const rk = [0, 1, 2, 3, 4].filter(k => S.bracket.slots.some(s => s.round === k) && (k === 0 || S.standings.rows.some(r => r.byRound[k]))); // playoff rounds appear once someone scores in them
     const owned = S.standings.rows.reduce((a, r) => a + r.points, 0);
     const share = r => perPt() ? money(r.points) : owned ? (100 * r.points / owned).toFixed(1) + '%' : '—';
     const SH = perPt() ? 'Won' : 'Share';
@@ -737,20 +742,28 @@
     const abbr = nm => (team(nm) || {}).abbr || nm || '?';
     const winRows = wins.length ? `<table class="st plain wins"><thead><tr><th>Game</th><th>When</th><th>Score</th><th>Pts</th></tr></thead><tbody>${wins.map(w => { const g = S.games[w.slot]; return `<tr><td><a href="#/game/${w.slot}">${esc(matchup(g, abbr))}</a></td><td>${esc(SHORT[w.moment])}${w.source === 'override' ? '<span class="ast">*</span>' : ''}</td><td class="mono">${ah(g, w.rows, w.cols).join('-')}</td><td class="mono b">+${w.points}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No wins yet.</p>';
     // Their numbers in every game
-    const games = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b)).map(s => {
+    const gameCardOf = s => {
       const g = S.games[s.id], d = S.digits[s.id];
       const hit = new Set(g.payouts.filter(x => x.owner === id).map(x => x.cell));
       const pairs = mine.map(i => ({ i, t: pairOf(g, d, i) })).sort((a, b) => a.t.localeCompare(b.t));
       const lab = g.ready ? esc(matchup(g, abbr)) : esc(s.bowl ? s.bowl.replace(/\s*\(.*\)/, '') : s.id);
       const got = g.payouts.filter(x => x.owner === id).reduce((a, x) => a + x.points, 0);
       return `<div class="pg${g.live ? ' live' : ''}"><a href="#/game/${s.id}" class="pgh"><b>${lab}</b><span class="mono muted">${g.final ? 'Final' : g.live ? 'Live' : esc(fmtET(kick(s), { month: 'short', day: 'numeric' }))}${got ? ` · +${got}` : ''}</span></a><div class="pairs mono">${pairs.map(x => `<span class="${hit.has(x.i) ? 'hit' : ''}">${x.t}</span>`).join('')}</div></div>`;
-    }).join('');
+    };
+    // Finished games fold into one line; the live game and the next 6 stay open; the rest fold under "Later".
+    const ordered = S.bracket.slots.slice().sort((a, b) => kick(a) - kick(b));
+    const fin = ordered.filter(s => S.games[s.id].final), open = ordered.filter(s => !S.games[s.id].final);
+    const soon = open.slice(0, 6 + open.filter(s => S.games[s.id].live).length), later = open.slice(soon.length);
+    const games = (fin.length ? `<details class="pgfold"><summary>${fin.length} finished game${fin.length === 1 ? '' : 's'}</summary><div class="pgs">${fin.map(gameCardOf).join('')}</div></details>` : '')
+      + `<div class="pgs">${soon.map(gameCardOf).join('')}</div>`
+      + (later.length ? `<details class="pgfold"><summary>${later.length} later game${later.length === 1 ? '' : 's'}</summary><div class="pgs">${later.map(gameCardOf).join('')}</div></details>` : '');
     const mini = `<div class="bgrid mine">${S.sq.owners.map((o, i) => { const w = S.cellWins[i] || 0; return `<span class="cell ${o === id ? 'own' : 'other'}${w && o === id ? ' tier-' + Math.min(w, 5) : ''}" style="--pc:${o === id ? colorOf(id) : 'transparent'}">${o === id ? esc(p.initials) : ''}${w && o === id ? `<i class="wb">${w}</i>` : ''}</span>`; }).join('')}</div>`;
     setTimeout(runOutlook, 0);
-    return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${S.remaining ? outlookHtml(id) : ''}${share}
+    return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}
+      <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
+      ${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}
-      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = paid out.</p><div class="pgs">${games}</div>
-      <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}`;
+      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = paid out.</p>${games}`;
   }
 
   // The 100 fixed squares, glowing by how many payouts each has won across the playoff.
@@ -897,15 +910,14 @@
     const warn = g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '';
     // Chart view is just the chart (its legend names each square's owner); the grid lives in Owners and Odds.
     const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
+    const ob = owners && g.ready ? oddsBar(g) : { t: '', chart: '', box: '' };
     return `<p class="back"><a href="#/">← Bracket</a></p>
       <div class="ghead"><div class="gsub mono">${esc(ROUND_NAME[s.round])} · ${esc(s.bowl || 'at ' + s.host)} · ${esc(when(s))} · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
-      ${owners && g.ready ? oddsBar(g) : ''}
-      ${chartOnly ? '' : grid(g, d, owners, wins, lead) + cellInfo(g, d, owners, wins)}
-      ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}`;
+      <div class="gcols"><div class="gleft">${ob.t}${ob.chart}${chartOnly ? '' : grid(g, d, owners, wins, lead) + cellInfo(g, d, owners, wins)}</div>
+      <div class="gright">${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
   }
 
   function grid(g, d, owners, wins, lead) {
@@ -940,10 +952,10 @@
   function oddsBar(g) {
     const V = S.odds.view, b = (v, l) => `<button class="seg${V === v ? ' on' : ''}" data-act="odds-view" data-v="${v}" aria-pressed="${V === v}">${l}</button>`;
     const t = `<div class="viewtog" role="group" aria-label="Grid view">${b('owners', 'Owners')}${g.final ? '' : b('odds', 'Odds')}${b('chart', 'Chart')}</div>`;
-    if (!S.odds.on) return t;
-    if (!S.odds.tables) return t + `<p class="note">${S.odds.error ? esc(S.odds.error) : 'Loading odds…'}</p>`;
+    if (!S.odds.on) return { t, chart: '', box: '' };
+    if (!S.odds.tables) return { t: t + `<p class="note">${S.odds.error ? esc(S.odds.error) : 'Loading odds…'}</p>`, chart: '', box: '' };
     const chart = V === 'chart' ? chartBox(g) : '';
-    const od = gameOdds(g); if (!od) return t + chart;
+    const od = gameOdds(g); if (!od) return { t, chart, box: '' };
     const owners = S.sq.owners;
     const top = m => od.by[m].map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, p]) => `<span class="mono">${dg(g.slot.id, i)}</span> ${owners[i] ? esc(nameOf(owners[i])) : 'blank'} <b class="mono">${pct(p)}</b>`).join(' · ');
     const nxt = g.next && od.by[g.next] ? `<div><b>${esc(C.MOMENT_LABEL[g.next])}:</b> ${top(g.next)}</div>` : '';
@@ -954,7 +966,7 @@
       mine = `<div class="oddsme">Your chance: ${my.map(x => `${esc(SHORT[x.m])} <b class="mono">${pct(x.p)}</b>`).join(' · ')}<br>${bestShot(my, live === S.me ? g.next : null)}</div>`;
     }
     const sit = od.pre ? 'from kickoff' : (() => { const s = od.state; if (s.off < 0) return 'between possessions'; const who = s.off ? g.rowsName : g.colsName; return `${(team(who) || {}).abbr || who} ball${s.down ? `, ${['', '1st', '2nd', '3rd', '4th'][s.down]} & ${s.dist}` : ''}, ${s.ytg} yards to go`; })();
-    return t + chart + `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/model">How odds work</a></div></div>`;
+    return { t, chart, box: `<div class="oddsbox">${V === 'chart' ? '' : nxt}${mine}<div class="muted small">Estimate ${esc(sit)}, from how drives in 7,630 recent college games played out, adjusted for the betting line. <a href="#/model">How odds work</a></div></div>` };
   }
 
   function chips(g, d, owners) {
