@@ -136,7 +136,7 @@
     const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${sc(i)} ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
       <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--s${colorOfCell[lead]})" stop-opacity=".22"/><stop offset="1" stop-color="var(--s${colorOfCell[lead]})" stop-opacity="0"/></linearGradient></defs>
       ${grid}${xt}${scoreMarks}
-      ${rest.map(i => `<path class="pch-rest" d="${path(i)}"/>`).join('')}
+      ${rest.map(i => `<path class="pch-rest" data-i="${i}" d="${path(i)}"/>`).join('')}
       <path class="pch-area${anim ? ' fade' : ''}" d="${areaD}" fill="url(#pchg-${esc(id)})"/>
       ${mine != null ? `<path class="pch-me${anim ? ' draw' : ''}" d="${path(mine)}"/>` : ''}
       ${top.map(i => `<path class="pch-line${anim ? ' draw' : ''}" style="stroke:var(--s${colorOfCell[i]})" d="${path(i)}" pathLength="1"/>`).join('')}
@@ -174,13 +174,28 @@
     const tip = box.querySelector('.pch-tip'); tip.hidden = false; tip.textContent = '';
     const h = document.createElement('div'); h.className = 'tt-h mono'; h.textContent = chWhen(p, v.m); tip.appendChild(h);
     const pl = document.createElement('div'); pl.className = 'tt-p'; pl.textContent = chPlayText(p, S.games[id]); tip.appendChild(pl);
-    const rows = [...v.top.map(i => ({ i, k: v.colorOfCell[i] })), ...(v.mine != null ? [{ i: v.mine, me: true }] : [])].sort((a, b) => p.c[b.i] - p.c[a.i]);
+    // The four most likely squares at THIS moment (not just the lines drawn, which are picked by where things stand now),
+    // plus your best square at this moment if none of the four is yours.
+    const owners = S.sq ? S.sq.owners : [];
+    const lead = [...Array(100).keys()].sort((a, b) => p.c[b] - p.c[a]).slice(0, 4);
+    let myNow = null;
+    if (S.me && !lead.some(i => owners[i] === S.me)) { for (let i = 0; i < 100; i++) if (owners[i] === S.me && (myNow == null || p.c[i] > p.c[myNow])) myNow = i; }
+    const rows = [...lead.map(i => ({ i, k: v.colorOfCell[i], me: owners[i] === S.me && !!S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
+    const sub = document.createElement('div'); sub.className = 'tt-s'; sub.textContent = 'Most likely right here'; tip.appendChild(sub);
+    svg.querySelectorAll('.pch-hdot').forEach(n => n.remove());
+    svg.querySelectorAll('.pch-rest.hot').forEach(n => n.classList.remove('hot'));
+    const NS = 'http://www.w3.org/2000/svg';
     for (const row of rows) {
-      const d = document.createElement('div'); d.className = 'tt-r';
-      const sw = document.createElement('i'); sw.className = 'sw' + (row.me ? ' me' : ''); if (!row.me) sw.style.background = `var(--s${row.k})`;
+      const d = document.createElement('div'); d.className = 'tt-r' + (row.mineOnly ? ' tt-me' : '');
+      const sw = document.createElement('i'); sw.className = 'sw' + (row.k ? '' : row.mineOnly || row.i === v.mine ? ' me' : ' rest'); if (row.k) sw.style.background = `var(--s${row.k})`;
       const val = document.createElement('b'); val.className = 'mono'; val.textContent = pct(p.c[row.i]);
-      const nm = document.createElement('span'); nm.textContent = ` ${v.sc(row.i)} ${v.who(row.i)}`;
+      const nm = document.createElement('span'); nm.textContent = ` ${v.sc(row.i)} ${v.who(row.i)}${row.me ? ' (you)' : ''}`;
       d.append(sw, val, nm); tip.appendChild(d);
+      // mark each one on the chart at this moment, and light up its faint line if it isn't one of the drawn ones
+      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('class', 'pch-hdot' + (row.k ? '' : ' off')); dot.setAttribute('cx', hx); dot.setAttribute('cy', v.Y(p.c[row.i])); dot.setAttribute('r', row.k ? 4 : 3.5);
+      if (row.k) dot.style.fill = `var(--s${row.k})`;
+      svg.appendChild(dot);
+      if (!row.k) { const rp = svg.querySelector(`.pch-rest[data-i="${row.i}"]`); if (rp) rp.classList.add('hot'); }
     }
     const tw = tip.offsetWidth || 180, left = hx + 12 + tw > v.W ? hx - 12 - tw : hx + 12;
     tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
@@ -188,6 +203,7 @@
   function chLeave(e) {
     const box = e.target.closest('.pchart'); if (!box) return;
     const hair = box.querySelector('.pch-hair'); if (hair) hair.style.display = 'none';
+    box.querySelectorAll('.pch-hdot').forEach(n => n.remove()); box.querySelectorAll('.pch-rest.hot').forEach(n => n.classList.remove('hot'));
     const tip = box.querySelector('.pch-tip'); if (tip) tip.hidden = true;
   }
   document.addEventListener('pointermove', e => { if (e.target.closest && e.target.closest('.pch-hit')) chHover(e); });

@@ -501,6 +501,12 @@ button, a, select { touch-action: manipulation; }
 .pch-sc { font: 700 12px var(--mono); }
 .pch-lab .pch-cell { fill: var(--muted); font-weight: 400; }
 .pch-hair { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+.pch-hdot { stroke: var(--card); stroke-width: 1.5; pointer-events: none; }
+.pch-hdot.off { fill: var(--ink); opacity: .75; }
+.pch-rest.hot { stroke: var(--ink); stroke-width: 1.75; opacity: .7; }
+.pch-tip .tt-s { font-size: .7rem; opacity: .7; margin: 2px 0 2px; }
+.pch-tip .tt-me { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, transparent); }
+.pch-tip .sw.rest { background: var(--bg); opacity: .6; }
 .pch-hit { cursor: crosshair; }
 .pch-tip { position: absolute; z-index: 3; min-width: 150px; max-width: 240px; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: .8rem; line-height: 1.45; box-shadow: 0 8px 24px -10px rgba(0,0,0,.5); }
 .pch-tip .tt-h { font-weight: 600; opacity: .8; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
