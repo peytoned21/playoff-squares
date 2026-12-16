@@ -143,6 +143,7 @@ table.st { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .mo.nextm { border: 2px solid var(--orange); }
 .mh { display: flex; justify-content: space-between; gap: 6px; } .mh .mono { color: var(--muted); font-size: .78rem; }
 .mb { margin-top: 4px; line-height: 1.5; }
+.mb .msc { margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .lead-t { color: var(--accent); }
 .sharepay { margin: 4px 0 0; }
 
@@ -159,7 +160,9 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 .cell { position: relative; width: 100%; aspect-ratio: 1; min-height: 28px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; padding: 0;
   background: color-mix(in srgb, var(--pc) 26%, var(--card)); font-family: var(--mono); font-weight: 600; font-size: clamp(.58rem, 2.6vw, .85rem); letter-spacing: -.02em; color: var(--ink); }
 .cell.blank { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--line) 4px 5px); }
-.cell.me { box-shadow: inset 0 0 0 3px var(--gold), 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); font-weight: 700; }
+.cell.me { background: color-mix(in srgb, var(--gold) 55%, var(--card)); box-shadow: inset 0 0 0 3px var(--gold), 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); font-weight: 700; }
+/* won in an earlier game: a small star in the corner (the gold ring is only for your squares) */
+.cell .tw { position: absolute; left: 1px; top: 0; font-style: normal; font-size: .55rem; line-height: 1; color: var(--accent); font-weight: 700; }
 .cell.hl { box-shadow: inset 0 0 0 3px var(--orange); }
 .cell.won { border: 2px solid var(--ink); }
 .cell .wb { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: .55rem; line-height: 1; background: var(--ink); color: var(--bg); padding: 1px 2px; border-radius: 3px; }
@@ -168,7 +171,7 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 @keyframes pulse { 50% { outline-color: transparent; } }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .75rem; color: var(--muted); margin: 8px 0 0 46px; }
 .lg { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
-.lg-me { box-shadow: inset 0 0 0 3px var(--gold); } .lg-won { border: 2px solid var(--ink); } .lg-lead { outline: 2px dashed var(--orange); } .lg-blank { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px); }
+.lg-me { background: color-mix(in srgb, var(--gold) 55%, var(--card)); box-shadow: inset 0 0 0 3px var(--gold); } .lg-tw { border: 0; width: auto; height: auto; color: var(--accent); font-style: normal; font-weight: 700; margin-right: 3px; } .lg-won { border: 2px solid var(--ink); } .lg-lead { outline: 2px dashed var(--orange); } .lg-blank { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px); }
 .cellinfo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-width: 640px; }
 .next { max-width: 640px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }

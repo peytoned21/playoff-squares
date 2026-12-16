@@ -77,7 +77,8 @@
         if (n % 500 === 499) { PROJ.progress = 0.9 + 0.1 * n / PROJ_N; await projTick(); }
       }
       const actual = ids.map((id, i) => cur[i]);
-      PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.win - a.win || b.exp - a.exp) };
+      PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.exp - a.exp || b.points - a.points) }; // projected points: exact; Win % is simulation noise early on
+
       PROJ.key = key; PROJ.err = null;
       if (Object.keys(PROJ.pre).length !== nPre) savePre();
     } catch (e) { PROJ.err = e.message; }
@@ -93,16 +94,16 @@
       const r = V.rows.find(x => x.id === onlyMe); if (!r) return '';
       const rank = V.rows.indexOf(r) + 1;
       return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</b><span>${perPt() ? 'projected winnings' : 'projected share'}</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
-        <p class="muted small">#${rank} of ${V.rows.length} by chance to win. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
+        <p class="muted small">#${rank} of ${V.rows.length} by projected points. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
     }
     const maxW = Math.max(...V.rows.map(r => r.win), 0.01);
     const body = V.rows.map(r => `<tr class="${r.id === S.me ? 'me' : ''}"><td data-l="Player"><a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a></td>
-      <td data-l="Win %" class="mono b"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
-      <td data-l="Now" class="mono">${r.points}</td><td data-l="Projected" class="mono">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td>
+      <td data-l="Projected" class="mono b">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td><td data-l="Now" class="mono">${r.points}</td>
+      <td data-l="Win %" class="mono"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
       <td data-l="Luck" class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</td></tr>`).join('');
     const luckiest = V.rows.slice().sort((a, b) => b.luck - a.luck)[0], unluckiest = V.rows.slice().sort((a, b) => a.luck - b.luck)[0];
     const callout = luckiest && Math.abs(luckiest.luck) > 0.5 ? `<p class="ol-call">Luckiest so far: ${pTag(luckiest.id)} <b class="mono good">${sgn(luckiest.luck)}</b> · Snakebit: ${pTag(unluckiest.id)} <b class="mono bad">${sgn(unluckiest.luck)}</b></p>` : '';
     return `<section id="outlook" class="outlook"><h2>The outlook</h2>${callout}
-      <table class="st ol"><thead><tr><th>Player</th><th>Win %</th><th>Top 3</th><th>Now</th><th>Projected</th><th>${perPt() ? 'Proj. $' : 'Proj. share'}</th><th>Luck</th></tr></thead><tbody>${body}</tbody></table>
+      <table class="st ol"><thead><tr><th>Player</th><th>Projected</th><th>${perPt() ? 'Proj. $' : 'Proj. share'}</th><th>Now</th><th>Win %</th><th>Top 3</th><th>Luck</th></tr></thead><tbody>${body}</tbody></table>
       <details class="ol-how"><summary>How this works</summary><p>The rest of the tournament is played out ${PROJ_N.toLocaleString()} times with the same odds model as the game pages: live odds for games in progress, pregame odds (with the betting line when ESPN has one) for games not started, and history alone where the matchup isn't set. <b>Projected</b> and <b>Proj. share</b> are expected values, so they need no luck; <b>Win %</b> counts how often each player finishes first (ties split). <b>Luck</b> is points won minus what the pregame odds expected for the payouts already locked: above zero means your numbers hit more than they should have. Each payout is drawn on its own, so this slightly understates how much one wild game can swing things.</p></details></section>`;
   }

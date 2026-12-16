@@ -423,8 +423,18 @@
     const meRow = S.me && S.standings ? S.standings.rows.find(r => r.id === S.me) : null;
     const nSq = meRow && S.sq ? S.sq.owners.filter(o => o === S.me).length : 0;
     const anyPay = (S.payouts || []).length;
-    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `of ${S.standings.rows.length} players` : anyPay ? 'no points yet' : 'your place'}</span></div><div><b class="mono">${nSq}</b><span>your squares</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`
-      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
+    const tab = n => (team(n) || {}).abbr || n;
+    // Next-kickoff tile names the game, so it never reads as "nothing on" while a game is live.
+    const nxTile = `<div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? `next kickoff · ${esc(matchup(S.games[nx.id], tab))}` : 'next kickoff'}</span></div>`;
+    // Third tile while a game is live: your chance at its next payout; otherwise projected winnings, else square count.
+    const lgm = liveG.find(g => g.next && g.parsed);
+    const lgo = lgm && S.me && S.sq && S.odds.on ? gameOdds(lgm) : null;
+    const myLive = lgo && lgo.by[lgm.next] ? lgo.by[lgm.next].reduce((a, v, i) => a + (S.sq.owners[i] === S.me ? v : 0), 0) : null;
+    const pv = PROJ.val && S.me ? PROJ.val.rows.find(r => r.id === S.me) : null;
+    const t3 = myLive != null ? `<div><b class="mono">${pct(myLive)}</b><span>your chance at ${esc(C.MOMENT_LABEL[lgm.next].toLowerCase())} · ${esc(matchup(lgm, tab))}</span></div>`
+      : pv && perPt() ? `<div><b class="mono">${money(pv.exp)}</b><span>projected winnings</span></div>` : `<div><b class="mono">${nSq}</b><span>your squares</span></div>`;
+    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points${perPt() && meRow.points ? ` · ${money(meRow.points)} won` : ''}</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `your place, of ${S.standings.rows.length}` : anyPay ? 'your place · no points yet' : 'your place'}</span></div>${t3}${nxTile}</div>`
+      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div>${nxTile}</div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
@@ -874,7 +884,9 @@
     const strip = C.MOMENTS.map((m, i) => {
       const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
       let body;
-      if (mm) body = `<span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
+      // Square first (same "3-4" form as "Leading:"), the actual score second, so a square and a score never look alike.
+      const wc = mm ? (p ? p.cell : d ? C.cellFor(d, mm.score[0], mm.score[1]) : null) : null;
+      if (mm) body = `${wc != null ? `<span class="mono">${dg(id, wc)}</span> ` : ''}${p ? pTag(p.owner) : ''}<div class="msc muted small">Score <span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}</span>${mm.source === 'override' ? '<span class="ast">*</span>' : ''}${p ? ` <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}</div>`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts${perPt() ? ` · ${money(g.pts[i])}` : ''}</span></div><div class="mb">${body}</div></div>`;
@@ -890,9 +902,9 @@
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       ${owners && g.ready ? oddsBar(g) : ''}
-      ${chartOnly ? '' : grid(g, d, owners, wins, lead)}
+      ${chartOnly ? '' : grid(g, d, owners, wins, lead) + cellInfo(g, d, owners, wins)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${chartOnly ? '' : cellInfo(g, d, owners, wins) + whoKey(owners)}${foot}${g.final ? '' : calLinks(s.id)}`;
+      ${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {
@@ -905,20 +917,22 @@
     const rowsLabel = g.rowsName || g.labels[0], colsLabel = g.colsName || g.labels[1];
     let h = `<div class="gridwrap"><div class="axtop"><i class="tbar" style="--tc:${tcolor(g.colsName)}"></i>${esc(colsLabel)} <span aria-hidden="true">→</span></div><div class="gridrow"><div class="axleft" style="--tc:${tcolor(g.rowsName)}"><span>${esc(rowsLabel)} <span aria-hidden="true">→</span></span></div>
       <table class="grid" aria-label="Squares grid: rows ${esc(rowsLabel)}, columns ${esc(colsLabel)}"><thead><tr><th class="corner mono" title="Row team">${esc(ra)}</th>${d.cols.map(x => `<th class="dig mono" scope="col">${x}</th>`).join('')}</tr></thead><tbody>`;
+    let anyPrev = false;
     for (let r = 0; r < 10; r++) {
       h += `<tr><th class="dig mono" scope="row">${d.rows[r]}</th>`;
       for (let c = 0; c < 10; c++) {
         const i = r * 10 + c, o = owners[i], w = wins[i];
-        const tw = S.cellWins[i] || 0, sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
-        const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
+        const tw = S.cellWins[i] || 0, twPrev = Math.max(0, tw - (w ? w.length : 0)), sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
+        const cls = ['cell', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
-        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
-        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
+        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${twPrev ? `, won ${twPrev} earlier payout${twPrev > 1 ? 's' : ''}` : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${twPrev ? `<i class="tw" aria-hidden="true">★${twPrev > 1 ? twPrev : ''}</i>` : ''}${badge}</button></td>`;
+        if (twPrev) anyPrev = true;
       }
       h += '</tr>';
     }
-    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span>${S.sq && S.sq.blanks ? '<span><i class="lg lg-blank"></i>blank → slush</span>' : ''}<span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
+    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won this game</span><span><i class="lg lg-lead"></i>leading now</span>${S.sq && S.sq.blanks ? '<span><i class="lg lg-blank"></i>blank → slush</span>' : ''}${anyPrev ? '<span><i class="lg lg-tw">★</i>won an earlier game</span>' : ''}</div></div>`;
     return h;
   }
 

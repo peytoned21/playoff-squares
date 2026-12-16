@@ -143,6 +143,7 @@ table.st { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .mo.nextm { border: 2px solid var(--orange); }
 .mh { display: flex; justify-content: space-between; gap: 6px; } .mh .mono { color: var(--muted); font-size: .78rem; }
 .mb { margin-top: 4px; line-height: 1.5; }
+.mb .msc { margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .lead-t { color: var(--accent); }
 .sharepay { margin: 4px 0 0; }
 
@@ -159,7 +160,9 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 .cell { position: relative; width: 100%; aspect-ratio: 1; min-height: 28px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; padding: 0;
   background: color-mix(in srgb, var(--pc) 26%, var(--card)); font-family: var(--mono); font-weight: 600; font-size: clamp(.58rem, 2.6vw, .85rem); letter-spacing: -.02em; color: var(--ink); }
 .cell.blank { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--line) 4px 5px); }
-.cell.me { box-shadow: inset 0 0 0 3px var(--gold), 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); font-weight: 700; }
+.cell.me { background: color-mix(in srgb, var(--gold) 55%, var(--card)); box-shadow: inset 0 0 0 3px var(--gold), 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); font-weight: 700; }
+/* won in an earlier game: a small star in the corner (the gold ring is only for your squares) */
+.cell .tw { position: absolute; left: 1px; top: 0; font-style: normal; font-size: .55rem; line-height: 1; color: var(--accent); font-weight: 700; }
 .cell.hl { box-shadow: inset 0 0 0 3px var(--orange); }
 .cell.won { border: 2px solid var(--ink); }
 .cell .wb { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: .55rem; line-height: 1; background: var(--ink); color: var(--bg); padding: 1px 2px; border-radius: 3px; }
@@ -168,7 +171,7 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 @keyframes pulse { 50% { outline-color: transparent; } }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .75rem; color: var(--muted); margin: 8px 0 0 46px; }
 .lg { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
-.lg-me { box-shadow: inset 0 0 0 3px var(--gold); } .lg-won { border: 2px solid var(--ink); } .lg-lead { outline: 2px dashed var(--orange); } .lg-blank { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px); }
+.lg-me { background: color-mix(in srgb, var(--gold) 55%, var(--card)); box-shadow: inset 0 0 0 3px var(--gold); } .lg-tw { border: 0; width: auto; height: auto; color: var(--accent); font-style: normal; font-weight: 700; margin-right: 3px; } .lg-won { border: 2px solid var(--ink); } .lg-lead { outline: 2px dashed var(--orange); } .lg-blank { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px); }
 .cellinfo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-width: 640px; }
 .next { max-width: 640px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
@@ -1927,7 +1930,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         if (n % 500 === 499) { PROJ.progress = 0.9 + 0.1 * n / PROJ_N; await projTick(); }
       }
       const actual = ids.map((id, i) => cur[i]);
-      PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.win - a.win || b.exp - a.exp) };
+      PROJ.val = { at: Date.now(), open: open.length, rows: ids.map((id, i) => ({ id, points: cur[i], exp: exp[i], share: expOwned ? exp[i] / expOwned : 0, win: first[i] / PROJ_N, top3: top3[i] / PROJ_N, luck: actual[i] - luckExp[i] })).sort((a, b) => b.exp - a.exp || b.points - a.points) }; // projected points: exact; Win % is simulation noise early on
+
       PROJ.key = key; PROJ.err = null;
       if (Object.keys(PROJ.pre).length !== nPre) savePre();
     } catch (e) { PROJ.err = e.message; }
@@ -1943,17 +1947,17 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       const r = V.rows.find(x => x.id === onlyMe); if (!r) return '';
       const rank = V.rows.indexOf(r) + 1;
       return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</b><span>${perPt() ? 'projected winnings' : 'projected share'}</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
-        <p class="muted small">#${rank} of ${V.rows.length} by chance to win. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
+        <p class="muted small">#${rank} of ${V.rows.length} by projected points. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
     }
     const maxW = Math.max(...V.rows.map(r => r.win), 0.01);
     const body = V.rows.map(r => `<tr class="${r.id === S.me ? 'me' : ''}"><td data-l="Player"><a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a></td>
-      <td data-l="Win %" class="mono b"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
-      <td data-l="Now" class="mono">${r.points}</td><td data-l="Projected" class="mono">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td>
+      <td data-l="Projected" class="mono b">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td><td data-l="Now" class="mono">${r.points}</td>
+      <td data-l="Win %" class="mono"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
       <td data-l="Luck" class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</td></tr>`).join('');
     const luckiest = V.rows.slice().sort((a, b) => b.luck - a.luck)[0], unluckiest = V.rows.slice().sort((a, b) => a.luck - b.luck)[0];
     const callout = luckiest && Math.abs(luckiest.luck) > 0.5 ? `<p class="ol-call">Luckiest so far: ${pTag(luckiest.id)} <b class="mono good">${sgn(luckiest.luck)}</b> · Snakebit: ${pTag(unluckiest.id)} <b class="mono bad">${sgn(unluckiest.luck)}</b></p>` : '';
     return `<section id="outlook" class="outlook"><h2>The outlook</h2>${callout}
-      <table class="st ol"><thead><tr><th>Player</th><th>Win %</th><th>Top 3</th><th>Now</th><th>Projected</th><th>${perPt() ? 'Proj. $' : 'Proj. share'}</th><th>Luck</th></tr></thead><tbody>${body}</tbody></table>
+      <table class="st ol"><thead><tr><th>Player</th><th>Projected</th><th>${perPt() ? 'Proj. $' : 'Proj. share'}</th><th>Now</th><th>Win %</th><th>Top 3</th><th>Luck</th></tr></thead><tbody>${body}</tbody></table>
       <details class="ol-how"><summary>How this works</summary><p>The rest of the tournament is played out ${PROJ_N.toLocaleString()} times with the same odds model as the game pages: live odds for games in progress, pregame odds (with the betting line when ESPN has one) for games not started, and history alone where the matchup isn't set. <b>Projected</b> and <b>Proj. share</b> are expected values, so they need no luck; <b>Win %</b> counts how often each player finishes first (ties split). <b>Luck</b> is points won minus what the pregame odds expected for the payouts already locked: above zero means your numbers hit more than they should have. Each payout is drawn on its own, so this slightly understates how much one wild game can swing things.</p></details></section>`;
   }
 
@@ -2155,8 +2159,18 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const meRow = S.me && S.standings ? S.standings.rows.find(r => r.id === S.me) : null;
     const nSq = meRow && S.sq ? S.sq.owners.filter(o => o === S.me).length : 0;
     const anyPay = (S.payouts || []).length;
-    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `of ${S.standings.rows.length} players` : anyPay ? 'no points yet' : 'your place'}</span></div><div><b class="mono">${nSq}</b><span>your squares</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`
-      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div><div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? 'to next kickoff' : 'next kickoff'}</span></div></div>`;
+    const tab = n => (team(n) || {}).abbr || n;
+    // Next-kickoff tile names the game, so it never reads as "nothing on" while a game is live.
+    const nxTile = `<div><b class="mono">${nx ? until(kick(nx)) : '—'}</b><span>${nx ? `next kickoff · ${esc(matchup(S.games[nx.id], tab))}` : 'next kickoff'}</span></div>`;
+    // Third tile while a game is live: your chance at its next payout; otherwise projected winnings, else square count.
+    const lgm = liveG.find(g => g.next && g.parsed);
+    const lgo = lgm && S.me && S.sq && S.odds.on ? gameOdds(lgm) : null;
+    const myLive = lgo && lgo.by[lgm.next] ? lgo.by[lgm.next].reduce((a, v, i) => a + (S.sq.owners[i] === S.me ? v : 0), 0) : null;
+    const pv = PROJ.val && S.me ? PROJ.val.rows.find(r => r.id === S.me) : null;
+    const t3 = myLive != null ? `<div><b class="mono">${pct(myLive)}</b><span>your chance at ${esc(C.MOMENT_LABEL[lgm.next].toLowerCase())} · ${esc(matchup(lgm, tab))}</span></div>`
+      : pv && perPt() ? `<div><b class="mono">${money(pv.exp)}</b><span>projected winnings</span></div>` : `<div><b class="mono">${nSq}</b><span>your squares</span></div>`;
+    const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points${perPt() && meRow.points ? ` · ${money(meRow.points)} won` : ''}</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `your place, of ${S.standings.rows.length}` : anyPay ? 'your place · no points yet' : 'your place'}</span></div>${t3}${nxTile}</div>`
+      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div>${nxTile}</div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
@@ -2606,7 +2620,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const strip = C.MOMENTS.map((m, i) => {
       const mm = g.moments[m], p = g.payouts.find(x => x.moment === m);
       let body;
-      if (mm) body = `<span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}${mm.source === 'override' ? '<span class="ast">*</span>' : ''}</span> ${p ? `${pTag(p.owner)} <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}`;
+      // Square first (same "3-4" form as "Leading:"), the actual score second, so a square and a score never look alike.
+      const wc = mm ? (p ? p.cell : d ? C.cellFor(d, mm.score[0], mm.score[1]) : null) : null;
+      if (mm) body = `${wc != null ? `<span class="mono">${dg(id, wc)}</span> ` : ''}${p ? pTag(p.owner) : ''}<div class="msc muted small">Score <span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}</span>${mm.source === 'override' ? '<span class="ast">*</span>' : ''}${p ? ` <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}</div>`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
       else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${g.pts[i]} pts${perPt() ? ` · ${money(g.pts[i])}` : ''}</span></div><div class="mb">${body}</div></div>`;
@@ -2622,9 +2638,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
       ${owners && g.ready ? oddsBar(g) : ''}
-      ${chartOnly ? '' : grid(g, d, owners, wins, lead)}
+      ${chartOnly ? '' : grid(g, d, owners, wins, lead) + cellInfo(g, d, owners, wins)}
       ${g.live && d && owners && g.next ? chips(g, d, owners) : ''}
-      ${chartOnly ? '' : cellInfo(g, d, owners, wins) + whoKey(owners)}${foot}${g.final ? '' : calLinks(s.id)}`;
+      ${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}`;
   }
 
   function grid(g, d, owners, wins, lead) {
@@ -2637,20 +2653,22 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const rowsLabel = g.rowsName || g.labels[0], colsLabel = g.colsName || g.labels[1];
     let h = `<div class="gridwrap"><div class="axtop"><i class="tbar" style="--tc:${tcolor(g.colsName)}"></i>${esc(colsLabel)} <span aria-hidden="true">→</span></div><div class="gridrow"><div class="axleft" style="--tc:${tcolor(g.rowsName)}"><span>${esc(rowsLabel)} <span aria-hidden="true">→</span></span></div>
       <table class="grid" aria-label="Squares grid: rows ${esc(rowsLabel)}, columns ${esc(colsLabel)}"><thead><tr><th class="corner mono" title="Row team">${esc(ra)}</th>${d.cols.map(x => `<th class="dig mono" scope="col">${x}</th>`).join('')}</tr></thead><tbody>`;
+    let anyPrev = false;
     for (let r = 0; r < 10; r++) {
       h += `<tr><th class="dig mono" scope="row">${d.rows[r]}</th>`;
       for (let c = 0; c < 10; c++) {
         const i = r * 10 + c, o = owners[i], w = wins[i];
-        const tw = S.cellWins[i] || 0, sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
-        const cls = ['cell', tw ? `tier-${Math.min(tw, 5)}` : '', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
+        const tw = S.cellWins[i] || 0, twPrev = Math.max(0, tw - (w ? w.length : 0)), sw = sweep && (sweep.r === r || sweep.c === c), pop = sweep && sweep.r === r && sweep.c === c;
+        const cls = ['cell', sw ? 'sweep' : '', pop ? 'pop' : '', o ? '' : 'blank', o && o === S.me ? 'me' : '', o && o === S.hl ? 'hl' : '', w ? 'won' : '', lead === i ? 'lead' : '', S.ui.sel === i ? 'sel' : ''].filter(Boolean).join(' ');
         const badge = w ? `<i class="wb">${w.map(p => BADGE[p.moment]).join('')}</i>` : '';
         const op = om ? om[i] : null;
-        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
-        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${badge}</button></td>`;
+        const aria = `${o && op == null ? initials(o) + ', ' : ''}${dg(g.slot.id, i)}: ${o ? nameOf(o) : 'blank'}${w ? ', won ' + w.map(p => SHORT[p.moment]).join(', ') : ''}${lead === i ? ', leading now' : ''}${twPrev ? `, won ${twPrev} earlier payout${twPrev > 1 ? 's' : ''}` : ''}${op != null ? `, ${pct(op)} chance at ${C.MOMENT_LABEL[g.next]}` : ''}`;
+        h += `<td><button class="${cls}" style="--pc:${o ? colorOf(o) : 'transparent'}${sw ? `;--d:${(sweep.r === r ? c : r) * 45}ms` : ''}" data-act="cell" data-i="${i}" aria-label="${esc(aria)}">${op != null ? `<span class="heat" style="--h:${(op / omax).toFixed(3)}"></span><span class="pc">${op >= 0.005 ? Math.round(op * 100) : '·'}</span>` : (o ? esc(initials(o)) : '')}${twPrev ? `<i class="tw" aria-hidden="true">★${twPrev > 1 ? twPrev : ''}</i>` : ''}${badge}</button></td>`;
+        if (twPrev) anyPrev = true;
       }
       h += '</tr>';
     }
-    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won (1 H 3 F)</span><span><i class="lg lg-lead"></i>leading now</span>${S.sq && S.sq.blanks ? '<span><i class="lg lg-blank"></i>blank → slush</span>' : ''}<span><i class="lg tier-2"></i>glow = playoff wins</span></div></div>`;
+    h += `</tbody></table></div><div class="legend"><span><i class="lg lg-me"></i>your squares</span><span><i class="lg lg-won"></i>won this game</span><span><i class="lg lg-lead"></i>leading now</span>${S.sq && S.sq.blanks ? '<span><i class="lg lg-blank"></i>blank → slush</span>' : ''}${anyPrev ? '<span><i class="lg lg-tw">★</i>won an earlier game</span>' : ''}</div></div>`;
     return h;
   }
 
