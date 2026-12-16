@@ -5,6 +5,14 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
+## v3.2 patch (Dec. 15, 2026, night) — on the site
+Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2025.
+- **Clock after a play.** ESPN stamps a play with the clock at its snap. In play-by-play timelines (Chart view, The Last
+  Digit) the odds after a play now use the next listed play's clock in the same period; points stay plotted at the snap.
+  B01's last play (0:08, fumble, game over) had Shannon at 34% with "8 seconds left"; now 100%.
+- **Victory formation.** A team ahead with the ball (a snap, not a kickoff) in the last 30 seconds of the game ends it.
+  Applies to live odds too.
+
 ## v3.2 (Dec. 13, 2026, afternoon) — on the site
 
 **The betting line fades out instead of switching off.** v3.1 dropped team strength at exactly 2:00 left in a half (it tests

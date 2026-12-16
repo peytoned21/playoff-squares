@@ -932,6 +932,9 @@ const SquaresOdds = (() => {
         if (((kick && state.kick) || (!first && !kick && lastCat === 'S')) && halfEnd - T < 8 && rnd() < .98) { T = halfEnd; if (halfEnd === HALF && T < Te) { off = recv2; ytg = 75; continue; } break; }
         if (off < 0) { off = rnd() < .5 ? 1 : 0; ytg = 75; first = false; }
         const diff = off ? hs - as : as - hs;
+        // Victory formation: a team ahead with the ball in the last 30 seconds of the game kneels it out (seen: B01, Tulsa
+        // recovered a fumble at the KSU 6 up 29-23 with the clock running out; the play table had them scoring again 65%).
+        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) break; // not on a kickoff: that team must kick first
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
         let list;
         const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
@@ -1096,6 +1099,10 @@ const SquaresOdds = (() => {
       if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       out.push({ id: String(p.id), per, clock: p.clock.displayValue, T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
     });
+    // ESPN stamps a play with the clock at its snap, so the situation after a play really starts at the next play's clock
+    // (seen: B01's last play at 0:08 ended the game; the odds still gave 8 seconds to score). Points stay plotted at the
+    // snap (T); the state used for odds (st.T) moves up to the next listed play in the same period.
+    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
     const t = (comp.status || {}).type || {};
     // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
     // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).
