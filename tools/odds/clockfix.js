@@ -18,4 +18,23 @@ function fixClocks(g) {
 }
 const sameRate = g => { let n = 0, s = 0, prev = null; for (const p of g.plays) { if (p[0] < 1 || p[0] > 4 || !(p[3] >= 1 && p[3] <= 4)) { prev = null; continue; } if (prev && prev[0] === p[0]) { n++; if (prev[1] === p[1]) s++; } prev = p; } return n ? s / n : 0; };
 
-module.exports={fixClocks,sameRate};
+
+// Thin games also break drive end clocks (about 1 drive in 4 ends at or before its start; 1 in 50 in clean games).
+// Rebuild those ends from the next drive's start in the same half, else the end of the half.
+function fixDrives(g) {
+  const T = (per, clk) => (per - 1) * 900 + (900 - clk);
+  const D = g.drives.map(d => d.slice());
+  for (let k = 0; k < D.length; k++) {
+    const d = D[k]; if (!(d[1] >= 1 && d[1] <= 4)) continue;
+    const s = T(d[1], d[2]), e = T(d[5] || d[1], d[6]);
+    if (e > s) continue;
+    const halfEnd = s < 1800 ? 1800 : 3600, nx = D[k + 1];
+    let end = halfEnd;
+    if (nx && nx[1] >= 1 && nx[1] <= 4) { const ns = T(nx[1], nx[2]); if (ns > s && ns <= halfEnd) end = ns; }
+    if (end <= s) continue;
+    const per = Math.min(4, Math.floor((end - 1) / 900) + 1);
+    d[5] = per; d[6] = per * 900 - end;
+  }
+  return { ...g, drives: D };
+}
+module.exports={fixClocks,fixDrives,sameRate};

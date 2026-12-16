@@ -25,8 +25,15 @@ Graded on fully clocked test games only (same-clock rate ≤ 20%), n = 1,000, st
 | 60%+ group | 81.4 → 78.7 vs **81.1 → 81.5** | 80.9 → 75.6 vs **80.5 → 78.9** |
 
 Also tried: training on clean games only (2,731 games): 2.245 / last 2 min 1.155, worse than either (less data).
-This fixes the overconfidence that v3.2's unshipped "top correction" was aimed at. Thin games also have worse drive end
-clocks (24% of drives with zero or negative duration vs 2% in clean games); not repaired yet.
+This fixes the overconfidence that v3.2's unshipped "top correction" was aimed at.
+
+**Tried the same evening, not shipped: repairing drive end clocks.** Thin games also have broken drive ends (25,636 of
+187,566 drives end at or before their start; 2% in clean games). `fixDrives` in `clockfix.js` (lab option
+`"fixDrives": true`) rebuilds them from the next drive's start in the half (repaired median 1:43). Graded against v3.3 on
+all games, n = 1,000: 2025 snap 2.242 → 2.247, last 2 min 1.151 → 1.155, live 2.157 → 2.165, and the top end went back to
+overconfident (40–60% group 48.6 → 49.5 became 48.7 → 46.9); 2024 snap 2.338 → 2.340, live 2.217 → 2.224, same calibration
+slide. Leaving the drive ends alone is better: a "zero-length" drive still trains the play table only through plays whose
+clocks are now repaired.
 
 ## v3.2 patch (Dec. 15, 2026, night) — still on the site
 Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2025.
