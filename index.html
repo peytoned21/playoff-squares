@@ -1880,7 +1880,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const el = box.querySelector('.pch-read'); if (!el) return;
     const id = box.dataset.slot, cell = row => `<div class="pr-r${row.mineOnly ? ' pr-me' : ''}">${chSw(v, row)}<b class="mono">${pct(p.c[row.i])}</b><span class="mono">${esc(v.sc(row.i))}</span><span class="pr-n">${esc(v.who(row.i))}${row.me ? ' (you)' : ''}</span></div>`;
     el.innerHTML = `<div class="pr-h"><b class="mono">${esc(chWhen(p, v.m))}</b>${scrubbed ? `<button class="mini pr-now" data-act="ch-now" data-slot="${esc(id)}">Now</button>` : `<span class="pr-tag">${p.done ? 'Final' : 'Latest'} · slide the chart</span>`}</div>
-      <div class="pr-p">${esc(chPlayText(p, S.games[id]))}</div>
+      <div class="pr-p">${esc(p.play && p.play.end ? `${C.MOMENT_LABEL[v.m]}, score ${ah(S.games[id], p.st.hs, p.st.as).join('-')}` : chPlayText(p, S.games[id]))}</div>
       <div class="pr-g">${rows.filter(r => !r.mineOnly).map(cell).join('')}</div>${rows.filter(r => r.mineOnly).map(cell).join('')}`;
     el.classList.toggle('scrub', !!scrubbed);
   }
