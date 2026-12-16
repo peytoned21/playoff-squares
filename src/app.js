@@ -916,8 +916,8 @@
       <h1 class="gtitle">${title}</h1>
       <div class="board"><span class="mono big">${sc ? ah(g, sc[0], sc[1]).join(' - ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div></div>
       ${staleNote(g)}<div class="moments">${strip}</div>${warn}
-      <div class="gcols"><div class="gleft">${ob.t}${ob.chart}${chartOnly ? '' : grid(g, d, owners, wins, lead) + cellInfo(g, d, owners, wins)}</div>
-      <div class="gright">${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
+      <div class="gcols"><div class="gleft">${ob.t}${ob.chart}${chartOnly ? '' : grid(g, d, owners, wins, lead) + `<div class="ci-narrow">${cellInfo(g, d, owners, wins)}</div>`}</div>
+      <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
   }
 
   function grid(g, d, owners, wins, lead) {

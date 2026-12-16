@@ -228,7 +228,10 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
   .gleft { position: sticky; top: 8px; }
   .gright > :first-child { margin-top: 0; }
   .gright .oddsbox, .gright .next, .gright .cellinfo { max-width: none; }
+  .ci-narrow { display: none; }
+  .ci-wide .hint { margin-top: 0; }
 }
+@media (max-width: 899px) { .ci-wide { display: none; } }
 @media (min-width: 768px) and (max-width: 899px) { .gridwrap { margin-left: auto; margin-right: auto; } }
 .cfptag { color: var(--accent); font-weight: 700; }
 /* glow tiers: how many payouts a square has won across the playoff */
