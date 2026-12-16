@@ -64,6 +64,18 @@ for k in ('headline', 'dek', 'subject'):
 if Cp.get('headline') and not any(r['name'] in Cp['headline'] for r in F.get('standings', [])):
     warns.append('headline names no one in the pool (house style: name a person and say what happened)')
 
+# ---- subject line and preheader ----
+subj, pre = (Cp.get('subject') or '').strip(), (Cp.get('preheader') or '').strip()
+if not subj: errors.append('no subject: write one fresh (STYLE.md "Subject line")')
+else:
+    if len(subj) > 55: errors.append(f'subject is {len(subj)} characters (keep it under 50): "{subj}"')
+    if subj.lower().startswith('the last digit'): errors.append('subject has a brand prefix; drop it')
+    if subj == (Cp.get('headline') or '').strip(): warns.append('subject is the same as the headline; the subject should make people open it')
+    if subj.isupper() or re.search(r'[\U0001F300-\U0001FAFF]', subj): errors.append('subject uses all caps or emoji')
+    if re.search(r"(?i)you won't believe|recap\b|^breaking", subj): errors.append(f'clickbait or label-y subject: "{subj}"')
+if not pre: warns.append('no preheader: add "Plus: <the second-best story>"')
+elif len(pre) > 90: warns.append(f'preheader is {len(pre)} characters (aim under 70)')
+
 # ---- rhythm ----
 paras = [clean(t) for p, t in prose if len(t) > 60]
 sents = [s.strip() for t in paras for s in re.split(r'(?<=[.!?])\s+', t) if len(s.strip()) > 3]
@@ -174,6 +186,14 @@ if feed:
             if last == today: warns.append(f'same visuals as {os.path.basename(prev[-1])} ({", ".join(sorted(today))}); change at least one')
         except Exception: pass
 
+if feed and subj:
+    prev = sorted(f for f in glob.glob(os.path.join(feed, 'issues', '*.json')) if os.path.basename(f) < os.path.basename(d.rstrip('/')) + '.json')
+    if prev:
+        try:
+            ps = (json.load(open(prev[-1])).get('subject') or '')
+            shape = lambda t: ('q' if t.rstrip().endswith('?') else 'x') + ('n' if re.search(r'\d', t) else '') + ('p' if "'s " in t else '')
+            if ps and shape(ps) == shape(subj) and ps.split()[:1] == subj.split()[:1]: warns.append(f'subject has the same shape and opening as yesterday\'s ("{ps}"); vary it')
+        except Exception: pass
 if not os.path.exists(os.path.join(d, 'stories.md')):
     warns.append('no stories.md: do the story hunt (README) before writing')
 elif len([l for l in open(os.path.join(d, 'stories.md')) if l.strip().startswith(('-', '*', '1', '2', '3', '4', '5', '6', '7', '8', '9'))]) < 8:

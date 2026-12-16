@@ -398,7 +398,7 @@ def main():
     rows.append(footer(rich(Cp.get('signoff') or "That's it for today. Reply with complaints; they go straight to Peyton.")))
     out = wrap(''.join(rows), html.escape(Cp.get('preheader', Cp.get('dek', ''))))
     open(os.path.join(d, 'email.html'), 'w').write(out)
-    json.dump({'subject': Cp.get('subject') or f"The Last Digit: {Cp['headline']}", 'attachments': atts}, open(os.path.join(d, 'attachments.json'), 'w'), indent=1)
+    json.dump({'subject': Cp.get('subject') or Cp['headline'], 'attachments': atts}, open(os.path.join(d, 'attachments.json'), 'w'), indent=1)
     print('wrote', os.path.join(d, 'email.html'), len(out) // 1024, 'KB,', len(atts), 'images')
     if '--no-preview' not in sys.argv:
         prev = out

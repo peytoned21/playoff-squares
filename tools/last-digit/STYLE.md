@@ -25,6 +25,23 @@ appear in any recap of any game, cut it or replace it with the specific thing th
 - **Leave them with a reason to come back.** The sign-off or NEXT UP points at tonight: who's sitting on the best
   number, what's at stake, when kickoff is.
 
+## Subject line and preheader (written fresh every day; the most-read words in the email)
+
+Study how Peyton's favorite newsletters do it (The Pulse: "Yesterday's 2 dumbest plays", "Don't sleep on Duval",
+"In Philly … happiness?"; Until Saturday: "The last true bowl season?", "The Playoff is everything and nothing"):
+- **Short:** 3–8 words, under 50 characters, so a phone shows all of it.
+- **A voice, not a label:** an opinion, a wink, a question, a tease. Something a friend would text you.
+- **Usually a person from the pool,** and always something that happened yesterday or is at stake tonight.
+- **Different from the headline.** The headline reports; the subject makes you open it. They can share a person.
+- **No brand prefix** ("The Last Digit: …"); the email itself carries the masthead.
+- **Preheader** (the gray line after the subject in the inbox): "Plus: " and a tease of the second-best story,
+  under ~70 characters. E.g. subject "Balin was 36 seconds from $19", preheader "Plus: Kevin C. and the catch
+  nobody saw coming."
+Shapes that work (rotate them; never the same shape two days running): a person and a number ("Shannon's $19
+touchdown"), a question ("Is Tuesday cursed?"), a dry understatement ("A quiet night, mostly"), a tease ("The 14
+seconds Balin would like back"), a direct address ("Jessica, tonight's your night"), a callback to a running joke.
+Avoid: clickbait ("You won't believe…"), all caps, emoji, exclamation points, puns that need explaining, "Recap".
+
 ## The house voice (from Peyton)
 
 - Sunday Sheet energy: headlines name people and say what happened ("Balin Was 36 Seconds From $19").
@@ -41,6 +58,12 @@ appear in any recap of any game, cut it or replace it with the specific thing th
 - **Stakes in dollars and in the race.** $19 for a bowl final, $143 for the title-game final; a jump in someone's
   chance to finish first; the leader's cushion.
 - **People over math.** Every number should be attached to a name and a moment.
+
+## Number-tracking (the board) with a light touch
+
+The digit and square trends are fun in small doses and tedious as a stat dump. Always tie one to a person or to
+tonight ("Seven is the hottest digit of the bowl season, and Jessica holds 0-7 tonight"). One fact, not a table.
+Never imply a trend predicts anything: the digits are redrawn every game, which is exactly why a streak is funny.
 
 ## Never (the lint script blocks or flags these)
 

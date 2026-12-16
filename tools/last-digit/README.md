@@ -84,8 +84,8 @@ That archive is what lint.py and the editor use to catch repeats; read the last 
 
 ```json
 {
- "subject": "The Last Digit: Keith and Shannon Each Sweep a Bowl",
- "preheader": "one line that shows in the inbox",
+ "subject": "Balin was 36 seconds from $19",
+ "preheader": "Plus: Kevin C. and the catch nobody saw coming.",
  "headline": "Keith and Shannon Each Sweep a Bowl",
  "dek": "One or two sentences under the headline.",
  "tiles": [["8","GAMES"],["+72","SHANNON'S DAY"],["12","SLUSH CUP"]],
