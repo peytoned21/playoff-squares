@@ -33,6 +33,15 @@ appear in any recap of any game, cut it or replace it with the specific thing th
 - Recap the football too. People didn't watch. The play, the player, the score, briefly.
 - Vary sentence length. Fragments are fine. One thing per paragraph, told once.
 
+## What makes a squares story (and what doesn't)
+
+- **The swing, not the draw.** Everyone's squares start a game at roughly the same long odds, so "a 0.4% square hit"
+  is a footnote, never a headline. The stories are in-game: who was favored and lost it, the play that moved the
+  money, the payout decided in the last minute, the square that changed hands five times, the person on a heater.
+- **Stakes in dollars and in the race.** $19 for a bowl final, $143 for the title-game final; a jump in someone's
+  chance to finish first; the leader's cushion.
+- **People over math.** Every number should be attached to a name and a moment.
+
 ## Never (the lint script blocks or flags these)
 
 - Em dashes or en dashes. Use a period, a comma or parentheses.

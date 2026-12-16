@@ -249,7 +249,9 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     const label = g.away_team && g.home_team ? `${g.away_team.abbr}-${g.home_team.abbr}` : g.slot;
     for (const p of g.payouts || []) {
       (dayWins[p.owner] = dayWins[p.owner] || []).push({ game: label, moment: p.moment, points: p.points });
-      if (p.pregame_p != null && p.pregame_p < 0.02) add('longshot', p.points * (0.02 / Math.max(p.pregame_p, 0.002)), { game: label, moment: p.moment, owner: p.owner, square: p.square, pregame_p: p.pregame_p, points: p.points, dollars: usd(p.points) });
+      // Pregame odds are low for every square (about 1% for a final), so a low one is only a footnote: kept as a
+      // small-score seed when a square was among the least likely on the whole board (under a third of average), never a lead.
+      if (p.pregame_p != null && p.pregame_p < 0.0033) add('rare_square', 2, { game: label, moment: p.moment, owner: p.owner, square: p.square, pregame_p: p.pregame_p, note: 'footnote only: every square starts near 1%' });
       if (p.last_paid_before === 'never' && p.owner !== 'Slush Cup' && before.length) add('first_win', p.points * 1.5, { game: label, moment: p.moment, owner: p.owner, points: p.points, dollars: usd(p.points) });
       const sq = p.square.split('-'); if (sq[0] === sq[1]) add('doubles', p.points * 0.4, { game: label, moment: p.moment, owner: p.owner, square: p.square });
     }

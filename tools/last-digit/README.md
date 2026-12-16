@@ -39,7 +39,7 @@ The best story is rarely the obvious one, so survey everything first and write t
 - Every game: the four payouts, who was favored and when (`peaks_*`), every scoring play and how it moved people
   (`moment_swings[].moved`), and the biggest plays of any kind (`big_plays`: includes non-scoring plays like a red-zone
   interception or a missed field goal that swung someone's chance by 15+ points, with ESPN's play text).
-- `story_seeds`: candidate stories already scored by money and surprise (longshot payouts, late deciders in the final
+- `story_seeds`: candidate stories already scored by money and surprise (late deciders in the final
   two minutes of a quarter, sweeps, first wins, doubles squares like 7-7, hot-potato payouts that changed hands 4+
   times, non-scoring swings, heartbreaks, big days, big climbers, jumps in the chance to finish first).
 - The football itself (`feed/games`: scoring plays, leaders, stats) and the last issues (callbacks, running threads).
