@@ -1658,7 +1658,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
     const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
     return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
-      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play. Scores are last digits, ${esc(chAbbr(g, 'rows'))} first.</p></div>
+      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play. Scores are last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
       ${s && s.tl.mismatch && s.tl.mismatch[C.MOMENTS.indexOf(cur) + 1] ? `<p class="muted small">ESPN's play-by-play for this quarter is missing a score right now, so the lines may be off. The payout uses ESPN's official quarter score.</p>` : ''}
       <div class="pch-legend" aria-hidden="true"></div>
