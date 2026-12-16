@@ -131,6 +131,11 @@ if feed:
         ev = g.get('event_id')
         if ev and os.path.exists(os.path.join(feed, 'games', f'{ev}.json')):
             harvest(json.load(open(os.path.join(feed, 'games', f'{ev}.json'))))
+# School notes the morning task wrote (README "Background reading"): their facts count as data too.
+nd = os.path.join(d, 'notes')
+if os.path.isdir(nd):
+    for fn in sorted(os.listdir(nd)):
+        if fn.endswith('.json'): harvest(json.load(open(os.path.join(nd, fn))))
 facts_text = json.dumps(F)
 for p, t in prose:
     for sq in re.findall(r'\{(\d-\d)!?\}', t):
@@ -198,6 +203,24 @@ if not os.path.exists(os.path.join(d, 'stories.md')):
     warns.append('no stories.md: do the story hunt (README) before writing')
 elif len([l for l in open(os.path.join(d, 'stories.md')) if l.strip().startswith(('-', '*', '1', '2', '3', '4', '5', '6', '7', '8', '9'))]) < 8:
     warns.append('stories.md has fewer than 8 candidates')
+
+# ---- background reading is facts only, never wording: no 7-word run copied from a recap or school notes ----
+bg = []
+if feed:
+    for g in F.get('games', []):
+        ev = g.get('event_id'); fp = ev and os.path.join(feed, 'games', f'{ev}.json')
+        if fp and os.path.exists(fp): bg.append(((json.load(open(fp)).get('recap') or {}).get('text') or ''))
+if os.path.isdir(nd):
+    for fn in sorted(os.listdir(nd)):
+        if fn.endswith('.json'): bg.append(json.dumps(json.load(open(os.path.join(nd, fn)))))
+W = lambda t: re.findall(r"[a-z0-9']+", t.lower())
+bgrams = set()
+for t in bg:
+    w = W(t); bgrams.update(' '.join(w[i:i + 7]) for i in range(len(w) - 6))
+for p, t in prose:
+    w = W(clean(t))
+    hit = next((' '.join(w[i:i + 7]) for i in range(len(w) - 6) if ' '.join(w[i:i + 7]) in bgrams), None)
+    if hit: errors.append(f'{p}: copies wording from the recap or school notes ("{hit}"); use the fact, in our own words')
 
 for e in errors: print('ERROR', e)
 for w in warns: print('WARN ', w)

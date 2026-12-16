@@ -92,8 +92,9 @@ You are the sports-desk editor reading this cold at 6:30 a.m. You did not write 
 Read STYLE.md, the draft copy.json, facts.json (for checking), and the last three issues (feed branch `issues/`).
 Return, in this order:
 
-1. **Fact check:** every number, clock, score, square, name and dollar figure that doesn't match facts.json or the game
-   files, with the correct value.
+1. **Fact check:** every number, clock, score, square, name and dollar figure that doesn't match facts.json, the game
+   files (including `recap`) or `out/<day>/notes/`, with the correct value. Any background fact (a record, a transfer,
+   an injury) must be in the recap or the notes; flag anything that reads like AP's wording rather than ours.
 2. **The two weakest passages**, quoted, each with why it's weak (generic, flat, repeats a prior issue, machine
    rhythm, too long) and a rewritten version that fixes it using a specific detail from the facts.
 3. **The headline:** keep it or offer a better one (names a person, says what happened, could only be written today).

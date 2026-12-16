@@ -22,7 +22,8 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
    before and after the day, and the next game day (betting-line projected score and whose square it lands on,
    expected points per person). Everything is by name.
 3. **Copy.** Claude reads `facts.json` and `feed/games/<event>.json` (scoring plays, leaders, team stats) and writes
-   `out/<day>/copy.json`. Words only. Every number and name in it must be in those two files.
+   `out/<day>/copy.json`. Words only. Every number and name in it must be in those files, the game's `recap`, or
+   `out/<day>/notes/` (see "Background reading").
 4. **Render.** `python3 tools/last-digit/render.py out/<day>` builds `email.html`, the images (lead chart, the lead
    game's board) and `attachments.json`, plus `preview.png` (390 px wide, how it looks on a phone). Look at the preview.
 5. **Lock.** `python3 tools/last-digit/lock_results.py out/<day>/facts.json --write`, then commit `results.json` to main
@@ -31,6 +32,32 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
    line score, and never overwrites an entry; anything it skips is printed, and goes in the finish line.
 6. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
    in `attachments.json` order (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`.
+
+## Background reading (before the story hunt)
+
+The play-by-play says what happened; it doesn't say why it mattered. Two sources fill that in, for every game:
+
+- **ESPN's recap** (usually AP): `feed/games/<event>.json` → `recap.text` (also `facts.json` → `games[].espn.recap`).
+  The feed refetches a final for up to 12 hours until it appears. If it's missing, go without it.
+- **Both schools' official recaps.** For each game, WebSearch the school's athletics site for its recap of the game
+  (e.g. `Tulsa Golden Hurricane Veterans Bowl recap site:tulsahurricane.com`, or the school name plus "athletics" if the
+  domain isn't known), and WebFetch it. Official sites only (the school's own athletics domain, plus the conference or
+  bowl site if the school has nothing yet); no fan sites, newspapers or message boards. If nothing is up, move on.
+  Write what you learn to `out/<day>/notes/<event>.json`:
+  `{"event": "...", "slot": "B01", "sources": [{"school": "...", "title": "...", "url": "..."}], "facts": ["..."]}`.
+  `facts` are short sentences in your own words: records and firsts ("longest field goal in program history"), streaks,
+  season context (records, bowl history), injuries or opt-outs, a player's backstory (a transfer beating his old team),
+  milestones. No quotes, no game summary, nothing the play-by-play already has.
+
+How to use them:
+- **Background only.** Take facts, never wording: no quotes from anyone (players, coaches, AP), and don't follow a
+  recap's structure or rhythm. lint.py blocks any 7-word run copied from a recap or the notes.
+- **The pool is still the story.** A recap fact earns a place only when it sharpens a sentence about the football or
+  the money ("the winning throw came from a quarterback who started four games for the other team last year").
+  One or two per game at most; most days most of them go unused.
+- Numbers from the recap and notes count as data for lint.py, so the editor checks them: anything surprising gets
+  verified against its source line.
+- After the issue is drafted, copy `out/<day>/notes/` to the feed branch as `notes/` with the issue archive.
 
 ## Story hunt (before writing anything)
 
@@ -42,7 +69,8 @@ The best story is rarely the obvious one, so survey everything first and write t
 - `story_seeds`: candidate stories already scored by money and surprise (late deciders in the final
   two minutes of a quarter, sweeps, first wins, doubles squares like 7-7, hot-potato payouts that changed hands 4+
   times, non-scoring swings, heartbreaks, big days, big climbers, jumps in the chance to finish first).
-- The football itself (`feed/games`: scoring plays, leaders, stats) and the last issues (callbacks, running threads).
+- The football itself (`feed/games`: scoring plays, leaders, stats), the background facts (recap, `notes/`), and the
+  last issues (callbacks, running threads).
 - `book` (the season so far) and `next.sweating`, for the RUNNING FEATURES below.
 
 ### Running features (sporadic, never all at once)

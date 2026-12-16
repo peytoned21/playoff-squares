@@ -66,6 +66,14 @@ def readable(j):
                     for t in (j.get('boxscore') or {}).get('teams') or []}
     art = j.get('article') or {}
     out['espn_headline'] = art.get('headline')
+    # ESPN's game recap (usually AP), posted within an hour or so of the final. Background facts for the writer only:
+    # never quoted, never paraphrased line by line (see README "Background reading").
+    if art.get('story'):
+        txt = re.sub(r'<[^>]+>', '', art['story'])
+        txt = re.sub(r'(?i)sign up for .*$|-{4,}.*$', '', txt, flags=re.S)
+        txt = re.sub(r'[ \t]*\n[ \t\n]*', ' ', txt.replace('&nbsp;', ' ').replace('&amp;', '&')).strip()
+        out['recap'] = {'headline': art.get('headline'), 'source': art.get('source'), 'published': art.get('published'),
+                        'type': art.get('type'), 'text': txt}
     return out
 
 
@@ -106,7 +114,8 @@ def main():
             # A final keeps being refetched for 3 hours, in case ESPN corrects the play-by-play.
             index[eid] = {'slot': g['slot'], 'state': st['state'], 'detail': st.get('shortDetail'),
                           'fetched': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'post_at': post_at,
-                          'done': bool(post_at and time.time() - post_at > 3 * 3600)}
+                          # ...and up to 12 hours while ESPN's recap hasn't posted yet (late games' recaps can lag).
+                          'done': bool(post_at and time.time() - post_at > (3 if g.get('recap') else 12) * 3600)}
             print(g['slot'], g['away']['abbr'], g['away']['score'], '@', g['home']['abbr'], g['home']['score'], g['detail'])
     json.dump(index, open(ipath, 'w'), indent=1, sort_keys=True)
 

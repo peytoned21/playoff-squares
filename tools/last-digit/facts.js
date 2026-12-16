@@ -159,7 +159,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     } else out.no_pbp = true;
     if (rd) out.espn = { scoring: rd.scoring, leaders: rd.leaders, stats: rd.stats, venue: rd.venue, city: rd.city, attendance: rd.attendance,
       weather: rd.weather, records: { [rd.home.abbr]: rd.home.record, [rd.away.abbr]: rd.away.record }, ranks: { [rd.home.abbr]: rd.home.rank, [rd.away.abbr]: rd.away.rank },
-      drives: rd.drives, espn_headline: rd.espn_headline };
+      drives: rd.drives, espn_headline: rd.espn_headline, recap: rd.recap || null };
     games.push(out);
   }
 
