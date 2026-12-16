@@ -174,6 +174,11 @@ if feed:
             if last == today: warns.append(f'same visuals as {os.path.basename(prev[-1])} ({", ".join(sorted(today))}); change at least one')
         except Exception: pass
 
+if not os.path.exists(os.path.join(d, 'stories.md')):
+    warns.append('no stories.md: do the story hunt (README) before writing')
+elif len([l for l in open(os.path.join(d, 'stories.md')) if l.strip().startswith(('-', '*', '1', '2', '3', '4', '5', '6', '7', '8', '9'))]) < 8:
+    warns.append('stories.md has fewer than 8 candidates')
+
 for e in errors: print('ERROR', e)
 for w in warns: print('WARN ', w)
 print(f'lint: {len(errors)} error(s), {len(warns)} warning(s), {words} words')

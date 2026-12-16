@@ -130,6 +130,13 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
             text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]),
             T: pt.T, // the people this play moved most for this payout: [name, chance before, chance after]
             moved: prevBo ? [...new Set([...Object.keys(bo), ...Object.keys(prevBo)])].map(k => [k, r4(prevBo[k] || 0), r4(bo[k] || 0)]).sort((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1])).slice(0, 3) : [] });
+          // Any play (scoring or not: a red-zone pick, a missed field goal, a fourth-down stop) that moved someone's chance
+          // at this payout by 15+ points goes in big_plays, with ESPN's play text.
+          if (prevBo && pt.play && !pt.done) {
+            const mv = [...new Set([...Object.keys(bo), ...Object.keys(prevBo)])].map(k => [k, r4(prevBo[k] || 0), r4(bo[k] || 0)]).sort((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1]));
+            if (mv.length && Math.abs(mv[0][2] - mv[0][1]) >= 0.15) (out.big_plays = out.big_plays || []).push({ moment: m, q: pt.play.per, clock: pt.play.clock, score: AH(pt.st.hs, pt.st.as),
+              scoring: !!pt.play.score, text: String(pt.play.text || '').slice(0, 220), moved: mv.slice(0, 3), swing: r4(Math.abs(mv[0][2] - mv[0][1])) });
+          }
           prevHold = hold; prevBo = bo;
         }
         out.moment_chart[m] = rowsOut;
@@ -231,10 +238,43 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     heartbreaks.push({ slot: g.slot, bowl: g.bowl, game: g.away_team && g.home_team ? `${g.away_team.abbr}-${g.home_team.abbr}` : g.slot, moment: m, owner: pk.owner, p: pk.p, q: pk.q, clock: pk.clock, score: pk.score, went_to: pay ? pay.owner : null, square_won: pay ? pay.square : null, points: pay ? pay.points : null });
   }
   heartbreaks.sort((a, b) => b.p * (b.points || 1) - a.p * (a.points || 1));
+  for (const g of games) if (g.big_plays) g.big_plays.sort((a, b) => b.swing - a.swing).splice(8);
+
+  // Story seeds: every candidate story from the day, scored roughly by money and surprise, for the writer to rank.
+  // Not a script: the writer reads all of them (and the plays) before choosing the lead.
+  const seeds = []; const add = (kind, score, o) => seeds.push({ kind, score: Math.round(score * 10) / 10, ...o });
+  const usd = pts => pool.pot ? Math.round(pts * pool.pot / totalPts) : null;
+  const dayWins = {};
+  for (const g of games) {
+    const label = g.away_team && g.home_team ? `${g.away_team.abbr}-${g.home_team.abbr}` : g.slot;
+    for (const p of g.payouts || []) {
+      (dayWins[p.owner] = dayWins[p.owner] || []).push({ game: label, moment: p.moment, points: p.points });
+      if (p.pregame_p != null && p.pregame_p < 0.02) add('longshot', p.points * (0.02 / Math.max(p.pregame_p, 0.002)), { game: label, moment: p.moment, owner: p.owner, square: p.square, pregame_p: p.pregame_p, points: p.points, dollars: usd(p.points) });
+      if (p.last_paid_before === 'never' && p.owner !== 'Slush Cup' && before.length) add('first_win', p.points * 1.5, { game: label, moment: p.moment, owner: p.owner, points: p.points, dollars: usd(p.points) });
+      const sq = p.square.split('-'); if (sq[0] === sq[1]) add('doubles', p.points * 0.4, { game: label, moment: p.moment, owner: p.owner, square: p.square });
+    }
+    if (g.sweep) add('sweep', 60, { game: label, owner: g.sweep, points: (g.payouts || []).reduce((a, p) => a + p.points, 0) });
+    for (const m of MOM) {
+      const sws = (g.moment_swings || {})[m] || [], pay = (g.payouts || []).find(p => p.moment === m); if (!pay) continue;
+      const last = sws[sws.length - 1];
+      if (last && last.from && last.to && last.from !== last.to && last.T != null && (PER[m] - last.T) <= 120)
+        add('late_decider', pay.points * 1.2, { game: label, moment: m, clock: last.clock, q: last.q, from: last.from, to: last.to, points: pay.points, dollars: usd(pay.points), text: last.text.slice(0, 140) });
+      const changes = sws.filter(x => x.from && x.to && x.from !== x.to).length;
+      if (changes >= 4) add('hot_potato', pay.points * 0.6 + changes, { game: label, moment: m, lead_changes: changes, winner: pay.owner });
+    }
+    for (const b of g.big_plays || []) if (!b.scoring) add('non_scoring_swing', b.swing * 40, { game: label, moment: b.moment, q: b.q, clock: b.clock, score: b.score, moved: b.moved, text: b.text.slice(0, 160) });
+  }
+  for (const h of heartbreaks) add('heartbreak', h.p * (h.points || 4) * 1.4, h);
+  for (const [o, ws] of Object.entries(dayWins)) if (ws.length >= 2 && o !== 'Slush Cup') add('big_day', ws.reduce((a, w) => a + w.points, 0) * 0.8, { owner: o, wins: ws });
+  for (const r of standings) {
+    if (r.prev_rank && r.rank && r.prev_rank - r.rank >= 5) add('climber', (r.prev_rank - r.rank) * 3, { owner: r.name, from_rank: r.prev_rank, to_rank: r.rank, day_points: r.day_points });
+    if (r.win != null && r.win_before != null && r.win - r.win_before >= 0.03) add('odds_jump', (r.win - r.win_before) * 300, { owner: r.name, win_before: r.win_before, win: r.win });
+  }
+  seeds.sort((a, b) => b.score - a.score);
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
     points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
-    games, standings, next, heartbreaks: heartbreaks.slice(0, 5),
+    games, standings, next, heartbreaks: heartbreaks.slice(0, 5), story_seeds: seeds.slice(0, 25),
     next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
     grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),
     season: { games_played: bracket.slots.filter(s => G[s.id].final).length, games_total: bracket.slots.length },

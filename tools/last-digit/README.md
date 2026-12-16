@@ -32,6 +32,21 @@ ESPN ──(GitHub Action, every 15 min)──▶ feed branch ──▶ facts.js
 6. **Send.** Gmail draft: To Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment
    in `attachments.json` order (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`.
 
+## Story hunt (before writing anything)
+
+The best story is rarely the obvious one, so survey everything first and write the shortlist down in
+`out/<day>/stories.md`:
+- Every game: the four payouts, who was favored and when (`peaks_*`), every scoring play and how it moved people
+  (`moment_swings[].moved`), and the biggest plays of any kind (`big_plays`: includes non-scoring plays like a red-zone
+  interception or a missed field goal that swung someone's chance by 15+ points, with ESPN's play text).
+- `story_seeds`: candidate stories already scored by money and surprise (longshot payouts, late deciders in the final
+  two minutes of a quarter, sweeps, first wins, doubles squares like 7-7, hot-potato payouts that changed hands 4+
+  times, non-scoring swings, heartbreaks, big days, big climbers, jumps in the chance to finish first).
+- The football itself (`feed/games`: scoring plays, leaders, stats) and the last issues (callbacks, running threads).
+Write at least 8 candidates, one line each with the people, the numbers and why it's interesting, ranked. Then assign:
+the lead, the heartbreak, the play card (if used), an angle for each other game, and one surprising stat for the bullets.
+Hand stories.md to the editor too, so "missed opportunity" can be checked against it.
+
 ## Quality: style guide, lint, editor (added Dec 15)
 
 The bar is an email people look forward to, like The Athletic's Until Saturday and The Pulse. Three steps protect it:
