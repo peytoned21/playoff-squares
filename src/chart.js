@@ -171,9 +171,13 @@
   const chNearest = (v, x) => { let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].T) - x) < Math.abs(v.X(v.pts[best].T) - x)) best = j; return v.pts[best]; };
   function chRows(v, p) {
     const owners = S.sq ? S.sq.owners : [];
-    const lead = [...Array(100).keys()].sort((a, b) => p.c[b] - p.c[a]).slice(0, 4);
+    // top 4 at this play; squares under 0.5% are noise once one square is a lock, so they're dropped (the leader always stays)
+    const lead = [...Array(100).keys()].sort((a, b) => p.c[b] - p.c[a]).slice(0, 4).filter((i, k) => k === 0 || p.c[i] >= 0.005);
     let myNow = null;
-    if (S.me && !lead.some(i => owners[i] === S.me)) { for (let i = 0; i < 100; i++) if (owners[i] === S.me && (myNow == null || p.c[i] > p.c[myNow])) myNow = i; }
+    if (S.me && !lead.some(i => owners[i] === S.me)) {
+      for (let i = 0; i < 100; i++) if (owners[i] === S.me && (myNow == null || p.c[i] > p.c[myNow] + 1e-9)) myNow = i;
+      if (v.mine != null && myNow != null && p.c[v.mine] >= p.c[myNow] - 1e-9) myNow = v.mine; // a tie goes to the dashed "your best" line
+    }
     return [...lead.map(i => ({ i, k: v.colorOfCell[i], me: !!S.me && owners[i] === S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
   }
   const chSw = (v, row) => row.k ? `<i class="sw" style="background:var(--s${row.k})"></i>` : `<i class="sw${row.mineOnly || row.i === v.mine ? ' me' : ' rest'}"></i>`;
@@ -197,7 +201,7 @@
   function chStrip(box, v, p, rows, scrubbed) {
     const el = box.querySelector('.pch-read'); if (!el) return;
     const id = box.dataset.slot, cell = row => `<div class="pr-r${row.mineOnly ? ' pr-me' : ''}">${chSw(v, row)}<b class="mono">${pct(p.c[row.i])}</b><span class="mono">${esc(v.sc(row.i))}</span><span class="pr-n">${esc(v.who(row.i))}${row.me ? ' (you)' : ''}</span></div>`;
-    el.innerHTML = `<div class="pr-h"><b class="mono">${esc(chWhen(p, v.m))}</b>${scrubbed ? `<button class="mini pr-now" data-act="ch-now" data-slot="${esc(id)}">Now</button>` : `<span class="pr-tag">${S.games[id] && S.games[id].live ? 'Latest' : 'Last play'} · slide the chart</span>`}</div>
+    el.innerHTML = `<div class="pr-h"><b class="mono">${esc(chWhen(p, v.m))}</b>${scrubbed ? `<button class="mini pr-now" data-act="ch-now" data-slot="${esc(id)}">Now</button>` : `<span class="pr-tag">${p.done ? 'Final' : 'Latest'} · slide the chart</span>`}</div>
       <div class="pr-p">${esc(chPlayText(p, S.games[id]))}</div>
       <div class="pr-g">${rows.filter(r => !r.mineOnly).map(cell).join('')}</div>${rows.filter(r => r.mineOnly).map(cell).join('')}`;
     el.classList.toggle('scrub', !!scrubbed);
