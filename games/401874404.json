@@ -1,0 +1,118 @@
+{
+ "id": "401874404",
+ "date": "2026-12-16T02:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "13:13 - 1st",
+ "home": {
+  "id": "249",
+  "name": "North Texas",
+  "nick": "Mean Green",
+  "abbr": "UNT",
+  "color": "068f33",
+  "score": 0,
+  "winner": false,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "away": {
+  "id": "2084",
+  "name": "Buffalo",
+  "nick": "Bulls",
+  "abbr": "BUFF",
+  "color": "005bbb",
+  "score": 0,
+  "winner": false,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "venue": "Ford Center At The Star",
+ "city": "Frisco",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UNT -13.5",
+  "ou": 56.5,
+  "spread": -13.5
+ },
+ "scoring": [],
+ "drives": [
+  {
+   "team": "BUFF",
+   "q": 1,
+   "start": null,
+   "desc": "3 plays, 18 yards, 1:07",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UNT",
+   "cat": "Tackles",
+   "who": "CJ Coombes",
+   "line": "1"
+  },
+  {
+   "team": "BUFF",
+   "cat": "Passing Yards",
+   "who": "Jason Wright",
+   "line": "1/1, 4 YDS"
+  },
+  {
+   "team": "BUFF",
+   "cat": "Rushing Yards",
+   "who": "Jason Wright",
+   "line": "2 CAR, 14 YDS"
+  },
+  {
+   "team": "BUFF",
+   "cat": "Receiving Yards",
+   "who": "Dwayne Early Jr.",
+   "line": "1 REC, 4 YDS"
+  }
+ ],
+ "stats": {
+  "BUFF": {
+   "1st Downs": "1",
+   "3rd down efficiency": "0-0",
+   "4th down efficiency": "0-0",
+   "Total Yards": "18",
+   "Passing": "4",
+   "Comp/Att": "1/1",
+   "Yards per pass": "4.0",
+   "Rushing": "14",
+   "Rushing Attempts": "3",
+   "Yards per rush": "4.7",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 1:47"
+  },
+  "UNT": {
+   "1st Downs": "0",
+   "3rd down efficiency": "0-0",
+   "4th down efficiency": "0-0",
+   "Total Yards": "0",
+   "Passing": "0",
+   "Comp/Att": "0/0",
+   "Yards per pass": ".0",
+   "Rushing": "0",
+   "Rushing Attempts": "0",
+   "Yards per rush": ".0",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 0:00"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B02"
+}

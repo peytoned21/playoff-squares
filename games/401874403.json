@@ -267,9 +267,9 @@
   {
    "team": "KENN",
    "q": 4,
-   "start": null,
-   "desc": "1 play, -40 yards, 0:00",
-   "result": null
+   "start": "0:14",
+   "desc": "2 plays, -59 yards, 0:14",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -350,7 +350,7 @@
    "Turnovers": "1",
    "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "31:03"
+   "Possession": "31:17"
   },
   "TLSA": {
    "1st Downs": "23",
