@@ -226,6 +226,7 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 @media (min-width: 900px) {
   .gcols { display: grid; grid-template-columns: minmax(0, 640px) minmax(260px, 1fr); gap: 24px; align-items: start; }
   .gleft { position: sticky; top: 8px; }
+  .gleft .gridwrap { max-width: min(640px, calc(100vh - 150px)); } /* whole grid fits on screen once the column sticks (iPad landscape) */
   .gright > :first-child { margin-top: 0; }
   .gright .oddsbox, .gright .next, .gright .cellinfo { max-width: none; }
   .ci-narrow { display: none; }
