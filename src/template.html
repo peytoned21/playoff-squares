@@ -369,9 +369,14 @@ table.wins td a { font-weight: 600; }
 .brow .bt { font-size: .8rem; grid-row: span 2; }
 .brow .bm { font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .brow .bb { font-size: .75rem; }
-.brow .bwin { grid-column: 2; font-size: .75rem; color: var(--ink); display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
-.brow .bw1 { white-space: nowrap; }
-.brow .bwin .pdot { margin: 0 1px 0 2px; }
+.brow .bwin { grid-column: 2; }
+.bwin { font-size: .75rem; color: var(--ink); display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
+.bw1 { white-space: nowrap; }
+.bwin .pdot { margin: 0 1px 0 2px; }
+.recent { margin: 14px 0; }
+.recent .rr { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; text-decoration: none; margin-top: 8px; }
+.recent .rr-h { margin-bottom: 4px; }
+.recent .bwin { font-size: .85rem; }
 details.zeros { margin-top: 10px; }
 details.zeros > summary { cursor: pointer; color: var(--muted, #6b6b6b); padding: 10px 0; font-size: .9rem; }
 .brow .bw::after { content: ' ✓'; color: var(--good); }

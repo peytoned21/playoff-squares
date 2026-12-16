@@ -429,7 +429,7 @@
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${recentResults()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -469,11 +469,21 @@
     return '';
   }
 
+  // Games that finished in the last 20 hours, newest first, with who took each payout: so an earlier game's result
+  // stays on the home page while the next one is on.
+  function recentResults() {
+    const t = now(), abbr = n => (team(n) || {}).abbr || n;
+    const done = Object.values(S.games).filter(g => g.final && g.ready && kick(g.slot) > t - 20 * 3600e3 && kick(g.slot) <= t)
+      .sort((a, b) => kick(b.slot) - kick(a.slot));
+    if (!done.length) return '';
+    const row = g => { const f = g.final; return `<a class="rr" href="#/game/${g.slot.id}"><div class="rr-h"><b class="mono">${ah(g, `${esc(abbr(g.rowsName))} ${f[0]}`, `${esc(abbr(g.colsName))} ${f[1]}`).join(' · ')}</b><div class="muted small">Final · ${esc((g.slot.bowl || ROUND_NAME[g.slot.round]).replace(/\s*\(.*\)/, ''))}</div></div>${bowlWinners(g, true)}</a>`; };
+    return `<section class="recent"><h2 class="sech">${done.length === 1 ? 'Just finished' : 'Recent results'}</h2>${done.map(row).join('')}</section>`;
+  }
   // Who took each payout of a finished game, on one line.
-  function bowlWinners(g) {
+  function bowlWinners(g, cash) {
     const ps = (S.payouts || []).filter(p => p.slot === g.slot.id);
     if (!ps.length) return '';
-    return `<span class="bwin small">${C.MOMENTS.map(m => { const p = ps.find(x => x.moment === m); return p ? `<span class="bw1"><span class="muted">${esc(SHORT[m])}</span> <span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span>${esc(p.owner ? (p.owner === S.me ? 'You' : nameOf(p.owner)) : 'Slush')}</span>` : ''; }).filter(Boolean).join('')}</span>`;
+    return `<span class="bwin small">${C.MOMENTS.map(m => { const p = ps.find(x => x.moment === m); return p ? `<span class="bw1"><span class="muted">${esc(SHORT[m])}</span> <span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span>${esc(p.owner ? (p.owner === S.me ? 'You' : nameOf(p.owner)) : 'Slush')}${cash && perPt() ? ` <span class="mono muted">${money(p.points)}</span>` : ''}</span>` : ''; }).filter(Boolean).join('')}</span>`;
   }
   // Bowl season: one row per game, grouped by day; days already finished fold away.
   function bowlSection() {

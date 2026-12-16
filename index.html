@@ -369,9 +369,14 @@ table.wins td a { font-weight: 600; }
 .brow .bt { font-size: .8rem; grid-row: span 2; }
 .brow .bm { font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .brow .bb { font-size: .75rem; }
-.brow .bwin { grid-column: 2; font-size: .75rem; color: var(--ink); display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
-.brow .bw1 { white-space: nowrap; }
-.brow .bwin .pdot { margin: 0 1px 0 2px; }
+.brow .bwin { grid-column: 2; }
+.bwin { font-size: .75rem; color: var(--ink); display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
+.bw1 { white-space: nowrap; }
+.bwin .pdot { margin: 0 1px 0 2px; }
+.recent { margin: 14px 0; }
+.recent .rr { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; text-decoration: none; margin-top: 8px; }
+.recent .rr-h { margin-bottom: 4px; }
+.recent .bwin { font-size: .85rem; }
 details.zeros { margin-top: 10px; }
 details.zeros > summary { cursor: pointer; color: var(--muted, #6b6b6b); padding: 10px 0; font-size: .9rem; }
 .brow .bw::after { content: ' ✓'; color: var(--good); }
@@ -2156,7 +2161,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
     const newHere = S.me ? '' : '<p class="newhere">New here? <a href="welcome.html">How it works, in two minutes →</a></p>';
-    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
+    return `<h1 class="vh">Bracket</h1>${installTip()}${newHere}${drawNote}${awayCard()}${rightNow()}${recentResults()}${yourDay()}${facts}${bowlsLeft ? bowlSection() + bracketHtml : bracketHtml + bowlSection()}${miniStandings()}${calLinks()}`;
   }
 
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
@@ -2196,11 +2201,21 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return '';
   }
 
+  // Games that finished in the last 20 hours, newest first, with who took each payout: so an earlier game's result
+  // stays on the home page while the next one is on.
+  function recentResults() {
+    const t = now(), abbr = n => (team(n) || {}).abbr || n;
+    const done = Object.values(S.games).filter(g => g.final && g.ready && kick(g.slot) > t - 20 * 3600e3 && kick(g.slot) <= t)
+      .sort((a, b) => kick(b.slot) - kick(a.slot));
+    if (!done.length) return '';
+    const row = g => { const f = g.final; return `<a class="rr" href="#/game/${g.slot.id}"><div class="rr-h"><b class="mono">${ah(g, `${esc(abbr(g.rowsName))} ${f[0]}`, `${esc(abbr(g.colsName))} ${f[1]}`).join(' · ')}</b><div class="muted small">Final · ${esc((g.slot.bowl || ROUND_NAME[g.slot.round]).replace(/\s*\(.*\)/, ''))}</div></div>${bowlWinners(g, true)}</a>`; };
+    return `<section class="recent"><h2 class="sech">${done.length === 1 ? 'Just finished' : 'Recent results'}</h2>${done.map(row).join('')}</section>`;
+  }
   // Who took each payout of a finished game, on one line.
-  function bowlWinners(g) {
+  function bowlWinners(g, cash) {
     const ps = (S.payouts || []).filter(p => p.slot === g.slot.id);
     if (!ps.length) return '';
-    return `<span class="bwin small">${C.MOMENTS.map(m => { const p = ps.find(x => x.moment === m); return p ? `<span class="bw1"><span class="muted">${esc(SHORT[m])}</span> <span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span>${esc(p.owner ? (p.owner === S.me ? 'You' : nameOf(p.owner)) : 'Slush')}</span>` : ''; }).filter(Boolean).join('')}</span>`;
+    return `<span class="bwin small">${C.MOMENTS.map(m => { const p = ps.find(x => x.moment === m); return p ? `<span class="bw1"><span class="muted">${esc(SHORT[m])}</span> <span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span>${esc(p.owner ? (p.owner === S.me ? 'You' : nameOf(p.owner)) : 'Slush')}${cash && perPt() ? ` <span class="mono muted">${money(p.points)}</span>` : ''}</span>` : ''; }).filter(Boolean).join('')}</span>`;
   }
   // Bowl season: one row per game, grouped by day; days already finished fold away.
   function bowlSection() {
