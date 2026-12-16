@@ -1,0 +1,375 @@
+{
+ "id": "401874403",
+ "date": "2026-12-15T22:30Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "202",
+  "name": "Tulsa",
+  "nick": "Golden Hurricane",
+  "abbr": "TLSA",
+  "color": "003595",
+  "score": 29,
+  "winner": true,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   7,
+   7,
+   7,
+   8
+  ]
+ },
+ "away": {
+  "id": "338",
+  "name": "Kennesaw State",
+  "nick": "Owls",
+  "abbr": "KENN",
+  "color": "fdbb30",
+  "score": 23,
+  "winner": false,
+  "record": "6-7",
+  "rank": null,
+  "ls": [
+   10,
+   7,
+   3,
+   3
+  ]
+ },
+ "venue": "Cramton Bowl",
+ "city": "Montgomery",
+ "attendance": 0,
+ "weather": null,
+ "line": {
+  "details": "TLSA -3.5",
+  "ou": 56.5,
+  "spread": -3.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:00",
+   "team": "TLSA",
+   "type": "Touchdown",
+   "text": "D. Alston run for 2 yds, for a TD (O. Carey KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "6:40",
+   "team": "KENN",
+   "type": "Touchdown",
+   "text": "L. Varnes pass to D. Gary for 9 yds, for a TD (D. Kinney KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "1:29",
+   "team": "KENN",
+   "type": "Field Goal",
+   "text": "D. Kinney 41 yd FG GOOD",
+   "home": 7,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "14:15",
+   "team": "KENN",
+   "type": "Touchdown",
+   "text": "L. Varnes pass to B. Munroe for 6 yds, for a TD (D. Kinney KICK)",
+   "home": 7,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "3:45",
+   "team": "TLSA",
+   "type": "Touchdown",
+   "text": "D. Alston run for 1 yd, for a TD (O. Carey KICK)",
+   "home": 14,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "9:58",
+   "team": "KENN",
+   "type": "Field Goal",
+   "text": "D. Kinney 36 yd FG GOOD",
+   "home": 14,
+   "away": 20
+  },
+  {
+   "q": 3,
+   "clock": "9:58",
+   "team": "TLSA",
+   "type": "Touchdown",
+   "text": "D. Williams II pass to J. Calloway for 70 yds, for a TD (O. Carey KICK)",
+   "home": 21,
+   "away": 20
+  },
+  {
+   "q": 4,
+   "clock": "2:37",
+   "team": "KENN",
+   "type": "Field Goal",
+   "text": "D. Kinney 51 yd FG GOOD",
+   "home": 21,
+   "away": 23
+  },
+  {
+   "q": 4,
+   "clock": "0:14",
+   "team": "TLSA",
+   "type": "Touchdown",
+   "text": "D. Williams II pass to O. Singleton Jr. for 31 yds, for a TD (D. Alston Run For Two-point Conversion)",
+   "home": 29,
+   "away": 23
+  }
+ ],
+ "drives": [
+  {
+   "team": "TLSA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "13 plays, 75 yards, 5:00",
+   "result": "Touchdown"
+  },
+  {
+   "team": "KENN",
+   "q": 1,
+   "start": "10:00",
+   "desc": "9 plays, 80 yards, 3:20",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TLSA",
+   "q": 1,
+   "start": "6:40",
+   "desc": "3 plays, 0 yards, 1:44",
+   "result": "Punt"
+  },
+  {
+   "team": "KENN",
+   "q": 1,
+   "start": "4:56",
+   "desc": "8 plays, 30 yards, 3:27",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TLSA",
+   "q": 1,
+   "start": "1:29",
+   "desc": "5 plays, 13 yards, 2:14",
+   "result": "Punt"
+  },
+  {
+   "team": "KENN",
+   "q": 2,
+   "start": "14:15",
+   "desc": "12 plays, 87 yards, 5:30",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TLSA",
+   "q": 2,
+   "start": "8:36",
+   "desc": "11 plays, 76 yards, 4:51",
+   "result": "Touchdown"
+  },
+  {
+   "team": "KENN",
+   "q": 2,
+   "start": "3:45",
+   "desc": "10 plays, 45 yards, 3:21",
+   "result": "Punt"
+  },
+  {
+   "team": "TLSA",
+   "q": 2,
+   "start": "0:24",
+   "desc": "1 play, 7 yards, 0:24",
+   "result": "End Of Half"
+  },
+  {
+   "team": "KENN",
+   "q": 3,
+   "start": "15:00",
+   "desc": "12 plays, 51 yards, 5:02",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TLSA",
+   "q": 3,
+   "start": "9:58",
+   "desc": "2 plays, 75 yards, 0:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "KENN",
+   "q": 3,
+   "start": "9:22",
+   "desc": "3 plays, 9 yards, 1:31",
+   "result": "Punt"
+  },
+  {
+   "team": "TLSA",
+   "q": 3,
+   "start": "7:51",
+   "desc": "6 plays, 18 yards, 2:59",
+   "result": "Punt"
+  },
+  {
+   "team": "KENN",
+   "q": 3,
+   "start": "4:52",
+   "desc": "7 plays, 57 yards, 4:46",
+   "result": "Missed FG"
+  },
+  {
+   "team": "TLSA",
+   "q": 3,
+   "start": "0:06",
+   "desc": "6 plays, 16 yards, 1:37",
+   "result": "Punt"
+  },
+  {
+   "team": "KENN",
+   "q": 4,
+   "start": "13:29",
+   "desc": "3 plays, 9 yards, 2:19",
+   "result": "Punt"
+  },
+  {
+   "team": "TLSA",
+   "q": 4,
+   "start": "11:10",
+   "desc": "11 plays, 50 yards, 4:46",
+   "result": "Downs"
+  },
+  {
+   "team": "KENN",
+   "q": 4,
+   "start": "6:24",
+   "desc": "8 plays, 38 yards, 3:47",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TLSA",
+   "q": 4,
+   "start": "2:37",
+   "desc": "13 plays, 57 yards, 2:23",
+   "result": "Touchdown"
+  },
+  {
+   "team": "KENN",
+   "q": 4,
+   "start": null,
+   "desc": "1 play, -40 yards, 0:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "TLSA",
+   "cat": "Passing Yards",
+   "who": "Dexter Williams II",
+   "line": "17/31, 249 YDS, 2 TD"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Rushing Yards",
+   "who": "Damari Alston",
+   "line": "14 CAR, 78 YDS, 2 TD"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Receiving Yards",
+   "who": "Jimmy Calloway",
+   "line": "4 REC, 100 YDS, 1 TD"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Sacks",
+   "who": "Zane Woodham",
+   "line": "1"
+  },
+  {
+   "team": "TLSA",
+   "cat": "Tackles",
+   "who": "Rylan Leathers",
+   "line": "15"
+  },
+  {
+   "team": "KENN",
+   "cat": "Passing Yards",
+   "who": "Landon Varnes",
+   "line": "38/47, 383 YDS, 2 TD"
+  },
+  {
+   "team": "KENN",
+   "cat": "Rushing Yards",
+   "who": "Boogie Woods III",
+   "line": "13 CAR, 34 YDS"
+  },
+  {
+   "team": "KENN",
+   "cat": "Receiving Yards",
+   "who": "Dylan Gary",
+   "line": "11 REC, 121 YDS, 1 TD"
+  },
+  {
+   "team": "KENN",
+   "cat": "Sacks",
+   "who": "Marcus Patterson",
+   "line": "0.5"
+  },
+  {
+   "team": "KENN",
+   "cat": "Tackles",
+   "who": "Baron Hopson",
+   "line": "9"
+  }
+ ],
+ "stats": {
+  "KENN": {
+   "1st Downs": "21",
+   "3rd down efficiency": "10-17",
+   "4th down efficiency": "0-0",
+   "Total Yards": "439",
+   "Passing": "383",
+   "Comp/Att": "38/47",
+   "Yards per pass": "8.1",
+   "Rushing": "56",
+   "Rushing Attempts": "23",
+   "Yards per rush": "2.4",
+   "Penalties": "12-121",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "31:03"
+  },
+  "TLSA": {
+   "1st Downs": "23",
+   "3rd down efficiency": "7-15",
+   "4th down efficiency": "2-3",
+   "Total Yards": "397",
+   "Passing": "249",
+   "Comp/Att": "17/32",
+   "Yards per pass": "7.8",
+   "Rushing": "148",
+   "Rushing Attempts": "39",
+   "Yards per rush": "3.8",
+   "Penalties": "6-55",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "26:43"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B01"
+}

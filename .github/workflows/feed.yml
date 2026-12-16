@@ -3,7 +3,7 @@ name: ESPN feed for The Last Digit
 # and commit it to the `feed` branch. Never touches main, so the site doesn't rebuild.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
     inputs:
       date:
