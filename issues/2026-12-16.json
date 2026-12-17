@@ -1,0 +1,76 @@
+{
+ "reconstructed": true,
+ "reconstructed_from": "gmail-sent:1a283e2d685ecf10",
+ "subject": "The kick Bryce is glad they missed",
+ "preheader": "Plus: Brett, a kneel-down and three seconds.",
+ "headline": "Bryce Gets Paid on a Missed Chip Shot and a Pick at the 3",
+ "dek": "Fresno State missed from 30, then intercepted South Alabama at the Fresno State 3. Both broke Bryce's way.",
+ "tiles": [
+  [
+   "1",
+   "GAME"
+  ],
+  [
+   "+24",
+   "BRYCE'S NIGHT"
+  ],
+  [
+   "1 OF 7",
+   "USA ON 4TH DOWN"
+  ]
+ ],
+ "intro": "Good morning. One game last night, in Puerto Rico, decided by halftime for everyone but the square holders. The short version:",
+ "bullets": [
+  "**Bryce** took the San Juan Bowl final on {7-8!} for 24 points and $19, and jumped from eighth to a tie for second.",
+  "**Jessica** won the first quarter and the half on the same square, {0-7!}. The half was decided by a field goal with 0:00 on the clock.",
+  "South Alabama came in having scored on 40 of 43 red-zone trips this season. Last night it went 1 for 7 on fourth down, and three of those stops moved somebody's money."
+ ],
+ "lead": {
+  "slot": "B03",
+  "title": "San Juan Bowl: South Alabama 7, Fresno State 38",
+  "paragraphs": [
+   "Yesterday morning this email pointed out that Bryce had been 71% on the season's very first quarter and still hadn't won a dollar. Last night he won 19, and he can thank a kicker for missing.",
+   "At 10:10 of the fourth, Rayshon Luke ran 25 yards for a score. That made it 38-7 and put the final on Bryce's {7-8}. (Fresno State had already hit 38 once, on a Justin Johnson pick-six two minutes earlier. A flag erased it.) Bryce sat at 22%, with ten minutes left to wreck it.",
+   "Then Fresno State drove to the South Alabama 12 and sent Manaki Watanabe out for a 30-yard field goal. Make it and the score is 41-7, which is Nathan's {7-1}. Nathan had already won the third quarter on that square (Harold Duvall's 29-yard catch at 9:10) and is the only person paid on both game days. With 5:58 to go he was 29% to add the final. Watanabe missed it, Nathan dropped to 2%, and Bryce jumped from 17% to 47%.",
+   "South Alabama, down 31, kept coming. Bishop Davenport took the Jaguars 11 plays to the Fresno 9, and the money moved with him. Keith was 46% at 2:34 on {4-8}, the South Alabama touchdown square. John Ta. was 51% at 2:01 on {0-8}, which needed a South Alabama field goal. (Nobody kicks a field goal down 31. The odds don't know that. John Ta. would not have objected.)",
+   "Next snap, fourth down, Davenport threw it to Fresno State's J. Jacks at the 3. Bryce went from 30% to 86%, John Ta. fell to 2%, and Fresno State knelt three times.",
+   "The football, briefly. Martin had two scoring throws and a 7-yard scoring run. Dylan Hampsten lived in Davenport's backfield (three sacks) and recovered a fumble early in the third quarter. South Alabama's only points came on Anthony Eager's 76-yard catch, which also cost Brett a second shot at {0-4}."
+  ],
+  "chart": {
+   "people": [
+    "Bryce",
+    "John Ta.",
+    "Keith",
+    "Nathan"
+   ],
+   "caption": "Chances at the final, checked every few minutes, so the shortest spikes (Keith's 46%, John Ta.'s 51%) fall between checks. Bryce's climb starts at the missed 30-yarder."
+  },
+  "board": true
+ },
+ "heartbreak": {
+  "label": "Brett and the kneel-down",
+  "text": "Martin's 7-yard run at 11:26 of the second quarter made it 14-0 and gave Brett {0-4} for the half. He was 37% with a minute left. Then Fresno State got a first down at the South Alabama 25 with 30 seconds to go, Martin took a knee to run the clock down, and Jessica's field-goal square became the favorite. Timeout at 0:03. Watanabe from 45 as time expired: 17-0, Jessica. Brett got {0-4} back early in the third quarter and kept it for 46 seconds, until Eager went 76 yards. Still no payout for Brett.",
+  "chart": false,
+  "slot": "B03",
+  "moment": "HALF",
+  "person": "Brett"
+ },
+ "race_note": "Bryce and Jessica both moved up in the chase for first place. Shannon still leads at 32, with 3,020 of 3,140 points left.",
+ "storylines": [
+  {
+   "label": "RECORD BOOK",
+   "text": "New pool record: the latest payout possible, Watanabe's 45-yarder at 0:00 for Jessica's half. It can be tied, never broken. She won the first quarter too, same square, when Donelson's 6-yard catch capped a 15-play opening drive. 12 points, fourth place."
+  },
+  {
+   "label": "THE BOARD",
+   "text": "Twelve payouts this bowl season and not one score has ended in a 2 or a 6. {0-7}, meanwhile, has paid three times (Kevin once, Jessica twice). Friday's Indiana-BYU line points to about 23-22, which would end the 2 drought and give Nathan a 60-point final on {3-2}."
+  }
+ ],
+ "next_up": [
+  "**Friday, 11 a.m., ESPN:** Boca Raton Bowl, UConn at Florida Atlantic. UConn by 2.5 with a 67.5 total, roughly 35-33. That's {5-3}, Balin's.",
+  "**Friday, 2:30 p.m., ESPN:** Gasparilla Bowl, Cincinnati at Alabama. Alabama by 14, total 54.5, about 20-34: {0-4}, Larry E.'s.",
+  "**Friday, 8 p.m., ESPN:** the playoff starts, Indiana at BYU, with a 60-point final. Keith has more riding on Friday than anyone (13 expected points) and still hasn't been paid. His best number is {7-4} in Boca."
+ ],
+ "everyone_note": "Your single best square for a final, its chance before kickoff, and the points you'd expect across every payout today.",
+ "signoff": "That's all for today. No games tonight, so Peyton's squares get a night off from doing nothing. See you Saturday morning."
+}
