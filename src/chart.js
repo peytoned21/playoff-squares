@@ -18,14 +18,25 @@
       if (!have || have.key !== key) { CH.sum[id] = { tl, key, at: Date.now() }; chCompute(g); }
       return;
     }
-    if (!g.ev) { if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk) && !CH.err[id]) { CH.err[id] = "Couldn't reach ESPN's play-by-play. Retrying."; chPaint(id); } return; }
+    // A locked game isn't polled any more (its scoreboard date is skipped), so after a fresh load it has no ESPN event.
+    // Its play-by-play is still there: use the event id saved with the locked result, and take home/away from the
+    // summary itself. Without this the chart of every finished game stayed on "Loading" (fixed Dec 17).
+    const res = S.results && S.results[id], evId = g.ev ? g.ev.id : (res && res.eventId) || g.slot.espn_event_id;
+    if (!evId) { if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk) && !CH.err[id]) { CH.err[id] = "Couldn't reach ESPN's play-by-play. Retrying."; chPaint(id); } return; }
     const fresh = have && (g.final ? have.tl.final : Date.now() - have.at < 30000);
     if (fresh || CH.busy['load' + id]) return;
     CH.busy['load' + id] = true;
     try {
-      const sum = await (await fetch(SUMMARY + encodeURIComponent(g.ev.id), { cache: 'no-store' })).json();
-      const home = (g.ev.competitions[0].competitors || []).find(c => c.homeAway === 'home');
-      const tl = SquaresOdds.timelineFromSummary(sum, home && String(home.team.id) === String(g.rowsId));
+      const sum = await (await fetch(SUMMARY + encodeURIComponent(evId), { cache: 'no-store' })).json();
+      let rowsHome;
+      if (g.ev) { const home = (g.ev.competitions[0].competitors || []).find(c => c.homeAway === 'home'); rowsHome = !!home && String(home.team.id) === String(g.rowsId); }
+      else {
+        const cs = (((sum.header || {}).competitions || [])[0] || {}).competitors || [], rn = g.rowsName || (res && res.rows);
+        const tid = rn && S.bracket.teams && S.bracket.teams[rn] && S.bracket.teams[rn].espn_id;
+        const r = tid ? cs.find(c => String((c.team || {}).id) === String(tid)) : null;
+        rowsHome = r ? r.homeAway === 'home' : C.rowsIsHome(g.slot, null, null);
+      }
+      const tl = SquaresOdds.timelineFromSummary(sum, rowsHome);
       const key = tl.plays.length + '|' + (tl.plays.length ? tl.plays[tl.plays.length - 1].id : '') + '|' + tl.final;
       const changed = !have || have.key !== key;
       CH.sum[id] = { tl, key, at: Date.now() }; CH.err[id] = null;

@@ -51,7 +51,11 @@ def page(br, board, me='peyton', seen=None, t=datetime(2026, 12, 18, 9, 0, tzinf
         m = re.search(r'dates=(\d{8})', r.request.url); d = m.group(1) if m else '20261218'
         body = board if d == '20261218' else (feed(d) or board)
         r.fulfill(status=200, content_type='application/json', body=json.dumps(body))
-    pg.route('https://site.api.espn.com/**', lambda r: sb(r) if '/scoreboard' in r.request.url else r.fulfill(status=404, body='{}'))
+    def summ(r):  # ESPN game summary (play-by-play) from the feed branch's raw/<event>.json.gz
+        m = re.search(r'event=(\d+)', r.request.url)
+        raw = os.popen(f'git -C {ROOT} show feed:raw/{m.group(1)}.json.gz 2>/dev/null | gunzip 2>/dev/null').read() if m else ''
+        r.fulfill(status=200 if raw else 404, content_type='application/json', body=raw or '{}')
+    pg.route('https://site.api.espn.com/**', lambda r: sb(r) if '/scoreboard' in r.request.url else summ(r) if '/summary' in r.request.url else r.fulfill(status=404, body='{}'))
     pg.route('https://api.drand.sh/**', lambda r: r.fulfill(status=404, body='{}'))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=404, body=''))
     pg.clock.install(time=t)
@@ -111,6 +115,16 @@ with sync_playwright() as p:
     held = pg.evaluate("() => { const g = __sq.S.games.B04; return { q1: g.moments.Q1, pay: g.payouts.length, pat: !!(g.parsed && g.parsed.pat) }; }")
     ok(held['q1'] is None and held['pay'] == 0 and held['pat'], f'5.3 Q1 held while the try is pending: {held}')
     ok(len(pg.query_selector_all('.try')) == 3, '5.3 outcomes shown at the end of the quarter')
+    pg.context.close()
+
+    # ---- finished games keep their play-by-play chart (locked games aren't polled; the chart uses the saved event id) ----
+    pg = page(br, B18)
+    pg.add_init_script("localStorage.setItem('sq-view','chart')")
+    go(pg, '#/game/B03', secs=40)
+    info = pg.evaluate("() => { const el = document.querySelector('.pchart'); return { has: !!el, svg: !!(el && el.querySelector('svg')), msg: el && (el.querySelector('.pch-msg') || {}).textContent, ev: !!__sq.S.games.B03.ev }; }")
+    ok(info['has'] and info['svg'], f'chart of a finished (locked) game draws: {info}')
+    leg = pg.inner_text('.pch-legend') if pg.query_selector('.pch-legend') else ''
+    ok(not info['ev'] and 'Bryce' in leg and '7-8' in leg, f"B03 final chart (no scoreboard event loaded) leads with the winner, Bryce on 7-8: {leg!r} {info}")
     pg.context.close()
 
     # ---- 5.4 ----
