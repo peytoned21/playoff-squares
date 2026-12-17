@@ -17,8 +17,8 @@
  },
  "401932016": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-17T10:28:38+00:00",
+  "done": true,
+  "fetched": "2026-12-17T15:20:31+00:00",
   "post_at": 1797496549.8332827,
   "slot": "B03",
   "state": "post"
