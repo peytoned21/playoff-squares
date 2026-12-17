@@ -227,5 +227,51 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     for (const s of br.slots.filter(s => s.round === 0)) { assert.ok(br.teams[s.rows] && br.teams[s.cols], s.id + ' teams known'); assert.match(s.kickoff_et, /^\d\d:\d\d$/); }
   });
 
+  // ---- Release 1 (Dec 17 audit): missing ESPN values must hold a payout, never pay the 0 square ----
+  const mk = (period, name, state, completed, rows, cols, clock = '0:00') => ({ id: '9', status: { period, displayClock: clock, type: { name, state, completed } },
+    competitions: [{ competitors: [
+      { team: { id: 'A', location: 'A' }, homeAway: 'away', score: rows.score, linescores: rows.ls.map((v, i) => ({ value: v, period: i + 1 })) },
+      { team: { id: 'B', location: 'B' }, homeAway: 'home', score: cols.score, linescores: cols.ls.map((v, i) => ({ value: v, period: i + 1 })) }] }] });
+  await t('a null or blank line score holds that quarter (no 0 square)', () => {
+    for (const bad of [null, '', '-', -3, 'x']) {
+      const p = C.parseEvent(mk(2, 'STATUS_IN_PROGRESS', 'in', false, { score: '7', ls: [bad, 7] }, { score: '3', ls: [3, 0] }, '10:00'), 'A');
+      assert.strictEqual(p.moments.Q1, null, `Q1 held for ${JSON.stringify(bad)}`);
+      assert.ok(p.warnings.some(w => /incomplete/.test(w)));
+    }
+  });
+  await t('real zeros still pay: 0 and "0" and "0.0"', () => {
+    for (const z of [0, '0', 0.0, '0.0']) {
+      const p = C.parseEvent(mk(2, 'STATUS_IN_PROGRESS', 'in', false, { score: '7', ls: [z, 7] }, { score: '3', ls: [3, 0] }, '10:00'), 'A');
+      assert.deepStrictEqual(p.moments.Q1, [0, 3], `Q1 pays 0-3 for ${JSON.stringify(z)}`);
+    }
+    const f = C.parseEvent(mk(4, 'STATUS_FINAL', 'post', true, { score: '0', ls: [0, 0, 0, 0] }, { score: 17, ls: [3, 7, 0, 7] }), 'A');
+    assert.deepStrictEqual(f.moments.FINAL, [0, 17], 'a real shutout final pays');
+  });
+  await t('a missing team score holds the final (was 0-17)', () => {
+    for (const bad of [undefined, null, '']) {
+      const p = C.parseEvent(mk(4, 'STATUS_FINAL', 'post', true, { score: bad, ls: [7, 7, 3, 7] }, { score: '17', ls: [3, 7, 0, 7] }), 'A');
+      assert.strictEqual(p.moments.FINAL, null); assert.ok(p.conflict);
+      assert.deepStrictEqual([p.moments.Q1, p.moments.HALF, p.moments.Q3], [[7, 3], [14, 10], [17, 10]], 'quarters still pay');
+    }
+  });
+  await t('complete line scores that disagree with the score hold the final; partial ones trust the score', () => {
+    const p = C.parseEvent(mk(4, 'STATUS_FINAL', 'post', true, { score: '27', ls: [7, 7, 3, 7] }, { score: '17', ls: [3, 7, 0, 7] }), 'A');
+    assert.strictEqual(p.moments.FINAL, null); assert.ok(p.conflict);
+    const q = C.parseEvent(mk(4, 'STATUS_FINAL', 'post', true, { score: '24', ls: [7, 7, 3] }, { score: '17', ls: [3, 7, 0] }), 'A');
+    assert.deepStrictEqual(q.moments.FINAL, [24, 17]);
+    const ot = C.parseEvent(mk(5, 'STATUS_FINAL', 'post', true, { score: '30', ls: [7, 7, 3, 7, 6] }, { score: '24', ls: [3, 7, 7, 7, 0] }), 'A');
+    assert.deepStrictEqual(ot.moments.FINAL, [30, 24], 'OT period counts toward the final');
+  });
+  await t('STATUS_FINAL with completed:false pays Q1/Half/Q3 and holds only the final', () => {
+    const p = C.parseEvent(mk(4, 'STATUS_FINAL', 'post', false, { score: '24', ls: [7, 7, 3, 7] }, { score: '17', ls: [3, 7, 0, 7] }), 'A');
+    assert.deepStrictEqual([p.moments.Q1, p.moments.HALF, p.moments.Q3, p.moments.FINAL], [[7, 3], [14, 10], [17, 10], null]);
+  });
+  await t('postponed and canceled games pay nothing', () => {
+    for (const name of ['STATUS_POSTPONED', 'STATUS_CANCELED']) {
+      const p = C.parseEvent(mk(1, name, 'post', false, { score: '0', ls: [] }, { score: '0', ls: [] }), 'A');
+      assert.deepStrictEqual(Object.values(p.moments), [null, null, null, null], name);
+    }
+  });
+
   console.log(`\n${n} tests passed`);
 })().catch(e => { console.error('FAIL:', e.message); process.exit(1); });

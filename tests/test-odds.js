@@ -187,4 +187,21 @@ t('team strength from the numeric spread when the line text uses another abbrevi
   assert.deepStrictEqual(O.impliedOdds({ spread: 3, overUnder: 65.5, homeTeamOdds: { favorite: false }, awayTeamOdds: { favorite: true } }, true), [31.25, 34.25]);
   assert.strictEqual(O.impliedOdds({ details: 'X -3' }, true), null);
 });
+t('overtime with a lead never reads as a certain final (Dec 17 audit)', () => {
+  const st = (T, hs, as, off = 0) => ({ T, hs, as, off, down: 1, dist: 10, ytg: 25, recv2: -1 });
+  assert.ok(O.otAhead(st(3600, 27, 24)) && !O.otAhead(st(3600, 24, 24)) && !O.otAhead(st(3500, 27, 24)));
+  const tl = { sb: null, final: false, plays: [
+    { per: 4, T: 3590, st: st(3590, 24, 24) },
+    { per: 5, T: 3600, st: st(3600, 24, 24) },     // OT starts tied: kept (the OT table handles it)
+    { per: 5, T: 3600, st: st(3600, 27, 24) },     // leader kicked a FG, other team's ball: left out
+    { per: 5, T: 3600, st: st(3600, 27, 24, 1) }] };
+  const pts = O.windowPoints(tl, 'FINAL', false);
+  assert.ok(pts.every(p => !O.otAhead(p.st)), 'no OT-with-a-lead points');
+  assert.strictEqual(pts.filter(p => p.play && p.play.per === 5).length, 1, 'the tied OT play stays');
+  for (const p of pts) assert.ok(Math.max(...O.predict(T, p.st, 'FINAL', 800)) < 0.99, 'no point says 100% before the end');
+  const done = O.windowPoints({ ...tl, final: true }, 'FINAL', true);
+  const end = done[done.length - 1];
+  assert.ok(end.done, 'a finished game still ends on its final point');
+  assert.deepStrictEqual([end.st.hs, end.st.as], [27, 24], 'and that point has the real OT final score');
+});
 console.log(`\n${n} odds tests passed`);

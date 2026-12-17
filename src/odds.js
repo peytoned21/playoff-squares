@@ -450,9 +450,12 @@ const SquaresOdds = (() => {
   }
   // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
   // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
+  const otAhead = st => !!st && st.T >= GAME && st.hs !== st.as;
   function windowPoints(tl, moment, final) {
     const k = { Q1: 1, HALF: 2, Q3: 3, FINAL: 4 }[moment], start = (k - 1) * QTR, end = k * QTR;
-    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per >= 4 : p.per === k);
+    // Overtime with one team ahead isn't modeled (the sim would call the current score final at 100% while the other
+    // team still gets its possession), so those plays are left out; tied OT moments use the OT table. Dec 17 audit.
+    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per === 4 || (p.per > 4 && !otAhead(p.st)) : p.per === k);
     if (!inside.length && !before.length && k > 1) return [];
     if (!inside.length && k > 1 && !tl.plays.some(p => p.per >= k)) return [];
     const pts = [];
@@ -460,14 +463,15 @@ const SquaresOdds = (() => {
     pts.push({ T: start, st: b ? { ...b.st, T: start } : { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(tl.sb ? { sb: tl.sb } : {}) }, play: b ? null : { kickoff: true } });
     for (const p of inside) pts.push({ T: Math.max(start, Math.min(end, p.T)), st: p.st, play: p });
     const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k) || (tl.doneThrough || 0) >= k;
-    if (over) { const last = inside[inside.length - 1] || b; if (last) {
+    // The closing point carries the real final score: in OT that is the last play overall, even if it was left out above.
+    if (over) { const last = (k === 4 && tl.plays.length ? tl.plays[tl.plays.length - 1] : null) || inside[inside.length - 1] || b; if (last) {
       const st = { ...last.st, T: k === 4 ? GAME : end, off: -1 };
       if (k < 4 && tl.ls && tl.ls.rows[k - 1] != null && tl.ls.cols[k - 1] != null) { st.hs = tl.ls.rows[k - 1]; st.as = tl.ls.cols[k - 1]; }
       pts.push({ T: end, st, play: { end: true }, done: true }); } }
     return pts;
   }
 
-  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==

@@ -53,7 +53,7 @@
     revealKey: () => `sq-revealed-${TEST ? 'test-' : ''}${(S.randomness || '').slice(0, 12)}`,
     async reveal(force) {
       if (!S.sq || document.getElementById('reveal')) return;
-      if (!force && localStorage.getItem(this.revealKey())) return;
+      if (!force && store.get(this.revealKey())) return;
       const order = await C.shuffle([...Array(100).keys()], S.randomness, 'squares');
       const next = S.bracket.slots.filter(s => !S.games[s.id].final).sort((a, b) => kick(a) - kick(b))[0] || S.bracket.slots[0];
       const g = S.games[next.id], d = S.digits[next.id];
@@ -90,7 +90,7 @@
     },
     closeReveal() {
       const ov = document.getElementById('reveal'); if (!ov) return;
-      localStorage.setItem(this.revealKey(), '1'); ov.remove(); document.documentElement.style.overflow = '';
+      store.set(this.revealKey(), '1'); ov.remove(); document.documentElement.style.overflow = '';
     },
   };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') FX.closeReveal(); });

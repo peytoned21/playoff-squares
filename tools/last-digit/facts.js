@@ -149,6 +149,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       // Whole-game chance at the FINAL, by owner, for the lead chart: every scoring play plus every 2 game minutes.
       const full = []; let last = -1e9;
       for (const p of tl.plays) {
+        if (O.otAhead(p.st)) continue; // overtime with a lead isn't modeled (would read 100%); the final point comes below
         if (!(p.score || p.T - last >= 120)) continue; last = p.T;
         const pr = O.predict(TABLES, p.st, 'FINAL', 800);
         full.push({ T: p.T, q: p.per, clock: p.clock, score: AH(p.st.hs, p.st.as), scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) });

@@ -8,8 +8,8 @@
   const PROJ = { pre: {}, val: null, key: null, busy: false, progress: 0, err: null };
   // Pregame odds only change when a line moves: keep them in this browser (per pool and draw, rounded) so later visits are instant.
   const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
-  function loadPre() { try { const v = JSON.parse(localStorage.getItem(PRE_KEY()) || '{}'); for (const [k, a] of Object.entries(v)) if (!PROJ.pre[k]) PROJ.pre[k] = a; } catch (e) { /* ignore */ } }
-  function savePre() { try { const out = {}; for (const [k, a] of Object.entries(PROJ.pre)) out[k] = a.map(x => Math.round(x * 1e4) / 1e4); localStorage.setItem(PRE_KEY(), JSON.stringify(out)); } catch (e) { /* storage full: fine */ } }
+  function loadPre() { try { const v = JSON.parse(store.get(PRE_KEY()) || '{}'); for (const [k, a] of Object.entries(v)) if (!PROJ.pre[k]) PROJ.pre[k] = a; } catch (e) { /* ignore */ } }
+  function savePre() { try { const out = {}; for (const [k, a] of Object.entries(PROJ.pre)) out[k] = a.map(x => Math.round(x * 1e4) / 1e4); store.set(PRE_KEY(), JSON.stringify(out)); } catch (e) { /* storage full: fine */ } }
   const projTick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   function pregameSb(g) {
     const ev = g.ev, od = ev && ev.competitions && ev.competitions[0] && (ev.competitions[0].odds || [])[0];

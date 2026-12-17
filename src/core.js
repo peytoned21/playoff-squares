@@ -86,6 +86,8 @@ const SquaresCore = (() => {
     const final = t.name === 'STATUS_FINAL' && t.completed === true;
     if (moment === 'FINAL') return final;
     if (final) return true;
+    // ESPN says final but hasn't marked it completed yet: regulation is over, so Q1/Half/Q3 are done; the final waits.
+    if (t.name === 'STATUS_FINAL') return true;
     if (t.state !== 'in') return false;                 // pre-game, postponed, canceled, suspended-as-post
     const p = MOMENT_PERIOD[moment];
     if (status.period > p) return true;
@@ -100,13 +102,24 @@ const SquaresCore = (() => {
     return !(slot && slot.espn_home === 'cols');
   }
 
+  // A score field from ESPN: a whole number of points >= 0, as a number or a numeric string ("0" counts). Anything
+  // else (null, "", undefined, "-", negative, NaN) is missing, never zero: a missing value must hold a payout, not pay
+  // the 0 square.
+  const scoreVal = v => {
+    if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : NaN;
+    if (typeof v === 'string' && /^\s*\d+(\.0+)?\s*$/.test(v)) return Number(v);
+    return NaN;
+  };
+
   // Parse one ESPN scoreboard event. rowsTeamId = ESPN team id of the row (higher-seed) team.
   function parseEvent(ev, rowsTeamId) {
     const comp = ev.competitions[0], status = ev.status || comp.status;
     const teams = comp.competitors.map(c => {
       const periods = [];
-      (c.linescores || []).forEach((l, i) => { periods[(l.period || i + 1) - 1] = Number(l.value); });
-      return { id: String(c.team.id), name: c.team.location || c.team.shortDisplayName, abbr: c.team.abbreviation, color: c.team.color, score: Number(c.score || 0), periods, homeAway: c.homeAway };
+      (c.linescores || []).forEach((l, i) => { periods[(l.period || i + 1) - 1] = scoreVal(l.value); });
+      const sv = scoreVal(c.score);
+      // `score` stays a number for display (0 while unknown); `scoreOk` says whether ESPN actually sent one.
+      return { id: String(c.team.id), name: c.team.location || c.team.shortDisplayName, abbr: c.team.abbreviation, color: c.team.color, score: Number.isFinite(sv) ? sv : 0, scoreOk: Number.isFinite(sv), periods, homeAway: c.homeAway };
     });
     let rows = teams.find(t => t.id === String(rowsTeamId));
     if (!rows) throw new Error(`event ${ev.id}: rows team ${rowsTeamId} not found`);
@@ -120,8 +133,14 @@ const SquaresCore = (() => {
     for (const m of MOMENTS) {
       if (!momentDone(status, m)) { out.moments[m] = null; continue; }
       if (m === 'FINAL') {
-        const sr = rows.periods.reduce((a, b) => a + (b || 0), 0), sc = cols.periods.reduce((a, b) => a + (b || 0), 0);
-        if (rows.periods.length && (sr !== rows.score || sc !== cols.score)) out.warnings.push(`FINAL: linescores add to ${sr}-${sc} but score is ${rows.score}-${cols.score}; using score`);
+        // A final needs both team scores. Never read a missing score as 0 (that would pay the 0 square).
+        if (!rows.scoreOk || !cols.scoreOk) { out.moments.FINAL = null; out.conflict = true; out.warnings.push('Final on hold: ESPN is missing a team score. It pays once ESPN fills it in or Peyton confirms it.'); continue; }
+        // Line scores that are complete (every period, at least four) and add up to something else: hold it for a
+        // person to check rather than guess which ESPN field is right. Partial line scores: trust the score, as before.
+        const complete = k => k.periods.length >= 4 && Array.from(k.periods, v => Number.isFinite(v)).every(Boolean);
+        const sr = rows.periods.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0), sc = cols.periods.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+        if (complete(rows) && complete(cols) && (sr !== rows.score || sc !== cols.score)) { out.moments.FINAL = null; out.conflict = true; out.warnings.push("Final on hold: ESPN's quarter-by-quarter scores don't add up to its final score yet. It pays once they agree or Peyton confirms it."); continue; }
+        if (rows.periods.length && (sr !== rows.score || sc !== cols.score)) out.warnings.push(`FINAL: linescores incomplete (${sr}-${sc}); using score ${rows.score}-${cols.score}`);
         out.moments.FINAL = [rows.score, cols.score];
         continue;
       }

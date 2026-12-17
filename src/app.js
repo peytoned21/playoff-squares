@@ -3,6 +3,13 @@
   const C = SquaresCore;
   const Q = new URLSearchParams(location.search);
   const TEST = Q.get('pool') === 'test';
+  // Browser storage that can't take the site down: some privacy settings make localStorage throw on any access.
+  // Falls back to memory for the visit. Use store.get/set everywhere instead of localStorage directly.
+  const MEMSTORE = {};
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return v != null ? v : (k in MEMSTORE ? MEMSTORE[k] : null); } catch (e) { return k in MEMSTORE ? MEMSTORE[k] : null; } },
+    set(k, v) { MEMSTORE[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { /* blocked or full: memory only */ } },
+  };
   const F = TEST
     ? { pool: 'pool-test.json', bracket: 'bracket-test.json', results: 'results-test.json', overrides: 'overrides-test.json' }
     : { pool: 'pool.json', bracket: 'bracket.json', results: 'results.json', overrides: 'overrides.json' };
@@ -26,8 +33,8 @@
     pool: null, bracket: null, results: {}, overrides: [], events: {}, lastOk: null, lastErr: null, errMsg: '',
     randomness: null, drawSource: null, drawError: null, sq: null, digits: {}, players: [], byId: {},
     games: {}, order: [], standings: null, remaining: 0, ui: { sel: null },
-    me: localStorage.getItem('sq-me' + (TEST ? '-test' : '')) || '', hl: '',
-    odds: { view: (v => ['owners', 'odds', 'chart'].includes(v) ? v : localStorage.getItem('sq-odds') === '1' ? 'odds' : 'owners')(localStorage.getItem('sq-view')), tables: null, loading: false, cache: {}, get on() { return this.view !== 'owners'; } },
+    me: store.get('sq-me' + (TEST ? '-test' : '')) || '', hl: '',
+    odds: { view: (v => ['owners', 'odds', 'chart'].includes(v) ? v : store.get('sq-odds') === '1' ? 'odds' : 'owners')(store.get('sq-view')), tables: null, loading: false, cache: {}, get on() { return this.view !== 'owners'; } },
   };
 
   // ---------- helpers ----------
@@ -60,11 +67,20 @@
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
   const until = ms => { let s = Math.max(0, Math.round((ms - now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
 
+  // fetch with a deadline: a request that hangs must not freeze polling (it used to leave `busy` set forever).
+  const FETCH_MS = 15000;
+  async function fetchT(url, opts = {}, ms = FETCH_MS) {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const to = ac ? setTimeout(() => ac.abort(), ms) : null;
+    try { const r = await fetch(url, ac ? { ...opts, signal: ac.signal } : opts); const text = await r.text(); return { ok: r.ok, status: r.status, text }; }
+    catch (e) { throw new Error(e && e.name === 'AbortError' ? `timed out after ${ms / 1000}s` : (e && e.message) || 'network error'); }
+    finally { if (to) clearTimeout(to); }
+  }
   async function getJSON(file, fallback) {
     try {
-      const r = await fetch(`${file}?v=${Date.now()}`, { cache: 'no-store' });
+      const r = await fetchT(`${file}?v=${Date.now()}`, { cache: 'no-store' }, 60000); // site files, some large: a generous deadline
       if (!r.ok) throw new Error(r.status);
-      return await r.json();
+      return JSON.parse(r.text);
     } catch (e) { if (fallback !== undefined) return fallback; throw e; }
   }
 
@@ -155,22 +171,27 @@
   }
 
   // ---------- ESPN polling ----------
-  const inWindow = (s, t) => t >= kick(s) - PRE_MS && t <= kick(s) + WINDOW_MS;
+  // A game is watched from 30 min before kickoff to 6 h after, and longer (up to 14 h) while ESPN still shows it in
+  // progress, delayed, or final without a usable final score (a weather delay, a held final): polling must not stop
+  // on a game that hasn't finished.
+  const LONG_MS = 14 * 3600e3;
+  const usableFinal = g => !!(g && g.parsed && g.parsed.statusName === 'STATUS_FINAL' && g.parsed.completed && g.parsed.moments.FINAL);
+  const unresolved = g => !!(g && g.parsed && !usableFinal(g) && (g.parsed.state === 'in' || /DELAY|FINAL/.test(g.parsed.statusName || '')));
+  const inWindow = (s, t) => t >= kick(s) - PRE_MS && (t <= kick(s) + WINDOW_MS || (t <= kick(s) + LONG_MS && unresolved(S.games[s.id])));
   const lockedFinal = s => !!(S.results[s.id] && S.results[s.id].moments && S.results[s.id].moments.FINAL);
   function datesNeeded(initial) {
     const t = now(), out = new Set();
     for (const s of S.bracket.slots) {
       if (lockedFinal(s)) continue;
-      const g = S.games[s.id];
-      const espnFinal = g && g.parsed && g.parsed.statusName === 'STATUS_FINAL';
+      const espnFinal = usableFinal(S.games[s.id]); // keep polling a held or not-yet-completed final
       if (initial ? t >= kick(s) - PRE_MS : (inWindow(s, t) && !espnFinal)) out.add(s.date.replace(/-/g, ''));
     }
     return [...out];
   }
   async function fetchDate(d) {
     const url = ESPN + d;
-    const r = await fetch(url);
-    const text = await r.text();
+    const r = await fetchT(url);
+    const text = r.text;
     if (REC.on) REC.save({ t: new Date().toISOString(), url, status: r.status, body: text });
     if (!r.ok) throw new Error(`ESPN ${r.status}`);
     ingest(JSON.parse(text));
@@ -180,7 +201,7 @@
       if (!ev || s.date.replace(/-/g, '') !== d || ev.status.type.state === 'post' && REC.lastSummary[s.espn_event_id] === 'post') continue;
       if (ev.status.type.state === 'pre' && kick(s) - now() > 10 * 60e3) continue;
       try {
-        const su = SUMMARY + s.espn_event_id, rs = await fetch(su), tx = await rs.text();
+        const su = SUMMARY + s.espn_event_id, rs = await fetchT(su), tx = rs.text;
         await REC.save({ t: new Date().toISOString(), url: su, status: rs.status, kind: 'summary', body: tx });
         REC.lastSummary[s.espn_event_id] = ev.status.type.state;
       } catch (e) { /* the scoreboard is what scores; a missed play-by-play snapshot is fine */ }
@@ -195,21 +216,25 @@
     if (!S.bracket || !S.pool) return; // files not loaded yet (e.g. the tab came back to the front mid-load); boot calls tick itself
     if (document.hidden && !initial) return; // resumes on visibilitychange
     if (busy) return; busy = true;
+    let wait = POLL_MS + JITTER_MS; // if anything below throws, still come back soon
     try {
       const dates = datesNeeded(initial);
       if (dates.length) {
-        try { for (const d of dates) await fetchDate(d); S.lastOk = Date.now(); backoff = 0; }
-        catch (e) { S.lastErr = Date.now(); S.errMsg = e.message; backoff = Math.min(backoff ? backoff * 2 : 30000, 300000); }
+        // Each date on its own: one failing day (or one hung request, now cut off by fetchT) doesn't block the others.
+        let failed = null;
+        for (const d of dates) { try { await fetchDate(d); } catch (e) { failed = e; } }
+        if (failed) { S.lastErr = Date.now(); S.errMsg = failed.message; backoff = Math.min(backoff ? backoff * 2 : 30000, 300000); }
+        else { S.lastOk = Date.now(); backoff = 0; }
       }
       const active = S.bracket.slots.some(s => inWindow(s, now()) && !lockedFinal(s));
+      wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
       if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
       compute(); noteSeen(); FX.ready = true; render();
       if (/^#\/(standings|me)/.test(location.hash)) runOutlook();
       if (S.me && !S.odds.tables && Object.values(S.games).some(g => g.live)) ensureTables().then(render);
-      const wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
-      timer = setTimeout(() => tick(false), wait);
-    } finally { busy = false; }
+    } catch (e) { console.error('tick failed', e); }
+    finally { busy = false; clearTimeout(timer); timer = setTimeout(() => tick(false), wait); }
   }
   async function reloadFiles() {
     lastFiles = Date.now();
@@ -343,6 +368,7 @@
       if (lp && lp.st.to && (lp.st.T < 1800) === (state.T < 1800) && Math.abs(state.T - lp.st.T) <= 120) state.to = lp.st.to;
     } else if (state && state.sb) (S.odds.sbKeep || (S.odds.sbKeep = {}))[g.slot.id] = state.sb;
     if (!state) state = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+    if (g.live && SquaresOdds.otAhead(state)) return null; // overtime with a lead: forecast paused (otPaused)
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();
     if (S.odds.cache[g.slot.id] && S.odds.cache[g.slot.id].key === key) return S.odds.cache[g.slot.id].val;
@@ -352,6 +378,8 @@
     S.odds.cache[g.slot.id] = { key, val };
     return val;
   }
+  // Overtime with one team ahead: the model can't say yet (the other team still gets the ball), so no odds are shown.
+  const otPaused = g => !!(g && g.live && g.parsed && g.parsed.period > 4 && g.parsed.live[0] !== g.parsed.live[1]);
   const pct = p => p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
   // One plain line about your squares in a game: leading now, your best shot, or a long shot.
   // list: [{ m: moment, p: your chance, pts }] for the payouts still open; leading: the moment your square holds right now.
@@ -457,11 +485,11 @@
   // "While you were away": payouts that locked since this browser last looked, with your own wins first.
   // The set seen is saved per pool; the card stays for this visit until dismissed.
   const SEEN_KEY = 'sq-seen' + (TEST ? '-test' : '');
-  const prevSeen = (() => { try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); return v && Array.isArray(v.keys) ? { at: v.at, keys: new Set(v.keys) } : null; } catch (e) { return null; } })();
+  const prevSeen = (() => { try { const v = JSON.parse(store.get(SEEN_KEY) || 'null'); return v && Array.isArray(v.keys) ? { at: v.at, keys: new Set(v.keys) } : null; } catch (e) { return null; } })();
   let awayOff = false;
   function noteSeen() {
     if (!S.payouts || REPLAY.on || !S.sq || !S.payouts.length) return;
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ at: Date.now(), keys: S.payouts.map(p => p.slot + '|' + p.moment) })); } catch (e) { /* ignore */ }
+    try { store.set(SEEN_KEY, JSON.stringify({ at: Date.now(), keys: S.payouts.map(p => p.slot + '|' + p.moment) })); } catch (e) { /* ignore */ }
   }
   function awayCard() {
     if (awayOff || !prevSeen || REPLAY.on || !S.payouts) return '';
@@ -484,7 +512,7 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   function installTip() {
-    if (standalone() || localStorage.getItem('sq-tip-off')) return '';
+    if (standalone() || store.get('sq-tip-off')) return '';
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
     if (installEvt) return `<div class="note installtip"><span>Put Squares on your home screen for one-tap scores.</span><span><button class="mini" data-act="install">Install</button><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></span></div>`;
     if (ios) return `<div class="note installtip"><span>Put Squares on your home screen: tap Share <svg aria-hidden="true" width="14" height="17" viewBox="0 0 14 17" style="vertical-align:-3px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4.5 7H2v9h10V7H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="mini" data-act="tip-off" aria-label="Dismiss">✕</button></div>`;
@@ -654,7 +682,7 @@
       else nums = '<div class="rn-me muted">Pick your name under "This is me" to see your numbers.</div>';
     }
     return `<a class="rn" href="#/game/${s.id}"><div class="rn-k">${started ? (nx.parsed ? 'Kickoff' : 'Underway') : 'Next up'}</div>
-      <div class="rn-score">${s.host ? `${esc(nx.labels[1])} at ${esc(nx.labels[0])}` : `${esc(nx.labels[0])} vs ${esc(nx.labels[1])}`}</div>
+      <div class="rn-score">${(([a, h]) => s.host ? `${esc(a)} at ${esc(h)}` : `${esc(a)} vs ${esc(h)}`)(ah(nx, nx.labels[0], nx.labels[1]))}</div>
       <div class="muted">${esc(s.bowl || ROUND_NAME[s.round])} · ${esc(when(s))} · ${esc(s.tv)}${started ? '' : ` · <b class="mono">in ${until(kick(s))}</b>`}</div>${started && !nx.parsed ? '<div class="muted">Waiting for the score from ESPN.</div>' : ''}${nums}${lastLine}</a>`;
   }
 
@@ -669,7 +697,8 @@
       const g = S.games[slotId], s = g.slot;
       const st = new Date(kick(s)), en = new Date(kick(s) + 3.5 * 3600e3);
       const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-      const title = s.host ? `${g.labels[1]} at ${g.labels[0]}` : `${(s.bowl || '').replace(/\s*\(.*\)/, '')}: ${g.labels[0]} vs ${g.labels[1]}`;
+      const [aw, hm] = ah(g, g.labels[0], g.labels[1]); // away first, like every score on the site
+      const title = s.host ? `${aw} at ${hm}` : `${(s.bowl || '').replace(/\s*\(.*\)/, '')}: ${aw} vs ${hm}`;
       const gev = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('🏈 ' + title)
         + '&dates=' + f(st) + '/' + f(en) + '&details=' + encodeURIComponent(`${ROUND_NAME[s.round]} on ${s.tv}. Your squares: ${base}#/game/${slotId}`)
         + '&location=' + encodeURIComponent(s.venue || (s.host ? 'at ' + s.host : s.bowl || ''));
@@ -940,7 +969,8 @@
     }).join('');
     const ovs = S.overrides.filter(o => o.slot === id);
     const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(C.MOMENT_LABEL[o.moment])} set by hand to ${o.rows}-${o.cols}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
-    const warn = g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '';
+    const warn = (g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '')
+      + (otPaused(g) ? `<p class="note">Overtime: odds are paused until the game ends, because the other team still gets the ball. Payouts come from the real score as always.</p>` : '');
     // Chart view is just the chart (its legend names each square's owner); the grid lives in Owners and Odds.
     const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
     const tab2 = n => (team(n) || {}).abbr || n;
@@ -1067,7 +1097,7 @@
     const audit = [];
     for (const s of S.bracket.slots) {
       const g = S.games[s.id];
-      if (g.parsed && g.parsed.statusName === 'STATUS_FINAL') {
+      if (g.parsed && g.parsed.statusName === 'STATUS_FINAL' && g.parsed.moments.FINAL) {
         out[s.id] = { eventId: g.parsed.eventId, rows: g.rowsName, cols: g.colsName, moments: Object.fromEntries(C.MOMENTS.map(m => [m, g.parsed.moments[m]])), lockedAt: new Date().toISOString() };
       }
       const res = S.results[s.id];
@@ -1145,14 +1175,14 @@
     }
     else if (a === 'share-pay') sharePayout(b);
     else if (a === 'me-change') { S.ui.pick = true; render(); const sel = document.querySelector('select[data-act="me"]'); if (sel) sel.focus(); }
-    else if (a === 'set-me') { S.me = b.dataset.id; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
-    else if (a === 'odds-view') { S.odds.view = b.dataset.v; localStorage.setItem('sq-view', S.odds.view); render(); ensureOdds(); }
+    else if (a === 'set-me') { S.me = b.dataset.id; store.set('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
+    else if (a === 'odds-view') { S.odds.view = b.dataset.v; store.set('sq-view', S.odds.view); render(); ensureOdds(); }
     else if (a === 'ch-tab') { const box = b.closest('.pchart'); CH.tab[box.dataset.slot] = b.dataset.m; render(); }
     else if (a === 'rv-close') { FX.closeReveal(); location.hash = '#/'; }
     else if (a === 'reveal') FX.reveal(true);
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
-    else if (a === 'tip-off') { localStorage.setItem('sq-tip-off', '1'); render(); }
+    else if (a === 'tip-off') { store.set('sq-tip-off', '1'); render(); }
     else if (a === 'away-off') { awayOff = true; render(); }
     else if (a === 'share-standings') shareBlob(b, standingsCard);
     else if (a === 'hist') { PG.hist = b.dataset.m; const h = document.getElementById('hist'); if (h) h.innerHTML = histOut(); }
@@ -1175,7 +1205,7 @@
   document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.pg) pgInput(e.target); });
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.pg && e.target.tagName === 'SELECT') return pgInput(e.target);
-    if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; localStorage.setItem('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
+    if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; store.set('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
