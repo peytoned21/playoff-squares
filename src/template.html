@@ -551,6 +551,50 @@ button, a, select { touch-action: manipulation; }
   .st td.pts.bump::after { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Release 4 (Dec 17) ---------- */
+/* 4.1 the "you" strip */
+.you { background: color-mix(in srgb, var(--gold) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 60%, var(--line)); border-left: 4px solid var(--gold); border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: .875rem; line-height: 1.4; }
+.you > div + div { margin-top: 3px; }
+.you-t { font-size: .8125rem; margin-bottom: 2px; }
+.you-p { font: inherit; font-family: var(--mono); font-weight: 700; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin: 0 3px 0 0; color: var(--ink); min-height: 28px; }
+button.you-p { cursor: pointer; }
+.you-ex b { white-space: nowrap; }
+/* 4.2 compact pregame header and odds label */
+.mrow { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; margin: 8px 0 4px; color: var(--muted); }
+.mrow b { color: var(--ink); }
+.gs-s, .you-s { display: none; }
+@media (max-width: 599px) { .ghead .gs-s { display: inline; } }
+.hmlab { font-size: .8125rem; margin: 6px 0 4px; color: var(--muted); }
+.hmlab b { color: var(--ink); }
+@media (max-width: 599px) {
+  .ghead .gs-r, .ghead .gs-l, .mrow .mr-d, .you-tail, .hm-l { display: none; }
+  header.r-game .mepick.set { display: none; }
+  .gback { display: none; }
+  .mrow { margin: 4px 0 2px; }
+  .you { padding: 6px 8px; margin: 6px 0; font-size: .8125rem; }
+  .you-p { padding: 0 4px; min-height: 24px; margin-right: 2px; }
+  .you-l { display: none; } .you-s { display: inline !important; }
+  .hmlab { margin: 4px 0 0; }
+  .ghead.pre .gtitle { font-size: 1.35rem; margin: .1em 0 0; }
+  .ghead.pre .gtitle .seed { display: none; }
+  .back { margin: 0; }
+  .back a { min-height: 32px; }
+  .viewtog { margin: 6px 0 2px; }
+}
+/* 4.5 jump to my row */
+tr.flash td { animation: rowflash 1.6s ease-out; }
+@keyframes rowflash { from { background: color-mix(in srgb, var(--gold) 60%, transparent); } to { background: transparent; } }
+/* 4.6 accessibility: skip link, focus ring on every control, shape cues that survive grayscale */
+.skip { position: absolute; left: -9999px; }
+.skip:focus { position: static; display: inline-block; margin: 6px 0; padding: 8px 12px; background: var(--ink); color: var(--bg); border-radius: 8px; border: 0; font: inherit; }
+button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.cell:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; z-index: 2; }
+.cell.me::before { content: ''; position: absolute; top: 0; left: 0; border-style: solid; border-width: 9px 9px 0 0; border-color: var(--ink) transparent transparent transparent; border-top-left-radius: 4px; }
+.lg-me { position: relative; }
+.lg-me::before { content: ''; position: absolute; top: 0; left: 0; border-style: solid; border-width: 6px 6px 0 0; border-color: var(--ink) transparent transparent transparent; }
+.cell.won { border-width: 3px; }
+@media (prefers-reduced-motion: reduce) { tr.flash td { animation: none; } }
 </style>
 </head>
 <body>

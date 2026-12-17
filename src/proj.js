@@ -98,12 +98,12 @@
     if (onlyMe) {
       const r = V.rows.find(x => x.id === onlyMe); if (!r) return '';
       const rank = V.rows.indexOf(r) + 1;
-      return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</b><span>${perPt() ? 'projected winnings' : 'projected share'}</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
+      return `<section id="outlook" class="outlook me-out"><h2>Outlook</h2><div class="ol-big"><div><b class="mono">${pc(r.win)}</b><span>to finish first</span></div><div><b class="mono">${Math.round(r.exp)}</b><span>projected points</span></div><div><b class="mono">${perPt() ? '≈' + money(r.exp) : (r.share * 100).toFixed(1) + '%'}</b><span>${perPt() ? 'projected winnings' : 'projected share'}</span></div><div><b class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</b><span>luck (points vs. expected)</span></div></div>
         <p class="muted small">#${rank} of ${V.rows.length} by projected points. From ${PROJ_N.toLocaleString()} simulations of the ${V.open} payouts still open. <a href="#/standings">Everyone's outlook</a></p></section>`;
     }
     const maxW = Math.max(...V.rows.map(r => r.win), 0.01);
     const body = V.rows.map(r => `<tr class="${r.id === S.me ? 'me' : ''}"><td data-l="Player"><a class="pname" href="#/me/${encodeURIComponent(r.id)}"><span class="pdot" style="--pc:${colorOf(r.id)}"></span>${esc(nameOf(r.id))}${r.id === S.me ? ' (you)' : ''}</a></td>
-      <td data-l="Projected" class="mono b">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td><td data-l="Now" class="mono">${r.points}</td>
+      <td data-l="Projected" class="mono b">${Math.round(r.exp)}</td><td data-l="${perPt() ? 'Proj. $' : 'Proj. share'}" class="mono">${perPt() ? '≈' + money(r.exp) : (r.share * 100).toFixed(1) + '%'}</td><td data-l="Now" class="mono">${r.points}</td>
       <td data-l="Win %" class="mono"><span class="wbar" style="--w:${Math.round(100 * r.win / maxW)}%;--pc:${colorOf(r.id)}"></span>${pc(r.win)}</td><td data-l="Top 3" class="mono">${pc(r.top3)}</td>
       <td data-l="Luck" class="mono ${r.luck > 0.05 ? 'good' : r.luck < -0.05 ? 'bad' : ''}">${sgn(r.luck)}</td></tr>`).join('');
     const luckiest = V.rows.slice().sort((a, b) => b.luck - a.luck)[0], unluckiest = V.rows.slice().sort((a, b) => a.luck - b.luck)[0];
