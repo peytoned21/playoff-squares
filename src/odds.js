@@ -159,18 +159,47 @@ const SquaresOdds = (() => {
   // at 2:00, which made the odds jump there; now it fades out between 3:00 and 1:00 left in the half (a blend of the two
   // simulations). 2025, never used for tuning: last 2 min 1.151 -> 1.145, every other score a little better too.
   const FADE = [60, 180];
-  function predict(tables, state, moment, n = 3000) {
+  // seedKey (optional): seeds the simulation from [state, moment, seedKey] instead of [state, moment, n], so the same
+  // state gives the same numbers whatever n is (used by pregame()).
+  function predict(tables, state, moment, n = 3000, seedKey) {
     const left = (state.T < HALF ? HALF : GAME) - state.T;
-    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n);
-    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n);
-    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n), b = predictSim(tables, { ...state, sb: null }, moment, n);
+    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n, seedKey);
+    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
+    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n, seedKey), b = predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
     return a.map((v, i) => w * v + (1 - w) * b[i]);
   }
-  function predictSim(tables, state, moment, n) {
+
+  // ---------- the one pregame number (Release 3.1, Dec 17) ----------
+  // Every pregame chance on the site and in The Last Digit comes from here: the game page before kickoff, the Me page,
+  // the outlook and facts.js (EVERYONE'S SHOT, luck, longshots). Fixed n, a seed that doesn't depend on n, and one
+  // cache keyed by model version, team-strength bins and moment. Digits are applied afterwards with cellOdds, so the
+  // cache is shared by every game with the same line bins. sb = [rows bin, cols bin] from pregameSb, or null (no line,
+  // or the matchup isn't set yet: the model with no team strength).
+  const PRE_N = 6000, PRE_V = 'pre1';
+  const PRE_STATE = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+  const preCache = new Map();
+  const tablesVersion = tables => (tables && tables.built && tables.built.at) || 'v';
+  function pregame(tables, sb, moment) {
+    const key = `${PRE_V}|${tablesVersion(tables)}|${sb ? sb.join() : '-'}|${moment}`;
+    if (!preCache.has(key)) preCache.set(key, predict(tables, sb ? { ...PRE_STATE, sb } : { ...PRE_STATE }, moment, PRE_N, PRE_V));
+    return preCache.get(key);
+  }
+  // Team-strength bins [rows, cols] for a game before kickoff, the same way everywhere: ESPN's spread + total, else its
+  // line text (or the bracket's fallback line), else a pickcenter entry from the game summary (facts.js only).
+  function pregameSb(ev, rowsId, fallback, pickcenter) {
+    const comp = ev && ev.competitions && ev.competitions[0]; if (!comp || rowsId == null) return null;
+    const rows = (comp.competitors || []).find(c => String(c.team.id) === String(rowsId)), cols = (comp.competitors || []).find(c => c !== rows);
+    if (!rows || !cols) return null;
+    const od = (comp.odds && comp.odds[0]) || {}, fb = fallback || {};
+    let imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation);
+    if (!imp && pickcenter) imp = impliedOdds(pickcenter, rows.homeAway === 'home');
+    return imp ? { sb: [sbBin(imp[1]), sbBin(imp[0])], imp, line: od.details || fb.line || (pickcenter && pickcenter.details) || null, ou: Number(od.overUnder) || Number(fb.ou) || (pickcenter && Number(pickcenter.overUnder)) || null } : null;
+  }
+  function predictSim(tables, state, moment, n, seedKey) {
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
-    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
+    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, seedKey != null ? seedKey : n])));
     for (let s = 0; s < n; s++) {
       let { T, hs, as, off, down, dist, ytg } = state;
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
@@ -255,7 +284,7 @@ const SquaresOdds = (() => {
     const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
-    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
+    if (t.state === 'pre') { const o = { ...PRE_STATE }, L = pregameSb(ev, rowsId, opts.line); if (L) o.sb = L.sb; return o; }
     const per = st.period || 1, dc = String(st.displayClock || '0:00'), m = dc.match(/(\d+):(\d+)/), ss = dc.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
     // Prefer ESPN's numeric clock (seconds); displayClock can read "40.0" instead of "0:40" late in a quarter.
     const clk = Number.isFinite(Number(st.clock)) && st.clock !== null && st.clock !== '' ? Math.max(0, Math.min(QTR, Number(st.clock))) : m ? +m[1] * 60 + +m[2] : ss ? Math.floor(+ss[1]) : 0;
@@ -471,7 +500,7 @@ const SquaresOdds = (() => {
     return pts;
   }
 
-  return { otAhead, build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, build, predict, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==

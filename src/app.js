@@ -16,6 +16,10 @@
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
   const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
   const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
+  // Betting lines for games in the next 48 h, refreshed every 30 min, so pregame odds use the line well before kickoff
+  // (they used to have no line until 30 min before the game, while the email had it: Release 3.1).
+  const LINES_MS = 30 * 60e3, LINES_AHEAD_MS = 48 * 3600e3;
+  let lastLines = 0;
   const ROUND_NAME = { 0: 'Bowl games', 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
   const RCOL = { 0: 'Bowls', 1: 'R1', 2: 'QF', 3: 'SF', 4: 'Title' };
   const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
@@ -219,6 +223,11 @@
     let wait = POLL_MS + JITTER_MS; // if anything below throws, still come back soon
     try {
       const dates = datesNeeded(initial);
+      if (Date.now() - lastLines > LINES_MS) {
+        const t = now();
+        for (const s of S.bracket.slots) if (!lockedFinal(s) && kick(s) > t && kick(s) - t < LINES_AHEAD_MS) { const d = s.date.replace(/-/g, ''); if (!dates.includes(d)) dates.push(d); }
+        lastLines = Date.now();
+      }
       if (dates.length) {
         // Each date on its own: one failing day (or one hung request, now cut off by fetchT) doesn't block the others.
         let failed = null;
@@ -372,8 +381,9 @@
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();
     if (S.odds.cache[g.slot.id] && S.odds.cache[g.slot.id].key === key) return S.odds.cache[g.slot.id].val;
-    const by = {};
-    for (const m of open) by[m] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, state, m, 3000), d);
+    const by = {}, pre = !g.live && state.T === 0 && state.off < 0;
+    // Before kickoff: the shared pregame number (same as Me, the outlook and the email). In the game: the live model.
+    for (const m of open) by[m] = pre ? pregameCells(g, m) : SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, state, m, 3000), d);
     const val = { state, by, open, pre: state.T === 0 && state.off < 0 };
     S.odds.cache[g.slot.id] = { key, val };
     return val;
@@ -1233,5 +1243,7 @@
     if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
+  // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables };
 })();
 // ==END APP==

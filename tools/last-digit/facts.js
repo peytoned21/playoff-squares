@@ -13,7 +13,7 @@ const O = require(path.join(ROOT, 'src/odds.js'));
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const DAY = arg('day'), FEED = path.resolve(arg('feed', path.join(ROOT, 'feed'))), OUT = path.resolve(arg('out', path.join(ROOT, 'out', DAY || 'x')));
-const N_LIVE = +arg('n', 1200), N_PRE = 3000, N_RACE = +arg('race', 6000);
+const N_LIVE = +arg('n', 1200), N_RACE = +arg('race', 6000);
 const PEAK_CHART = 0.10; // FINAL peaks at or above this get their exact play on the lead chart (final_chart)
 if (!DAY) { console.error('usage: facts.js --day YYYY-MM-DD [--feed dir] [--out dir]'); process.exit(2); }
 const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (d !== undefined) return d; throw e; } };
@@ -75,16 +75,16 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   const sB = stand(before), sA = stand(through);
 
   // ---------- pregame distributions (for longshots and the race) ----------
-  const preCache = {};
+  // Team strength and pregame odds: the site's shared functions (SquaresOdds.pregameSb / .pregame, Release 3.1), so every
+  // pregame number here matches the game page, Me and the outlook. pickcenter (from the game summary) is the last fallback,
+  // for finished games whose scoreboard no longer has the line.
   const sbFor = g => {
     if (!g.ev) return null;
-    const comp = g.ev.competitions[0], rows = comp.competitors.find(c => String(c.team.id) === String(g.rowsId)), cols = comp.competitors.find(c => c !== rows);
-    const od = (comp.odds || [])[0] || {};
-    let imp = O.impliedOdds(od, rows.homeAway === 'home') || O.implied(od.details, Number(od.overUnder), rows.team.abbreviation, cols.team.abbreviation);
-    if (!imp) { const sum = raw(g.ev.id); const pc = sum && (sum.pickcenter || []).find(x => x && x.details); if (pc) imp = O.impliedOdds(pc, rows.homeAway === 'home'); }
-    return imp ? { sb: [O.sbBin(imp[1]), O.sbBin(imp[0])], imp, line: od.details || null, ou: Number(od.overUnder) || null } : null;
+    const sum = raw(g.ev.id), pc = sum && (sum.pickcenter || []).find(x => x && x.details);
+    const s = g.slot || {};
+    return O.pregameSb(g.ev, g.rowsId, s.line ? { line: s.line, ou: s.ou } : null, pc || null);
   };
-  const pregame = sb => { const k = JSON.stringify(sb); if (!preCache[k]) { preCache[k] = {}; for (const m of MOM) preCache[k][m] = O.predict(TABLES, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, N_PRE); } return preCache[k]; };
+  const pregame = sb => Object.fromEntries(MOM.map(m => [m, O.pregame(TABLES, sb || null, m)]));
 
   // ---------- the day's games in detail ----------
   const lastPaid = {}; // name -> kickoff ms of their last payout before this day

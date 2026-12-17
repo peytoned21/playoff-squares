@@ -997,18 +997,47 @@ const SquaresOdds = (() => {
   // at 2:00, which made the odds jump there; now it fades out between 3:00 and 1:00 left in the half (a blend of the two
   // simulations). 2025, never used for tuning: last 2 min 1.151 -> 1.145, every other score a little better too.
   const FADE = [60, 180];
-  function predict(tables, state, moment, n = 3000) {
+  // seedKey (optional): seeds the simulation from [state, moment, seedKey] instead of [state, moment, n], so the same
+  // state gives the same numbers whatever n is (used by pregame()).
+  function predict(tables, state, moment, n = 3000, seedKey) {
     const left = (state.T < HALF ? HALF : GAME) - state.T;
-    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n);
-    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n);
-    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n), b = predictSim(tables, { ...state, sb: null }, moment, n);
+    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n, seedKey);
+    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
+    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n, seedKey), b = predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
     return a.map((v, i) => w * v + (1 - w) * b[i]);
   }
-  function predictSim(tables, state, moment, n) {
+
+  // ---------- the one pregame number (Release 3.1, Dec 17) ----------
+  // Every pregame chance on the site and in The Last Digit comes from here: the game page before kickoff, the Me page,
+  // the outlook and facts.js (EVERYONE'S SHOT, luck, longshots). Fixed n, a seed that doesn't depend on n, and one
+  // cache keyed by model version, team-strength bins and moment. Digits are applied afterwards with cellOdds, so the
+  // cache is shared by every game with the same line bins. sb = [rows bin, cols bin] from pregameSb, or null (no line,
+  // or the matchup isn't set yet: the model with no team strength).
+  const PRE_N = 6000, PRE_V = 'pre1';
+  const PRE_STATE = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+  const preCache = new Map();
+  const tablesVersion = tables => (tables && tables.built && tables.built.at) || 'v';
+  function pregame(tables, sb, moment) {
+    const key = `${PRE_V}|${tablesVersion(tables)}|${sb ? sb.join() : '-'}|${moment}`;
+    if (!preCache.has(key)) preCache.set(key, predict(tables, sb ? { ...PRE_STATE, sb } : { ...PRE_STATE }, moment, PRE_N, PRE_V));
+    return preCache.get(key);
+  }
+  // Team-strength bins [rows, cols] for a game before kickoff, the same way everywhere: ESPN's spread + total, else its
+  // line text (or the bracket's fallback line), else a pickcenter entry from the game summary (facts.js only).
+  function pregameSb(ev, rowsId, fallback, pickcenter) {
+    const comp = ev && ev.competitions && ev.competitions[0]; if (!comp || rowsId == null) return null;
+    const rows = (comp.competitors || []).find(c => String(c.team.id) === String(rowsId)), cols = (comp.competitors || []).find(c => c !== rows);
+    if (!rows || !cols) return null;
+    const od = (comp.odds && comp.odds[0]) || {}, fb = fallback || {};
+    let imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation);
+    if (!imp && pickcenter) imp = impliedOdds(pickcenter, rows.homeAway === 'home');
+    return imp ? { sb: [sbBin(imp[1]), sbBin(imp[0])], imp, line: od.details || fb.line || (pickcenter && pickcenter.details) || null, ou: Number(od.overUnder) || Number(fb.ou) || (pickcenter && Number(pickcenter.overUnder)) || null } : null;
+  }
+  function predictSim(tables, state, moment, n, seedKey) {
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
-    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
+    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, seedKey != null ? seedKey : n])));
     for (let s = 0; s < n; s++) {
       let { T, hs, as, off, down, dist, ytg } = state;
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
@@ -1093,7 +1122,7 @@ const SquaresOdds = (() => {
     const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
-    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
+    if (t.state === 'pre') { const o = { ...PRE_STATE }, L = pregameSb(ev, rowsId, opts.line); if (L) o.sb = L.sb; return o; }
     const per = st.period || 1, dc = String(st.displayClock || '0:00'), m = dc.match(/(\d+):(\d+)/), ss = dc.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
     // Prefer ESPN's numeric clock (seconds); displayClock can read "40.0" instead of "0:40" late in a quarter.
     const clk = Number.isFinite(Number(st.clock)) && st.clock !== null && st.clock !== '' ? Math.max(0, Math.min(QTR, Number(st.clock))) : m ? +m[1] * 60 + +m[2] : ss ? Math.floor(+ss[1]) : 0;
@@ -1309,7 +1338,7 @@ const SquaresOdds = (() => {
     return pts;
   }
 
-  return { otAhead, build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, build, predict, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==
@@ -1334,6 +1363,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
   const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
   const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
+  // Betting lines for games in the next 48 h, refreshed every 30 min, so pregame odds use the line well before kickoff
+  // (they used to have no line until 30 min before the game, while the email had it: Release 3.1).
+  const LINES_MS = 30 * 60e3, LINES_AHEAD_MS = 48 * 3600e3;
+  let lastLines = 0;
   const ROUND_NAME = { 0: 'Bowl games', 1: 'First round', 2: 'Quarterfinals', 3: 'Semifinals', 4: 'Championship' };
   const RCOL = { 0: 'Bowls', 1: 'R1', 2: 'QF', 3: 'SF', 4: 'Title' };
   const SHORT = { Q1: 'Q1', HALF: 'Half', Q3: 'Q3', FINAL: 'Final' };
@@ -1537,6 +1570,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     let wait = POLL_MS + JITTER_MS; // if anything below throws, still come back soon
     try {
       const dates = datesNeeded(initial);
+      if (Date.now() - lastLines > LINES_MS) {
+        const t = now();
+        for (const s of S.bracket.slots) if (!lockedFinal(s) && kick(s) > t && kick(s) - t < LINES_AHEAD_MS) { const d = s.date.replace(/-/g, ''); if (!dates.includes(d)) dates.push(d); }
+        lastLines = Date.now();
+      }
       if (dates.length) {
         // Each date on its own: one failing day (or one hung request, now cut off by fetchT) doesn't block the others.
         let failed = null;
@@ -2075,8 +2113,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const open = C.MOMENTS.filter(m => !g.moments[m]);
     const key = g.slot.id + JSON.stringify(state) + open.join();
     if (S.odds.cache[g.slot.id] && S.odds.cache[g.slot.id].key === key) return S.odds.cache[g.slot.id].val;
-    const by = {};
-    for (const m of open) by[m] = SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, state, m, 3000), d);
+    const by = {}, pre = !g.live && state.T === 0 && state.off < 0;
+    // Before kickoff: the shared pregame number (same as Me, the outlook and the email). In the game: the live model.
+    for (const m of open) by[m] = pre ? pregameCells(g, m) : SquaresOdds.cellOdds(SquaresOdds.predict(S.odds.tables, state, m, 3000), d);
     const val = { state, by, open, pre: state.T === 0 && state.off < 0 };
     S.odds.cache[g.slot.id] = { key, val };
     return val;
@@ -2104,29 +2143,34 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const PROJ_N = 4000;
   const PROJ = { pre: {}, val: null, key: null, busy: false, progress: 0, err: null };
   // Pregame odds only change when a line moves: keep them in this browser (per pool and draw, rounded) so later visits are instant.
-  const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
+  const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${SquaresOdds.PRE_V}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
   function loadPre() { try { const v = JSON.parse(store.get(PRE_KEY()) || '{}'); for (const [k, a] of Object.entries(v)) if (!PROJ.pre[k]) PROJ.pre[k] = a; } catch (e) { /* ignore */ } }
   function savePre() { try { const out = {}; for (const [k, a] of Object.entries(PROJ.pre)) out[k] = a.map(x => Math.round(x * 1e4) / 1e4); store.set(PRE_KEY(), JSON.stringify(out)); } catch (e) { /* storage full: fine */ } }
   const projTick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  // Team-strength bins for a game before kickoff: the one shared rule (SquaresOdds.pregameSb), with the bracket's line as fallback.
+  // Before kickoff, ESPN's line is remembered per game, because the scoreboard drops it once the game starts.
+  const SB_SEEN = {};
   function pregameSb(g) {
-    const ev = g.ev, od = ev && ev.competitions && ev.competitions[0] && (ev.competitions[0].odds || [])[0];
-    if (!od || !g.rowsId) return null;
-    const home = (ev.competitions[0].competitors || []).find(c => c.homeAway === 'home');
-    const imp = SquaresOdds.impliedOdds(od, home && String(home.team.id) === String(g.rowsId));
-    return imp ? [SquaresOdds.sbBin(imp[1]), SquaresOdds.sbBin(imp[0])] : null;
+    if (!g.ready || !g.ev || !g.rowsId) return null;
+    const L = SquaresOdds.pregameSb(g.ev, g.rowsId, g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null);
+    if (L) SB_SEEN[g.slot.id] = L.sb;
+    return L ? L.sb : SB_SEEN[g.slot.id] || null;
   }
-  // Pregame chance per cell for one moment of a game (cached; history alone when the teams aren't known).
+  // Pregame chance per cell for one moment of a game: SquaresOdds.pregame (same number on the game page, Me, outlook and
+  // in The Last Digit), with this game's digits applied. No team strength when the matchup isn't set yet.
   function pregameCells(g, m) {
     const d = S.digits[g.slot.id], T = S.odds.tables; if (!d || !T) return null;
-    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${g.ready ? 'r' : 'u'}|${sb ? sb.join() : '-'}|${d.rows.join('')}${d.cols.join('')}`;
+    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${sb ? sb.join() : '-'}|${d.rows.join('')}${d.cols.join('')}`;
     if (PROJ.pre[key]) return PROJ.pre[key];
-    let pairs;
-    if (g.ready) pairs = SquaresOdds.predict(T, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, 1500);
-    else { const f = T.freq[m], tot = f.reduce((a, b) => a + b, 0); pairs = f.map(x => (x + .5) / (tot + 50)); }
-    return PROJ.pre[key] = SquaresOdds.cellOdds(pairs, d);
+    return PROJ.pre[key] = SquaresOdds.cellOdds(SquaresOdds.pregame(T, sb, m), d);
   }
+  // Recompute the outlook when anything it depends on changes: each payout's owner and score (a corrected winner keeps
+  // the count the same), live games, which matchups are set, line bins, and the model version (Release 3.2).
   function projKey() {
-    return S.payouts.length + '|' + Object.values(S.games).filter(g => g.live && g.parsed).map(g => g.slot.id + g.parsed.live.join('-') + g.parsed.period + g.parsed.clock).join() + '|' + Object.values(S.games).filter(g => g.ready).length;
+    const pays = S.payouts.map(p => `${p.slot}${p.moment}:${p.owner}@${p.rows}-${p.cols}`).join();
+    const live = Object.values(S.games).filter(g => g.live && g.parsed).map(g => g.slot.id + g.parsed.live.join('-') + g.parsed.period + g.parsed.clock).join();
+    const ready = Object.values(S.games).filter(g => g.ready).map(g => g.slot.id + ':' + ((g.live || g.final) ? '' : (pregameSb(g) || ['-']).join(''))).join();
+    return [pays, live, ready, SquaresOdds.PRE_V, S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'].join('|');
   }
   async function runOutlook() {
     if (PROJ.busy || !S.standings || !S.sq || !S.players.length) return;
@@ -3173,6 +3217,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
+  // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables };
 })();
 // ==END APP==
 

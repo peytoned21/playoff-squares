@@ -7,29 +7,34 @@
   const PROJ_N = 4000;
   const PROJ = { pre: {}, val: null, key: null, busy: false, progress: 0, err: null };
   // Pregame odds only change when a line moves: keep them in this browser (per pool and draw, rounded) so later visits are instant.
-  const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
+  const PRE_KEY = () => `sq-pre-${TEST ? 'test' : 'main'}-${S.pool.draw.round}-${SquaresOdds.PRE_V}-${S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'}`;
   function loadPre() { try { const v = JSON.parse(store.get(PRE_KEY()) || '{}'); for (const [k, a] of Object.entries(v)) if (!PROJ.pre[k]) PROJ.pre[k] = a; } catch (e) { /* ignore */ } }
   function savePre() { try { const out = {}; for (const [k, a] of Object.entries(PROJ.pre)) out[k] = a.map(x => Math.round(x * 1e4) / 1e4); store.set(PRE_KEY(), JSON.stringify(out)); } catch (e) { /* storage full: fine */ } }
   const projTick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  // Team-strength bins for a game before kickoff: the one shared rule (SquaresOdds.pregameSb), with the bracket's line as fallback.
+  // Before kickoff, ESPN's line is remembered per game, because the scoreboard drops it once the game starts.
+  const SB_SEEN = {};
   function pregameSb(g) {
-    const ev = g.ev, od = ev && ev.competitions && ev.competitions[0] && (ev.competitions[0].odds || [])[0];
-    if (!od || !g.rowsId) return null;
-    const home = (ev.competitions[0].competitors || []).find(c => c.homeAway === 'home');
-    const imp = SquaresOdds.impliedOdds(od, home && String(home.team.id) === String(g.rowsId));
-    return imp ? [SquaresOdds.sbBin(imp[1]), SquaresOdds.sbBin(imp[0])] : null;
+    if (!g.ready || !g.ev || !g.rowsId) return null;
+    const L = SquaresOdds.pregameSb(g.ev, g.rowsId, g.slot.line ? { line: g.slot.line, ou: g.slot.ou } : null);
+    if (L) SB_SEEN[g.slot.id] = L.sb;
+    return L ? L.sb : SB_SEEN[g.slot.id] || null;
   }
-  // Pregame chance per cell for one moment of a game (cached; history alone when the teams aren't known).
+  // Pregame chance per cell for one moment of a game: SquaresOdds.pregame (same number on the game page, Me, outlook and
+  // in The Last Digit), with this game's digits applied. No team strength when the matchup isn't set yet.
   function pregameCells(g, m) {
     const d = S.digits[g.slot.id], T = S.odds.tables; if (!d || !T) return null;
-    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${g.ready ? 'r' : 'u'}|${sb ? sb.join() : '-'}|${d.rows.join('')}${d.cols.join('')}`;
+    const sb = g.ready ? pregameSb(g) : null, key = `${g.slot.id}|${m}|${sb ? sb.join() : '-'}|${d.rows.join('')}${d.cols.join('')}`;
     if (PROJ.pre[key]) return PROJ.pre[key];
-    let pairs;
-    if (g.ready) pairs = SquaresOdds.predict(T, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(sb ? { sb } : {}) }, m, 1500);
-    else { const f = T.freq[m], tot = f.reduce((a, b) => a + b, 0); pairs = f.map(x => (x + .5) / (tot + 50)); }
-    return PROJ.pre[key] = SquaresOdds.cellOdds(pairs, d);
+    return PROJ.pre[key] = SquaresOdds.cellOdds(SquaresOdds.pregame(T, sb, m), d);
   }
+  // Recompute the outlook when anything it depends on changes: each payout's owner and score (a corrected winner keeps
+  // the count the same), live games, which matchups are set, line bins, and the model version (Release 3.2).
   function projKey() {
-    return S.payouts.length + '|' + Object.values(S.games).filter(g => g.live && g.parsed).map(g => g.slot.id + g.parsed.live.join('-') + g.parsed.period + g.parsed.clock).join() + '|' + Object.values(S.games).filter(g => g.ready).length;
+    const pays = S.payouts.map(p => `${p.slot}${p.moment}:${p.owner}@${p.rows}-${p.cols}`).join();
+    const live = Object.values(S.games).filter(g => g.live && g.parsed).map(g => g.slot.id + g.parsed.live.join('-') + g.parsed.period + g.parsed.clock).join();
+    const ready = Object.values(S.games).filter(g => g.ready).map(g => g.slot.id + ':' + ((g.live || g.final) ? '' : (pregameSb(g) || ['-']).join(''))).join();
+    return [pays, live, ready, SquaresOdds.PRE_V, S.odds.tables && S.odds.tables.built ? S.odds.tables.built.at : 'v'].join('|');
   }
   async function runOutlook() {
     if (PROJ.busy || !S.standings || !S.sq || !S.players.length) return;
