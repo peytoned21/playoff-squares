@@ -9,10 +9,18 @@
  },
  "401874404": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-16T21:57:09+00:00",
+  "done": true,
+  "fetched": "2026-12-17T02:13:38+00:00",
   "post_at": 1797419755.9743009,
   "slot": "B02",
   "state": "post"
+ },
+ "401932016": {
+  "detail": "Halftime",
+  "done": false,
+  "fetched": "2026-12-17T02:13:38+00:00",
+  "post_at": null,
+  "slot": "B03",
+  "state": "in"
  }
 }
