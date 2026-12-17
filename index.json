@@ -16,11 +16,11 @@
   "state": "post"
  },
  "401932016": {
-  "detail": "Halftime",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-17T02:13:38+00:00",
-  "post_at": null,
+  "fetched": "2026-12-17T08:35:49+00:00",
+  "post_at": 1797496549.8332827,
   "slot": "B03",
-  "state": "in"
+  "state": "post"
  }
 }
