@@ -56,7 +56,7 @@
           const pts = g.pts[mi];
           if (g.moments[m]) { // locked: what the pregame odds expected
             if (g.ready) { const pc = pregameCells(g, m); if (pc) pc.forEach((p, c) => { if (own[c] >= 0) luckExp[own[c]] += p * pts; }); }
-          } else {
+          } else if (!g.cancelled) { // a cancelled game's open checkpoints are never paid
             const pc = live && live.by[m] ? live.by[m] : pregameCells(g, m);
             if (pc) open.push({ pts, pc });
           }

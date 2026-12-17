@@ -50,6 +50,8 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
 
   // ---------- every game, exactly like the site (src/app.js compute) ----------
   const G = {}, allPay = [];
+  // Settlement rule (Release 3.4): pot / (points awarded + points still open), cancelled checkpoints dropped; same as the site.
+  const SETTLE = () => C.settlePoints(bracket.slots, pool.points, Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g.moments])), overrides);
   for (const s of bracket.slots) {
     const g = { slot: s, pts: pool.points[s.round] };
     let names;
@@ -179,10 +181,10 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   // ---------- standings ----------
   const rankB = Object.fromEntries(sB.rows.map(r => [r.id, r.rank]));
   const dayPts = {}; for (const p of through.filter(p => kick(G[p.slot].slot) >= dayStart)) { const n = who(p.owner); dayPts[n] = (dayPts[n] || 0) + p.points; }
-  const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, dollars: pool.pot ? Math.round(r.points * pool.pot / bracket.slots.reduce((a, s) => a + pool.points[s.round].reduce((x, y) => x + y, 0), 0) * 100) / 100 : null, wins: r.wins, final_wins: r.finalWins,
+  const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, dollars: pool.pot ? Math.round(r.points * pool.pot / SETTLE().total * 100) / 100 : null, wins: r.wins, final_wins: r.finalWins,
     prev_rank: rankB[r.id], day_points: dayPts[NAME[r.id]] || 0,
     last_paid: through.filter(p => p.owner === r.id).map(p => G[p.slot].slot.date).sort().pop() || null }));
-  const totalPts = bracket.slots.reduce((a, s) => a + pool.points[s.round].reduce((x, y) => x + y, 0), 0);
+  const totalPts = SETTLE().total;
   const paidPts = through.reduce((a, p) => a + p.points, 0);
 
   // ---------- the race: Monte Carlo over every payout not yet decided ----------
@@ -240,7 +242,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         if (!best[n] || pre[i] > best[n].p_final) best[n] = { game: label, slot: s.id, square: AH(r, c).join('-'), p_final: r4(pre[i]), points: pool.points[s.round][3] }; }
     }
     // "Sweating tonight": who has the most riding on the next game day (expected points and dollars across every payout)
-    const rate = pool.pot ? pool.pot / bracket.slots.reduce((a, sl) => a + pool.points[sl.round].reduce((x, y) => x + y, 0), 0) : null;
+    const rate = pool.pot ? pool.pot / SETTLE().total : null;
     next.sweating = Object.entries(exp).filter(([k]) => k !== 'Slush Cup').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ name: k, expected_points: Math.round(v * 10) / 10, expected_dollars: rate ? Math.round(v * rate * 100) / 100 : null, best: best[k] || null }));
     next.everyone = ids.map(id => NAME[id]).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, ...(best[n] || {}), expected_points: Math.round((exp[n] || 0) * 10) / 10 }));
     next.game_days_after = [...new Set(later.map(s => s.date))].slice(0, 6);
@@ -358,7 +360,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   seeds.sort((a, b) => b.weight - a.weight);
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
-    points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
+    points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, points_cancelled: SETTLE().dropped, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
     games, standings, next, heartbreaks: heartbreaks.slice(0, 5), story_seeds: seeds.slice(0, 25), book: season,
     next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
     grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),

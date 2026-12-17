@@ -61,7 +61,8 @@
   const matchup = (g, ab) => ah(g, ab(g.rowsName), ab(g.colsName)).join('-');
   // Money: the pot over every point in the season. With no blank squares every point is won by someone, so this rate is
   // exact (a game never played leaves its points unpaid and makes each point worth a little more).
-  const allPts = () => S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
+  // Points the pot is divided by: awarded + still open, cancelled checkpoints dropped (3,140 while nothing is cancelled).
+  const allPts = () => S.settle ? S.settle.total : S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
   const perPt = () => S.pool && S.pool.pot ? S.pool.pot / allPts() : 0;
   const money = pts => '$' + Math.round(pts * perPt()).toLocaleString();
   // Place as shown: "T5" when tied, "—" for no points yet.
@@ -146,7 +147,8 @@
         if (!paused && mins >= 10 && S.lastOk && Date.now() - S.lastOk < 120e3) g.staleMin = mins;
       }
       g.payouts = (S.sq && g.ready) ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: S.digits[s.id], owners: S.sq.owners, moments: g.moments, points: g.pts }) : [];
-      C.MOMENTS.forEach((m, i) => { if (!g.moments[m]) remaining += g.pts[i]; });
+      g.cancelled = C.isCancelled(s.id, S.overrides);
+      C.MOMENTS.forEach((m, i) => { if (!g.moments[m] && !g.cancelled) remaining += g.pts[i]; });
       payouts.push(...g.payouts);
       G[s.id] = g;
     }
@@ -156,6 +158,7 @@
     for (const p of payouts) S.cellWins[p.cell] = (S.cellWins[p.cell] || 0) + 1;
     FX.track(payouts);
     S.remaining = remaining;
+    S.settle = C.settlePoints(S.bracket.slots, S.pool.points, Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g.moments])), S.overrides);
     S.standings = S.players.length ? C.standings(S.players.map(p => p.id), payouts) : null;
     S.move = {}; S.moveSlot = null;
     if (S.standings && payouts.length) {
@@ -186,7 +189,7 @@
   function datesNeeded(initial) {
     const t = now(), out = new Set();
     for (const s of S.bracket.slots) {
-      if (lockedFinal(s)) continue;
+      if (lockedFinal(s) || C.isCancelled(s.id, S.overrides)) continue; // cancelled: nothing left to poll
       const espnFinal = usableFinal(S.games[s.id]); // keep polling a held or not-yet-completed final
       if (initial ? t >= kick(s) - PRE_MS : (inWindow(s, t) && !espnFinal)) out.add(s.date.replace(/-/g, ''));
     }
@@ -484,7 +487,7 @@
     const t3 = myLive != null ? `<div><b class="mono">${pct(myLive)}</b><span>your chance at ${esc(C.MOMENT_LABEL[lgm.next].toLowerCase())} · ${esc(matchup(lgm, tab))}</span></div>`
       : pv && perPt() ? `<div><b class="mono">${money(pv.exp)}</b><span>projected winnings</span></div>` : `<div><b class="mono">${nSq}</b><span>your squares</span></div>`;
     const facts = meRow ? `<div class="facts"><div><b class="mono">${meRow.points}</b><span>your points${perPt() && meRow.points ? ` · ${money(meRow.points)} won` : ''}</span></div><div><b class="mono">${anyPay && meRow.points ? '#' + placeOf(meRow) : '—'}</b><span>${anyPay && meRow.points ? `your place, of ${S.standings.rows.length}` : anyPay ? 'your place · no points yet' : 'your place'}</span></div>${t3}${nxTile}</div>`
-      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div>${nxTile}</div>`;
+      : `<div class="facts"><div><b class="mono">${(S.remaining != null ? S.remaining : pts).toLocaleString()}</b><span>points left${perPt() && S.payouts && S.payouts.length ? ` · ${money(S.settle ? S.settle.paid : allPts() - S.remaining)} paid` : ''}</span></div><div><b class="mono">${done}/${S.bracket.slots.length}</b><span>games final</span></div><div><b>${leader ? esc(leader.id === S.me ? 'You' : nameOf(leader.id)) : '—'}</b><span>leader${leader ? ` (${leader.points})` : ''}</span></div>${nxTile}</div>`;
     const drawNote = drawBanner();
     const cols = rounds.map(r => `<section class="rcol"><h2>${ROUND_NAME[r]}</h2>${S.bracket.slots.filter(s => s.round === r).sort((a, b) => kick(a) - kick(b)).map(s => gameCard(S.games[s.id])).join('')}</section>`).join('');
     const bracketHtml = rounds.length ? `<section class="cfp"><h2 class="sech">The playoff</h2><div class="bracket">${cols}</div></section>` : '';
@@ -675,10 +678,12 @@
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
         <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
-    const nx = byKick.find(g => !g.final && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final);
+    const nx = byKick.find(g => !g.final && !g.cancelled && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final && !g.cancelled);
     if (!nx) {
       const top = S.standings && S.standings.rows[0];
-      return top ? `<div class="rn"><div class="rn-k">Final standings</div><div class="rn-score">${esc(nameOf(top.id))} wins with ${top.points} points</div>${lastLine}</div>` : '';
+      const ch = C.champions(S.standings && S.standings.rows), list = ids => ids.map(id => esc(nameOf(id))).join(ids.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ', and $1');
+      const line = !top || !ch.ids.length ? '' : ch.ids.length > 1 ? `${list(ch.ids)} share the title with ${ch.points} points each` : `${list(ch.ids)} wins with ${ch.points} points${ch.tiebreak ? ` (on ${ch.tiebreak})` : ''}`;
+      return line ? `<div class="rn"><div class="rn-k">Final standings</div><div class="rn-score">${line}</div>${lastLine}</div>` : '';
     }
     const s = nx.slot, started = kick(s) <= now();
     let nums = '';

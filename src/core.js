@@ -224,6 +224,31 @@ const SquaresCore = (() => {
     return { rows, slush };
   }
 
+  // Who won: every player still tied for first after all tiebreaks (co-champions), and, when first place was decided on
+  // a tiebreak, which one (Release 3.5).
+  function champions(standingRows) {
+    const rows = standingRows || [], top = rows.filter(r => r.rank === 1);
+    if (!top.length || !top[0].points) return { ids: [], points: 0, tiebreak: null };
+    const next = rows.find(r => r.rank !== 1 && r.points === top[0].points);
+    const tiebreak = !next ? null : next.champ !== top[0].champ ? 'title-game points' : next.semi !== top[0].semi ? 'semifinal points' : 'final-score wins';
+    return { ids: top.map(r => r.id), points: top[0].points, tiebreak };
+  }
+
+  // ---------- Settlement (Release 3.4) ----------
+  // A game the commissioner marks cancelled in overrides.json ({ "slot": "B07", "cancelled": true, "reason": "..." })
+  // never pays its unplayed checkpoints; checkpoints already decided still count.
+  const isCancelled = (slotId, overrides) => (overrides || []).some(o => o && o.slot === slotId && o.cancelled === true);
+  // Points under the settlement rule: your share of the pot = your points / (points awarded + points still open), with
+  // cancelled checkpoints dropped. With nothing cancelled, total = every point in the bracket (3,140).
+  function settlePoints(slots, pointsByRound, momentsBySlot, overrides) {
+    let paid = 0, open = 0, dropped = 0;
+    for (const s of slots) {
+      const pts = pointsByRound[s.round], mm = (momentsBySlot && momentsBySlot[s.id]) || {}, off = isCancelled(s.id, overrides);
+      MOMENTS.forEach((m, i) => { if (mm[m]) paid += pts[i]; else if (off) dropped += pts[i]; else open += pts[i]; });
+    }
+    return { paid, open, dropped, total: paid + open };
+  }
+
   // ---------- Slush Cup ----------
   // inverse: 1 base ticket + one extra per place from the top (last place gets the most).
   // points: 1 base ticket + 1 per point.
@@ -271,7 +296,7 @@ const SquaresCore = (() => {
     return c ? String(c.team.id) : null;
   }
 
-  return { patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  return { champions, isCancelled, settlePoints, patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==

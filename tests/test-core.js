@@ -273,5 +273,42 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     }
   });
 
+  // ---------- Release 3.4 / 3.5 (Dec 17) ----------
+  const pool = JSON.parse(fs.readFileSync(path.join(root, 'pool.json'), 'utf8')), bracket = JSON.parse(fs.readFileSync(path.join(root, 'bracket.json'), 'utf8'));
+  const done = { Q1: { score: [7, 0] }, HALF: { score: [14, 3] }, Q3: { score: [21, 3] }, FINAL: { score: [28, 10] } };
+  await t('settlement: nothing cancelled = every point in the bracket (3,140); dollars unchanged', () => {
+    const s = C.settlePoints(bracket.slots, pool.points, { B01: done }, []);
+    assert.deepStrictEqual([s.total, s.paid, s.dropped], [3140, 40, 0]);
+  });
+  await t('settlement: a cancelled game drops its open checkpoints; every player\'s dollars sum to the pot at season end', () => {
+    // Season end: every game played except B07, cancelled after its first quarter.
+    const mm = Object.fromEntries(bracket.slots.map(s => [s.id, s.id === 'B07' ? { Q1: done.Q1 } : done]));
+    const ov = [{ slot: 'B07', cancelled: true, reason: 'test' }];
+    assert.ok(C.isCancelled('B07', ov) && !C.isCancelled('B08', ov));
+    const s = C.settlePoints(bracket.slots, pool.points, mm, ov);
+    assert.deepStrictEqual([s.total, s.open, s.dropped], [3140 - 36, 0, 36]);
+    // Hand the awarded points to the 25 players any way at all: their dollars must add to the pot.
+    const ids = pool.players.map(p => p.id), pts = Object.fromEntries(ids.map(id => [id, 0])); let k = 0;
+    for (const sl of bracket.slots) C.MOMENTS.forEach((m, i) => { if (mm[sl.id][m]) pts[ids[k++ % ids.length]] += pool.points[sl.round][i]; });
+    const dollars = ids.map(id => pts[id] * pool.pot / s.total);
+    assert.ok(Math.abs(dollars.reduce((a, b) => a + b, 0) - pool.pot) < 1e-6, 'sums to the pot');
+    // The old rule (÷ 3,140 always) would leave money unassigned.
+    assert.ok(ids.reduce((a, id) => a + pts[id] * pool.pot / 3140, 0) < pool.pot - 1);
+  });
+  const row = (id, points, champ = 0, semi = 0, finalWins = 0) => ({ id, points, champ, semi, finalWins });
+  const rank = rows => { const key = r => [r.points, r.champ, r.semi, r.finalWins]; const cmp = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 4; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; }; rows.sort(cmp); rows.forEach((r, i) => { r.rank = i && cmp(rows[i - 1], r) === 0 ? rows[i - 1].rank : i + 1; }); return rows; };
+  await t('champions: outright leader', () => {
+    assert.deepStrictEqual(C.champions(rank([row('A', 300), row('B', 250)])), { ids: ['A'], points: 300, tiebreak: null });
+  });
+  await t('champions: a points tie broken by title-game points names one winner and the tiebreak', () => {
+    assert.deepStrictEqual(C.champions(rank([row('A', 300, 0), row('B', 300, 30)])), { ids: ['B'], points: 300, tiebreak: 'title-game points' });
+    assert.strictEqual(C.champions(rank([row('A', 300, 30, 0), row('B', 300, 30, 20)])).tiebreak, 'semifinal points');
+  });
+  await t('champions: a true tie after every tiebreak names both (co-champions)', () => {
+    const c = C.champions(rank([row('A', 300, 30, 20, 2), row('B', 300, 30, 20, 2), row('C', 200)]));
+    assert.deepStrictEqual([c.ids.sort(), c.tiebreak], [['A', 'B'], null]);
+    assert.deepStrictEqual(C.champions(rank([row('A', 0), row('B', 0)])).ids, [], 'no points yet: no champion');
+  });
+
   console.log(`\n${n} tests passed`);
 })().catch(e => { console.error('FAIL:', e.message); process.exit(1); });
