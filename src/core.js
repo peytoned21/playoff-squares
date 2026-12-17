@@ -296,7 +296,7 @@ const SquaresCore = (() => {
     return c ? String(c.team.id) : null;
   }
 
-  return { champions, isCancelled, settlePoints, patPending, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  return { champions, isCancelled, settlePoints, patPending, patScorer, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==

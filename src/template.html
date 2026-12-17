@@ -595,6 +595,13 @@ button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visib
 .lg-me::before { content: ''; position: absolute; top: 0; left: 0; border-style: solid; border-width: 6px 6px 0 0; border-color: var(--ink) transparent transparent transparent; }
 .cell.won { border-width: 3px; }
 @media (prefers-reduced-motion: reduce) { tr.flash td { animation: none; } }
+
+/* ---------- Release 5 ---------- */
+.winless { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 10px; padding: 8px 12px; margin: 10px 0; font-size: .9rem; }
+.winless > div + div { margin-top: 4px; }
+.tries { border: 1px dashed var(--orange); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: .85rem; }
+.tries-h { font-weight: 700; margin-bottom: 2px; }
+.try { padding: 1px 0; } .try.mine { font-weight: 700; } .try-l { display: inline-block; min-width: 8.8em; color: var(--muted); }
 </style>
 </head>
 <body>

@@ -58,6 +58,12 @@ Avoid: clickbait ("You won't believe…"), all caps, emoji, exclamation points, 
 - **Stakes in dollars and in the race.** $19 for a bowl final, $143 for the title-game final; a jump in someone's
   chance to finish first; the leader's cushion.
 - **People over math.** Every number should be attached to a name and a moment.
+- **Blowouts still have a lead.** When the football was decided early, the money usually wasn't: the lead is the
+  day's strongest squares story (a late swing, a near miss, a first win, the race), never "not much happened". Don't
+  let a lopsided score shrink the issue to a recap.
+- **Name the day of a later slate.** When NEXT UP or EVERYONE'S SHOT covers games on a later day than the email's
+  date, say which day ("Saturday's three playoff games", "Fri, Dec 18"), never "today" or "tonight". Use "today" or
+  "tonight" only for games on the send date.
 
 ## Number-tracking (the board) with a light touch
 
@@ -84,6 +90,8 @@ Never imply a trend predicts anything: the digits are redrawn every game, which 
 2. Does every person named get something specific (a clock, a square, a dollar figure), not just a mention?
 3. Is there one moment of genuine surprise or delight: a stat nobody would have noticed, a callback, a sharp aside?
 4. Could the headline only have been written today?
+4b. Does every "today"/"tonight" refer to games on the send date (a later slate is named by its day)? On a blowout
+   day, is the lead still the strongest squares story rather than the score?
 5. Is it short enough? Busy days ~900–1,300 words of copy; one-game days ~500–800.
 
 ## Editor's brief (the second pass)

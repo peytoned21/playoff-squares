@@ -33,8 +33,10 @@ ESPN ──(GitHub Action; the task also dispatches it)──▶ feed branch ─
    game's board) and `attachments.json`, plus `preview.png` (390 px wide, how it looks on a phone). Look at the preview.
 5. **Final check.** A fresh subagent that saw none of the drafting looks at the preview and every image and returns
    PASS or FAIL (MINOR/MAJOR). One round of MINOR fixes is allowed; anything else holds.
-6. **Lock** (before the send decision). `python3 tools/last-digit/lock_results.py out/<day>/facts.json --write`, then
-   commit `results.json` to main and push. This is the site's locked-results file (the Rules page promises it): once a
+6. **Lock** (before the send decision). `python3 tools/last-digit/lock_results.py out/<day>/facts.json --write --feed feed`,
+   then `node tests/test-season.js`, then commit `results.json` and `tests/fixtures/season/` to main and push. With `--feed`
+   each newly locked game's ESPN scoreboard and winners join the season regression (Release 5.6); a failing season test
+   means don't commit, and hold. This is the site's locked-results file (the Rules page promises it): once a
    game is in it, the site no longer depends on ESPN for that game. It only locks games ESPN calls final whose
    play-by-play agrees with the line score, and never overwrites an entry. **Any `SKIP` line holds the issue**: it means
    the play-by-play and the line score disagree (or a lock conflicts), so the email's numbers may be wrong.
@@ -233,3 +235,8 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
 
 Release 2 checks: `python3 tests/test-lastdigit.py [--feed ../feed]` (claim lint on the archived Dec 15/16 issues and
 swapped-winner fixtures, a lock SKIP from a mismatched play-by-play, every FINAL peak on the lead chart).
+
+Season archive (Release 5.5): `python3 tools/archive_season.py --feed ../feed [--beacon beacon.json]` writes
+`archive/2026-27/` (standings, ledger in points and dollars, results with peaks, draw proof, every issue). Run it after the
+title game; it's repeatable and read-only. Save https://api.drand.sh/public/6731396 to a file and pass it as --beacon to
+archive the signed beacon (the script checks sha256(signature) against pool.json's randomness).

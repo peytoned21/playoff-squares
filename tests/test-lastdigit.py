@@ -32,7 +32,12 @@ def claims(errs): return [e for e in errs if 'claim' in e]
 # ---- 2.7 claim-level lint ----
 for d in DAYS:
     code, errs = lint(facts[d], copies[d])
-    ok(not errs, f'{d}: archived issue should lint with no ERRORs, got {errs}')
+    if d == '2026-12-16':  # 5.7: the Dec 17 issue said "today" for Friday's games (the audit's example); now an ERROR
+        ok(len(errs) == 1 and 'everyone_note' in errs[0] and '2026-12-18' in errs[0], f'{d}: want only the "today" ERROR, got {errs}')
+        C = cp.deepcopy(copies[d]); C['everyone_note'] = C['everyone_note'].replace('today', 'on Friday')
+        _, e2 = lint(facts[d], C); ok(not e2, f'{d}: naming the day clears it, got {e2}')
+    else:
+        ok(not errs, f'{d}: archived issue should lint with no ERRORs, got {errs}')
 
 C = cp.deepcopy(copies['2026-12-15'])  # swap the two finals' winners
 C['bullets'][0] = C['bullets'][0].replace('**Shannon** won', '**Dustin** won')
@@ -89,6 +94,23 @@ if '--feed' in sys.argv:
         for g, h in zip(F['games'], facts[d]['games']):  # payout fields unchanged vs the fixture
             strip = lambda ps: [{k: v for k, v in x.items() if k != 'pregame_p'} for x in ps]  # pregame_p follows the odds model
             ok(strip(g['payouts']) == strip(h['payouts']), f'{d} {g["slot"]}: payouts changed')
+
+# ---- 5.6: a lock adds the game to the season regression (needs --feed) ----
+if '--feed' in sys.argv:
+    import shutil
+    feed = os.path.abspath(sys.argv[sys.argv.index('--feed') + 1])
+    tmp = tempfile.mkdtemp(); repo = os.path.join(tmp, 'repo')
+    shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns('.git', 'node_modules', 'out'))
+    rj = os.path.join(repo, 'results.json'); R = json.load(open(rj)); R.pop('B03'); json.dump(R, open(rj, 'w'), indent=2)
+    ej = os.path.join(repo, 'tests/fixtures/season/expected.json'); E = json.load(open(ej)); want = E.pop('B03'); json.dump(E, open(ej, 'w'), indent=2)
+    os.remove(os.path.join(repo, 'tests/fixtures/season/scoreboard-20261216.json'))
+    out = os.path.join(tmp, 'out')
+    subprocess.run(['node', 'tools/last-digit/facts.js', '--day', '2026-12-16', '--feed', feed, '--out', out], cwd=repo, check=True, capture_output=True)
+    r = subprocess.run([sys.executable, 'tools/last-digit/lock_results.py', os.path.join(out, 'facts.json'), '--write', '--feed', feed], cwd=repo, capture_output=True, text=True)
+    ok('lock B03' in r.stdout and 'fixture B03 scoreboard-20261216.json' in r.stdout, f'5.6 lock adds a fixture: {r.stdout!r}')
+    ok(json.load(open(ej)).get('B03') == want, f'5.6 expected winners written for B03: {json.load(open(ej)).get("B03")}')
+    t = subprocess.run(['node', 'tests/test-season.js'], cwd=repo, capture_output=True, text=True)
+    ok(t.returncode == 0 and '12 locked payouts' in t.stdout, f'5.6 season suite green after the lock: {t.stdout}{t.stderr[-300:]}')
 
 print(f'test-lastdigit: {passed} passed, {len(fails)} failed')
 sys.exit(1 if fails else 0)

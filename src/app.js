@@ -500,8 +500,13 @@
   const SEEN_KEY = 'sq-seen' + (TEST ? '-test' : '');
   const prevSeen = (() => { try { const v = JSON.parse(store.get(SEEN_KEY) || 'null'); return v && Array.isArray(v.keys) ? { at: v.at, keys: new Set(v.keys) } : null; } catch (e) { return null; } })();
   let awayOff = false;
-  function noteSeen() {
+  // 5.1: payouts count as seen only when Home has been drawn (with the card, if any) or the card is dismissed. Opening a
+  // game link straight from a text no longer uses up the recap. A first-ever visit just records a starting point.
+  const onHome = () => ((location.hash || '#/').split('/')[1] || '') === '';
+  function noteSeen(force) {
     if (!S.payouts || REPLAY.on || !S.sq || !S.payouts.length) return;
+    const first = !store.get(SEEN_KEY);
+    if (!force && !first && !onHome()) return;
     try { store.set(SEEN_KEY, JSON.stringify({ at: Date.now(), keys: S.payouts.map(p => p.slot + '|' + p.moment) })); } catch (e) { /* ignore */ }
   }
   function awayCard() {
@@ -678,6 +683,26 @@
     if (a.length < 3) return '';
     return sparkSvg(a.map(x => x.p), 'since you opened the page', `Your chance since you opened the page: from ${pct(a[0].p)} to ${pct(p)}`);
   }
+  // 5.3: a touchdown whose try hasn't happened yet. What a missed kick, a made kick and a two-point conversion each do
+  // to the squares (display only; the payout itself still waits for the try, in core.parseEvent).
+  function tryOutcomes(g) {
+    if (!g || !g.live || !g.ev || !g.parsed || !S.sq) return null;
+    const lp = ((g.ev.competitions || [])[0] || {}).situation; const play = lp && lp.lastPlay;
+    if (!C.patPending(play)) return null;
+    const sc = C.patScorer(play); if (!sc) return null;
+    const comp = g.ev.competitions[0], other = (comp.competitors || []).find(x => String(x.team.id) !== sc.id);
+    const scorer = sc.flip && other ? String(other.team.id) : sc.id;
+    const rowsScored = String(g.rowsId) === scorer, d = S.digits[g.slot.id]; if (!d) return null;
+    const [r, c] = g.parsed.live, owners = S.sq.owners;
+    const team1 = rowsScored ? g.rowsName : g.colsName;
+    return { team: team1, list: [['missed', 0], ['kick', 1], ['two-point try', 2]].map(([lab, k]) => { const rr = r + (rowsScored ? k : 0), cc = c + (rowsScored ? 0 : k), cell = C.cellFor(d, rr, cc); return { lab, k, cell, owner: owners[cell], score: ah(g, rr, cc) }; }) };
+  }
+  function tryHtml(g) {
+    const t = tryOutcomes(g); if (!t) return '';
+    const ab = n => (team(n) || {}).abbr || n;
+    const m = g.next ? ` for ${esc(lc1(C.MOMENT_LABEL[g.next]))}` : '';
+    return `<div class="tries"><div class="tries-h">Touchdown ${esc(ab(t.team))}. The try decides who leads${m}:</div>${t.list.map(x => `<div class="try${x.owner === S.me && S.me ? ' mine' : ''}"><span class="try-l">${x.lab === 'missed' ? 'Miss' : x.lab === 'kick' ? 'Kick good' : 'Two-point good'}</span> <span class="mono">${x.score.join('-')}</span> → <span class="mono">${dg(g.slot.id, x.cell)}</span> ${pTag(x.owner)}${x.owner === S.me && S.me ? ' <b>(you)</b>' : ''}</div>`).join('')}</div>`;
+  }
   function rightNow() {
     const games = Object.values(S.games), owners = S.sq ? S.sq.owners : null;
     const abbr = n => (team(n) || {}).abbr || n;
@@ -711,7 +736,7 @@
         }
       }
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
-        <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${lead}${me}${lastLine}</a>`;
+        <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${tryHtml(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
     const nx = byKick.find(g => !g.final && !g.cancelled && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final && !g.cancelled);
     if (!nx) {
@@ -804,6 +829,34 @@
   }
   // Closest calls: the payouts this player came nearest to winning without winning, from each locked game's play-by-play
   // odds (results.json "peaks", written each morning with The Last Digit). Biggest first.
+  function closestList(id) {
+    const calls = [];
+    for (const [slot, r] of Object.entries(S.results || {})) {
+      const g = S.games[slot]; if (!g || !r || !r.peaks) continue;
+      C.MOMENTS.forEach((m, mi) => {
+        const pay = g.payouts.find(x => x.moment === m);
+        for (const [pid, p, q, clock, sc] of (r.peaks[m] || [])) if (pid === id && !(pay && pay.owner === id)) calls.push({ g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
+      });
+    }
+    return calls.sort((a, b) => b.p - a.p);
+  }
+  // 5.2: a player with no wins yet sees their next chance first, then their closest call. Dismissible, per player.
+  function winlessCard(id, st) {
+    if (!st || st.wins || !S.payouts.length || store.get('sq-winless-off-' + id)) return '';
+    const me = id === S.me, ab = n => (team(n) || {}).abbr || n;
+    const nx = Object.values(S.games).filter(x => x.ready && !x.final && !x.cancelled && S.digits[x.slot.id] && (x.live || kick(x.slot) > now() - 5 * 3600e3)).sort((a, b) => (b.live - a.live) || kick(a.slot) - kick(b.slot))[0];
+    let next = '';
+    if (nx) {
+      const od = S.odds.tables ? gameOdds(nx) : null, owners = S.sq.owners;
+      const list = od ? od.open.map(m => ({ m, p: od.by[m].reduce((a, v, i) => a + (owners[i] === id ? v : 0), 0), pts: nx.pts[C.MOMENTS.indexOf(m)] })) : [];
+      const bs = list.length ? bestShot(list).replace(/^<b>Your best shot:<\/b> /, '').replace(/^<b>Long shot<\/b> this game: /, 'a long shot: ') : '';
+      next = `<div><b>${me ? 'Your next chance' : 'Next chance'}:</b> <a href="#/game/${nx.slot.id}">${esc(matchup(nx, ab))}</a> ${nx.live ? '(on now)' : esc(fmtET(kick(nx.slot), { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}${bs ? `, best shot ${bs.replace(/\.$/, '')}` : ''}.</div>`;
+    }
+    const c = closestList(id)[0];
+    const close = c && c.p >= 0.05 ? `<div><b>Closest call so far:</b> ${pct(c.p)} for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.pay ? `, which went to ${esc(nameOf(c.pay.owner))}` : ''}.</div>` : '';
+    if (!next && !close) return '';
+    return `<section class="winless"><div class="away-h"><span>${me ? 'No wins yet. Plenty left.' : `${esc(nameOf(id))} hasn't won yet`}</span><button class="mini" data-act="winless-off" data-id="${esc(id)}" aria-label="Dismiss">✕</button></div>${next}${close}<div class="muted small">${S.remaining.toLocaleString()} of ${allPts().toLocaleString()} points still to play for.</div></section>`;
+  }
   function closestCalls(id) {
     const calls = []; let any = false;
     for (const [slot, r] of Object.entries(S.results || {})) {
@@ -875,7 +928,7 @@
     const nxg = Object.values(S.games).filter(x => x.ready && !x.final && !x.cancelled && S.digits[x.slot.id] && (x.live || kick(x.slot) > now() - 5 * 3600e3)).sort((a, b) => (b.live - a.live) || kick(a.slot) - kick(b.slot))[0];
     if (nxg && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
     const ys = nxg ? youStrip(nxg, id, { title: `${nxg.live ? 'Live now' : 'Next'}: ${matchup(nxg, abbr)} · ${nxg.live ? (nxg.parsed ? C.liveLabel(nxg.parsed) : 'live') : fmtET(kick(nxg.slot), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` }) : '';
-    return `${head}<p class="sub">${esc(status)}</p>${tiles}${bar}${ys}
+    return `${head}<p class="sub">${esc(status)}</p>${winlessCard(id, st)}${tiles}${bar}${ys}
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}${closestCalls(id)}
@@ -1039,7 +1092,7 @@
       ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
       ${staleNote(g)}${pre ? `<p class="mrow mono">${C.MOMENTS.map((m, i) => `<span><b>${esc(SHORT[m])}</b> ${g.pts[i]} pts${perPt() ? `<span class="mr-d"> · ${money(g.pts[i])}</span>` : ''}</span>`).join('')}</p>` : `<div class="moments">${strip}</div>`}${warn}
       <div class="gcols"><div class="gleft">${ob.t}${S.me ? youStrip(g, S.me) : ''}${ob.chart}${chartOnly ? '' : `<button class="skip" data-act="skip-grid">Skip the grid</button>` + grid(g, d, owners, wins, lead) + `<div class="ci-narrow" id="after-grid" tabindex="-1">${cellInfo(g, d, owners, wins)}</div>`}</div>
-      <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
+      <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners ? tryHtml(g) : ''}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
   }
 
   function grid(g, d, owners, wins, lead) {
@@ -1259,7 +1312,8 @@
     else if (a === 'refresh') { lastFiles = 0; S.lastErr = null; await reloadFiles(); tick(true); }
     else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (a === 'tip-off') { store.set('sq-tip-off', '1'); render(); }
-    else if (a === 'away-off') { awayOff = true; render(); }
+    else if (a === 'winless-off') { store.set('sq-winless-off-' + b.dataset.id, '1'); render(); }
+    else if (a === 'away-off') { awayOff = true; noteSeen(true); render(); }
     else if (a === 'share-standings') shareBlob(b, standingsCard);
     else if (a === 'hist') { PG.hist = b.dataset.m; const h = document.getElementById('hist'); if (h) h.innerHTML = histOut(); }
     else if (a === 'rp-toggle') REPLAY.toggle();
@@ -1283,7 +1337,7 @@
     if (e.target.dataset && e.target.dataset.pg && e.target.tagName === 'SELECT') return pgInput(e.target);
     if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; store.set('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
   });
-  window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); if (onHome()) noteSeen(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1310,6 +1364,6 @@
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
-  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables };
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes };
 })();
 // ==END APP==

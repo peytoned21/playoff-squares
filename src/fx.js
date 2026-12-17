@@ -1,18 +1,31 @@
   // ==FX== Visual moments: payout toast + confetti, grid sweep, draw reveal. Display only: never changes scoring.
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FX = {
-    ready: false, seen: new Set(), fresh: [],
+    ready: false, seen: new Map(), fresh: [],
     key: p => `${p.slot}|${p.moment}`,
     // Called from compute(). Before `ready`, everything already paid is just marked as seen (no fireworks on page load).
+    // 5.4: seen is keyed by slot and moment and remembers the owner. A payout whose owner changes (a corrected score)
+    // gets one plain "Correction" toast, no confetti; the same correction never fires twice.
     track(list) {
-      if (!this.ready) { this.seen = new Set(list.map(this.key)); return; }
+      if (!this.ready) { this.seen = new Map(list.map(p => [this.key(p), p.owner || ''])); return; }
       for (const p of list) {
-        if (this.seen.has(this.key(p))) continue;
-        this.seen.add(this.key(p));
+        const k = this.key(p), o = p.owner || '';
+        if (this.seen.has(k)) {
+          if (this.seen.get(k) !== o) { const was = this.seen.get(k); this.seen.set(k, o); this.correction(p, was); }
+          continue;
+        }
+        this.seen.set(k, o);
         this.fresh.push({ ...p, t: Date.now(), done: false });
         this.celebrate(p);
       }
       this.fresh = this.fresh.filter(f => Date.now() - f.t < 120e3);
+    },
+    correction(p, was) {
+      const g = S.games[p.slot], ab = n => esc((team(n) || {}).abbr || n);
+      const score = g ? ah(g, `${ab(g.rowsName)} ${p.rows}`, `${ab(g.colsName)} ${p.cols}`).join(', ') : `${p.rows}-${p.cols}`;
+      const nm = id => id ? esc(nameOf(id)) : 'the Slush Cup';
+      this.toast(`<b>Correction</b> · ${esc(SHORT[p.moment])} of ${g ? esc(matchup(g, n => (team(n) || {}).abbr || n)) : esc(p.slot)} (${score}) now goes to <b>${nm(p.owner)}</b>, not ${nm(was)}`, false, p.slot);
+      this.corrections = (this.corrections || 0) + 1;
     },
     sweepFor(slot) { return this.fresh.filter(f => f.slot === slot && Date.now() - f.t < 2600); },
 

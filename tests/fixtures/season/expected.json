@@ -1,0 +1,21 @@
+{
+  "_note": "Expected winners by display name for every locked game, one entry per game. tools/last-digit/lock_results.py --write --feed adds each newly locked game here (and its ESPN scoreboard next to this file); B01-B03 were checked by hand against tests/verify_draw.py on Dec 17.",
+  "B01": {
+    "Q1": "Kevin",
+    "HALF": "Larry E.",
+    "Q3": "Nathan",
+    "FINAL": "Shannon"
+  },
+  "B02": {
+    "Q1": "John Ta.",
+    "HALF": "Shannon",
+    "Q3": "Balin",
+    "FINAL": "Dustin"
+  },
+  "B03": {
+    "Q1": "Jessica",
+    "HALF": "Jessica",
+    "Q3": "Nathan",
+    "FINAL": "Bryce"
+  }
+}

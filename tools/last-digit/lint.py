@@ -222,6 +222,18 @@ for p, t in prose:
             who = next(n for n in names if n.lower() == m.group(2).lower())
             check_claim(p, sent, who, m.group(1), games)
 
+# ---- 5.7: "today"/"tonight" only for games on the send date ----
+import datetime as _dt
+try:
+    send = (_dt.date.fromisoformat(F['day']) + _dt.timedelta(days=1)).isoformat()
+    nd = (F.get('next') or {}).get('date')
+    if nd and nd != send:
+        for p, t in prose:
+            if p.startswith(('next_up', 'everyone_note', 'race_note', 'storylines', 'bullets')) and re.search(r'\b(today|tonight|this afternoon|this evening)\b', t, re.I):
+                errors.append(f'{p}: says "{re.search(r"(today|tonight|this afternoon|this evening)", t, re.I).group(1)}" but the next games are on {nd}, not the send date {send}; name the day')
+except (KeyError, ValueError):
+    pass
+
 # ---- repeats from the last three issues ----
 if feed:
     prev = sorted(glob.glob(os.path.join(feed, 'issues', '*.json')))

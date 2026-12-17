@@ -5,6 +5,10 @@ commissioner panel (?admin=1).
 
   python3 tools/last-digit/lock_results.py out/2026-12-15/facts.json            # dry run: prints what it would lock
   python3 tools/last-digit/lock_results.py out/2026-12-15/facts.json --write    # writes results.json
+  python3 tools/last-digit/lock_results.py out/2026-12-15/facts.json --write --feed feed
+      # also adds each newly locked game to the season regression (Release 5.6): copies feed/scoreboard/<date>.json to
+      # tests/fixtures/season/scoreboard-<date>.json and its winners to tests/fixtures/season/expected.json.
+      # Run `node tests/test-season.js` afterwards and commit results.json and tests/fixtures/season/ together.
 
 A game is locked only if ESPN says it's final, all four moments came from ESPN, and the play-by-play agrees
 with the line score at every quarter (no model_mismatch). Never overwrites an existing entry: a game that is
@@ -39,5 +43,18 @@ for a in added: print('lock', a)
 for p in problems: print('SKIP', p)
 if write and added:
     json.dump(R, open(path, 'w'), indent=2); open(path, 'a').write('\n'); print('wrote', path)
+    feed = sys.argv[sys.argv.index('--feed') + 1] if '--feed' in sys.argv else None
+    if feed:
+        import shutil
+        fx = os.path.join(ROOT, 'tests/fixtures/season'); ep = os.path.join(fx, 'expected.json'); E = json.load(open(ep))
+        day = F.get('day', '').replace('-', '')
+        for g in F['games']:
+            if g['slot'] not in R or g['slot'] in E or not g.get('completed'): continue
+            src = os.path.join(feed, 'scoreboard', f"{day}.json")
+            if not os.path.exists(src): print('SKIP', f"{g['slot']}: no feed scoreboard {src} for the regression fixture"); continue
+            shutil.copyfile(src, os.path.join(fx, f'scoreboard-{day}.json'))
+            E[g['slot']] = {p['moment']: p['owner'] for p in g['payouts']}
+            print('fixture', g['slot'], f'scoreboard-{day}.json', E[g['slot']])
+        json.dump(E, open(ep, 'w'), indent=2); open(ep, 'a').write('\n')
 elif not added:
     print('nothing to lock')
