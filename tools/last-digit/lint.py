@@ -4,6 +4,7 @@ aren't in the day's data.
 
   python3 tools/last-digit/lint.py out/2026-12-15 [--feed feed]
 
+Also checks claims: "<person> won/took <checkpoint>" must match facts.json (owner, winning chip, points, dollars).
 ERROR lines must be fixed. WARN lines must each be checked (fix it, or confirm it's right). Exit code 1 if any ERROR.
 With --feed, numbers are also checked against feed/games/<event>.json, and phrases are compared with the last three
 issues saved in feed/issues/ (see README: each issue's copy.json is saved there after drafting).
@@ -17,7 +18,8 @@ Cp = json.load(open(os.path.join(d, 'copy.json')))
 errors, warns = [], []
 
 # ---- every piece of prose in copy.json, with where it came from ----
-SKIP = {'slot', 'people', 'board', 'everyone'}
+SKIP = {'slot', 'people', 'board', 'everyone',
+        'reconstructed', 'reconstructed_from', 'sent_by_hand', 'sent_message_id', 'sent_at', 'held_reasons', 'record_only'}  # archive bookkeeping, not prose
 texts = []
 def walk(x, path):
     if isinstance(x, str):
@@ -146,6 +148,79 @@ for p, t in prose:
         except ValueError: continue
         if fv <= 12 or n in ('2026', '2027', '2025') or n in known: continue
         warns.append(f'{p}: "{m.group(0)}" not found in the data. Check it.')
+
+# ---- claims: "<person> won/took <payout>" must match facts.json (Release 2.7) ----
+# A sentence that names a person as winning a checkpoint (first quarter, half, third quarter, final) must match that
+# payout's owner in the game it's about; a square chip, "N points" or "$N" in the same claim must match too.
+# The game is the one the sentence names (bowl or team), else the section's slot (lead, games.<slot>, heartbreak,
+# play), else any of the day's games. Claims about another day (a weekday name, "last week") are skipped.
+MOMW = [('Q1', r'first quarter|1st quarter|\bQ1\b|opening quarter'), ('HALF', r'\bhalf(?:time)?\b'),
+        ('Q3', r'third quarter|3rd quarter|\bQ3\b'), ('FINAL', r'\bfinal\b')]
+WINV = r'won|wins|win|took|takes|take|collected|collects|cashed|cashes|claimed|claims|got paid|gets paid|was paid'
+GOTO = r'went to|goes to|go to|belonged to|belongs to|paid'
+PAST = re.compile(r'\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|last week|earlier this|on day one|season opener)\b', re.I)
+names = sorted({r['name'] for r in F.get('standings', [])}, key=len, reverse=True)
+NAMERE = '|'.join(re.escape(n) for n in names) or r'(?!x)x'
+day_games = [g for g in F.get('games', []) if g.get('payouts')]
+def game_keys(g):
+    ks = {g.get('bowl'), g.get('bowl_full'), g.get('rows'), g.get('cols'), (g.get('venue') or '').split(',')[0]}
+    if g.get('bowl'):
+        ks.add(re.sub(r'\s+(Bowl|Classic|Game)$', '', g['bowl'])); ks.add(' '.join(g['bowl'].split()[-2:]))
+    for t in ('away_team', 'home_team'):
+        if g.get(t): ks.add(g[t].get('name'))
+    return {k for k in ks if k and len(k) > 3}
+def path_slot(p):
+    m = re.match(r'games\.(\w+)', p)
+    if m: return m.group(1)
+    for sec in ('lead', 'heartbreak', 'play'):
+        if p.startswith(sec): return (Cp.get(sec) or {}).get('slot')
+    return None
+def money(pts): return round(pts * pot / total) if pot and total else None
+def check_claim(p, sent, who, span, games):
+    inspan = [g for g in day_games if any(k.lower() in span.lower() for k in game_keys(g))]
+    if inspan: games = inspan  # "won the Veterans Bowl final" names its own game
+    mom = [m for m, rx in MOMW if re.search(rx, span, re.I)]
+    for m in mom:
+        own = [(g, x) for g in games for x in g['payouts'] if x['moment'] == m]
+        if not own: continue
+        mine = [(g, x) for g, x in own if x['owner'] == who]
+        if not mine:
+            real = ', '.join(sorted({f"{g.get('bowl') or g['slot']} {m}: {x['owner']}" for g, x in own}))
+            errors.append(f'{p}: claim says {who} won the {m} but facts.json has {real}: "{sent.strip()[:110]}"'); continue
+        g, x = mine[0]
+        for sq in re.findall(r'\{(\d-\d)!?\}', span):
+            if sq != x['square'] and not any(y['square'] == sq and y['owner'] == who for _, y in mine):
+                errors.append(f'{p}: claim puts {who}\'s {m} on {{{sq}}} but the winning square was {{{x["square"]}}}: "{sent.strip()[:110]}"')
+        ok_pts = {x['points']} | {sum(y['points'] for y in g['payouts'] if y['owner'] == who)}
+        ok_pts |= {sum(y['points'] for gg in day_games for y in gg['payouts'] if y['owner'] == who)}
+        ok_pts |= {r['points'] for r in F.get('standings', []) if r['name'] == who}
+        for n in re.findall(r'\b(\d+) (?:points|pts)\b', span):
+            if int(n) not in ok_pts:
+                errors.append(f'{p}: claim gives {who} {n} points for the {m}; facts.json has {x["points"]} (day/season totals {sorted(ok_pts - {x["points"]})}): "{sent.strip()[:110]}"')
+        ok_usd = {money(v) for v in ok_pts} | {round(r.get('dollars') or -1) for r in F.get('standings', []) if r['name'] == who}
+        for n in re.findall(r'\$(\d+)\b', span):
+            if pot and total and int(n) not in ok_usd:
+                errors.append(f'{p}: claim gives {who} ${n} for the {m}; that payout is ${money(x["points"])}: "{sent.strip()[:110]}"')
+        sc = re.findall(r'(?<![\d{-])(\d{1,3})-(\d{1,3})(?![\d}])', re.sub(r'\{\d-\d!?\}', ' ', span))
+        if sc and not any(sorted(map(int, s)) == sorted(x['score']) for s in sc) and len(sc) == 1 and int(sc[0][0]) + int(sc[0][1]) > 9:
+            errors.append(f'{p}: claim says {who}\'s {m} came at {"-".join(sc[0])} but that payout\'s score was {x["score"][0]}-{x["score"][1]}: "{sent.strip()[:110]}"')
+for p, t in prose:
+    if p.startswith(('next_up', 'everyone_note', 'signoff', 'preheader', 'subject', 'race_note')): continue
+    for sent in re.split(r'(?<=[.!?])\s+(?=[A-Z*(\[{])', t.replace('**', '')):
+        if PAST.search(sent): continue
+        named = [g for g in day_games if any(k.lower() in sent.lower() for k in game_keys(g))]
+        slot = path_slot(p)
+        games = named or [g for g in day_games if g['slot'] == slot] or day_games
+        # "<Name> ... won/took the <moment> ..." (subject first)
+        for m in re.finditer(rf'(?<![\w.])({NAMERE})(?![\w])(?:\'s?)?[^.;:()]{{0,40}}?\b(?:{WINV})\b([^;()]*?)(?=(?:,| but | while | then |\(|;|$))', sent, re.I):
+            who = next(n for n in names if n.lower() == m.group(1).lower())
+            pre = m.group(0)[:m.start(2) - m.start(0)]
+            if re.search(r'\b(to|would|could|might|needed|need|needs|chance|shot|odds|if|until)\s+\w*\s*$|%', pre, re.I): continue  # "was 91% to win", "would have taken"
+            check_claim(p, sent, who, m.group(2), games)
+        # "the <moment> went to / paid <Name>"
+        for m in re.finditer(rf'((?:{"|".join(rx for _, rx in MOMW)})[^.;()]{{0,50}}?\b(?:{GOTO})\s+(?:the\s+)?(?:\$\d+\s+to\s+)?)({NAMERE})(?![\w])', sent, re.I):
+            who = next(n for n in names if n.lower() == m.group(2).lower())
+            check_claim(p, sent, who, m.group(1), games)
 
 # ---- repeats from the last three issues ----
 if feed:

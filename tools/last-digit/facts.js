@@ -14,6 +14,7 @@ const O = require(path.join(ROOT, 'src/odds.js'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const DAY = arg('day'), FEED = path.resolve(arg('feed', path.join(ROOT, 'feed'))), OUT = path.resolve(arg('out', path.join(ROOT, 'out', DAY || 'x')));
 const N_LIVE = +arg('n', 1200), N_PRE = 3000, N_RACE = +arg('race', 6000);
+const PEAK_CHART = 0.10; // FINAL peaks at or above this get their exact play on the lead chart (final_chart)
 if (!DAY) { console.error('usage: facts.js --day YYYY-MM-DD [--feed dir] [--out dir]'); process.exit(2); }
 const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (d !== undefined) return d; throw e; } };
 const pool = J(arg('pool', path.join(ROOT, 'pool.json'))), bracket = J(arg('bracket', path.join(ROOT, 'bracket.json')));
@@ -117,14 +118,14 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     const sum = raw(g.ev.id);
     if (sum) {
       const tl = O.timelineFromSummary(sum, out.rows_is_home);
-      out.moment_swings = {}; out.moment_chart = {};
+      out.moment_swings = {}; out.moment_chart = {}; let peakPlays = [];
       for (const m of MOM) {
         const pts = O.windowPoints(tl, m, P.completed); if (!pts.length) continue;
         const rowsOut = []; let prevHold = null; const swings = []; const peak = {}; let prevBo = null;
         for (const pt of pts) {
           const pr = pt.done ? (() => { const a = new Array(100).fill(0); a[(pt.st.hs % 10) * 10 + pt.st.as % 10] = 1; return a; })() : O.predict(TABLES, pt.st, m, N_LIVE);
           const bo = byOwner(s.id, pr), hold = ownerOfScore(s.id, pt.st.hs, pt.st.as);
-          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as) };
+          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as), _play: pt.play && pt.play.st === pt.st ? pt.play : null };
           rowsOut.push([pt.T, Object.fromEntries(Object.entries(bo).filter(([, v]) => v >= 0.005).map(([k, v]) => [k, r4(v)]))]);
           if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: AH(pt.st.hs, pt.st.as),
             text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]),
@@ -142,17 +143,28 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         out.moment_chart[m] = rowsOut;
         out.moment_swings[m] = swings;
         const winner = (out.payouts.find(p => p.moment === m) || {}).owner;
+        // The plays where people peaked at the final, so the lead chart can show those exact moments (2.6, Dec 17 audit).
+        if (m === 'FINAL') peakPlays = Object.entries(peak).filter(([, v]) => v.p >= PEAK_CHART && v._play).map(([k, v]) => [k, v._play]);
+
+        for (const v of Object.values(peak)) delete v._play;
         out[`peaks_${m}`] = Object.entries(peak).filter(([k, v]) => v.p >= 0.15).sort((a, b) => b[1].p - a[1].p).map(([k, v]) => ({ owner: k, ...v, won: k === winner }));
         // Everyone's best moment for this payout (by player id), for the site's "closest calls"; lock_results.py stores it in results.json.
         (out.peak_by_id = out.peak_by_id || {})[m] = Object.entries(peak).filter(([k, v]) => v.p >= 0.03 && IDOF[k]).sort((a, b) => b[1].p - a[1].p).map(([k, v]) => [IDOF[k], v.p, v.q || null, v.clock || null, v.score]);
       }
-      // Whole-game chance at the FINAL, by owner, for the lead chart: every scoring play plus every 2 game minutes.
+      // Whole-game chance at the FINAL, by owner, for the lead chart: every scoring play plus every 2 game minutes, plus
+      // each FINAL peak of PEAK_CHART or more (peaks_FINAL) with the play before and after it. Peak plays use the same
+      // n as the peaks (N_LIVE, deterministic seed), so the chart shows exactly the percentage the copy quotes.
       const full = []; let last = -1e9;
+      const peakAt = new Map(), near = new Set();
+      for (const [k, pl] of peakPlays) { const i = tl.plays.indexOf(pl); if (i < 0) continue; (peakAt.get(pl) || peakAt.set(pl, []).get(pl)).push(k); for (const j of [i - 1, i, i + 1]) if (tl.plays[j]) near.add(tl.plays[j]); }
       for (const p of tl.plays) {
-        if (O.otAhead(p.st)) continue; // overtime with a lead isn't modeled (would read 100%); the final point comes below
-        if (!(p.score || p.T - last >= 120)) continue; last = p.T;
-        const pr = O.predict(TABLES, p.st, 'FINAL', 800);
-        full.push({ T: p.T, q: p.per, clock: p.clock, score: AH(p.st.hs, p.st.as), scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) });
+        if (p.per > 4 && O.otAhead(p.st)) continue; // overtime with a lead isn't modeled (would read 100%); the final point comes below. (p.per check: a regulation play whose after-state clock reads 0:00 is not OT.)
+        const forced = near.has(p);
+        if (!(forced || p.score || p.T - last >= 120)) continue; last = p.T;
+        const pr = O.predict(TABLES, p.st, 'FINAL', forced ? N_LIVE : 800);
+        const pt = { T: p.T, q: p.per, clock: p.clock, score: AH(p.st.hs, p.st.as), scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) };
+        if (peakAt.has(p)) pt.peak = peakAt.get(p);
+        full.push(pt);
       }
       if (P.completed) full.push({ T: 3600, q: 4, clock: 'Final', score: g.final, scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
       out.final_chart = full;
