@@ -1065,7 +1065,14 @@ const SquaresOdds = (() => {
         const diff = off ? hs - as : as - hs;
         // Victory formation: a team ahead with the ball in the last 30 seconds of the game kneels it out (seen: B01, Tulsa
         // recovered a fumble at the KSU 6 up 29-23 with the clock running out; the play table had them scoring again 65%).
-        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) break; // not on a kickoff: that team must kick first
+        // Release 3.3: only when kneeling can actually run the clock out. Kneels left before 4th down = 4 - down (3 on a
+        // new possession); each takes ~2 s, and the clock runs ~38 s before the next snap unless the defense calls a
+        // timeout; the 4th-down snap itself takes ~5 s. Defense timeouts unknown: assume none (the old rule). Still only
+        // in the last 30 s, the window graded in v3.x (a wider window would need regrading with the lab data).
+        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) {
+          const dn = first && down >= 1 && down <= 4 ? down : 1, k = 4 - dn, oto = state.to && state.to[1 - off] >= 0 ? state.to[1 - off] : 0;
+          if (GAME - T <= 2 * k + 38 * Math.max(0, k - oto) + 5) break; // not on a kickoff: that team must kick first
+        }
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
         let list;
         const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
@@ -1298,9 +1305,14 @@ const SquaresOdds = (() => {
       if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       if (TT[ix] && TT[ix].end > st.T) st.T = Math.min(GAME, TT[ix].end);
-      out.push({ id: String(p.id), per, clock: TT[ix] && TT[ix].est ? clockOf(T, per) : p.clock.displayValue, est: !!(TT[ix] && TT[ix].est), T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
+      const pt = { id: String(p.id), per, clock: TT[ix] && TT[ix].est ? clockOf(T, per) : p.clock.displayValue, est: !!(TT[ix] && TT[ix].est), T, st, score, text: String(p.text || ''), wall: p.wallclock || null };
+      if (/timeout/i.test(tt)) pt.stop = true;
+      out.push(pt);
     });
-    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
+    // After each play, the state's clock is the next play's snap. Not after a timeout: the clock is stopped, and ESPN can
+    // stamp the next play with its END (B03: timeout at 0:03, then a field goal stamped 0:00 as time expired, which made
+    // the half look over at 14-0 and gave Brett 100% for it). Release 3.3, Dec 17.
+    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (!a.stop && b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
     const t = (comp.status || {}).type || {};
     // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
     // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).

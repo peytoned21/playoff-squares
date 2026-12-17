@@ -5,6 +5,22 @@ yards to the end zone) it plays out the rest of the period thousands of times, u
 in past seasons from the same spot and time, and returns a chance for each of the 100 squares.
 Seeded by the game state, so every phone shows the same numbers.
 
+## v3.3 + Release 3 fixes (Dec. 17, 2026)
+
+Same tables. Three changes to how the model is used, none to what it learned:
+- **One pregame number** (`SquaresOdds.pregame`): n = 6,000, seeded by [state, moment, "pre1"] so the number doesn't
+  depend on n, cached by tables version + line bins + moment. Game page before kickoff, Me, the outlook and The Last
+  Digit all use it, with line bins from `SquaresOdds.pregameSb`. They used to run 3,000 / 1,500 / 3,000 simulations with
+  different seeds, and the site had no line for a game until 30 min before it (now fetched up to 48 h ahead).
+- **A timeout keeps the clock stopped.** After each play the state's clock is the next play's snap, except after a
+  timeout: ESPN can stamp the next play with its end (B03 half: timeout at 0:03, field goal stamped 0:00), which ended
+  the half at 14-0 and gave Brett 100%. Now 41.6% (the Dec 17 email said 37% a minute earlier).
+- **Victory formation only when kneeling can run the clock out**: kneels left before 4th down (4 − down), ~2 s each,
+  ~38 s of clock between snaps unless the defense has a timeout, plus ~5 s for the 4th-down snap. Still only in the last
+  30 s (the graded window), so this can only remove a kneel the old rule took, never add one; unknown defense timeouts
+  count as none (the old rule). **Not regraded**: the lab data (`LABDATA_DIR`) isn't in the cloud workspace. Regrade
+  2025 fully clocked games with lab_node.js before widening the window.
+
 ## v3.3 (Dec. 16, 2026) — on the site
 
 **Training clocks repaired.** In thin ESPN feeds most plays in a drive carry the drive's first clock (seen live in B01). The

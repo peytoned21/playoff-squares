@@ -77,8 +77,9 @@ def peaks_on_chart(F, tag):
             ok(bool(hit), f"{tag} {g['slot']}: {pk['owner']} {pk['p']} at {pk['clock']} is not on final_chart")
 for d in DAYS: peaks_on_chart(facts[d], d)
 b03 = next(g for g in facts['2026-12-16']['games'] if g['slot'] == 'B03')
-for who, p in (('Keith', 0.4642), ('John Ta.', 0.5125)):  # the two spikes the Dec 17 issue said fell between checks
-    ok(any(x['by'].get(who) == p for x in b03['final_chart']), f'B03 chart should show {who} at {p}')
+for who in ('Keith', 'John Ta.'):  # the two spikes the Dec 17 issue said fell between checks
+    p = next(x['p'] for x in b03['peaks_FINAL'] if x['owner'] == who)
+    ok(p > 0.4 and any(x['by'].get(who) == p for x in b03['final_chart']), f'B03 chart should show {who} at {p}')
 if '--feed' in sys.argv:
     feed = sys.argv[sys.argv.index('--feed') + 1]
     for d in DAYS:
@@ -86,7 +87,8 @@ if '--feed' in sys.argv:
         subprocess.run(['node', os.path.join(ROOT, 'tools/last-digit/facts.js'), '--day', d, '--feed', feed, '--out', out], check=True, capture_output=True)
         F = json.load(open(os.path.join(out, 'facts.json'))); peaks_on_chart(F, f'{d} (fresh)')
         for g, h in zip(F['games'], facts[d]['games']):  # payout fields unchanged vs the fixture
-            ok(g['payouts'] == h['payouts'], f'{d} {g["slot"]}: payouts changed')
+            strip = lambda ps: [{k: v for k, v in x.items() if k != 'pregame_p'} for x in ps]  # pregame_p follows the odds model
+            ok(strip(g['payouts']) == strip(h['payouts']), f'{d} {g["slot"]}: payouts changed')
 
 print(f'test-lastdigit: {passed} passed, {len(fails)} failed')
 sys.exit(1 if fails else 0)

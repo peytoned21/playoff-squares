@@ -204,4 +204,45 @@ t('overtime with a lead never reads as a certain final (Dec 17 audit)', () => {
   assert.ok(end.done, 'a finished game still ends on its final point');
   assert.deepStrictEqual([end.st.hs, end.st.as], [27, 24], 'and that point has the real OT final score');
 });
+// ---------- Release 3.1 / 3.3 (Dec 17) ----------
+t('pregame: one number, seed independent of n, cached, matches predict with the same seed key', () => {
+  const a = O.pregame(T, [3, 3], 'Q3'), b = O.pregame(T, [3, 3], 'Q3');
+  assert.strictEqual(a, b, 'cached');
+  const c = O.predict(T, { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, sb: [3, 3] }, 'Q3', O.PRE_N, O.PRE_V);
+  assert.ok(a.every((v, i) => v === c[i]), 'same as predict(PRE_N, PRE_V)');
+  assert.notDeepStrictEqual(O.pregame(T, [1, 3], 'Q3'), a, 'different bins, different numbers');
+  assert.ok(Math.abs(a.reduce((x, y) => x + y, 0) - 1) < 1e-9);
+});
+t('pregameSb: spread + total, else line text, else pickcenter; same as the scoreboard state', () => {
+  const e = (odds, home = '61') => ({ competitions: [{ odds: odds ? [odds] : [], competitors: [{ homeAway: 'home', team: { id: home, abbreviation: 'UGA' } }, { homeAway: 'away', team: { id: '251', abbreviation: 'TEX' } }] }] });
+  const L = O.pregameSb(e({ spread: -7, overUnder: 50, details: 'UGA -7' }), '61');
+  assert.deepStrictEqual(L.imp, [28.5, 21.5]); assert.deepStrictEqual(L.sb, [O.sbBin(21.5), O.sbBin(28.5)]);
+  assert.deepStrictEqual(O.pregameSb(e({ details: 'UGA -7', overUnder: 50 }), '61').imp, [28.5, 21.5], 'line text');
+  assert.strictEqual(O.pregameSb(e(null), '61'), null);
+  assert.deepStrictEqual(O.pregameSb(e(null), '61', null, { spread: -7, overUnder: 50 }).imp, [28.5, 21.5], 'pickcenter');
+  const pre = { ...e({ spread: -7, overUnder: 50 }), id: '1', status: { period: 0, displayClock: '0:00', type: { name: 'STATUS_SCHEDULED', state: 'pre' } } };
+  assert.deepStrictEqual(O.stateFromScoreboard(pre, '61').sb, L.sb, 'scoreboard state uses the same rule');
+});
+const snapSt = (left, down, dist, ytg, to, lead = 3) => ({ T: 3600 - left, hs: 20 + lead, as: 20, off: 1, down, dist, ytg, recv2: 0, to });
+const pNow = (s) => O.predict(T, s, 'FINAL', 2000)[(s.hs % 10) * 10 + s.as % 10];
+t('victory formation: 1st & 10, 25 s, defense out of timeouts -> kneels it out (100%)', () => {
+  assert.strictEqual(pNow(snapSt(25, 1, 10, 60, [0, 0])), 1);
+});
+t('victory formation: 4th & 10 at own 5 with 25 s left -> no kneel (below 100%)', () => {
+  assert.ok(pNow(snapSt(25, 4, 10, 95, [0, 0])) < 0.99);
+});
+t('victory formation: 2nd down, 25 s, defense has 3 timeouts -> can\'t run it out (below 100%)', () => {
+  assert.ok(pNow(snapSt(25, 2, 10, 60, [3, 3])) < 0.99);
+  assert.strictEqual(pNow(snapSt(25, 2, 10, 60, [0, 3])), 1, 'same spot, defense (away, to[0]) out of timeouts: kneel');
+});
+t('a timeout keeps the clock stopped (B03: timeout at 0:03, FG stamped 0:00 -> half not over)', () => {
+  const zlib = require('zlib'), f = path.join(__dirname, 'fixtures', 'b03-end-of-half.json');
+  const sum = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const tl = O.timelineFromSummary(sum, sum.header.competitions[0].competitors.find(c => c.homeAway === 'home').homeAway === 'home');
+  const to = tl.plays.find(p => /^Timeout/.test(p.text) && p.per === 2 && p.clock === '0:03');
+  assert.ok(to, 'fixture has the 0:03 timeout');
+  assert.strictEqual(to.st.T, 1797, 'state after the timeout is still 0:03');
+  const p = O.predict(T, to.st, 'HALF', 1200)[(to.st.hs % 10) * 10 + to.st.as % 10];
+  assert.ok(p < 0.95, `14-0 at the half with a 45-yard try coming should be well under 100%, got ${p}`);
+});
 console.log(`\n${n} odds tests passed`);
