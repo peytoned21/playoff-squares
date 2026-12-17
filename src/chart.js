@@ -41,6 +41,7 @@
       const changed = !have || have.key !== key;
       CH.sum[id] = { tl, key, at: Date.now() }; CH.err[id] = null;
       if (changed) chCompute(g);
+      if (!have) setTimeout(render, 0); // the Q1/Half/Q3/Final tabs are drawn before the play-by-play arrives; enable them now
     } catch (e) { CH.err[id] = "Couldn't reach ESPN's play-by-play. Retrying."; chPaint(g.slot.id); }
     CH.busy['load' + id] = false;
   }

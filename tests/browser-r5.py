@@ -125,6 +125,12 @@ with sync_playwright() as p:
     ok(info['has'] and info['svg'], f'chart of a finished (locked) game draws: {info}')
     leg = pg.inner_text('.pch-legend') if pg.query_selector('.pch-legend') else ''
     ok(not info['ev'] and 'Bryce' in leg and '7-8' in leg, f"B03 final chart (no scoreboard event loaded) leads with the winner, Bryce on 7-8: {leg!r} {info}")
+    tabs = pg.evaluate("() => [...document.querySelectorAll('.pchart .small-tog button')].map(b => b.disabled)")
+    ok(tabs == [False, False, False, False], f'all four payout tabs are enabled on a finished game: disabled={tabs}')
+    pg.click('.pchart .small-tog button[data-m="Q1"]')
+    for _ in range(15): bp.advance(pg, 1000, 1000)
+    leg = pg.inner_text('.pch-legend') if pg.query_selector('.pch-legend') else ''
+    ok('Jessica' in leg, f'Q1 tab shows its winner Jessica: {leg!r}')
     pg.context.close()
 
     # ---- 5.4 ----
