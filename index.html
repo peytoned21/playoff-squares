@@ -2973,7 +2973,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     // (Visiting someone's page used to switch on "highlight them everywhere" silently, and re-armed it on every
     // refresh, so Clear seemed not to work. Highlighting is now only ever turned on by a tap.)
     const head = `${id === S.me ? '' : '<p class="back"><a href="#/standings">← Standings</a></p>'}<h1 class="ptitle"><span class="pdot big" style="--pc:${colorOf(id)}"></span>${esc(p.name)}${id === S.me ? ' <span class="muted">(you)</span>' : ''}</h1>`;
-    const share = `<p class="prow"><button class="btn" data-act="share" data-id="${esc(id)}">Share this page</button>${id !== S.me ? ` <button class="btn ghost" data-act="hl" data-id="${esc(id)}" aria-pressed="${S.hl === id}">${S.hl === id ? 'Stop highlighting' : `Highlight ${esc(p.name)} on every grid`}</button>` : ''}${id !== S.me ? ` <button class="btn ghost" data-act="set-me" data-id="${esc(id)}">This is me</button>` : ''}</p>`;
+    const share = `<p class="prow"><button class="btn" data-act="share" data-id="${esc(id)}">Share this page</button>${id !== S.me ? ` <button class="btn ghost" data-act="hl" data-id="${esc(id)}" aria-pressed="${S.hl === id}">${S.hl === id ? 'Stop highlighting' : `Highlight ${esc(p.name)} on every grid`}</button>` : ''}${!S.me ? ` <button class="btn ghost" data-act="set-me" data-id="${esc(id)}">This is me</button>` : ''}</p>`; // only before anyone's picked: one tap on someone else's page used to switch who you are (Dec 17)
     if (!S.sq) return head + (drawBanner() || '') + share;
     const st = S.standings.rows.find(r => r.id === id), lead = S.standings.rows[0].points, n = S.standings.rows.length;
     const myPay = S.payouts.filter(x => x.owner === id);

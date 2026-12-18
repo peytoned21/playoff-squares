@@ -95,6 +95,7 @@ with sync_playwright() as p:
     ok(pg.query_selector('section.winless') and 'Closest call' not in pg.inner_text('section.winless'), '5.2 the closest call can be hidden; the next-game card stays')
     go(pg, '#/me/john', secs=6)
     ok(pg.evaluate("() => [...document.querySelectorAll('nav.tabs a.on')].map(a => a.textContent).join()") == 'Standings', "5.2 someone else's page lights Standings, not Me")
+    ok(not pg.query_selector('button[data-act="set-me"]'), "once you've picked yourself, other players' pages have no one-tap 'This is me' button")
     go(pg, '#/me/shannon', secs=6)
     ok(not pg.query_selector('section.winless'), '5.2 no card for a player who has won')
     pg.context.close()
