@@ -87,10 +87,14 @@ with sync_playwright() as p:
     txt = w.inner_text() if w else ''
     peaks = [(v, m) for k, r in RESULTS.items() if isinstance(r, dict) for m, lst in (r.get('peaks') or {}).items() for (pid, v, *_rest) in lst if pid == 'peyton']
     best = max(peaks)[0] if peaks else None
-    ok(w and txt.index('next chance') < txt.index('Closest call'), f'5.2 next chance first, then closest call: {txt!r}')
+    ok(w and txt.index('Next:') < txt.index('Closest call'), f'5.2 next chance first, then closest call: {txt!r}')
     ok(best is not None and f'{round(best * 100)}%' in txt, f"5.2 closest call is Peyton's top peak {best}: {txt!r}")
-    pg.click('section.winless button[data-act="winless-off"]'); bp.advance(pg, 300, 300)
-    ok(not pg.query_selector('section.winless'), '5.2 dismissible')
+    ok(not pg.query_selector('.facts') and len(pg.query_selector_all('.you')) == 1, '5.2 one card: no zero tiles, no second strip')
+    ok(pg.evaluate("() => [...document.querySelectorAll('nav.tabs a.on')].map(a => a.textContent).join()") == 'Me', '5.2 your own page lights the Me tab')
+    pg.click('.winless button[data-act="winless-off"]'); bp.advance(pg, 300, 300)
+    ok(pg.query_selector('section.winless') and 'Closest call' not in pg.inner_text('section.winless'), '5.2 the closest call can be hidden; the next-game card stays')
+    go(pg, '#/me/john', secs=6)
+    ok(pg.evaluate("() => [...document.querySelectorAll('nav.tabs a.on')].map(a => a.textContent).join()") == 'Standings', "5.2 someone else's page lights Standings, not Me")
     go(pg, '#/me/shannon', secs=6)
     ok(not pg.query_selector('section.winless'), '5.2 no card for a player who has won')
     pg.context.close()

@@ -435,11 +435,12 @@
 
   function header() {
     const opts = S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}"${p.id === S.me ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
-    const route = (location.hash || '#/').split('/')[1] || '';
-    const tab = (h, l) => `<a href="#/${h}" class="tab${route === h || (h === '' && route === 'game') ? ' on' : ''}">${l}</a>`;
+    const parts = (location.hash || '#/').split('/'), route = parts[1] || '';
+    const mine = route === 'me' && decodeURIComponent(parts[2] || '') === S.me;
+    const tab = (h, l) => `<a href="#/${h}" class="tab${route === h || (h === '' && route === 'game') || (h === 'standings' && route === 'me' && !mine) ? ' on' : ''}">${l}</a>`;
     return `<header class="top r-${esc(route)}"><a href="#/" class="brand"><span class="t1">${esc(S.pool.title)}</span></a>
       <div class="status mono" aria-live="polite">${statusLine()}</div>
-      <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${route === 'me' ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
+      <nav class="tabs">${tab('', 'Bracket')}${tab('standings', 'Standings')}${S.me ? `<a href="#/me/${encodeURIComponent(S.me)}" class="tab${mine ? ' on' : ''}">Me</a>` : ''}${tab('rules', 'Rules')}
         ${S.me && !S.ui.pick ? `<span class="mepick set">You: <b>${esc(nameOf(S.me))}</b> <button class="mini" data-act="me-change">Change</button></span>` : !S.players.length ? '' : `<label class="mepick">This is me <select data-act="me"><option value="">Pick your name</option>${opts}</select></label>`}</nav>
       ${S.hl ? `<div class="hlbar"><span><span class="pdot" style="--pc:${colorOf(S.hl)}"></span>Highlighting <b>${esc(nameOf(S.hl))}</b>'s squares</span><button class="mini hl-x" data-act="hl-clear" aria-label="Stop highlighting ${esc(nameOf(S.hl))}">✕ Clear</button></div>` : ''}</header>`;
   }
@@ -841,21 +842,21 @@
     return calls.sort((a, b) => b.p - a.p);
   }
   // 5.2: a player with no wins yet sees their next chance first, then their closest call. Dismissible, per player.
+  // 5.2, reworked Dec 17 after Peyton's phone check: for a player with no wins yet, ONE card at the top: the next game's
+  // "you" strip (squares, worked example, best shot), then the closest call so far. Replaces the separate strip and the
+  // row of zero tiles, so nothing on the page says the same thing twice.
+  function nextGameFor() {
+    return Object.values(S.games).filter(x => x.ready && !x.final && !x.cancelled && S.digits[x.slot.id] && (x.live || kick(x.slot) > now() - 5 * 3600e3)).sort((a, b) => (b.live - a.live) || kick(a.slot) - kick(b.slot))[0];
+  }
+  function nextTitle(g) { const abbr = n => (team(n) || {}).abbr || n; return `${g.live ? 'Live now' : 'Next'}: ${matchup(g, abbr)} · ${g.live ? (g.parsed ? C.liveLabel(g.parsed) : 'live') : fmtET(kick(g.slot), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`; }
   function winlessCard(id, st) {
-    if (!st || st.wins || !S.payouts.length || store.get('sq-winless-off-' + id)) return '';
+    if (!st || st.wins || !S.payouts.length) return '';
     const me = id === S.me, ab = n => (team(n) || {}).abbr || n;
-    const nx = Object.values(S.games).filter(x => x.ready && !x.final && !x.cancelled && S.digits[x.slot.id] && (x.live || kick(x.slot) > now() - 5 * 3600e3)).sort((a, b) => (b.live - a.live) || kick(a.slot) - kick(b.slot))[0];
-    let next = '';
-    if (nx) {
-      const od = S.odds.tables ? gameOdds(nx) : null, owners = S.sq.owners;
-      const list = od ? od.open.map(m => ({ m, p: od.by[m].reduce((a, v, i) => a + (owners[i] === id ? v : 0), 0), pts: nx.pts[C.MOMENTS.indexOf(m)] })) : [];
-      const bs = list.length ? bestShot(list).replace(/^<b>Your best shot:<\/b> /, '').replace(/^<b>Long shot<\/b> this game: /, 'a long shot: ') : '';
-      next = `<div><b>${me ? 'Your next chance' : 'Next chance'}:</b> <a href="#/game/${nx.slot.id}">${esc(matchup(nx, ab))}</a> ${nx.live ? '(on now)' : esc(fmtET(kick(nx.slot), { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}${bs ? `, best shot ${bs.replace(/\.$/, '')}` : ''}.</div>`;
-    }
-    const c = closestList(id)[0];
-    const close = c && c.p >= 0.05 ? `<div><b>Closest call so far:</b> ${pct(c.p)} for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.pay ? `, which went to ${esc(nameOf(c.pay.owner))}` : ''}.</div>` : '';
-    if (!next && !close) return '';
-    return `<section class="winless"><div class="away-h"><span>${me ? 'No wins yet. Plenty left.' : `${esc(nameOf(id))} hasn't won yet`}</span><button class="mini" data-act="winless-off" data-id="${esc(id)}" aria-label="Dismiss">✕</button></div>${next}${close}<div class="muted small">${S.remaining.toLocaleString()} of ${allPts().toLocaleString()} points still to play for.</div></section>`;
+    const nx = nextGameFor(), strip = nx ? youStrip(nx, id, { title: nextTitle(nx) }) : '';
+    const c = store.get('sq-winless-off-' + id) ? null : closestList(id)[0];
+    const close = c && c.p >= 0.05 ? `<div class="wl-close"><b>Closest call so far:</b> ${pct(c.p)} for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.pay ? `, which went to ${esc(nameOf(c.pay.owner))}` : ''}. <button class="linkish" data-act="winless-off" data-id="${esc(id)}">Hide</button></div>` : '';
+    if (!strip && !close) return '';
+    return `<section class="winless"><div class="wl-h">${me ? 'No wins yet. Plenty left.' : `${esc(nameOf(id))} hasn't won yet`}</div>${strip}${close}</section>`;
   }
   function closestCalls(id) {
     const calls = []; let any = false;
@@ -925,10 +926,10 @@
     const mini = `<div class="bgrid mine">${S.sq.owners.map((o, i) => { const w = S.cellWins[i] || 0; return `<span class="cell ${o === id ? 'own' : 'other'}${w && o === id ? ' tier-' + Math.min(w, 5) : ''}" style="--pc:${o === id ? colorOf(id) : 'transparent'}">${o === id ? esc(p.initials) : ''}${w && o === id ? `<i class="wb">${w}</i>` : ''}</span>`; }).join('')}</div>`;
     setTimeout(runOutlook, 0);
     // 4.1: the live game, else the next one with a matchup, as a "you" strip above the squares board.
-    const nxg = Object.values(S.games).filter(x => x.ready && !x.final && !x.cancelled && S.digits[x.slot.id] && (x.live || kick(x.slot) > now() - 5 * 3600e3)).sort((a, b) => (b.live - a.live) || kick(a.slot) - kick(b.slot))[0];
+    const nxg = nextGameFor(), wl = winlessCard(id, st);
     if (nxg && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
-    const ys = nxg ? youStrip(nxg, id, { title: `${nxg.live ? 'Live now' : 'Next'}: ${matchup(nxg, abbr)} · ${nxg.live ? (nxg.parsed ? C.liveLabel(nxg.parsed) : 'live') : fmtET(kick(nxg.slot), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` }) : '';
-    return `${head}<p class="sub">${esc(status)}</p>${winlessCard(id, st)}${tiles}${bar}${ys}
+    const ys = !wl && nxg ? youStrip(nxg, id, { title: nextTitle(nxg) }) : '';
+    return `${head}<p class="sub">${esc(status)}</p>${wl}${wl ? '' : tiles}${bar}${ys}
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}${closestCalls(id)}
