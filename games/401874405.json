@@ -1,0 +1,424 @@
+{
+ "id": "401874405",
+ "date": "2026-12-18T16:00Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "2226",
+  "name": "Florida Atlantic",
+  "nick": "Owls",
+  "abbr": "FAU",
+  "color": "003366",
+  "score": 17,
+  "winner": false,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   0,
+   0,
+   7,
+   10
+  ]
+ },
+ "away": {
+  "id": "41",
+  "name": "UConn",
+  "nick": "Huskies",
+  "abbr": "CONN",
+  "color": "0c2340",
+  "score": 42,
+  "winner": true,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   14,
+   14,
+   7,
+   7
+  ]
+ },
+ "venue": "Flagler Credit Union Stadium",
+ "city": "Boca Raton",
+ "attendance": 0,
+ "weather": null,
+ "line": {
+  "details": "CONN -1.5",
+  "ou": 69.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "5:46",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Christian run for 8 yds, for a TD  (M. Baker KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "0:29",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Osborne pass to J. Allen for 30 yds, for a TD (M. Baker KICK)",
+   "home": 0,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "7:41",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Osborne pass to J. Allen for 22 yds, for a TD (M. Baker KICK)",
+   "home": 0,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "4:33",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Osborne run for 4 yds, for a TD (M. Baker KICK)",
+   "home": 0,
+   "away": 28
+  },
+  {
+   "q": 3,
+   "clock": "2:02",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Osborne run for 42 yds, for a TD (M. Baker KICK)",
+   "home": 0,
+   "away": 35
+  },
+  {
+   "q": 3,
+   "clock": "0:46",
+   "team": "FAU",
+   "type": "Touchdown",
+   "text": "C. Veltkamp pass to A. Woody for 65 yds, for a TD (C. Rogers KICK)",
+   "home": 7,
+   "away": 35
+  },
+  {
+   "q": 4,
+   "clock": "10:41",
+   "team": "CONN",
+   "type": "Touchdown",
+   "text": "K. Osborne pass to J. Willoughby for 13 yds, for a TD (M. Baker KICK)",
+   "home": 7,
+   "away": 42
+  },
+  {
+   "q": 4,
+   "clock": "6:12",
+   "team": "FAU",
+   "type": "Field Goal",
+   "text": "C. Rogers 34 yd FG GOOD",
+   "home": 10,
+   "away": 42
+  },
+  {
+   "q": 4,
+   "clock": "0:08",
+   "team": "FAU",
+   "type": "Touchdown",
+   "text": "J. Magwood pass to B. Hoch for 6 yds, for a TD (C. Rogers KICK)",
+   "home": 17,
+   "away": 42
+  }
+ ],
+ "drives": [
+  {
+   "team": "FAU",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 2 yards, 1:17",
+   "result": "Punt"
+  },
+  {
+   "team": "CONN",
+   "q": 1,
+   "start": "13:32",
+   "desc": "6 plays, 21 yards, 3:21",
+   "result": "Punt"
+  },
+  {
+   "team": "FAU",
+   "q": 1,
+   "start": "10:23",
+   "desc": "3 plays, 0 yards, 0:47",
+   "result": "Punt"
+  },
+  {
+   "team": "CONN",
+   "q": 1,
+   "start": "9:35",
+   "desc": "7 plays, 32 yards, 3:49",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 1,
+   "start": "5:46",
+   "desc": "3 plays, -1 yard, 1:31",
+   "result": "Punt"
+  },
+  {
+   "team": "CONN",
+   "q": 1,
+   "start": "4:04",
+   "desc": "8 plays, 78 yards, 3:46",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 1,
+   "start": "0:19",
+   "desc": "5 plays, 42 yards, 1:07",
+   "result": "Interception"
+  },
+  {
+   "team": "CONN",
+   "q": 2,
+   "start": "14:07",
+   "desc": "5 plays, 11 yards, 2:18",
+   "result": "Punt"
+  },
+  {
+   "team": "FAU",
+   "q": 2,
+   "start": "11:44",
+   "desc": "8 plays, 35 yards, 2:38",
+   "result": "Downs"
+  },
+  {
+   "team": "CONN",
+   "q": 2,
+   "start": "9:09",
+   "desc": "5 plays, 44 yards, 1:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 2,
+   "start": "7:32",
+   "desc": "1 play, 1 yard, 0:14",
+   "result": "Fumble"
+  },
+  {
+   "team": "CONN",
+   "q": 2,
+   "start": "6:47",
+   "desc": "7 plays, 37 yards, 2:45",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 2,
+   "start": "4:33",
+   "desc": "10 plays, 45 yards, 3:18",
+   "result": "Missed FG"
+  },
+  {
+   "team": "CONN",
+   "q": 2,
+   "start": "1:09",
+   "desc": "6 plays, 10 yards, 0:58",
+   "result": "Punt"
+  },
+  {
+   "team": "FAU",
+   "q": 2,
+   "start": "0:11",
+   "desc": "2 plays, 17 yards, 0:17",
+   "result": "End Of Half"
+  },
+  {
+   "team": "CONN",
+   "q": 3,
+   "start": "14:54",
+   "desc": "6 plays, 19 yards, 2:40",
+   "result": "Interception"
+  },
+  {
+   "team": "FAU",
+   "q": 3,
+   "start": "11:36",
+   "desc": "7 plays, 34 yards, 2:29",
+   "result": "Downs"
+  },
+  {
+   "team": "CONN",
+   "q": 3,
+   "start": "9:35",
+   "desc": "3 plays, -1 yard, 0:52",
+   "result": "Punt"
+  },
+  {
+   "team": "FAU",
+   "q": 3,
+   "start": "8:43",
+   "desc": "13 plays, 55 yards, 4:56",
+   "result": "Downs"
+  },
+  {
+   "team": "CONN",
+   "q": 3,
+   "start": "3:45",
+   "desc": "4 plays, 70 yards, 1:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 3,
+   "start": "1:53",
+   "desc": "3 plays, 73 yards, 1:07",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CONN",
+   "q": 3,
+   "start": "0:39",
+   "desc": "9 plays, 81 yards, 4:58",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FAU",
+   "q": 4,
+   "start": "10:41",
+   "desc": "10 plays, 59 yards, 4:29",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CONN",
+   "q": 4,
+   "start": "6:12",
+   "desc": "5 plays, 8 yards, 3:03",
+   "result": "Punt"
+  },
+  {
+   "team": "FAU",
+   "q": 4,
+   "start": "2:58",
+   "desc": "12 plays, 78 yards, 3:01",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CONN",
+   "q": 4,
+   "start": "0:08",
+   "desc": "1 play, -3 yards, 0:08",
+   "result": "End Of Quarter"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "FAU",
+   "cat": "Passing Yards",
+   "who": "Caden Veltkamp",
+   "line": "24/36, 288 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "FAU",
+   "cat": "Rushing Yards",
+   "who": "Brady Tillman III",
+   "line": "9 CAR, 51 YDS"
+  },
+  {
+   "team": "FAU",
+   "cat": "Receiving Yards",
+   "who": "Antojuan Woody",
+   "line": "9 REC, 136 YDS, 1 TD"
+  },
+  {
+   "team": "FAU",
+   "cat": "Sacks",
+   "who": "CJ Doggette Jr.",
+   "line": "1"
+  },
+  {
+   "team": "FAU",
+   "cat": "Tackles",
+   "who": "Deshaun Batiste",
+   "line": "7"
+  },
+  {
+   "team": "CONN",
+   "cat": "Passing Yards",
+   "who": "Kalieb Osborne",
+   "line": "14/28, 190 YDS, 3 TD, 1 INT"
+  },
+  {
+   "team": "CONN",
+   "cat": "Rushing Yards",
+   "who": "Kenji Christian",
+   "line": "11 CAR, 80 YDS, 1 TD"
+  },
+  {
+   "team": "CONN",
+   "cat": "Receiving Yards",
+   "who": "Julian Allen",
+   "line": "4 REC, 68 YDS, 2 TD"
+  },
+  {
+   "team": "CONN",
+   "cat": "Sacks",
+   "who": "Joshua Mickens",
+   "line": "2"
+  },
+  {
+   "team": "CONN",
+   "cat": "Tackles",
+   "who": "Hayden Pegg",
+   "line": "7"
+  }
+ ],
+ "stats": {
+  "CONN": {
+   "1st Downs": "24",
+   "3rd down efficiency": "6-14",
+   "4th down efficiency": "1-1",
+   "Total Yards": "378",
+   "Passing": "203",
+   "Comp/Att": "15/30",
+   "Yards per pass": "6.8",
+   "Rushing": "175",
+   "Rushing Attempts": "44",
+   "Yards per rush": "4.0",
+   "Penalties": "4-30",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "32:21"
+  },
+  "FAU": {
+   "1st Downs": "25",
+   "3rd down efficiency": "3-13",
+   "4th down efficiency": "1-4",
+   "Total Yards": "461",
+   "Passing": "386",
+   "Comp/Att": "34/48",
+   "Yards per pass": "8.0",
+   "Rushing": "75",
+   "Rushing Attempts": "30",
+   "Yards per rush": "2.5",
+   "Penalties": "10-86",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "27:39"
+  }
+ },
+ "espn_headline": "Kalieb Osborne accounts for 5 touchdowns as UConn beats Florida Atlantic 42-17 in Boca Raton Bowl",
+ "recap": {
+  "headline": "Kalieb Osborne accounts for 5 touchdowns as UConn beats Florida Atlantic 42-17 in Boca Raton Bowl",
+  "source": "AP",
+  "published": "2026-12-18T19:44:31Z",
+  "type": "Recap",
+  "text": "BOCA RATON, Fla. -- \u2014 Kalieb Osborne threw for three touchdowns and ran for two more scores, Julian Allen had two touchdowns receiving, and UConn beat Florida Atlantic 42-17 on Friday in the Boca Raton Bowl. \r Osborne became the fourth player in Boca Raton Bowl history to account for five-plus touchdowns. \r UConn (8-5) ended the season on a four-game win streak. The Huskies have posted 26 wins over the past three years, passing the 2007-09 teams for the best three-year stretch in program history. \r UConn built a 28-0 lead by halftime behind 30- and 22-yard scoring grabs by Allen. Osborne added a 4-yard touchdown run to cap a 37-yard drive following FAU's second turnover of the second quarter. \r Osborne had a career-best 42-yard rushing touchdown for a 35-7 lead late in the third. He tied his career-high of three passing touchdowns in a game early in the fourth. \r Caden Veltkamp was 24 of 36 for 288 yards, including a 65-yard touchdown pass to Antojuan Woody for FAU (8-5), which was playing its first game under interim head coach Brett Dewhurst. \r FAU had a first-and-goal opportunity with under two minutes left in the first half before a sack and penalty moved the Owls back for a 48-yard field-goal attempt that hit the crossbar and bounced back. \r The Huskies turned it over on their first possession of the second half, but FAU could not take advantage as RB Leonard Farrow was stuffed on a fourth-and-1 play near midfield. \r UConn was taking part in its fourth straight bowl game and fifth in the last six seasons. It marked the 10th bowl game in program history to even UConn's record at 5-5. \r The Owls were playing a home game at Flagler Credit Union Stadium where they went 6-0 during the regular season."
+ },
+ "slot": "B04"
+}

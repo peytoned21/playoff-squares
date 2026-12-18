@@ -1,0 +1,156 @@
+{
+ "id": "401874406",
+ "date": "2026-12-18T19:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "5:08 - 1st",
+ "home": {
+  "id": "333",
+  "name": "Alabama",
+  "nick": "Crimson Tide",
+  "abbr": "ALA",
+  "color": "9e1b32",
+  "score": 0,
+  "winner": false,
+  "record": "9-3",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "away": {
+  "id": "2132",
+  "name": "Cincinnati",
+  "nick": "Bearcats",
+  "abbr": "CIN",
+  "color": "000000",
+  "score": 0,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "venue": "Raymond James Stadium",
+ "city": "Tampa",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "ALA -14",
+  "ou": 56.5,
+  "spread": -14.0
+ },
+ "scoring": [],
+ "drives": [
+  {
+   "team": "ALA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 3 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "CIN",
+   "q": 1,
+   "start": "13:27",
+   "desc": "9 plays, 54 yards, 4:11",
+   "result": "Missed FG"
+  },
+  {
+   "team": "ALA",
+   "q": 1,
+   "start": null,
+   "desc": "8 plays, 54 yards, 3:52",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "ALA",
+   "cat": "Passing Yards",
+   "who": "Keelon Russell",
+   "line": "4/5, 39 YDS"
+  },
+  {
+   "team": "ALA",
+   "cat": "Rushing Yards",
+   "who": "Daniel Hill",
+   "line": "1 CAR, 8 YDS"
+  },
+  {
+   "team": "ALA",
+   "cat": "Receiving Yards",
+   "who": "Rico Scott",
+   "line": "2 REC, 16 YDS"
+  },
+  {
+   "team": "ALA",
+   "cat": "Tackles",
+   "who": "Ivan Taylor",
+   "line": "3"
+  },
+  {
+   "team": "CIN",
+   "cat": "Passing Yards",
+   "who": "JC French IV",
+   "line": "5/6, 39 YDS"
+  },
+  {
+   "team": "CIN",
+   "cat": "Rushing Yards",
+   "who": "Cole Tabb",
+   "line": "1 CAR, 14 YDS"
+  },
+  {
+   "team": "CIN",
+   "cat": "Receiving Yards",
+   "who": "Larenzo Fenner",
+   "line": "2 REC, 18 YDS"
+  },
+  {
+   "team": "CIN",
+   "cat": "Tackles",
+   "who": "Jasper Beeler",
+   "line": "3"
+  }
+ ],
+ "stats": {
+  "CIN": {
+   "1st Downs": "3",
+   "3rd down efficiency": "0-1",
+   "4th down efficiency": "0-0",
+   "Total Yards": "54",
+   "Passing": "39",
+   "Comp/Att": "5/6",
+   "Yards per pass": "6.5",
+   "Rushing": "15",
+   "Rushing Attempts": "2",
+   "Yards per rush": "7.5",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 4:11"
+  },
+  "ALA": {
+   "1st Downs": "4",
+   "3rd down efficiency": "1-2",
+   "4th down efficiency": "0-0",
+   "Total Yards": "57",
+   "Passing": "39",
+   "Comp/Att": "4/5",
+   "Yards per pass": "7.8",
+   "Rushing": "18",
+   "Rushing Attempts": "6",
+   "Yards per rush": "3.0",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 5:18"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B05"
+}
