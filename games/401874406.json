@@ -1,21 +1,24 @@
 {
  "id": "401874406",
  "date": "2026-12-18T19:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "5:08 - 1st",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "333",
   "name": "Alabama",
   "nick": "Crimson Tide",
   "abbr": "ALA",
   "color": "9e1b32",
-  "score": 0,
-  "winner": false,
-  "record": "9-3",
+  "score": 37,
+  "winner": true,
+  "record": "10-3",
   "rank": null,
   "ls": [
-   0
+   6,
+   7,
+   14,
+   10
   ]
  },
  "away": {
@@ -24,24 +27,136 @@
   "nick": "Bearcats",
   "abbr": "CIN",
   "color": "000000",
-  "score": 0,
+  "score": 27,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
-   0
+   0,
+   3,
+   14,
+   10
   ]
  },
  "venue": "Raymond James Stadium",
  "city": "Tampa",
- "attendance": null,
+ "attendance": 0,
  "weather": null,
  "line": {
   "details": "ALA -14",
   "ou": 56.5,
   "spread": -14.0
  },
- "scoring": [],
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "4:08",
+   "team": "ALA",
+   "type": "Field Goal",
+   "text": "C. Talty 37 yd FG GOOD",
+   "home": 3,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "0:37",
+   "team": "ALA",
+   "type": "Field Goal",
+   "text": "C. Talty 51 yd FG GOOD",
+   "home": 6,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "2:10",
+   "team": "ALA",
+   "type": "Touchdown",
+   "text": "K. Russell pass to T. Brown for 16 yds, for a TD (C. Talty KICK)",
+   "home": 13,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "0:08",
+   "team": "CIN",
+   "type": "Field Goal",
+   "text": "S. Rusnak 37 yd FG GOOD",
+   "home": 13,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "8:25",
+   "team": "ALA",
+   "type": "Touchdown",
+   "text": "K. Russell pass to K. Edwards for 4 yds, for a TD (C. Talty KICK)",
+   "home": 20,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "7:30",
+   "team": "CIN",
+   "type": "Touchdown",
+   "text": "C. Tabb run for 69 yds, for a TD (S. Rusnak KICK)",
+   "home": 20,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "3:29",
+   "team": "ALA",
+   "type": "Touchdown",
+   "text": "K. Russell pass to D. Lewis for 2 yds, for a TD (C. Talty KICK)",
+   "home": 27,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "1:00",
+   "team": "CIN",
+   "type": "Touchdown",
+   "text": "Z. Perry run for 52 yds, for a TD (S. Rusnak KICK)",
+   "home": 27,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "12:32",
+   "team": "ALA",
+   "type": "Touchdown",
+   "text": "K. Russell pass to C. Morgan for 17 yds, for a TD (C. Talty KICK)",
+   "home": 34,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "6:41",
+   "team": "CIN",
+   "type": "Field Goal",
+   "text": "S. Rusnak 42 yd FG GOOD",
+   "home": 34,
+   "away": 20
+  },
+  {
+   "q": 4,
+   "clock": "1:43",
+   "team": "ALA",
+   "type": "Field Goal",
+   "text": "C. Talty 38 yd FG GOOD",
+   "home": 37,
+   "away": 20
+  },
+  {
+   "q": 4,
+   "clock": "1:00",
+   "team": "CIN",
+   "type": "Touchdown",
+   "text": "Zi. Johnson run for 64 yds, for a TD (S. Rusnak KICK)",
+   "home": 37,
+   "away": 27
+  }
+ ],
  "drives": [
   {
    "team": "ALA",
@@ -60,9 +175,149 @@
   {
    "team": "ALA",
    "q": 1,
-   "start": null,
-   "desc": "8 plays, 54 yards, 3:52",
-   "result": null
+   "start": "9:18",
+   "desc": "12 plays, 62 yards, 5:15",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CIN",
+   "q": 1,
+   "start": "4:08",
+   "desc": "3 plays, -6 yards, 0:58",
+   "result": "Punt"
+  },
+  {
+   "team": "ALA",
+   "q": 1,
+   "start": "3:20",
+   "desc": "6 plays, 23 yards, 2:33",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CIN",
+   "q": 1,
+   "start": "0:37",
+   "desc": "7 plays, 42 yards, 3:20",
+   "result": "Downs"
+  },
+  {
+   "team": "ALA",
+   "q": 2,
+   "start": "12:11",
+   "desc": "3 plays, 65 yards, 1:43",
+   "result": "Fumble"
+  },
+  {
+   "team": "CIN",
+   "q": 2,
+   "start": "10:27",
+   "desc": "6 plays, 32 yards, 3:33",
+   "result": "Punt"
+  },
+  {
+   "team": "ALA",
+   "q": 2,
+   "start": "6:54",
+   "desc": "9 plays, 74 yards, 4:51",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CIN",
+   "q": 2,
+   "start": "2:10",
+   "desc": "3 plays, -1 yard, 0:34",
+   "result": "Punt"
+  },
+  {
+   "team": "ALA",
+   "q": 2,
+   "start": "1:30",
+   "desc": "3 plays, -10 yards, 0:29",
+   "result": "Punt"
+  },
+  {
+   "team": "CIN",
+   "q": 2,
+   "start": "1:00",
+   "desc": "9 plays, 42 yards, 0:59",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ALA",
+   "q": 2,
+   "start": "0:08",
+   "desc": "1 play, -1 yard, 0:08",
+   "result": "End Of Half"
+  },
+  {
+   "team": "CIN",
+   "q": 3,
+   "start": "14:55",
+   "desc": "3 plays, 3 yards, 1:25",
+   "result": "Punt"
+  },
+  {
+   "team": "ALA",
+   "q": 3,
+   "start": "13:19",
+   "desc": "12 plays, 64 yards, 5:05",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CIN",
+   "q": 3,
+   "start": "8:20",
+   "desc": "2 plays, 81 yards, 0:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ALA",
+   "q": 3,
+   "start": "7:29",
+   "desc": "7 plays, 62 yards, 4:00",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CIN",
+   "q": 3,
+   "start": "3:29",
+   "desc": "6 plays, 75 yards, 2:29",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ALA",
+   "q": 3,
+   "start": "0:51",
+   "desc": "8 plays, 70 yards, 3:19",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CIN",
+   "q": 4,
+   "start": "12:32",
+   "desc": "11 plays, 51 yards, 5:51",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ALA",
+   "q": 4,
+   "start": "6:41",
+   "desc": "10 plays, 55 yards, 4:58",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CIN",
+   "q": 4,
+   "start": "1:43",
+   "desc": "3 plays, 11 yards, 0:43",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ALA",
+   "q": 4,
+   "start": "1:01",
+   "desc": "2 plays, -2 yards, 1:01",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -70,85 +325,91 @@
    "team": "ALA",
    "cat": "Passing Yards",
    "who": "Keelon Russell",
-   "line": "4/5, 39 YDS"
+   "line": "23/33, 263 YDS, 4 TD"
   },
   {
    "team": "ALA",
    "cat": "Rushing Yards",
-   "who": "Daniel Hill",
-   "line": "1 CAR, 8 YDS"
+   "who": "Trae'shawn Brown",
+   "line": "21 CAR, 112 YDS"
   },
   {
    "team": "ALA",
    "cat": "Receiving Yards",
    "who": "Rico Scott",
-   "line": "2 REC, 16 YDS"
+   "line": "8 REC, 142 YDS"
   },
   {
    "team": "ALA",
    "cat": "Tackles",
    "who": "Ivan Taylor",
-   "line": "3"
+   "line": "8"
   },
   {
    "team": "CIN",
    "cat": "Passing Yards",
    "who": "JC French IV",
-   "line": "5/6, 39 YDS"
+   "line": "19/30, 166 YDS"
   },
   {
    "team": "CIN",
    "cat": "Rushing Yards",
    "who": "Cole Tabb",
-   "line": "1 CAR, 14 YDS"
+   "line": "20 CAR, 146 YDS, 1 TD"
   },
   {
    "team": "CIN",
    "cat": "Receiving Yards",
    "who": "Larenzo Fenner",
-   "line": "2 REC, 18 YDS"
+   "line": "3 REC, 45 YDS"
+  },
+  {
+   "team": "CIN",
+   "cat": "Sacks",
+   "who": "Keegan Horn",
+   "line": "1"
   },
   {
    "team": "CIN",
    "cat": "Tackles",
-   "who": "Jasper Beeler",
-   "line": "3"
+   "who": "Antwan Peek Jr.",
+   "line": "11"
   }
  ],
  "stats": {
   "CIN": {
-   "1st Downs": "3",
-   "3rd down efficiency": "0-1",
-   "4th down efficiency": "0-0",
-   "Total Yards": "54",
-   "Passing": "39",
-   "Comp/Att": "5/6",
-   "Yards per pass": "6.5",
-   "Rushing": "15",
-   "Rushing Attempts": "2",
-   "Yards per rush": "7.5",
-   "Penalties": "0-0",
+   "1st Downs": "19",
+   "3rd down efficiency": "4-12",
+   "4th down efficiency": "0-1",
+   "Total Yards": "436",
+   "Passing": "166",
+   "Comp/Att": "19/32",
+   "Yards per pass": "5.2",
+   "Rushing": "270",
+   "Rushing Attempts": "27",
+   "Yards per rush": "10.0",
+   "Penalties": "6-53",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": " 4:11"
+   "Possession": "25:03"
   },
   "ALA": {
-   "1st Downs": "4",
-   "3rd down efficiency": "1-2",
-   "4th down efficiency": "0-0",
-   "Total Yards": "57",
-   "Passing": "39",
-   "Comp/Att": "4/5",
-   "Yards per pass": "7.8",
-   "Rushing": "18",
-   "Rushing Attempts": "6",
-   "Yards per rush": "3.0",
-   "Penalties": "0-0",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "1st Downs": "26",
+   "3rd down efficiency": "8-14",
+   "4th down efficiency": "1-1",
+   "Total Yards": "435",
+   "Passing": "263",
+   "Comp/Att": "23/33",
+   "Yards per pass": "8.0",
+   "Rushing": "172",
+   "Rushing Attempts": "40",
+   "Yards per rush": "4.3",
+   "Penalties": "5-40",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": " 5:18"
+   "Possession": "34:57"
   }
  },
  "espn_headline": null,

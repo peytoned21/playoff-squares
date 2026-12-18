@@ -40,7 +40,7 @@
  },
  "venue": "Flagler Credit Union Stadium",
  "city": "Boca Raton",
- "attendance": 0,
+ "attendance": 12726,
  "weather": null,
  "line": {
   "details": "CONN -1.5",
@@ -53,7 +53,7 @@
    "clock": "5:46",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Christian run for 8 yds, for a TD  (M. Baker KICK)",
+   "text": "Kenji Christian 8 Yd Run (Mike Baker Kick)",
    "home": 0,
    "away": 7
   },
@@ -62,7 +62,7 @@
    "clock": "0:29",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Osborne pass to J. Allen for 30 yds, for a TD (M. Baker KICK)",
+   "text": "Julian Allen 30 Yd pass from Kalieb Osborne (Mike Baker Kick)",
    "home": 0,
    "away": 14
   },
@@ -71,7 +71,7 @@
    "clock": "7:41",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Osborne pass to J. Allen for 22 yds, for a TD (M. Baker KICK)",
+   "text": "Julian Allen 22 Yd pass from Kalieb Osborne (Mike Baker Kick)",
    "home": 0,
    "away": 21
   },
@@ -80,7 +80,7 @@
    "clock": "4:33",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Osborne run for 4 yds, for a TD (M. Baker KICK)",
+   "text": "Kalieb Osborne 4 Yd Run (Mike Baker Kick)",
    "home": 0,
    "away": 28
   },
@@ -89,7 +89,7 @@
    "clock": "2:02",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Osborne run for 42 yds, for a TD (M. Baker KICK)",
+   "text": "Kalieb Osborne 42 Yd Run (Mike Baker Kick)",
    "home": 0,
    "away": 35
   },
@@ -98,7 +98,7 @@
    "clock": "0:46",
    "team": "FAU",
    "type": "Touchdown",
-   "text": "C. Veltkamp pass to A. Woody for 65 yds, for a TD (C. Rogers KICK)",
+   "text": "Antojuan Woody 65 Yd pass from Caden Veltkamp (Collin Rogers Kick)",
    "home": 7,
    "away": 35
   },
@@ -107,7 +107,7 @@
    "clock": "10:41",
    "team": "CONN",
    "type": "Touchdown",
-   "text": "K. Osborne pass to J. Willoughby for 13 yds, for a TD (M. Baker KICK)",
+   "text": "JD Willoughby 13 Yd pass from Kalieb Osborne (Mike Baker Kick)",
    "home": 7,
    "away": 42
   },
@@ -116,7 +116,7 @@
    "clock": "6:12",
    "team": "FAU",
    "type": "Field Goal",
-   "text": "C. Rogers 34 yd FG GOOD",
+   "text": "Collin Rogers 34 Yd Field Goal  ",
    "home": 10,
    "away": 42
   },
@@ -125,7 +125,7 @@
    "clock": "0:08",
    "team": "FAU",
    "type": "Touchdown",
-   "text": "J. Magwood pass to B. Hoch for 6 yds, for a TD (C. Rogers KICK)",
+   "text": "Branden Hoch 6 Yd pass from Jordan Magwood (Collin Rogers Kick)",
    "home": 17,
    "away": 42
   }
@@ -311,7 +311,7 @@
    "q": 4,
    "start": "0:08",
    "desc": "1 play, -3 yards, 0:08",
-   "result": "End Of Quarter"
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -349,7 +349,7 @@
    "team": "CONN",
    "cat": "Passing Yards",
    "who": "Kalieb Osborne",
-   "line": "14/28, 190 YDS, 3 TD, 1 INT"
+   "line": "14/26, 199 YDS, 3 TD, 1 INT"
   },
   {
    "team": "CONN",
@@ -381,10 +381,10 @@
    "1st Downs": "24",
    "3rd down efficiency": "6-14",
    "4th down efficiency": "1-1",
-   "Total Yards": "378",
-   "Passing": "203",
-   "Comp/Att": "15/30",
-   "Yards per pass": "6.8",
+   "Total Yards": "387",
+   "Passing": "212",
+   "Comp/Att": "15/28",
+   "Yards per pass": "7.6",
    "Rushing": "175",
    "Rushing Attempts": "44",
    "Yards per rush": "4.0",
