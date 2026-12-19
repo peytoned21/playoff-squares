@@ -56,7 +56,7 @@ jobs:
           D=${DATE:-$(TZ=America/New_York date +%F)}
           echo "date=$D" >> "$GITHUB_OUTPUT"
           if [ -n "$TEXT" ]; then node main/tools/bot/post.js
-          else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET/$D.json"; fi
+          else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET-$D.json"; fi
       - name: Hand off to a fresh run
         if: steps.bot.outputs.continue == 'true'
         env:
