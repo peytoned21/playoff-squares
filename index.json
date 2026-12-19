@@ -1,11 +1,11 @@
 {
  "401874295": {
-  "detail": "3:05 - 2nd",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-19T02:18:43+00:00",
-  "post_at": null,
+  "fetched": "2026-12-19T04:25:06+00:00",
+  "post_at": 1797654306.295346,
   "slot": "R1-G4",
-  "state": "in"
+  "state": "post"
  },
  "401874403": {
   "detail": "Final",

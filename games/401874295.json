@@ -1,22 +1,24 @@
 {
  "id": "401874295",
  "date": "2026-12-19T01:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "3:05 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "252",
   "name": "BYU",
   "nick": "Cougars",
   "abbr": "BYU",
   "color": "0047ba",
-  "score": 21,
-  "winner": false,
-  "record": "10-2",
+  "score": 31,
+  "winner": true,
+  "record": "11-2",
   "rank": null,
   "ls": [
    14,
-   7
+   14,
+   0,
+   3
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Hoosiers",
   "abbr": "IU",
   "color": "970310",
-  "score": 14,
+  "score": 21,
   "winner": false,
-  "record": "11-2",
+  "record": "11-3",
   "rank": null,
   "ls": [
    0,
-   14
+   14,
+   7,
+   0
   ]
  },
  "venue": "LaVell Edwards Stadium",
  "city": "Provo",
- "attendance": null,
+ "attendance": 0,
  "weather": null,
  "line": {
   "details": "BYU -1.5",
@@ -88,6 +92,33 @@
    "text": "L. Beebe Jr. run for 7 yds, for a TD (N. Radicic KICK)",
    "home": 21,
    "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "0:19",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "B. Bachmeier pass to N. Moeaki for 1 yd, for a TD (M. Dunn KICK)",
+   "home": 28,
+   "away": 14
+  },
+  {
+   "q": 3,
+   "clock": "5:40",
+   "team": "IU",
+   "type": "Touchdown",
+   "text": "J. Hoover pass to T. Morris for 6 yds, for a TD (N. Radicic KICK)",
+   "home": 28,
+   "away": 21
+  },
+  {
+   "q": 4,
+   "clock": "13:29",
+   "team": "BYU",
+   "type": "Field Goal",
+   "text": "M. Dunn 32 yd FG GOOD",
+   "home": 31,
+   "away": 21
   }
  ],
  "drives": [
@@ -141,11 +172,74 @@
    "result": "Touchdown"
   },
   {
+   "team": "BYU",
+   "q": 2,
+   "start": "3:05",
+   "desc": "13 plays, 75 yards, 2:46",
+   "result": "Touchdown"
+  },
+  {
    "team": "IU",
    "q": 2,
-   "start": null,
-   "desc": "0 plays, 0 yards, 0:00",
-   "result": null
+   "start": "0:19",
+   "desc": "1 play, 3 yards, 0:19",
+   "result": "End Of Half"
+  },
+  {
+   "team": "IU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, 7 yards, 2:18",
+   "result": "Punt"
+  },
+  {
+   "team": "BYU",
+   "q": 3,
+   "start": "12:26",
+   "desc": "6 plays, 32 yards, 3:42",
+   "result": "Interception"
+  },
+  {
+   "team": "IU",
+   "q": 3,
+   "start": "8:54",
+   "desc": "8 plays, 49 yards, 3:20",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 3,
+   "start": "5:40",
+   "desc": "12 plays, 51 yards, 7:11",
+   "result": "Field Goal"
+  },
+  {
+   "team": "IU",
+   "q": 4,
+   "start": "13:29",
+   "desc": "6 plays, 28 yards, 2:36",
+   "result": "Punt"
+  },
+  {
+   "team": "BYU",
+   "q": 4,
+   "start": "10:45",
+   "desc": "17 plays, 49 yards, 8:59",
+   "result": "Downs"
+  },
+  {
+   "team": "IU",
+   "q": 4,
+   "start": "1:40",
+   "desc": "4 plays, 39 yards, 0:56",
+   "result": "Interception"
+  },
+  {
+   "team": "BYU",
+   "q": 4,
+   "start": "0:44",
+   "desc": "2 plays, -2 yards, 0:58",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -153,91 +247,97 @@
    "team": "BYU",
    "cat": "Passing Yards",
    "who": "Bear Bachmeier",
-   "line": "4/5, 47 YDS, 2 TD"
+   "line": "15/20, 169 YDS, 3 TD, 1 INT"
   },
   {
    "team": "BYU",
    "cat": "Rushing Yards",
-   "who": "Legend Glasker",
-   "line": "1 CAR, 34 YDS"
+   "who": "Bear Bachmeier",
+   "line": "21 CAR, 73 YDS"
   },
   {
    "team": "BYU",
    "cat": "Receiving Yards",
    "who": "Kyler Kasper",
-   "line": "2 REC, 46 YDS, 1 TD"
+   "line": "3 REC, 71 YDS, 1 TD"
+  },
+  {
+   "team": "BYU",
+   "cat": "Sacks",
+   "who": "Nusi Taumoepeau",
+   "line": "1"
   },
   {
    "team": "BYU",
    "cat": "Tackles",
    "who": "Faletau Satuala",
-   "line": "7"
+   "line": "10"
   },
   {
    "team": "IU",
    "cat": "Passing Yards",
    "who": "Josh Hoover",
-   "line": "9/12, 129 YDS, 1 TD, 1 INT"
+   "line": "16/24, 224 YDS, 2 TD, 2 INT"
   },
   {
    "team": "IU",
    "cat": "Rushing Yards",
    "who": "Lee Beebe Jr.",
-   "line": "12 CAR, 49 YDS, 1 TD"
+   "line": "17 CAR, 81 YDS, 1 TD"
   },
   {
    "team": "IU",
    "cat": "Receiving Yards",
    "who": "Charlie Becker",
-   "line": "5 REC, 107 YDS, 1 TD"
+   "line": "6 REC, 116 YDS, 1 TD"
   },
   {
    "team": "IU",
    "cat": "Sacks",
-   "who": "Tobi Osunsanmi",
-   "line": "0.5"
+   "who": "Kellan Wyatt",
+   "line": "1"
   },
   {
    "team": "IU",
    "cat": "Tackles",
    "who": "Isaiah Jones",
-   "line": "6"
+   "line": "11"
   }
  ],
  "stats": {
   "IU": {
-   "1st Downs": "10",
-   "3rd down efficiency": "4-7",
+   "1st Downs": "17",
+   "3rd down efficiency": "6-12",
    "4th down efficiency": "1-1",
-   "Total Yards": "225",
-   "Passing": "129",
-   "Comp/Att": "9/12",
-   "Yards per pass": "10.8",
-   "Rushing": "96",
-   "Rushing Attempts": "21",
-   "Yards per rush": "4.6",
-   "Penalties": "3-38",
+   "Total Yards": "353",
+   "Passing": "224",
+   "Comp/Att": "16/24",
+   "Yards per pass": "9.3",
+   "Rushing": "129",
+   "Rushing Attempts": "31",
+   "Yards per rush": "4.2",
+   "Penalties": "5-50",
+   "Turnovers": "2",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "2",
+   "Possession": "26:45"
+  },
+  "BYU": {
+   "1st Downs": "21",
+   "3rd down efficiency": "9-14",
+   "4th down efficiency": "2-3",
+   "Total Yards": "332",
+   "Passing": "169",
+   "Comp/Att": "15/20",
+   "Yards per pass": "8.5",
+   "Rushing": "163",
+   "Rushing Attempts": "45",
+   "Yards per rush": "3.6",
+   "Penalties": "3-15",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": "17:16"
-  },
-  "BYU": {
-   "1st Downs": "8",
-   "3rd down efficiency": "1-2",
-   "4th down efficiency": "0-0",
-   "Total Yards": "122",
-   "Passing": "47",
-   "Comp/Att": "4/5",
-   "Yards per pass": "9.4",
-   "Rushing": "75",
-   "Rushing Attempts": "11",
-   "Yards per rush": "6.8",
-   "Penalties": "0-0",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 9:39"
+   "Possession": "33:15"
   }
  },
  "espn_headline": null,
