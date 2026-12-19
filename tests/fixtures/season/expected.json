@@ -17,5 +17,23 @@
     "HALF": "Jessica",
     "Q3": "Nathan",
     "FINAL": "Bryce"
+  },
+  "B04": {
+    "Q1": "Jessica",
+    "HALF": "Christopher",
+    "Q3": "Casey",
+    "FINAL": "Jessica"
+  },
+  "B05": {
+    "Q1": "Gray M.",
+    "HALF": "Nathan",
+    "Q3": "Mike",
+    "FINAL": "Mike"
+  },
+  "R1-G4": {
+    "Q1": "Casey",
+    "HALF": "Casey",
+    "Q3": "Bryce",
+    "FINAL": "Larry E."
   }
 }
