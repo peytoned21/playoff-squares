@@ -32,8 +32,14 @@ const kick = s => Date.parse(`${s.date}T${s.kickoff_et}:00-05:00`);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
-function get(url) {
-  return new Promise((res, rej) => https.get(url, { headers: { 'User-Agent': 'last-digit-bot' } }, r => {
+async function get(url, tries = 5) {  // ESPN sometimes answers 403/5xx for a moment; the feed job retries too
+  for (let i = 0; ; i++) {
+    try { return await get1(url); }
+    catch (e) { if (i >= tries - 1) throw e; await sleep(3000 * (i + 1)); }
+  }
+}
+function get1(url) {
+  return new Promise((res, rej) => https.get(url, { headers: { 'User-Agent': 'playoff-squares-feed/1.0', 'Cache-Control': 'no-cache', 'Accept': 'application/json' } }, r => {
     let b = ''; r.on('data', d => b += d); r.on('end', () => r.statusCode === 200 ? res(JSON.parse(b)) : rej(new Error(`HTTP ${r.statusCode}`)));
   }).on('error', rej).setTimeout(30000, function () { this.destroy(new Error('timeout')); }));
 }
@@ -123,7 +129,10 @@ function saveState(st) {
   }
 
   if (firstRun && !CATCHUP) {  // quietly mark anything already locked, so a late start doesn't post old news
-    const { out } = await pass();
+    let r0 = null;
+    for (let i = 0; i < 10 && !r0; i++) { try { r0 = await pass(); } catch (e) { log('ESPN fetch failed:', e.message); await sleep(60e3); } }
+    if (!r0) { log('ESPN unreachable; giving up for now'); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'continue=true\n'); return; }
+    const { out } = r0;
     for (const m of out) st.posted[m.key] = { owner: m.owner, square: m.square, quiet: true };
     st.primed = true; saveState(st);
     if (out.length) log(`primed quietly with ${out.length} payout(s) already locked`);
