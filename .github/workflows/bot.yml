@@ -45,11 +45,13 @@ jobs:
           echo "target=$T" >> "$GITHUB_OUTPUT"; echo "target: $T"
       - id: bot
         env:
-          GROUPME_BOT_ID: ${{ steps.tgt.outputs.target == 'live' && secrets.GROUPME_BOT_ID_LIVE || secrets.GROUPME_BOT_ID_TEST }}
+          ID_LIVE: ${{ secrets.GROUPME_BOT_ID_LIVE }}
+          ID_TEST: ${{ secrets.GROUPME_BOT_ID_TEST }}
           DATE: ${{ inputs.date }}
           TEXT: ${{ inputs.text }}
           TARGET: ${{ steps.tgt.outputs.target }}
         run: |
+          if [ "$TARGET" = live ]; then export GROUPME_BOT_ID="$ID_LIVE"; else export GROUPME_BOT_ID="$ID_TEST"; fi
           if [ -z "$GROUPME_BOT_ID" ]; then echo "::error::secret GROUPME_BOT_ID_${TARGET^^} is not set in this repo"; exit 1; fi
           D=${DATE:-$(TZ=America/New_York date +%F)}
           echo "date=$D" >> "$GITHUB_OUTPUT"
