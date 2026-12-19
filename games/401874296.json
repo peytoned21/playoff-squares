@@ -3,20 +3,20 @@
  "date": "2026-12-19T17:00Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "13:38 - 2nd",
+ "detail": "9:19 - 2nd",
  "home": {
   "id": "2633",
   "name": "Tennessee",
   "nick": "Volunteers",
   "abbr": "TENN",
   "color": "ff8200",
-  "score": 0,
+  "score": 7,
   "winner": false,
   "record": "10-2",
   "rank": null,
   "ls": [
    0,
-   0
+   7
   ]
  },
  "away": {
@@ -69,6 +69,15 @@
    "type": "Touchdown",
    "text": "H. Brown pass to T. Diaz for 32 yds, for a TD (C. Buhr KICK)",
    "home": 0,
+   "away": 16
+  },
+  {
+   "q": 2,
+   "clock": "9:25",
+   "team": "TENN",
+   "type": "Touchdown",
+   "text": "G. MacIntyre pass to TK Keys for 18 yds, for a TD (C. Ranvier KICK)",
+   "home": 7,
    "away": 16
   }
  ],
@@ -132,8 +141,15 @@
   {
    "team": "TENN",
    "q": 2,
+   "start": "14:11",
+   "desc": "9 plays, 92 yards, 4:46",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IOWA",
+   "q": 2,
    "start": null,
-   "desc": "2 plays, 8 yards, 0:33",
+   "desc": "1 play, 0 yards, 0:03",
    "result": null
   }
  ],
@@ -142,19 +158,19 @@
    "team": "TENN",
    "cat": "Passing Yards",
    "who": "George MacIntyre",
-   "line": "8/12, 44 YDS"
+   "line": "13/17, 121 YDS, 1 TD"
   },
   {
    "team": "TENN",
    "cat": "Rushing Yards",
    "who": "Javin Gordon",
-   "line": "5 CAR, 27 YDS"
+   "line": "7 CAR, 34 YDS"
   },
   {
    "team": "TENN",
    "cat": "Receiving Yards",
-   "who": "Braylon Staley",
-   "line": "3 REC, 19 YDS"
+   "who": "Radarious Jackson",
+   "line": "3 REC, 62 YDS"
   },
   {
    "team": "TENN",
@@ -166,7 +182,7 @@
    "team": "IOWA",
    "cat": "Passing Yards",
    "who": "Hank Brown",
-   "line": "4/7, 57 YDS, 1 TD"
+   "line": "4/8, 57 YDS, 1 TD"
   },
   {
    "team": "IOWA",
@@ -184,7 +200,7 @@
    "team": "IOWA",
    "cat": "Tackles",
    "who": "Cam Buffington",
-   "line": "5"
+   "line": "7"
   }
  ],
  "stats": {
@@ -194,33 +210,33 @@
    "4th down efficiency": "0-0",
    "Total Yards": "134",
    "Passing": "57",
-   "Comp/Att": "4/7",
-   "Yards per pass": "8.1",
+   "Comp/Att": "4/8",
+   "Yards per pass": "7.1",
    "Rushing": "77",
-   "Rushing Attempts": "10",
-   "Yards per rush": "7.7",
+   "Rushing Attempts": "11",
+   "Yards per rush": "7.0",
    "Penalties": "1-5",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": " 8:25"
+   "Possession": " 8:28"
   },
   "TENN": {
-   "1st Downs": "5",
-   "3rd down efficiency": "2-4",
-   "4th down efficiency": "0-0",
-   "Total Yards": "97",
-   "Passing": "44",
-   "Comp/Att": "8/12",
-   "Yards per pass": "3.7",
-   "Rushing": "53",
-   "Rushing Attempts": "9",
-   "Yards per rush": "5.9",
+   "1st Downs": "8",
+   "3rd down efficiency": "3-6",
+   "4th down efficiency": "1-1",
+   "Total Yards": "181",
+   "Passing": "121",
+   "Comp/Att": "13/17",
+   "Yards per pass": "7.1",
+   "Rushing": "60",
+   "Rushing Attempts": "11",
+   "Yards per rush": "5.5",
    "Penalties": "1-8",
    "Turnovers": "2",
    "Fumbles lost": "2",
    "Interceptions thrown": "0",
-   "Possession": " 7:57"
+   "Possession": "12:10"
   }
  },
  "espn_headline": null,
