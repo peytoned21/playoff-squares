@@ -15,7 +15,7 @@
     : { pool: 'pool.json', bracket: 'bracket.json', results: 'results.json', overrides: 'overrides.json' };
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=';
   const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
-  const POLL_MS = 30000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
+  const POLL_MS = 30000, LIVE_MS = 10000, JITTER_MS = 5000, PRE_MS = 30 * 60e3, WINDOW_MS = 6 * 3600e3, FILES_MS = 120e3;
   // Betting lines for games in the next 48 h, refreshed every 30 min, so pregame odds use the line well before kickoff
   // (they used to have no line until 30 min before the game, while the email had it: Release 3.1).
   const LINES_MS = 30 * 60e3, LINES_AHEAD_MS = 48 * 3600e3;
@@ -239,7 +239,10 @@
         else { S.lastOk = Date.now(); backoff = 0; }
       }
       const active = S.bracket.slots.some(s => inWindow(s, now()) && !lockedFinal(s));
-      wait = active ? POLL_MS + Math.random() * JITTER_MS + backoff : 5 * 60e3;
+      // A game in progress: check every 10-15 s, so scores and quarter ends show up fast. Before kickoff and between
+      // games: 30-35 s. Display only; scoring reads the same ESPN data either way.
+      const live = S.bracket.slots.some(s => { const ev = S.events[s.espn_event_id], t = ev && ev.status && ev.status.type; return !!t && t.state === 'in'; });
+      wait = active ? (live ? LIVE_MS : POLL_MS) + Math.random() * JITTER_MS + backoff : 5 * 60e3;
       if (active && Date.now() - lastFiles > FILES_MS) { await reloadFiles(); }
       if (!S.randomness) { await ensureDraw(); if (S.randomness) { FX.ready = false; compute(); FX.reveal(); } }
       compute(); noteSeen(); FX.ready = true; render();
