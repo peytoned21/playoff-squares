@@ -13,7 +13,7 @@ def check(name, cond):
     if not cond: print('FAIL', name)
 
 for t, usable in [('Up forty bucks on the night', False), ('Venmo me tonight pls', False), ('oh no', False), ('see espn.com for the line', False),
-                  ('call 404-555-0199 now ok', False), ('@Kevin nice one there', False), ('Just need 12 seconds of defense', True),
+                  ('call 404-555-0199 now ok', False), ('@Kevin nice one there', False), ('Just need one more stop here', True),
                   ('Pay attention to this drive', False)]:
     check(f'problems {t!r}', (not chat.problems(t)) == usable)
 
@@ -44,7 +44,7 @@ try:
                                    ('wrong name', [{'name': 'Casey', 'text': 'Third quarter is my quarter', 'when': 'x'}], False),
                                    ('unusable', [{'name': 'Brett', 'text': 'I owe Peyton for two', 'when': 'x'}], False),
                                    ('four lines', base['chat']['lines'] * 4, False),
-                                   ('last name', [{'name': 'Jessica', 'text': 'Third quarter is my quarter', 'when': 'said Jessica Strang'}], False)]:
+                                   ('last name', [{'name': 'Jessica', 'text': 'Third quarter is my quarter', 'when': 'said Jessica Whitfield'}], False)]:
             cp = dict(base, chat=dict(base['chat'], lines=lines))
             json.dump(cp, open(os.path.join(out, 'copy.json'), 'w'))
             chat.verify(out)

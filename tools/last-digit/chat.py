@@ -31,6 +31,7 @@ copy.json "chat" block (omit it unless a line is genuinely good):
   "chat": {"sub": "short dek", "intro": "optional one line",
            "lines": [{"id": "<candidate id>", "name": "Kevin", "text": "<verbatim>", "when": "in the third quarter of ..."}]}
 """
+import hashlib
 import gzip, json, os, re, sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -62,11 +63,19 @@ def problems(text):
     return r
 
 
+def _lnh(w):
+    return hashlib.sha256(('squares:' + w.lower()).encode()).hexdigest()[:16]
+
+
 def last_names():
-    """Players' real last names; a quoted line or its caption must not carry one."""
-    return {'iwanski', 'thomas', 'epstein', 'gross', 'boyd', 'mckenna', 'zurbruegg', 'arias', 'waller', 'edwards',
-            'copp', 'larson', 'harris', 'strang', 'mitchell', 'hodges', 'dejarnette', 'olsen', 'barry', 'foxhall',
-            'jones', 'taliaferro'}
+    """Hashes of players' real last names (plus the test decoy "whitfield"); a quoted line or its caption must not
+    carry one. Kept as hashes so the public repo doesn't list anyone's surname. Check words with _lnh()."""
+    return {'024289b29b3b9496', '02872fb3947d34b6', '18e8ea0370931d71', '1ba36cfc6af56604',
+            '24210d5600fcc740', '28f0c0177ff4363b', '313fa41ea413fd2c', '44f51f3dc967afeb',
+            '47d00e9df25664fe', '4c0cea3bd194e0fc', '55b232530b455a88', '6ddbff77cde836c5',
+            '7e70e3a75a64dbb8', '8e44570ca1504b09', '93f4c23aab201cfd', 'a322acda697abd70',
+            'a3a29af04011fda7', 'a8a4039919786aca', 'b96515902e99821f', 'c3553419e3e9a14a',
+            'ce89419acc7e1401', 'd043a853dd4415fe', 'e5b3eaf85dd7bd0f'}
 
 
 def utc(s):
@@ -349,7 +358,7 @@ def verify(d):
         if p:
             errs.append(f'line {i + 1}: {", ".join(p)}')
         words = {w.lower() for w in re.findall(r"[A-Za-z']+", text + ' ' + (l.get('when') or '') + ' ' + name)}
-        if words & ln:
+        if {_lnh(w) for w in words} & ln:
             errs.append(f'line {i + 1}: contains a last name')
         if not (l.get('when') or '').strip():
             errs.append(f'line {i + 1}: missing "when"')
