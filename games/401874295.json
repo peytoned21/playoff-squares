@@ -3,20 +3,20 @@
  "date": "2026-12-19T01:00Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "14:59 - 2nd",
+ "detail": "3:05 - 2nd",
  "home": {
   "id": "252",
   "name": "BYU",
   "nick": "Cougars",
   "abbr": "BYU",
   "color": "0047ba",
-  "score": 14,
+  "score": 21,
   "winner": false,
   "record": "10-2",
   "rank": null,
   "ls": [
    14,
-   0
+   7
   ]
  },
  "away": {
@@ -25,13 +25,13 @@
   "nick": "Hoosiers",
   "abbr": "IU",
   "color": "970310",
-  "score": 0,
+  "score": 14,
   "winner": false,
   "record": "11-2",
   "rank": null,
   "ls": [
    0,
-   0
+   14
   ]
  },
  "venue": "LaVell Edwards Stadium",
@@ -61,6 +61,33 @@
    "text": "B. Bachmeier pass to K. Kasper for 13 yds, for a TD (M. Dunn KICK)",
    "home": 14,
    "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "13:03",
+   "team": "IU",
+   "type": "Touchdown",
+   "text": "J. Hoover pass to C. Becker for 61 yds, for a TD (N. Radicic KICK)",
+   "home": 14,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "9:35",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "B. Bachmeier pass to LJ Martin for 1 yd, for a TD (M. Dunn KICK)",
+   "home": 21,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "3:05",
+   "team": "IU",
+   "type": "Touchdown",
+   "text": "L. Beebe Jr. run for 7 yds, for a TD (N. Radicic KICK)",
+   "home": 21,
+   "away": 14
   }
  ],
  "drives": [
@@ -95,8 +122,29 @@
   {
    "team": "IU",
    "q": 1,
+   "start": "0:12",
+   "desc": "4 plays, 75 yards, 2:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 2,
+   "start": "13:03",
+   "desc": "6 plays, 75 yards, 3:28",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IU",
+   "q": 2,
+   "start": "9:35",
+   "desc": "13 plays, 75 yards, 6:30",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IU",
+   "q": 2,
    "start": null,
-   "desc": "1 play, 5 yards, 0:12",
+   "desc": "0 plays, 0 yards, 0:00",
    "result": null
   }
  ],
@@ -105,13 +153,13 @@
    "team": "BYU",
    "cat": "Passing Yards",
    "who": "Bear Bachmeier",
-   "line": "3/3, 46 YDS, 1 TD"
+   "line": "4/5, 47 YDS, 2 TD"
   },
   {
    "team": "BYU",
    "cat": "Rushing Yards",
-   "who": "LJ Martin",
-   "line": "4 CAR, 18 YDS"
+   "who": "Legend Glasker",
+   "line": "1 CAR, 34 YDS"
   },
   {
    "team": "BYU",
@@ -123,25 +171,25 @@
    "team": "BYU",
    "cat": "Tackles",
    "who": "Faletau Satuala",
-   "line": "3"
+   "line": "7"
   },
   {
    "team": "IU",
    "cat": "Passing Yards",
    "who": "Josh Hoover",
-   "line": "5/7, 23 YDS, 1 INT"
+   "line": "9/12, 129 YDS, 1 TD, 1 INT"
   },
   {
    "team": "IU",
    "cat": "Rushing Yards",
    "who": "Lee Beebe Jr.",
-   "line": "6 CAR, 30 YDS"
+   "line": "12 CAR, 49 YDS, 1 TD"
   },
   {
    "team": "IU",
    "cat": "Receiving Yards",
-   "who": "Tyler Morris",
-   "line": "1 REC, 13 YDS"
+   "who": "Charlie Becker",
+   "line": "5 REC, 107 YDS, 1 TD"
   },
   {
    "team": "IU",
@@ -153,43 +201,43 @@
    "team": "IU",
    "cat": "Tackles",
    "who": "Isaiah Jones",
-   "line": "4"
+   "line": "6"
   }
  ],
  "stats": {
   "IU": {
-   "1st Downs": "4",
-   "3rd down efficiency": "0-3",
+   "1st Downs": "10",
+   "3rd down efficiency": "4-7",
    "4th down efficiency": "1-1",
-   "Total Yards": "70",
-   "Passing": "23",
-   "Comp/Att": "5/7",
-   "Yards per pass": "3.3",
-   "Rushing": "47",
-   "Rushing Attempts": "10",
-   "Yards per rush": "4.7",
-   "Penalties": "0-0",
+   "Total Yards": "225",
+   "Passing": "129",
+   "Comp/Att": "9/12",
+   "Yards per pass": "10.8",
+   "Rushing": "96",
+   "Rushing Attempts": "21",
+   "Yards per rush": "4.6",
+   "Penalties": "3-38",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": " 8:49"
+   "Possession": "17:16"
   },
   "BYU": {
-   "1st Downs": "4",
+   "1st Downs": "8",
    "3rd down efficiency": "1-2",
    "4th down efficiency": "0-0",
-   "Total Yards": "75",
-   "Passing": "46",
-   "Comp/Att": "3/3",
-   "Yards per pass": "15.3",
-   "Rushing": "29",
-   "Rushing Attempts": "7",
-   "Yards per rush": "4.1",
+   "Total Yards": "122",
+   "Passing": "47",
+   "Comp/Att": "4/5",
+   "Yards per pass": "9.4",
+   "Rushing": "75",
+   "Rushing Attempts": "11",
+   "Yards per rush": "6.8",
    "Penalties": "0-0",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": " 6:11"
+   "Possession": " 9:39"
   }
  },
  "espn_headline": null,
