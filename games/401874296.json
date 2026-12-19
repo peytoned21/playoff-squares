@@ -1,21 +1,23 @@
 {
  "id": "401874296",
  "date": "2026-12-19T17:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "9:19 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2633",
   "name": "Tennessee",
   "nick": "Volunteers",
   "abbr": "TENN",
   "color": "ff8200",
-  "score": 7,
+  "score": 24,
   "winner": false,
-  "record": "10-2",
+  "record": "10-3",
   "rank": null,
   "ls": [
    0,
+   7,
+   10,
    7
   ]
  },
@@ -25,18 +27,20 @@
   "nick": "Hawkeyes",
   "abbr": "IOWA",
   "color": "231f20",
-  "score": 16,
-  "winner": false,
-  "record": "10-2",
+  "score": 25,
+  "winner": true,
+  "record": "11-2",
   "rank": null,
   "ls": [
    9,
-   7
+   7,
+   0,
+   9
   ]
  },
  "venue": "Neyland Stadium",
  "city": "Knoxville",
- "attendance": null,
+ "attendance": 101915,
  "weather": null,
  "line": {
   "details": "TENN -3.5",
@@ -49,7 +53,7 @@
    "clock": "11:43",
    "team": "IOWA",
    "type": "Field Goal",
-   "text": "C. Buhr 31 yd FG GOOD",
+   "text": "Caden Buhr 31 Yd Field Goal  ",
    "home": 0,
    "away": 3
   },
@@ -58,7 +62,7 @@
    "clock": "5:56",
    "team": "IOWA",
    "type": "Touchdown",
-   "text": "L.J. Phillips Jr. run for 15 yds, for a TD (C. Buhr PAT MISSED)",
+   "text": "L.J. Phillips Jr. 15 Yd Run (Caden Buhr PAT failed)",
    "home": 0,
    "away": 9
   },
@@ -67,7 +71,7 @@
    "clock": "14:17",
    "team": "IOWA",
    "type": "Touchdown",
-   "text": "H. Brown pass to T. Diaz for 32 yds, for a TD (C. Buhr KICK)",
+   "text": "Tony Diaz 32 Yd pass from Hank Brown (Caden Buhr Kick)",
    "home": 0,
    "away": 16
   },
@@ -76,9 +80,54 @@
    "clock": "9:25",
    "team": "TENN",
    "type": "Touchdown",
-   "text": "G. MacIntyre pass to TK Keys for 18 yds, for a TD (C. Ranvier KICK)",
+   "text": "TK Keys 18 Yd pass from George MacIntyre (Cooper Ranvier Kick)",
    "home": 7,
    "away": 16
+  },
+  {
+   "q": 3,
+   "clock": "4:49",
+   "team": "TENN",
+   "type": "Field Goal",
+   "text": "Cooper Ranvier 49 Yd Field Goal  ",
+   "home": 10,
+   "away": 16
+  },
+  {
+   "q": 3,
+   "clock": "2:52",
+   "team": "TENN",
+   "type": "Touchdown",
+   "text": "Javin Gordon 14 Yd Run (Cooper Ranvier Kick)",
+   "home": 17,
+   "away": 16
+  },
+  {
+   "q": 4,
+   "clock": "11:05",
+   "team": "IOWA",
+   "type": "Field Goal",
+   "text": "Caden Buhr 45 Yd Field Goal  ",
+   "home": 17,
+   "away": 19
+  },
+  {
+   "q": 4,
+   "clock": "7:39",
+   "team": "TENN",
+   "type": "Touchdown",
+   "text": "Braylon Staley 22 Yd pass from George MacIntyre (Cooper Ranvier Kick)",
+   "home": 24,
+   "away": 19
+  },
+  {
+   "q": 4,
+   "clock": "2:35",
+   "team": "IOWA",
+   "type": "Touchdown",
+   "text": "Hank Brown 17 Yd Run, fumbled and recovered in end zone for TD (Two-Point Pass Conversion Failed)",
+   "home": 24,
+   "away": 25
   }
  ],
  "drives": [
@@ -121,7 +170,7 @@
    "team": "IOWA",
    "q": 1,
    "start": "4:37",
-   "desc": "3 plays, -3 yards, 2:33",
+   "desc": "3 plays, 0 yards, 2:33",
    "result": "Punt"
   },
   {
@@ -148,9 +197,135 @@
   {
    "team": "IOWA",
    "q": 2,
-   "start": null,
-   "desc": "1 play, 0 yards, 0:03",
-   "result": null
+   "start": "9:25",
+   "desc": "3 plays, 1 yard, 0:57",
+   "result": "Punt"
+  },
+  {
+   "team": "TENN",
+   "q": 2,
+   "start": "8:21",
+   "desc": "3 plays, 7 yards, 0:58",
+   "result": "Punt"
+  },
+  {
+   "team": "IOWA",
+   "q": 2,
+   "start": "7:21",
+   "desc": "7 plays, 45 yards, 3:44",
+   "result": "Punt"
+  },
+  {
+   "team": "TENN",
+   "q": 2,
+   "start": "3:39",
+   "desc": "3 plays, 8 yards, 1:00",
+   "result": "Punt"
+  },
+  {
+   "team": "IOWA",
+   "q": 2,
+   "start": "2:43",
+   "desc": "3 plays, -3 yards, 1:02",
+   "result": "Punt"
+  },
+  {
+   "team": "TENN",
+   "q": 2,
+   "start": "1:32",
+   "desc": "6 plays, 37 yards, 1:34",
+   "result": "Interception"
+  },
+  {
+   "team": "IOWA",
+   "q": 2,
+   "start": "0:01",
+   "desc": "1 play, -1 yard, 0:10",
+   "result": "End Of Half"
+  },
+  {
+   "team": "TENN",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, -2 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "IOWA",
+   "q": 3,
+   "start": "13:24",
+   "desc": "9 plays, 46 yards, 4:37",
+   "result": "Missed FG"
+  },
+  {
+   "team": "TENN",
+   "q": 3,
+   "start": "8:54",
+   "desc": "10 plays, 49 yards, 4:08",
+   "result": "Field Goal"
+  },
+  {
+   "team": "IOWA",
+   "q": 3,
+   "start": "4:49",
+   "desc": "2 plays, -1 yard, 0:41",
+   "result": "Fumble"
+  },
+  {
+   "team": "TENN",
+   "q": 3,
+   "start": "3:58",
+   "desc": "3 plays, 23 yards, 1:16",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IOWA",
+   "q": 3,
+   "start": "2:52",
+   "desc": "3 plays, 6 yards, 1:19",
+   "result": "Interception"
+  },
+  {
+   "team": "TENN",
+   "q": 3,
+   "start": "1:26",
+   "desc": "7 plays, 15 yards, 2:23",
+   "result": "Missed FG"
+  },
+  {
+   "team": "IOWA",
+   "q": 4,
+   "start": "14:01",
+   "desc": "7 plays, 43 yards, 3:05",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TENN",
+   "q": 4,
+   "start": "11:05",
+   "desc": "8 plays, 75 yards, 3:26",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IOWA",
+   "q": 4,
+   "start": "7:34",
+   "desc": "11 plays, 77 yards, 4:59",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TENN",
+   "q": 4,
+   "start": "2:35",
+   "desc": "8 plays, 29 yards, 1:31",
+   "result": "Downs"
+  },
+  {
+   "team": "IOWA",
+   "q": 4,
+   "start": "1:02",
+   "desc": "3 plays, -4 yards, 1:04",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -158,87 +333,94 @@
    "team": "TENN",
    "cat": "Passing Yards",
    "who": "George MacIntyre",
-   "line": "13/17, 121 YDS, 1 TD"
+   "line": "27/46, 245 YDS, 2 TD, 1 INT"
   },
   {
    "team": "TENN",
    "cat": "Rushing Yards",
    "who": "Javin Gordon",
-   "line": "7 CAR, 34 YDS"
+   "line": "23 CAR, 114 YDS, 1 TD"
   },
   {
    "team": "TENN",
    "cat": "Receiving Yards",
    "who": "Radarious Jackson",
-   "line": "3 REC, 62 YDS"
+   "line": "5 REC, 84 YDS"
   },
   {
    "team": "TENN",
    "cat": "Tackles",
    "who": "Arion Carter",
-   "line": "4"
+   "line": "9"
   },
   {
    "team": "IOWA",
    "cat": "Passing Yards",
    "who": "Hank Brown",
-   "line": "4/8, 57 YDS, 1 TD"
+   "line": "12/24, 177 YDS, 1 TD, 1 INT"
   },
   {
    "team": "IOWA",
    "cat": "Rushing Yards",
    "who": "L.J. Phillips Jr.",
-   "line": "7 CAR, 73 YDS, 1 TD"
+   "line": "22 CAR, 109 YDS, 1 TD"
   },
   {
    "team": "IOWA",
    "cat": "Receiving Yards",
-   "who": "Tony Diaz",
-   "line": "1 REC, 32 YDS, 1 TD"
+   "who": "Reece Vander Zee",
+   "line": "3 REC, 49 YDS"
   },
   {
    "team": "IOWA",
    "cat": "Tackles",
    "who": "Cam Buffington",
-   "line": "7"
+   "line": "18"
   }
  ],
  "stats": {
   "IOWA": {
-   "1st Downs": "5",
-   "3rd down efficiency": "1-4",
+   "1st Downs": "16",
+   "3rd down efficiency": "5-15",
    "4th down efficiency": "0-0",
-   "Total Yards": "134",
-   "Passing": "57",
-   "Comp/Att": "4/8",
-   "Yards per pass": "7.1",
-   "Rushing": "77",
-   "Rushing Attempts": "11",
-   "Yards per rush": "7.0",
-   "Penalties": "1-5",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 8:28"
+   "Total Yards": "328",
+   "Passing": "177",
+   "Comp/Att": "12/24",
+   "Yards per pass": "7.4",
+   "Rushing": "151",
+   "Rushing Attempts": "40",
+   "Yards per rush": "3.8",
+   "Penalties": "5-50",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "30:08"
   },
   "TENN": {
-   "1st Downs": "8",
-   "3rd down efficiency": "3-6",
-   "4th down efficiency": "1-1",
-   "Total Yards": "181",
-   "Passing": "121",
-   "Comp/Att": "13/17",
-   "Yards per pass": "7.1",
-   "Rushing": "60",
-   "Rushing Attempts": "11",
-   "Yards per rush": "5.5",
-   "Penalties": "1-8",
-   "Turnovers": "2",
+   "1st Downs": "22",
+   "3rd down efficiency": "8-18",
+   "4th down efficiency": "1-2",
+   "Total Yards": "397",
+   "Passing": "245",
+   "Comp/Att": "27/46",
+   "Yards per pass": "5.3",
+   "Rushing": "152",
+   "Rushing Attempts": "31",
+   "Yards per rush": "4.9",
+   "Penalties": "3-28",
+   "Turnovers": "3",
    "Fumbles lost": "2",
-   "Interceptions thrown": "0",
-   "Possession": "12:10"
+   "Interceptions thrown": "1",
+   "Possession": "29:52"
   }
  },
- "espn_headline": null,
+ "espn_headline": "A fumble, a scramble and a score: Iowa\u2019s late twist to topple No. 7 Tennessee 25-24 in CFP",
+ "recap": {
+  "headline": "A fumble, a scramble and a score: Iowa\u2019s late twist to topple No. 7 Tennessee 25-24 in CFP",
+  "source": "AP",
+  "published": "2026-12-19T20:54:31Z",
+  "type": "Recap",
+  "text": "KNOXVILLE, Tenn. -- \u2014 Hank Brown scored after running for 17 yards and fumbling the ball into the end zone, where he recovered with 2:35 left, and Iowa upset No. 7Tennessee 25-24 on Saturday to advance to the quarterfinals of the College Football Playoff and keep the Big Ten Conference alive. \r The Hawkeyes (11-2, No. 11 CFP) will play No. 3 seed Notre Dame on Jan. 1 at the Cotton Bowl. Iowa's win in the first visit by a Big Ten team to Neyland Stadium keeps the conference \u2014 winners of the last three national championships \u2014 alive in this playoff after defending national champion Indiana lost to BYU on Friday night. \r Tennessee (10-3, CFP No. 6) lost its second CFP opener in three seasons, with this one coming at the same stadium where the Volunteers lost for the first time this season. \r The Vols had the ball and a chance to win. George MacIntyre's long pass went off the hands of Braylon Staley on third down, then he overthrew Radarious Jackson on fourth down. \r Iowa ran out the clock for its sixth straight win. \r The game was expected to be an elite defensive showdown between two of the nation\u2019s top four scoring defenses. That led to five combined turnovers, three by the Vols in the first half. Iowa turned the first two turnovers into 13 points and a 16-0 lead within the first minute of the second quarter. \r It was the largest deficit the Vols faced all season and the biggest since a loss to Georgia in 2023. Tennessee now has lost 34 straight when trailing a game by 16 or more points, while Iowa stretched its streak to 41 consecutive wins when leading by that margin or better. \r Tennessee rallied to lead 17-16 on a 14-yard TD run by Javin Gordon in the third quarter, then again on George MacIntyre\u2019s 22-yard TD pass to Braylon Staley with 7:39 left. \r Caden Buhr kicked a 45-yard field goal with 11:05 left to put Iowa back up 19-17. Iowa tried for a 2-point conversion after Brown\u2019s TD run, but his throw to the end zone was wide left. \r Special team woes\r Iowa coach Kirk Ferentz, who is in his 28th season, making him the longest-tenured coach in the Bowl Subdivision, went with a quarterback pooch punt for 5 yards in a throwback to old-school ball as special teams grabbed attention both good and bad. \r Each team blocked a field goal. Buhr missed his first extra-point attempt. Vols returner Qua Moss had a punt go over his head and glance off his shoulder and helmet only to be recovered by Brevin Doll for Iowa. Cooper Ranvier also missed a 48-yard field goal wide right in the first minute of the fourth quarter. \r This was the first CFP game with teams missing four or more kicks. \r The takeaway\r Iowa gave up the most points allowed since an Oct. 9 win at Washington. Brown and the offense came through with three plays of at least 30 yards, including a 32-yard TD pass by Brown that put the Hawkeyes up 16-0. \r Tennessee\u2019s injuries finally caught up with the Vols. They led the SEC with at least 11 players lost to season-ending injuries during the regular season. When Bishop was knocked out of the game, that left Heupel turning to Javin Gordon and fifth-year Hunter Barnes with at running back. Barnes had just 16 carries during the season. \r This was the second straight game Tennessee had a player taken to a hospital with an injury. This time, it was Moss. Left guard Ory Williams also hurt a leg and didn\u2019t return. \r Up next\r Iowa gets back to practice, preparing for its first Cotton Bowl. \r Tennessee can focus on the transfer portal."
+ },
  "slot": "R1-G2"
 }
