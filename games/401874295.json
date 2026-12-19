@@ -40,7 +40,7 @@
  },
  "venue": "LaVell Edwards Stadium",
  "city": "Provo",
- "attendance": 0,
+ "attendance": 65462,
  "weather": null,
  "line": {
   "details": "BYU -1.5",
@@ -50,10 +50,10 @@
  "scoring": [
   {
    "q": 1,
-   "clock": "6:29",
+   "clock": "6:13",
    "team": "BYU",
    "type": "Touchdown",
-   "text": "J. Hoover pass intercepted, F. Satuala return  for 100 yds, for a TD (M. Dunn KICK)",
+   "text": "Faletau Satuala 100 Yd Interception Return (Matthias Dunn Kick)",
    "home": 7,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "0:12",
    "team": "BYU",
    "type": "Touchdown",
-   "text": "B. Bachmeier pass to K. Kasper for 13 yds, for a TD (M. Dunn KICK)",
+   "text": "Kyler Kasper 13 Yd pass from Bear Bachmeier (Matthias Dunn Kick)",
    "home": 14,
    "away": 0
   },
@@ -71,7 +71,7 @@
    "clock": "13:03",
    "team": "IU",
    "type": "Touchdown",
-   "text": "J. Hoover pass to C. Becker for 61 yds, for a TD (N. Radicic KICK)",
+   "text": "Charlie Becker 61 Yd pass from Josh Hoover (Nico Radicic Kick)",
    "home": 14,
    "away": 7
   },
@@ -80,7 +80,7 @@
    "clock": "9:35",
    "team": "BYU",
    "type": "Touchdown",
-   "text": "B. Bachmeier pass to LJ Martin for 1 yd, for a TD (M. Dunn KICK)",
+   "text": "LJ Martin 1 Yd pass from Bear Bachmeier (Matthias Dunn Kick)",
    "home": 21,
    "away": 7
   },
@@ -89,7 +89,7 @@
    "clock": "3:05",
    "team": "IU",
    "type": "Touchdown",
-   "text": "L. Beebe Jr. run for 7 yds, for a TD (N. Radicic KICK)",
+   "text": "Lee Beebe Jr. 7 Yd Run (Nico Radicic Kick)",
    "home": 21,
    "away": 14
   },
@@ -98,7 +98,7 @@
    "clock": "0:19",
    "team": "BYU",
    "type": "Touchdown",
-   "text": "B. Bachmeier pass to N. Moeaki for 1 yd, for a TD (M. Dunn KICK)",
+   "text": "Noah Moeaki 1 Yd pass from Bear Bachmeier (Matthias Dunn Kick)",
    "home": 28,
    "away": 14
   },
@@ -107,7 +107,7 @@
    "clock": "5:40",
    "team": "IU",
    "type": "Touchdown",
-   "text": "J. Hoover pass to T. Morris for 6 yds, for a TD (N. Radicic KICK)",
+   "text": "Tyler Morris 6 Yd pass from Josh Hoover (Nico Radicic Kick)",
    "home": 28,
    "away": 21
   },
@@ -116,7 +116,7 @@
    "clock": "13:29",
    "team": "BYU",
    "type": "Field Goal",
-   "text": "M. Dunn 32 yd FG GOOD",
+   "text": "Matthias Dunn 32 Yd Field Goal ",
    "home": 31,
    "away": 21
   }
@@ -168,7 +168,7 @@
    "team": "IU",
    "q": 2,
    "start": "9:35",
-   "desc": "13 plays, 75 yards, 6:30",
+   "desc": "15 plays, 75 yards, 6:30",
    "result": "Touchdown"
   },
   {
@@ -189,7 +189,7 @@
    "team": "IU",
    "q": 3,
    "start": "15:00",
-   "desc": "3 plays, 7 yards, 2:18",
+   "desc": "5 plays, 31 yards, 2:18",
    "result": "Punt"
   },
   {
@@ -203,21 +203,21 @@
    "team": "IU",
    "q": 3,
    "start": "8:54",
-   "desc": "8 plays, 49 yards, 3:20",
+   "desc": "6 plays, 49 yards, 3:20",
    "result": "Touchdown"
   },
   {
    "team": "BYU",
    "q": 3,
-   "start": "5:40",
-   "desc": "12 plays, 51 yards, 7:11",
+   "start": "1:04",
+   "desc": "15 plays, 56 yards, 7:11",
    "result": "Field Goal"
   },
   {
    "team": "IU",
    "q": 4,
    "start": "13:29",
-   "desc": "6 plays, 28 yards, 2:36",
+   "desc": "8 plays, 28 yards, 2:36",
    "result": "Punt"
   },
   {
@@ -239,7 +239,7 @@
    "q": 4,
    "start": "0:44",
    "desc": "2 plays, -2 yards, 0:58",
-   "result": "End Of Quarter"
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -340,6 +340,13 @@
    "Possession": "33:15"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Bachmeier leads No. 10 BYU to 31-21 CFP win over defending champion Indiana",
+ "recap": {
+  "headline": "Bachmeier leads No. 10 BYU to 31-21 CFP win over defending champion Indiana",
+  "source": "AP",
+  "published": "2026-12-19T04:25:31Z",
+  "type": "Recap",
+  "text": "PROVO, Utah -- \u2014 Kalani Sitake screamed and bounced amid the sea of blue and white engulfing him in the middle the field. \r BYU\u2019s affable-yet-intense coach turned down the Penn State job just for a moment like this at his alma mater. \r A big ol\u2019 Bear helped him get there. \r Bear Bachmeier punished Indiana with his arms, legs and even shoulders, lifting No. 10 BYU to a 31-21 victory over the reigning national champions Friday night in the opening round of the College Football Playoff. \r \u201cYou look at the connection he has with everybody on our team, they all they all feel a closeness to him,\u201d Sitake said. \u201cHe takes it upon himself to just want to win for everybody.\u201d \r The Cougars (11-2, No. 8 CFP) made their first CFP trip a memorable one, ending eighth-ranked Indiana\u2019s repeat championship bid while earning themselves a spot in the Jan. 1 Peach Bowl against top-ranked Georgia. \r Faletau Satuala got them started, returning an interception 100 yards for a touchdown, and BYU racked up 163 yards against one of the nation\u2019s best rushing defenses. \r \u201cThey outplayed us,\u201d Indiana coach Curt Cignetti said. \u201cI thought their quarterback was tremendous.\u201d \r No surprise there. \r Bachmeier has been the Bear who makes the Cougars go since transferring from Stanford and becoming the first freshman to start a season opener in a rich BYU quarterbacking history. \r BYU\u2019s 6-foot-2, 230-pound bulldozer punished the Hoosiers (11-3, No. 9 CFP) with legs and lowered shoulders when he wasn\u2019t picking them apart with precise passes. He threw for 169 yards and three touchdowns, adding 73 yards rushing on the biggest night in BYU history. \r Bachmeier had a rare misstep in the third quarter when he tried to throw a pass into a tight window and was intercepted near midfield. Indiana\u2019s Josh Hoover followed with a 6-yard touchdown pass to Tyler Morris that cut it to 28-21. \r Bachmeier responded by leading the Cougars to a field goal and a nine-minute drive that all but clinched a field rushing of Bear-sized proportions. \r \u201cI think everything happens for a reason and just really grateful to be here be surrounded by these guys,\" said Bachmeier, blood stains on both his hands. \u201cIt\u2019s been an awesome experience for sure.\u201d \r This was a test Cignetti didn\u2019t want, the reigning national and two-time Big Ten champions forced open on the road against the third-place team from the Big 12. \r Cignetti certainly couldn\u2019t have enjoyed having a stick of butter thrown at him as the Hoosiers arrived, nor the \u201cThe only Cig we will smoke\u201d sign with his face on it held by a BYU fan. \r It only got worse once Indiana entered the stadium. \r Hoover threw an ill-advised pass and was taken out by an official while chasing Satuala as he raced by for the longest interception return in CFP and BYU history. Bachmeier then took advantage of a defensive breakdown, finding Kyler Kasper for a 13-yard touchdown an early 14-0 lead. \r \u201cWe threw the pick six and were playing from behind the rest of the game,\u201d Cignetti said. \r Indiana\u2019s offense snapped out of the early funk, scoring on second-team All-American Charlie Becker\u2019s burst-of-speed 61-yard touchdown catch and Lee Beebe Jr.\u2019s 7-yard run. \r The defense continued to have no answer for the Bear and his Cougars. \r Bachmeier threw a 1-yard touchdown pass to LJ Martin, then, after taking a 15-yard intentional-grounding penalty, split two defenders to find Walker Lyons for a 19-yard pass to inside the 1. \r Bachmeier\u2019s running ability caused the Hoosiers to bite on the next play, leaving Noah Moeaki wide open in the end zone for a touchdown that gave the Cougars a 28-14 halftime lead. \r The Hoosiers tried to claw their way back, were even within a touchdown in the third quarter, but were stopped in their tracks by a Bear."
+ },
  "slot": "R1-G4"
 }

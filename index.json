@@ -1,8 +1,8 @@
 {
  "401874295": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-19T04:25:06+00:00",
+  "done": true,
+  "fetched": "2026-12-19T08:04:53+00:00",
   "post_at": 1797654306.295346,
   "slot": "R1-G4",
   "state": "post"
