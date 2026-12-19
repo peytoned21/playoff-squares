@@ -1,0 +1,81 @@
+{
+ "subject": "Christopher's bad minute, twice",
+ "preheader": "Plus: the commissioner's dad takes first on a 60-point final.",
+ "headline": "Christopher Was 95%, Then 86%. Mike Got Both.",
+ "dek": "Two Cincinnati touchdown runs with 1:00 on the clock took two Gasparilla Bowl payouts off Christopher's square and put them on Mike's. Larry E. won the night's 60-point final and leads the pool.",
+ "tiles": [
+  [
+   "3",
+   "GAMES"
+  ],
+  [
+   "+60",
+   "LARRY E.'S FINAL"
+  ],
+  [
+   "1:00",
+   "CHRISTOPHER'S BAD MINUTE"
+  ]
+ ],
+ "intro": "Twelve payouts yesterday, and nine of them were settled with a minute or less on the quarter clock. If you went to the fridge at 1:00, you missed the money. Here's where it went:",
+ "bullets": [
+  "**Larry E.** won the Indiana-BYU final on {1-1!}: 60 points, about $48, the biggest payout of the season so far. He's in first, 28 points clear of Jessica.",
+  "**Mike** took the Gasparilla Bowl third quarter and final on the same square, {7-7!}: Mike's first two payouts of the season, 28 points and $22.",
+  "**Casey** got paid three times, and every one came on a score with less than a minute left in the quarter (0:12, 0:19 and 0:46). He went from a tie for tenth to fourth."
+ ],
+ "lead": {
+  "slot": "B05",
+  "title": "Gasparilla Bowl: Cincinnati 27, Alabama 37",
+  "paragraphs": [
+   "Christopher's square in Tampa was {0-7}. Mike's was {7-7}. Twice yesterday afternoon the difference between them was one Cincinnati touchdown run, and both times the clock read 1:00 when it was over.",
+   "The third quarter first. Keelon Russell's 2-yard throw to Danny Lewis Jr. at 3:29 made it 27-10, which ended a 74% stay on {0-0} for Brett (still unpaid) and, with 1:37 left, made Christopher 95% to win it. Then Zylan Perry went 52 yards up the middle. 17-27, {7-7!}, Mike. Christopher fell to under 1%.",
+   "Alabama pulled away early in the fourth, and Christopher's square came back on Conor Talty's 38-yard field goal at 1:43: 20-37, {0-7} again. With 1:15 left Christopher was 86% to win $19. Cincinnati was down 17 and needed 64 yards. Zion Johnson needed one carry. Mike went from 8% to 90% at 1:00, Alabama recovered the onside kick, and that was that.",
+   "Before Talty's kick, the favorite was somebody else. Thursday's email said the betting line pointed to about 20-34 here, which was Larry E.'s {0-4}. Stephen Rusnak's 42-yard field goal at 6:41 put the score exactly there, and Larry E. was 70% with 3:56 left. Talty took it from him and gave it to Christopher, briefly. (He did fine later. See below.)",
+   "They had already done this once before lunch. In Boca Raton, Christopher was 74% on the third quarter until Kalieb Osborne ran 42 yards at 2:02 and handed it to Mike's {5-0}. Mike got to 96% and held the square for 76 seconds, until Antojuan Woody's 65-yard catch at 0:46 sent it to Casey. Christopher did get the half there, $6 on {8-0!}, Christopher's first money of the season. Tally between them for the day: Mike $22, Christopher $6.",
+   "On the field, Alabama led only 13-3 at halftime before Russell's arm took over: four scoring throws, three of them after the break. Cincinnati's offense came almost entirely on the ground and in big pieces. Cole Tabb finished with 146 rushing yards, and the Bearcats' three touchdowns went for 69 (Tabb), 52 (Perry) and 64 (Johnson)."
+  ],
+  "chart": {
+   "people": [
+    "Mike",
+    "Christopher",
+    "Larry E.",
+    "Adam"
+   ],
+   "caption": "Chances at the Gasparilla final. Larry E. peaks at 3:56, Christopher at 1:15, and Mike's line jumps at 1:00."
+  },
+  "board": false
+ },
+ "games": {
+  "B04": "Kalieb Osborne was in on five of UConn's six touchdowns. The final money waited until the end. Kevin's {2-0} was 74% with 1:47 left. Kellianne needed an FAU field goal on {2-3} and was 57% with 13 seconds to go. Florida Atlantic, down 32, threw for the end zone instead: Jordan Magwood to Branden Hoch, 6 yards, 0:08. 42-17, {2-7!}, Jessica, $19. Jessica took the first quarter too and is second in the pool.",
+  "R1-G4": "The defending champs are out in round one. Faletau Satuala got the Cougars going with a 100-yard interception return, and Bear Bachmeier threw three touchdown passes. Casey won the first quarter when Kyler Kasper caught a 13-yarder with 12 seconds left, which knocked Larry E. off an 83% {0-7}, and the half when Noah Moeaki caught a 1-yarder with 19 seconds left: 14-28, {4-8!}. (Tony was 52% on {4-1} at 2:56 and got nothing.) Bryce got the third quarter on {1-8!} when BYU ran out of quarter at the Indiana 3."
+ },
+ "heartbreak": {
+  "label": "Gray Z., one Indiana touchdown away",
+  "text": "Matthias Dunn's 32-yard field goal at 13:29 of the fourth made it 21-31, {1-1}, Larry E.'s, and nobody scored again. Gray Z. needed an Indiana touchdown for {8-1}. With 1:53 left Josh Hoover hit Tyler Morris for 49 yards, Satuala (yes, him again) knocked the ball loose at the BYU 20, and Indiana's Charlie Becker fell on it. Gray Z. went from 15% to 44%. At 1:04 Hoover threw into the end zone and T. Prassas picked it off. Gray Z. dropped to 5%, Larry E. went to 90%, and the commissioner's dad had 60 points.",
+  "chart": true,
+  "slot": "R1-G4",
+  "moment": "FINAL",
+  "person": "Gray Z.",
+  "style": "area"
+ },
+ "race_note": "At the top, Larry E. leads by 28 points, and the race model still has Larry E. and Jessica in a dead heat to finish first, about 7% each. The pool's new leader may want a word with the model. Casey's day took him from 2.9% to 3.9%. 2,840 of 3,140 points are still out there.",
+ "storylines": [
+  {
+   "label": "THE BOARD",
+   "text": "Thursday's email pointed out that no payout all bowl season had landed on a 2 or a 6. Both went yesterday: Talty's 51-yard field goal with 37 seconds left in the Gasparilla first quarter gave Gray M. {0-6!}, and the Boca Raton final ended 42-17. The 7 is still the pool's favorite digit (12 hits), and {7-7} paid twice in one afternoon."
+  },
+  {
+   "label": "Miguel, late twice",
+   "text": "Miguel was 87% for the Gasparilla first quarter until that Talty 51-yarder, and 73% for the half at 0:34, until a 20-yard Cincinnati completion set up Rusnak's 37-yarder with 8 seconds left and gave Nathan {3-3!}. Two field goals in the last 40 seconds of two quarters, both going the wrong way for the pool's lone Georgia Tech man. Nathan, meanwhile, has been paid on all three game days."
+  }
+ ],
+ "next_up": [
+  "**Today, noon, ABC/ESPN:** Iowa at Tennessee. Tennessee by 4 with a 36.5 total, about 16-20. That's {6-0}, Dustin's.",
+  "**Today, 3:30 p.m., TNT/HBO Max:** Boise State at Texas. Texas by 17.5, total 51.5, roughly 17-35: {7-5}, which belongs to Mike, who does 7s now.",
+  "**Tonight, 7:30 p.m., TNT/HBO Max:** Texas Tech at Miami. Miami by 7.5, total 63.5, about 28-36: {8-6}, Keith's. Keith, for the record, is one of twelve people still at zero.",
+  "Three 60-point finals today, and Kevin is carrying the most expected points into them (about 18). Kevin's best number is {0-7} at noon, the square that has paid more often than any other this season."
+ ],
+ "signoff": "That's the morning. Peyton is still at zero and has {7-0} in the noon game, so if you hear cheering from his house this afternoon, that's why. See you tomorrow.",
+ "sent_message_id": "1a28e192ec15e8f3",
+ "sent_at": "2026-12-19T11:39:07.953686+00:00"
+}
