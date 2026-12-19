@@ -12,7 +12,7 @@ def check(name, cond):
     ok, bad = ok + bool(cond), bad + (not cond)
     if not cond: print('FAIL', name)
 
-for t, usable in [('Only down $89 now!', False), ('Venmo me tonight pls', False), ('oh boy', False), ('see espn.com for the line', False),
+for t, usable in [('Up forty bucks on the night', False), ('Venmo me tonight pls', False), ('oh boy', False), ('see espn.com for the line', False),
                   ('call 404-555-0199 now ok', False), ('@Kevin nice one there', False), ('Just need 12 seconds of defense', True),
                   ('Pay attention to this drive', False)]:
     check(f'problems {t!r}', (not chat.problems(t)) == usable)

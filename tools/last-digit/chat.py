@@ -353,7 +353,7 @@ def verify(d):
             errs.append(f'line {i + 1}: contains a last name')
         if not (l.get('when') or '').strip():
             errs.append(f'line {i + 1}: missing "when"')
-    # a short line ("Hell yeah!") only as part of an exchange: next to a full line from the same game within 10 minutes
+    # a short line ("No way!") only as part of an exchange: next to a full line from the same game within 10 minutes
     for i, c in enumerate(picked):
         if c and c.get('exchange_only'):
             t = et(c['time_et'])
