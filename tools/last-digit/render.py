@@ -8,7 +8,7 @@ Every number in the email comes from facts.json. copy.json holds only words; in 
   {7-3}   a square chip        {7-3!}  a highlighted (winning) square chip       **bold**
 copy.json keys (all optional except headline): subject, preheader, banner, headline, dek, tiles,
   intro, bullets[], lead{slot, title, paragraphs[], chart{people[], caption}, board(bool)},
-  games{slot: note}, heartbreak{label, text, chart, slot, moment, person, style}, play{slot, moment, swing, person, card_text, style, placement, label, text}, race_note, storylines[{label, text}], next_up[], everyone_note, signoff
+  games{slot: note}, heartbreak{label, text, chart, slot, moment, person, style}, play{slot, moment, swing, person, card_text, style, placement, label, text}, race_note, chat{sub, intro, lines[{name, text, when}]}, storylines[{label, text}], next_up[], everyone_note, signoff
   (EVERYONE'S SHOT is built from facts next.everyone; set "everyone": false to leave it out)
 """
 import json, os, re, sys, html
@@ -378,6 +378,15 @@ def main():
         rows.append(block(head('HEARTBREAK OF THE DAY', hb.get('label', '')) + f'''<div style="height:12px"></div><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbf6ea;border-left:4px solid {GOLD};border-radius:8px;padding:14px 16px;{SANS}font-size:15px;line-height:23px;color:{INK}">{rich(hb['text'])}</td></tr></table>''' + hbimg, '20px 24px 8px 24px'))
 
     rows.append(block(race_table(F, Cp.get('race_note')), '20px 24px 0 24px'))
+
+    # From the chat (optional): 1-3 verbatim lines from the pool's private GroupMe, checked by chat.py verify.
+    # Verbatim text is escaped only (no {chips} or **bold**): it's what people typed.
+    ch = Cp.get('chat')
+    nw = lambda t: re.sub(r'(?<![\w-])(\d+-\d+)(?![\w-])', r'<span style="white-space:nowrap">\1</span>', t)  # keep 14-0 on one line
+    if ch and ch.get('lines'):
+        qh = ''.join(f'''<tr><td style="padding:12px 0;border-bottom:1px solid {RULE}"><div style="{SERIF}font-size:17px;line-height:25px;color:{INK}">&ldquo;{html.escape(l['text'], quote=False)}&rdquo;</div><div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding-top:4px"><b style="color:{NAVY}">{html.escape(l['name'])}</b>, {nw(html.escape(l.get('when', '')))}</div></td></tr>''' for l in ch['lines'])
+        intro = f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 2px">{nw(rich(ch["intro"]))}</div>' if ch.get('intro') else ''
+        rows.append(block(head('FROM THE CHAT', html.escape(ch.get('sub', ''))) + intro + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{qh}</table>', '20px 24px 8px 24px'))
 
     if Cp.get('storylines'):
         slh = ''.join(f'<tr><td style="padding:12px 0;border-bottom:1px solid {RULE}"><div style="{SANS}font-size:10px;letter-spacing:1.8px;font-weight:bold;color:{GOLDD};padding-bottom:4px">{html.escape(s["label"].upper())}</div><div style="{SANS}font-size:15px;line-height:22px;color:{INK}">{rich(s["text"])}</div></td></tr>' for s in Cp['storylines'])

@@ -28,7 +28,9 @@ def walk(x, path):
         for i, v in enumerate(x): walk(v, f'{path}[{i}]')
     elif isinstance(x, dict):
         for k, v in x.items():
-            if k not in SKIP: walk(v, f'{path}.{k}' if path else k)
+            if k in SKIP: continue
+            if path.startswith('chat.lines') and k in ('name', 'text'): continue  # verbatim chat: chat.py verify checks it
+            walk(v, f'{path}.{k}' if path else k)
 walk(Cp, '')
 prose = [(p, t) for p, t in texts if not p.startswith('tiles')]
 allprose = '\n'.join(t for _, t in prose)

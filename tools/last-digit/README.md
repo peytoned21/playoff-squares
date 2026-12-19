@@ -148,6 +148,29 @@ Every feed-branch push retries once after `git pull --rebase origin feed` (the f
   `held_reasons`, `record_only`) are skipped by lint's repeat check. `issues/2026-12-16.json` is `reconstructed`: the
   Dec 17 run held, Peyton sent the draft at 7:03 a.m., and the file was rebuilt from the sent email.
 
+## From the chat (optional section, added Dec 18)
+
+The pool has a private GroupMe ("Squares 2026-2027"). A GitHub job in the **private** repo `peytoned21/squares-chat`
+saves the last 36 hours to `chat/latest.json` (first names only; no ids, phones or system messages). **Never commit raw
+chat to this public repo**; `chat.py` writes only to `out/<day>/` (gitignored).
+
+1. `python3 tools/last-digit/chat.py tag --chat ../squares-chat/chat/latest.json --feed feed --day <yesterday> --out out/<yesterday>`
+   labels each message with the game, quarter, clock and score when it was sent (ESPN per-play wallclock, in sequence
+   order, scores never going down) and marks lines that can't be used: money, links, phone numbers, @mentions, under
+   3 words, sent before the game day. Output: `out/<yesterday>/chat_candidates.json`. No chat file means no candidates.
+2. Optionally add a `chat` block to copy.json:
+   `"chat": {"sub": "...", "intro": "optional", "lines": [{"name": "Casey", "text": "<verbatim>", "when": "with 0:12 left in the first quarter..."}]}`.
+   The bar: only lines that are funny or sharp, about the games or the pool, make sense on their own (with the "when"),
+   and are kind to the person who said them. 1 to 3 lines. No money talk (settling up goes through Peyton). First
+   names only. No pronouns for anyone the house rules don't give one for. **Most days there is no section**: if the
+   chat is missing, quiet, or nothing clears the bar, leave the block out and the issue renders exactly as before.
+3. `python3 tools/last-digit/chat.py verify out/<yesterday>` before render.py. Each line must match a usable candidate
+   word for word and by speaker. On any problem it removes the block (saved to `chat_rejected.json`) and prints FAIL;
+   it never holds the issue. lint.py skips the verbatim `name`/`text` (people type dashes); it still checks `sub`,
+   `intro` and `when`.
+
+The section renders after THE RACE and before STORYLINES. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat).
+
 ## copy.json
 
 ```json
