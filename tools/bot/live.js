@@ -41,7 +41,7 @@ async function get(url, tries = 5) {  // ESPN sometimes answers 403/5xx for a mo
 function get1(url) {  // through Python's urllib, like fetch_feed.py: ESPN's CDN answers Node's own client with 403
   return new Promise((res, rej) => {
     const py = "import json,sys,urllib.request\nr=urllib.request.Request(sys.argv[1],headers={'User-Agent':'playoff-squares-feed/1.0','Cache-Control':'no-cache'})\nsys.stdout.write(urllib.request.urlopen(r,timeout=30).read().decode())";
-    require('child_process').execFile('python3', ['-c', py, url], { maxBuffer: 64 << 20 }, (err, out, errOut) => {
+    require('child_process').execFile('python3', ['-c', py, url], { maxBuffer: 64 << 20, timeout: 60e3 }, (err, out, errOut) => {
       if (err) return rej(new Error((String(errOut || '').trim().split('\n').pop() || err.message).slice(0, 160)));
       try { res(JSON.parse(out)); } catch (e) { rej(e); }
     });
@@ -55,6 +55,7 @@ function post(text) {
   return new Promise((res, rej) => {
     const q = https.request('https://api.groupme.com/v3/bots/post', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
       r => { r.resume(); r.on('end', () => (r.statusCode >= 200 && r.statusCode < 300) ? res() : rej(new Error(`GroupMe HTTP ${r.statusCode}`))); });
+    q.setTimeout(30e3, () => q.destroy(new Error('GroupMe timeout after 30 s')));  // never hang on a dropped connection
     q.on('error', rej); q.end(body);
   });
 }
@@ -63,7 +64,7 @@ function saveState(st) {
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
   const dir = path.dirname(STATE);
   if (!DRY && fs.existsSync(path.join(dir, '.git'))) {  // commit right away so a restart never posts twice
-    try { execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash' }); }
+    try { execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash', timeout: 90e3 }); }
     catch (e) { log('state push failed (will retry next post):', e.message); }
   }
 }
@@ -141,9 +142,11 @@ function saveState(st) {
     st.primed = true; saveState(st);
     if (out.length) log(`primed quietly with ${out.length} payout(s) already locked`);
   }
+  let passes = 0;
   while (true) {
     let r;
     try { r = await pass(); } catch (e) { log('ESPN fetch failed:', e.message); await sleep(60e3); if (Date.now() - t0 > MINUTES * 60e3) break; continue; }
+    if (!(++passes % 15) || r.out.length) log(`pass ${passes}: ${r.live ? 'live' : 'waiting'}, ${r.out.length} to post`);  // heartbeat so a frozen run shows in the log
     for (const m of r.out) {
       try { await post(m.text); log('posted', m.key, m.owner); st.posted[m.key] = { owner: m.owner, square: m.square, at: new Date().toISOString() }; saveState(st); }
       catch (e) { log('post failed:', m.key, e.message); }
