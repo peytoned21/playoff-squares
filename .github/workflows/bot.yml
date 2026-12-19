@@ -1,0 +1,54 @@
+name: The Last Digit bot (GroupMe)
+# Posts each locked payout to GroupMe as it happens (tools/bot/live.js), or one message (input text: the morning post).
+# Started each morning by The Last Digit's scheduled task; a run hands off to a fresh one before GitHub's 6-hour limit.
+# Bot ids are repo secrets: GROUPME_BOT_ID_TEST (Peyton's private test group), GROUPME_BOT_ID_LIVE (the pool).
+# Posted payouts are remembered on the `bot` branch so nothing posts twice.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'ET game date, YYYY-MM-DD (default: today)'
+        required: false
+      target:
+        description: 'test or live'
+        required: true
+        default: test
+      text:
+        description: 'Post just this message and stop'
+        required: false
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: bot-${{ inputs.target }}-${{ inputs.text != '' && github.run_id || inputs.date }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - name: State branch
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git clone -q --depth 1 --branch bot "$URL" botstate || (mkdir -p botstate && cd botstate && git init -q -b bot && git remote add origin "$URL")
+          git -C botstate config user.name "last-digit-bot"; git -C botstate config user.email "last-digit-bot@users.noreply.github.com"
+      - id: bot
+        env:
+          GROUPME_BOT_ID: ${{ inputs.target == 'live' && secrets.GROUPME_BOT_ID_LIVE || secrets.GROUPME_BOT_ID_TEST }}
+          DATE: ${{ inputs.date }}
+          TEXT: ${{ inputs.text }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          D=${DATE:-$(TZ=America/New_York date +%F)}
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          if [ -n "$TEXT" ]; then node main/tools/bot/post.js
+          else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET/$D.json"; fi
+      - name: Hand off to a fresh run
+        if: steps.bot.outputs.continue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bot.yml -R "${{ github.repository }}" -f date="${{ steps.bot.outputs.date }}" -f target="${{ inputs.target }}"

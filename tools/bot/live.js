@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// The Last Digit bot: posts each locked payout to the pool's GroupMe as it happens, using the site's own
+// src/core.js (same parsing, PAT wait and payout rules as the site and the email). Runs in GitHub Actions
+// (.github/workflows/bot.yml); the bot id comes from a repo secret and is never printed.
+//
+//   node tools/bot/live.js --date 2026-12-18 --state botstate/2026-12-18.json [--once] [--dry] [--catchup] [--minutes 330]
+//
+// --once      one pass and exit (default: keep polling until the day's games are final or --minutes runs out)
+// --dry       print messages instead of posting
+// --sb FILE   read a saved ESPN scoreboard instead of fetching (tests)
+// --catchup   on a first run for the date, also post payouts that were already locked (default: mark them seen quietly,
+//             so a late start never floods the chat with old news)
+// Exit code 0. Writes `continue=true` to $GITHUB_OUTPUT when time ran out with games still going (the workflow re-dispatches).
+// Posts points only (no dollars): settling up is Peyton's business, not the chat's.
+const fs = require('fs'), path = require('path'), https = require('https'), { execSync } = require('child_process');
+const ROOT = path.join(__dirname, '..', '..');
+const C = require(path.join(ROOT, 'src/core.js'));
+const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (d !== undefined) return d; throw e; } };
+const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; }, flag = k => argv.includes('--' + k);
+const DATE = arg('date'), STATE = arg('state', `botstate/${DATE}.json`), ONCE = flag('once'), DRY = flag('dry'), CATCHUP = flag('catchup');
+const MINUTES = Number(arg('minutes', 330));
+const pool = J(path.join(ROOT, 'pool.json')), bracket = J(path.join(ROOT, 'bracket.json'));
+const results = J(path.join(ROOT, 'results.json'), {}), overrides = J(path.join(ROOT, 'overrides.json'), []);
+const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
+const MLAB = { Q1: 'Q1', HALF: 'Halftime', Q3: 'Q3', FINAL: 'Final' };
+const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal', 4: 'National Championship' };
+const end = t => /[.!?]$/.test(t) ? t : t + '.';
+const teamName = s => String(s || '').replace(/^\d+\s+/, '');
+const team = n => (bracket.teams || {})[n] || {};
+const seedOf = n => team(n).seed == null ? '' : team(n).seed;
+const kick = s => Date.parse(`${s.date}T${s.kickoff_et}:00-05:00`);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+function get(url) {
+  return new Promise((res, rej) => https.get(url, { headers: { 'User-Agent': 'last-digit-bot' } }, r => {
+    let b = ''; r.on('data', d => b += d); r.on('end', () => r.statusCode === 200 ? res(JSON.parse(b)) : rej(new Error(`HTTP ${r.statusCode}`)));
+  }).on('error', rej).setTimeout(30000, function () { this.destroy(new Error('timeout')); }));
+}
+function post(text) {
+  if (DRY) { console.log('--- would post ---\n' + text); return Promise.resolve(); }
+  const bot = (process.env.GROUPME_BOT_ID || '').trim();
+  if (!bot) throw new Error('GROUPME_BOT_ID is not set');
+  const body = JSON.stringify({ bot_id: bot, text });
+  return new Promise((res, rej) => {
+    const q = https.request('https://api.groupme.com/v3/bots/post', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
+      r => { r.resume(); r.on('end', () => (r.statusCode >= 200 && r.statusCode < 300) ? res() : rej(new Error(`GroupMe HTTP ${r.statusCode}`))); });
+    q.on('error', rej); q.end(body);
+  });
+}
+function saveState(st) {
+  fs.mkdirSync(path.dirname(STATE), { recursive: true });
+  fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
+  const dir = path.dirname(STATE);
+  if (!DRY && fs.existsSync(path.join(dir, '.git'))) {  // commit right away so a restart never posts twice
+    try { execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash' }); }
+    catch (e) { log('state push failed (will retry next post):', e.message); }
+  }
+}
+
+(async () => {
+  const daySlots = bracket.slots.filter(s => s.date === DATE).sort((a, b) => kick(a) - kick(b));
+  if (!daySlots.length) { log(`no games on ${DATE}`); return; }
+  const ids = pool.players.map(p => p.id);
+  const owners = (await C.assignSquares(pool.draw.randomness, ids)).owners;
+  const digits = {}; for (const s of bracket.slots) digits[s.id] = await C.drawDigits(pool.draw.randomness, s.id);
+  const st = J(STATE, null) || { date: DATE, posted: {}, started: new Date().toISOString() };
+  const firstRun = !Object.keys(st.posted).length && !st.primed;
+  const t0 = Date.now(), stopAt = Date.parse(`${DATE}T06:00:00-05:00`) + 864e5;  // 6 a.m. the next morning at the latest
+  const dateKey = DATE.replace(/-/g, '');
+
+  async function pass() {
+    const events = (arg('sb') ? J(arg('sb')) : await get(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=${dateKey}`)).events || [];
+    // Every slot in bracket order, like facts.js, so playoff matchups resolve from earlier winners.
+    const G = {}, allPay = [];
+    for (const s of bracket.slots) {
+      const g = { slot: s, pts: pool.points[s.round] };
+      let names = s.rows ? [teamName(s.rows), teamName(s.cols)] : s.from.map(f => f.startsWith('winner ') ? (G[f.slice(7)] || {}).winner || null : teamName(f));
+      if (names[0] && names[1] && seedOf(names[0]) !== '' && seedOf(names[1]) !== '' && seedOf(names[1]) < seedOf(names[0])) names.reverse();
+      g.names = names; g.ready = !!(names[0] && names[1]);
+      if (g.ready && s.date === DATE) {
+        const m = C.matchEvent(events, s.espn_event_id, names.map(n => ({ name: n, abbr: team(n).abbr, espn_id: team(n).espn_id })), `${s.date}T12:00:00-05:00`);
+        if (m) { g.ev = m.ev; g.rowsId = m.rowsId; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.err = e.message; } }
+      }
+      g.moments = C.resolveMoments(s.id, { results, overrides, parsed: g.parsed });
+      const f = g.moments.FINAL && g.moments.FINAL.score;
+      g.winner = f ? (f[0] > f[1] ? names[0] : names[1]) : null;
+      g.payouts = g.ready ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: digits[s.id], owners, moments: g.moments, points: g.pts }) : [];
+      allPay.push(...g.payouts.map(p => Object.assign({ slot: s.id }, p))); G[s.id] = g;
+    }
+    const out = [];
+    let live = false, open = false;
+    for (const s of daySlots) {
+      const g = G[s.id];
+      if (g.parsed && g.parsed.state === 'in') live = true;
+      if (!g.moments.FINAL) open = true;
+      if (!g.parsed) continue;
+      const rh = C.rowsIsHome(s, g.ev, g.rowsId);
+      const tm = [g.parsed.rows.name, g.parsed.cols.name];
+      for (const p of g.payouts) {
+        const key = `${s.id}|${p.moment}`, sc = g.moments[p.moment].score, owner = NAME[p.owner] || 'Nobody';
+        const [a, h] = rh ? [1, 0] : [0, 1];  // away index, home index in [rows, cols]
+        const line1 = `${s.bowl || ROUND[s.round] || 'Bowl'} · ${MLAB[p.moment]} · ${tm[a]} ${sc[a]}, ${tm[h]} ${sc[h]}`;
+        const sq = `${sc[a] % 10}-${sc[h] % 10}`;
+        const prev = st.posted[key];
+        if (prev && prev.owner === owner && prev.square === sq) continue;
+        let text;
+        if (prev) {
+          text = `Correction · ${line1}\n${owner} (${sq}) takes ${p.points} points, not ${end(prev.owner)} ESPN updated the score.`;
+        } else {
+          const extras = [];
+          const mine = g.payouts.filter(x => x.owner === p.owner);
+          if (p.moment === 'FINAL' && mine.length === 4) extras.push('A clean sweep: all four payouts.');
+          else if (p.moment === 'FINAL' && mine.length > 1) extras.push(`${owner}'s game: ${mine.reduce((t, x) => t + x.points, 0)} points.`);
+          const before = allPay.filter(x => x.owner === p.owner && (kick(G[x.slot].slot) < kick(s) || (x.slot === s.id && C.MOMENTS.indexOf(x.moment) < C.MOMENTS.indexOf(p.moment))));
+          if (p.owner && !before.length) extras.push(end(`First points of the season for ${owner}`));
+          text = `${line1}\n${owner} (${sq}) takes ${p.points} points.${extras.length ? ' ' + extras.join(' ') : ''}`;
+        }
+        out.push({ key, owner, square: sq, text });
+      }
+    }
+    return { out, live, open, events };
+  }
+
+  if (firstRun && !CATCHUP) {  // quietly mark anything already locked, so a late start doesn't post old news
+    const { out } = await pass();
+    for (const m of out) st.posted[m.key] = { owner: m.owner, square: m.square, quiet: true };
+    st.primed = true; saveState(st);
+    if (out.length) log(`primed quietly with ${out.length} payout(s) already locked`);
+  }
+  while (true) {
+    let r;
+    try { r = await pass(); } catch (e) { log('ESPN fetch failed:', e.message); await sleep(60e3); if (Date.now() - t0 > MINUTES * 60e3) break; continue; }
+    for (const m of r.out) {
+      try { await post(m.text); log('posted', m.key, m.owner); st.posted[m.key] = { owner: m.owner, square: m.square, at: new Date().toISOString() }; saveState(st); }
+      catch (e) { log('post failed:', m.key, e.message); }
+      await sleep(1500);
+    }
+    if (ONCE || !r.open) { log(r.open ? 'one pass done' : `all ${daySlots.length} games final; done`); return; }
+    if (Date.now() > stopAt) { log('past 6 a.m.; stopping'); return; }
+    if (Date.now() - t0 > MINUTES * 60e3) {
+      if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'continue=true\n');
+      log('time limit: handing off to a fresh run'); return;
+    }
+    const next = daySlots.map(kick).filter(k => k > Date.now()).sort()[0];
+    const soon = next && next - Date.now() < 15 * 60e3;
+    const wait = r.live || soon ? 40e3 : Math.min(Math.max(60e3, (next ? next - 10 * 60e3 : Date.now() + 5 * 60e3) - Date.now()), t0 + MINUTES * 60e3 - Date.now() + 1000);
+    await sleep(Math.max(20e3, wait));
+  }
+})().catch(e => { console.error('bot error:', e.message); process.exitCode = 1; });
