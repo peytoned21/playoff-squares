@@ -30,7 +30,7 @@ def walk(x, path):
         for k, v in x.items():
             if k in SKIP: continue
             if path == 'chat' and k == 'join': continue  # invite URL, set by chat.py verify
-            if path.startswith('chat.lines') and k in ('name', 'text'): continue  # verbatim chat: chat.py verify checks it
+            if path.startswith('chat.lines') and k in ('name', 'text', 'id', 'from_day'): continue  # verbatim chat and its ids: chat.py verify checks them
             walk(v, f'{path}.{k}' if path else k)
 walk(Cp, '')
 prose = [(p, t) for p, t in texts if not p.startswith('tiles')]

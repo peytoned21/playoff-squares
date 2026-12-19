@@ -98,7 +98,7 @@ Never imply a trend predicts anything: the digits are redrawn every game, which 
 
 You are the sports-desk editor reading this cold at 6:30 a.m. You did not write it and you are not attached to it.
 Read STYLE.md, the draft copy.json, facts.json (for checking), and the last three issues (feed branch `issues/`).
-Return, in this order:
+Return, in this order (item 6 only when there was chat):
 
 1. **Fact check:** every number, clock, score, square, name and dollar figure that doesn't match facts.json, the game
    files (including `recap`) or `out/<day>/notes/`, with the correct value. Any background fact (a record, a transfer,
@@ -108,7 +108,15 @@ Return, in this order:
 3. **The headline:** keep it or offer a better one (names a person, says what happened, could only be written today).
 4. **One missed opportunity:** the best story or stat in facts.json that the draft didn't use (a heartbreak, a
    drought, a late swing, a hot-potato payout, a callback to a prior issue), and where it would go.
-5. **Grade** 1–10 against the quality bar, with one sentence why.
+5. **Grade** 1–10 against the quality bar, with one sentence why. A strong issue without chat grades the same as an
+   equally strong one with it; a missing quote is never a missed opportunity or a penalty.
+6. **The chat** (only if out/<day>/chat_candidates.json has messages; skip otherwise): did the writer catch the most
+   interesting conversations, and did any of them point to a better story than the one chosen, or an insight worth
+   using even with nothing quotable? If there's a FROM THE CHAT section: is each line actually funny, sharp or
+   memorable, and worth its space? Is there a better exchange about the same moment? Is the speaker's square and the
+   timing right (check `speaker`, `prev_play`, `next_play`, `overlap`)? Does it work for someone who wasn't in the
+   chat? Is the speaker treated kindly? Did loud posters crowd out quiet players? Would the issue be better without
+   the section? You may recommend cutting any or all chat material; you may never change a quoted line.
 
 The writer applies the fact fixes always, the rewrites unless they'd introduce an error, and the missed opportunity
 if it's better than what it replaces. Then re-run lint.py.

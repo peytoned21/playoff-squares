@@ -148,32 +148,102 @@ Every feed-branch push retries once after `git pull --rebase origin feed` (the f
   `held_reasons`, `record_only`) are skipped by lint's repeat check. `issues/2026-12-16.json` is `reconstructed`: the
   Dec 17 run held, Peyton sent the draft at 7:03 a.m., and the file was rebuilt from the sent email.
 
-## From the chat (optional section, added Dec 18)
+## From the chat (the pool's GroupMe as an editorial source)
 
-The pool has a private GroupMe ("Squares 2026-2027"). A GitHub job in the **private** repo `peytoned21/squares-chat`
-saves the last 36 hours to `chat/latest.json` (first names only; no ids, phones or system messages). **Never commit raw
-chat to this public repo**; `chat.py` writes only to `out/<day>/` (gitignored).
+The pool has a private GroupMe ("Squares 2026-2027"). A job in the **private** repo `peytoned21/squares-chat` saves the
+last 36 hours to `chat/latest.json`: first names, GroupMe message ids, times to the second, likes, `reply_to`, and
+`player` (pool id) when the private `roster.json` can tell who it is (never on an ambiguous first name: Gray, Larry,
+John). **Nothing from the chat goes in this public repo**: not raw messages, not paraphrases, not the invite link.
 
-1. `python3 tools/last-digit/chat.py tag --chat ../squares-chat/chat/latest.json --feed feed --day <yesterday> --out out/<yesterday>`
-   labels each message with the game, quarter, clock and score when it was sent (ESPN per-play wallclock, in sequence
-   order, scores never going down) and marks lines that can't be used: money, links, phone numbers, @mentions, under
-   3 words, sent before the game day. Output: `out/<yesterday>/chat_candidates.json`. No chat file means no candidates.
-2. Optionally add a `chat` block to copy.json:
-   `"chat": {"sub": "...", "intro": "optional", "lines": [{"name": "Casey", "text": "<verbatim>", "when": "with 0:12 left in the first quarter..."}]}`.
-   The bar: only lines that are funny or sharp, about the games or the pool, make sense on their own (with the "when"),
-   and are kind to the person who said them. 1 to 3 lines. No money talk (settling up goes through Peyton). First
-   names only. No pronouns for anyone the house rules don't give one for. **Most days there is no section**: if the
-   chat is missing, quiet, or nothing clears the bar, leave the block out and the issue renders exactly as before.
-3. `python3 tools/last-digit/chat.py verify out/<yesterday>` before render.py. Each line must match a usable candidate
-   word for word and by speaker. On any problem it removes the block (saved to `chat_rejected.json`) and prints FAIL;
-   it never holds the issue. lint.py skips the verbatim `name`/`text` (people type dashes); it still checks `sub`,
-   `intro` and `when`.
+The chat is a second perspective on the same day of football. The newsletter must be just as good if nobody posts.
+There is no target frequency and no need to show the chat was read. Using it only to sharpen judgment, with no
+quotation, is a full success.
 
-On a pass, verify adds `chat.join`, the group's invite link, read from `join_url.txt` next to the chat file (private
-repo only: anyone with the link can join, so it never goes in this repo's code). render.py puts "Not in the chat yet?
-Join the group on GroupMe" under the lines. Public archives drop `join` along with the quoted text.
+### Tools
+1. `chat.py tag --chat ../squares-chat/chat/latest.json --feed feed --day <yesterday> --out out/<yesterday>` (after
+   facts.js). Per message: game, quarter, clock, score, the play just before and after (`prev_play`, `next_play`,
+   `secs_after_prev_play`), `overlap` when two games were live, `reply_to_i`, and for a known speaker `speaker`: their
+   squares in that game (away-home), the open payout, their chance just before the message, the best chance they
+   reached later in that window, the favorite then, and who won it. `summary`: messages, distinct speakers, most-liked,
+   live messages per game. Lines that can't be used: money, links, contact details, @mentions, before the game day;
+   one- or two-word lines are `exchange_only` (usable only beside a full line from the same moment).
+2. Optional `chat` block in copy.json: `{"sub", "intro" (optional), "lines": [{"id", "name", "text", "when"}]}`;
+   `id` is the candidate id (required when the same words appear twice). A callback to a quote published in an
+   earlier issue adds `"from_day": "<day>"` and must match `squares-chat/used/<day>.json` word for word.
+3. `chat.py verify out/<yesterday>` before every render: checks each line against its candidate, pins ids, adds the
+   invite link (`join`, from the private `join_url.txt`). Any problem removes the block and prints FAIL; it never
+   holds the issue. lint.py skips the verbatim `name`/`text`/`id`/`from_day` but checks `sub`, `intro`, `when`.
+4. Public archive: `chat.py public <copy.json> <dest>` writes a copy with the whole chat block replaced by
+   `{"chat_included": true, "chat_line_count": N}`; `chat.py scrub out/<yesterday> <files>` blanks any chat text in
+   stories.md, hold.json or anything else bound for the feed branch. The full block goes to `squares-chat/used/<day>.json`.
 
-The section renders after THE RACE and before STORYLINES. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat).
+### How much attention the chat gets (internal; never shown to readers)
+Read the summary and the candidates against facts.json and decide, by judgment, not thresholds:
+- **Nothing there:** silence, greetings, admin, payment talk, generic reactions, private context. Ignore it. Don't
+  mention the chat; don't hunt for a story.
+- **Useful context:** it shows what people cared about, watched, or were confused by, but nothing deserves quoting.
+  Let it steer story choice, emphasis or an explanation. No section.
+- **A publishable moment:** one message (or a short exchange) that improves the issue through humor, insight, timing,
+  surprise or a link to a verified squares outcome. A short section; one line is enough.
+- **The day's best story:** the chat and the squares together make one of the top stories (a remarkable call, two
+  owners needing opposite outcomes, a reversal with a payoff). It can shape the lead, headline and visuals. Quotes and
+  attributed reactions still appear only inside FROM THE CHAT.
+
+### Reading it (after the football and squares stories are ranked on their own)
+For each promising message: which game, what had just happened, what happened next, the speaker's squares (from
+`speaker`), who stood to gain or lose, whether the result made the message better, and whether it would interest
+someone who wasn't there. A dull message can become great once tied to the squares; a funny-at-the-time one can be
+dead by morning. The best material connects the person to the math: celebrating a lead that was shakier than they
+knew, complaining right before winning, rooting for a strange football decision that their square explains, two people
+needing opposite outcomes from one drive, a prediction that came true. These are things to check, never to assume.
+Describe motives only from the speaker's own clear words or an unambiguous squares relationship. Never invent feelings.
+
+Using it without quoting: when two stories are close, favor the one people demonstrably cared about; if people were
+confused about a payout, explain the mechanics in the recap; if they talk about someone's luck, check it against the
+season numbers; if a lopsided game drew a lot of talk, look for the squares drama behind it. Never promote a weaker
+story because someone commented on it. Silence isn't disinterest: most of the pool never posts, and the issue serves
+all 25. Outside FROM THE CHAT, write only from verified facts: never quote, paraphrase or attribute a chat message there.
+
+Engagement (likes, replies, clusters around a play, how many different people reacted) is a signal worth a second
+look, never a qualification. Ten messages from one person are not ten people. Don't publish engagement numbers.
+
+### Timing and identity
+Broadcasts lag, ESPN's clocks lag, several plays fit in a minute, people answer the previous play, games overlap and
+run past midnight. Don't assume a message is about the latest play. Judge confidence from the words, the messages
+around it and `prev_play`/`next_play`:
+- **High:** game and event are clear. Specific context ("with 0:12 left") is fine.
+- **Medium:** the game is clear, the exact play isn't. Say the quarter or drive, not the play.
+- **Low:** game, meaning or order is unclear (any `overlap` without words that settle it). Leave it out.
+Call something a prediction only when the words clearly look ahead and the timing is convincing; a message just
+before ESPN's wallclock is not enough. Never state someone's percentage at the second they posted; "about 1 in 10"
+from `chance_before` is as precise as it gets. Only claim squares for a speaker with a `player`; without one, a line
+can still run with no ownership claim.
+
+### The bar for quoting
+Only if it adds real humor, a sharp or accurate call, irony from what happened next, a memorable reaction, an
+unusual rooting interest, a person-and-game connection that makes the story much better, or an exchange with a
+payoff; and it reads well the next morning for someone who missed it, needs at most two sentences of setup, earns its
+space, and the speaker would be comfortable seeing it. If unsure, leave it out. Usually not enough: generic
+excitement, ordinary complaints, routine football talk, acknowledging a win, inside jokes, a line chosen for its
+likes, admin questions, congratulations, anything the issue already covers better, anything funny only because it
+makes someone look foolish. The bar doesn't move with how recently the section ran, and nobody is owed a feature.
+
+Shape: a small piece of sports writing, not a transcript. One great line beats three good ones; a two-message
+exchange that tells a story beats three unrelated lines. Often best: a one-sentence setup, the quote, one verified
+sentence on what happened. Let it land; don't explain the joke or add one. Angles to try (never as fixed headings):
+famous last words, called it, the exchange, the receipt, the rooting interest, the perfect reaction, the
+commissioner's office, the reversal, the accidental prophet. Write a fresh dek each time.
+
+### Kindness and continuity
+Friends enjoying an absurd outcome together; the reader is in on the joke. Never humiliate, call anyone dumb,
+dishonest or unpleasant, turn a complaint into a trait, keep targeting the same person, hint at a gambling problem,
+mention payments or money circumstances, quote family, work or personal details, or repeat a dispute. Peyton is the
+safe recurring target; everyone else should mostly look clever, lucky, sharp or fun. Before featuring someone, check
+the last issues (feed/issues `chat_included`) and `squares-chat/used/`: rotate people, don't repeat a joke, and use an
+old quote only when today's result gives it a real payoff (and it verifies as a callback).
+
+The section renders after THE RACE and before STORYLINES, with "Not in the chat yet? Join the group on GroupMe"
+under it. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat only).
 
 ## copy.json
 
