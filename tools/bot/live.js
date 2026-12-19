@@ -38,10 +38,14 @@ async function get(url, tries = 5) {  // ESPN sometimes answers 403/5xx for a mo
     catch (e) { if (i >= tries - 1) throw e; await sleep(3000 * (i + 1)); }
   }
 }
-function get1(url) {
-  return new Promise((res, rej) => https.get(url, { headers: { 'User-Agent': 'playoff-squares-feed/1.0', 'Cache-Control': 'no-cache', 'Accept': 'application/json' } }, r => {
-    let b = ''; r.on('data', d => b += d); r.on('end', () => r.statusCode === 200 ? res(JSON.parse(b)) : rej(new Error(`HTTP ${r.statusCode}`)));
-  }).on('error', rej).setTimeout(30000, function () { this.destroy(new Error('timeout')); }));
+function get1(url) {  // through Python's urllib, like fetch_feed.py: ESPN's CDN answers Node's own client with 403
+  return new Promise((res, rej) => {
+    const py = "import json,sys,urllib.request\nr=urllib.request.Request(sys.argv[1],headers={'User-Agent':'playoff-squares-feed/1.0','Cache-Control':'no-cache'})\nsys.stdout.write(urllib.request.urlopen(r,timeout=30).read().decode())";
+    require('child_process').execFile('python3', ['-c', py, url], { maxBuffer: 64 << 20 }, (err, out, errOut) => {
+      if (err) return rej(new Error((String(errOut || '').trim().split('\n').pop() || err.message).slice(0, 160)));
+      try { res(JSON.parse(out)); } catch (e) { rej(e); }
+    });
+  });
 }
 function post(text) {
   if (DRY) { console.log('--- would post ---\n' + text); return Promise.resolve(); }
