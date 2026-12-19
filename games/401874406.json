@@ -40,7 +40,7 @@
  },
  "venue": "Raymond James Stadium",
  "city": "Tampa",
- "attendance": 0,
+ "attendance": 18851,
  "weather": null,
  "line": {
   "details": "ALA -14",
@@ -53,7 +53,7 @@
    "clock": "4:08",
    "team": "ALA",
    "type": "Field Goal",
-   "text": "C. Talty 37 yd FG GOOD",
+   "text": "Conor Talty 37 Yd Field Goal  ",
    "home": 3,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "0:37",
    "team": "ALA",
    "type": "Field Goal",
-   "text": "C. Talty 51 yd FG GOOD",
+   "text": "Conor Talty 51 Yd Field Goal  ",
    "home": 6,
    "away": 0
   },
@@ -71,7 +71,7 @@
    "clock": "2:10",
    "team": "ALA",
    "type": "Touchdown",
-   "text": "K. Russell pass to T. Brown for 16 yds, for a TD (C. Talty KICK)",
+   "text": "Trae'shawn Brown 16 Yd pass from Keelon Russell (Conor Talty Kick)",
    "home": 13,
    "away": 0
   },
@@ -80,7 +80,7 @@
    "clock": "0:08",
    "team": "CIN",
    "type": "Field Goal",
-   "text": "S. Rusnak 37 yd FG GOOD",
+   "text": "Stephen Rusnak 37 Yd Field Goal  ",
    "home": 13,
    "away": 3
   },
@@ -89,7 +89,7 @@
    "clock": "8:25",
    "team": "ALA",
    "type": "Touchdown",
-   "text": "K. Russell pass to K. Edwards for 4 yds, for a TD (C. Talty KICK)",
+   "text": "Kaleb Edwards 4 Yd pass from Keelon Russell (Conor Talty Kick)",
    "home": 20,
    "away": 3
   },
@@ -98,7 +98,7 @@
    "clock": "7:30",
    "team": "CIN",
    "type": "Touchdown",
-   "text": "C. Tabb run for 69 yds, for a TD (S. Rusnak KICK)",
+   "text": "Cole Tabb 69 Yd Run (Stephen Rusnak Kick)",
    "home": 20,
    "away": 10
   },
@@ -107,7 +107,7 @@
    "clock": "3:29",
    "team": "ALA",
    "type": "Touchdown",
-   "text": "K. Russell pass to D. Lewis for 2 yds, for a TD (C. Talty KICK)",
+   "text": "Danny Lewis Jr. 2 Yd pass from Keelon Russell (Conor Talty Kick)",
    "home": 27,
    "away": 10
   },
@@ -116,7 +116,7 @@
    "clock": "1:00",
    "team": "CIN",
    "type": "Touchdown",
-   "text": "Z. Perry run for 52 yds, for a TD (S. Rusnak KICK)",
+   "text": "Zylan Perry 52 Yd Run (Stephen Rusnak Kick)",
    "home": 27,
    "away": 17
   },
@@ -125,7 +125,7 @@
    "clock": "12:32",
    "team": "ALA",
    "type": "Touchdown",
-   "text": "K. Russell pass to C. Morgan for 17 yds, for a TD (C. Talty KICK)",
+   "text": "Cederian Morgan 17 Yd pass from Keelon Russell (Conor Talty Kick)",
    "home": 34,
    "away": 17
   },
@@ -134,7 +134,7 @@
    "clock": "6:41",
    "team": "CIN",
    "type": "Field Goal",
-   "text": "S. Rusnak 42 yd FG GOOD",
+   "text": "Stephen Rusnak 42 Yd Field Goal  ",
    "home": 34,
    "away": 20
   },
@@ -143,7 +143,7 @@
    "clock": "1:43",
    "team": "ALA",
    "type": "Field Goal",
-   "text": "C. Talty 38 yd FG GOOD",
+   "text": "Conor Talty 38 Yd Field Goal  ",
    "home": 37,
    "away": 20
   },
@@ -152,7 +152,7 @@
    "clock": "1:00",
    "team": "CIN",
    "type": "Touchdown",
-   "text": "Zi. Johnson run for 64 yds, for a TD (S. Rusnak KICK)",
+   "text": "Zion Johnson 64 Yd Run (Stephen Rusnak Kick)",
    "home": 37,
    "away": 27
   }
@@ -183,7 +183,7 @@
    "team": "CIN",
    "q": 1,
    "start": "4:08",
-   "desc": "3 plays, -6 yards, 0:58",
+   "desc": "3 plays, -3 yards, 0:58",
    "result": "Punt"
   },
   {
@@ -232,7 +232,7 @@
    "team": "ALA",
    "q": 2,
    "start": "1:30",
-   "desc": "3 plays, -10 yards, 0:29",
+   "desc": "3 plays, -2 yards, 0:29",
    "result": "Punt"
   },
   {
@@ -309,7 +309,7 @@
    "team": "CIN",
    "q": 4,
    "start": "1:43",
-   "desc": "3 plays, 11 yards, 0:43",
+   "desc": "3 plays, 75 yards, 0:43",
    "result": "Touchdown"
   },
   {
@@ -317,7 +317,7 @@
    "q": 4,
    "start": "1:01",
    "desc": "2 plays, -2 yards, 1:01",
-   "result": "End Of Quarter"
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -412,6 +412,13 @@
    "Possession": "34:57"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Russell throws 4 TD passes in No. 13 Alabama's Gasparilla Bowl win over Cincinnati",
+ "recap": {
+  "headline": "Russell throws 4 TD passes in No. 13 Alabama's Gasparilla Bowl win over Cincinnati",
+  "source": "AP",
+  "published": "2026-12-18T23:30:31Z",
+  "type": "Recap",
+  "text": "TAMPA, Fla. -- \u2014 Keelon Russell passed for 263 yards and four touchdowns, Trae\u2019shawn Brown ran for 112 yards and No. 13 Alabama beat Cincinnati 37-27 in the Gasparilla Bowl on Friday at Raymond James Stadium. \r Rico Scott added 112 yards on eight receptions for Alabama (10-3). The Crimson Tide finished a disappointing season on a positive note, three weeks after a bitter loss to Auburn kept it out of the College Football Playoff. Afterward, coach Kalen DeBoer said he's more determined than ever looking ahead to his fourth year at the helm. \r \u201cJust because of the taste they had in their mouth,\u201d DeBoer said. \u201cAnd what they wanted to accomplish, they haven\u2019t quite done yet. But I think it will in the end be better because of everything that we\u2019ve experienced.\u201d \r Cole Tabb had 146 yards and a touchdown on 20 carries for the Bearcats (6-7). They lost seven of nine after a 4-0 start. \r A two-touchdown favorite and playing without 10 key contributors, Alabama awoke after halftime. Russell led the way, guiding the Tide to touchdowns on all three third-quarter possessions. He did behind an offensive line that was minus four starters. \r \u201cIt\u2019s my job to make things right,\u201d Russell said. \u201cIt\u2019s my job to own up to the bad things. So, through the thick and thin, I\u2019m battling with anybody that\u2019s out there with me. And they\u2019re gonna do the same thing.\u201d \r The first-year starting quarterback, already under contract with Alabama for next season, led touchdown drives of 74, 64, 62 and 70 yards. He finished the season with 2,959 yards passing, 26 touchdown passes and seven interceptions. \r Selected the game MVP, Russell completed a fourth-down pass over a defender for a 4-yard touchdown to Kaleb Edwards to make it 20-3 midway through the third period. Then, after Edwards drew a pass-interference flag in the end zone, Russell\u2019s 2-yard touchdown toss to Danny Lewis Jr. made it 27-10 late in the quarter. \r Russell also led a nine-play, 74-yard drive late in the first half, patiently evading pressure and finding his secondary read, Brown, on a 16-yard checkdown to put Alabama ahead 13-0. \r However, Alabama couldn\u2019t put away the Bearcats, thanks primarily to Cincinnati\u2019s explosive runs. Xion Johnson\u2019s 64-yard touchdown made it a 37-27 with a minute remaining. The Tide recovered the ensuing onside kick. \r \u201cUsing this game as a launching point going into next year, to be able to have some confidence,\u201d interim coach Nic Cardwell said about the run game. \u201cThese guys play hard, and to be physical against an SEC team like this was super impressive. We\u2019re not going to back down from anybody, that\u2019s for sure.\u201d \r Earlier, Tabb broke loose on a 69-yard touchdown to cut Alabama\u2019s third-quarter lead to 20-10. Tabb set Cincinnati season records with 1,371 yards rushing and 1,781 yards from scrimmage. \r Cincinnati\u2019s Xylan Perry also gashed the Tide on a 52-yard touchdown late in the third quarter, moving the Bearcats to 27-17. \r The takeaway\r Alabama: The Tide could\u2019ve played in the Jan. 2 Citrus Bowl. Instead, it asked the SEC for an early postseason appearance to get a jump on 2027 roster evaluation and the transfer portal. Plenty of questions accompany that critical transition. DeBoer, who became the first Tide coach since Mike Shula in 2003 to lose to Tennessee, Georgia and Auburn, fired offensive coordinator Ryan Grubb after the regular season. His replacement, Charlie Weis Jr., was on the sideline Friday in an observation role. The program ranked 71st in the country in rushing offense (72.8 yards per game) and 36th in passing (250.8). \r Cincinnati: The Bearcats have hired Michigan defensive coordinator Jay Hill to replace coach Scott Satterfield, fired Nov. 29. Cincinnati showed why Hill quickly retained Cardwell, the interim head coach Friday. The fiery Cardwell racked up 270 rushing yards on the Alabama defense, by far the most allowed by the Crimson Tide in 2026. Tabb entered the game as the nation\u2019s leader with 8.2 yards per carry."
+ },
  "slot": "B05"
 }

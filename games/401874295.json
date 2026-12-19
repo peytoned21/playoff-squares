@@ -1,0 +1,197 @@
+{
+ "id": "401874295",
+ "date": "2026-12-19T01:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "14:59 - 2nd",
+ "home": {
+  "id": "252",
+  "name": "BYU",
+  "nick": "Cougars",
+  "abbr": "BYU",
+  "color": "0047ba",
+  "score": 14,
+  "winner": false,
+  "record": "10-2",
+  "rank": null,
+  "ls": [
+   14,
+   0
+  ]
+ },
+ "away": {
+  "id": "84",
+  "name": "Indiana",
+  "nick": "Hoosiers",
+  "abbr": "IU",
+  "color": "970310",
+  "score": 0,
+  "winner": false,
+  "record": "11-2",
+  "rank": null,
+  "ls": [
+   0,
+   0
+  ]
+ },
+ "venue": "LaVell Edwards Stadium",
+ "city": "Provo",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "BYU -1.5",
+  "ou": 43.5,
+  "spread": -1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "6:29",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "J. Hoover pass intercepted, F. Satuala return  for 100 yds, for a TD (M. Dunn KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "0:12",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "B. Bachmeier pass to K. Kasper for 13 yds, for a TD (M. Dunn KICK)",
+   "home": 14,
+   "away": 0
+  }
+ ],
+ "drives": [
+  {
+   "team": "BYU",
+   "q": 1,
+   "start": "14:54",
+   "desc": "3 plays, -5 yards, 2:02",
+   "result": "Punt"
+  },
+  {
+   "team": "IU",
+   "q": 1,
+   "start": "12:46",
+   "desc": "13 plays, 57 yards, 6:39",
+   "result": "Interception Touchdown"
+  },
+  {
+   "team": "IU",
+   "q": 1,
+   "start": "6:13",
+   "desc": "3 plays, 8 yards, 1:58",
+   "result": "Punt"
+  },
+  {
+   "team": "BYU",
+   "q": 1,
+   "start": "4:15",
+   "desc": "7 plays, 80 yards, 4:03",
+   "result": "Touchdown"
+  },
+  {
+   "team": "IU",
+   "q": 1,
+   "start": null,
+   "desc": "1 play, 5 yards, 0:12",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "BYU",
+   "cat": "Passing Yards",
+   "who": "Bear Bachmeier",
+   "line": "3/3, 46 YDS, 1 TD"
+  },
+  {
+   "team": "BYU",
+   "cat": "Rushing Yards",
+   "who": "LJ Martin",
+   "line": "4 CAR, 18 YDS"
+  },
+  {
+   "team": "BYU",
+   "cat": "Receiving Yards",
+   "who": "Kyler Kasper",
+   "line": "2 REC, 46 YDS, 1 TD"
+  },
+  {
+   "team": "BYU",
+   "cat": "Tackles",
+   "who": "Faletau Satuala",
+   "line": "3"
+  },
+  {
+   "team": "IU",
+   "cat": "Passing Yards",
+   "who": "Josh Hoover",
+   "line": "5/7, 23 YDS, 1 INT"
+  },
+  {
+   "team": "IU",
+   "cat": "Rushing Yards",
+   "who": "Lee Beebe Jr.",
+   "line": "6 CAR, 30 YDS"
+  },
+  {
+   "team": "IU",
+   "cat": "Receiving Yards",
+   "who": "Tyler Morris",
+   "line": "1 REC, 13 YDS"
+  },
+  {
+   "team": "IU",
+   "cat": "Sacks",
+   "who": "Tobi Osunsanmi",
+   "line": "0.5"
+  },
+  {
+   "team": "IU",
+   "cat": "Tackles",
+   "who": "Isaiah Jones",
+   "line": "4"
+  }
+ ],
+ "stats": {
+  "IU": {
+   "1st Downs": "4",
+   "3rd down efficiency": "0-3",
+   "4th down efficiency": "1-1",
+   "Total Yards": "70",
+   "Passing": "23",
+   "Comp/Att": "5/7",
+   "Yards per pass": "3.3",
+   "Rushing": "47",
+   "Rushing Attempts": "10",
+   "Yards per rush": "4.7",
+   "Penalties": "0-0",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": " 8:49"
+  },
+  "BYU": {
+   "1st Downs": "4",
+   "3rd down efficiency": "1-2",
+   "4th down efficiency": "0-0",
+   "Total Yards": "75",
+   "Passing": "46",
+   "Comp/Att": "3/3",
+   "Yards per pass": "15.3",
+   "Rushing": "29",
+   "Rushing Attempts": "7",
+   "Yards per rush": "4.1",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 6:11"
+  }
+ },
+ "espn_headline": null,
+ "slot": "R1-G4"
+}
