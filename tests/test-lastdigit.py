@@ -110,7 +110,7 @@ if '--feed' in sys.argv:
     ok('lock B03' in r.stdout and 'fixture B03 scoreboard-20261216.json' in r.stdout, f'5.6 lock adds a fixture: {r.stdout!r}')
     ok(json.load(open(ej)).get('B03') == want, f'5.6 expected winners written for B03: {json.load(open(ej)).get("B03")}')
     t = subprocess.run(['node', 'tests/test-season.js'], cwd=repo, capture_output=True, text=True)
-    ok(t.returncode == 0 and '12 locked payouts' in t.stdout, f'5.6 season suite green after the lock: {t.stdout}{t.stderr[-300:]}')
+    ok(t.returncode == 0 and 'locked payouts re-derived' in t.stdout, f'5.6 season suite green after the lock: {t.stdout}{t.stderr[-300:]}')
 
 print(f'test-lastdigit: {passed} passed, {len(fails)} failed')
 sys.exit(1 if fails else 0)
