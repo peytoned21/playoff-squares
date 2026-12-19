@@ -1,0 +1,228 @@
+{
+ "id": "401874296",
+ "date": "2026-12-19T17:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "13:38 - 2nd",
+ "home": {
+  "id": "2633",
+  "name": "Tennessee",
+  "nick": "Volunteers",
+  "abbr": "TENN",
+  "color": "ff8200",
+  "score": 0,
+  "winner": false,
+  "record": "10-2",
+  "rank": null,
+  "ls": [
+   0,
+   0
+  ]
+ },
+ "away": {
+  "id": "2294",
+  "name": "Iowa",
+  "nick": "Hawkeyes",
+  "abbr": "IOWA",
+  "color": "231f20",
+  "score": 16,
+  "winner": false,
+  "record": "10-2",
+  "rank": null,
+  "ls": [
+   9,
+   7
+  ]
+ },
+ "venue": "Neyland Stadium",
+ "city": "Knoxville",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "TENN -3.5",
+  "ou": 37.5,
+  "spread": -3.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "11:43",
+   "team": "IOWA",
+   "type": "Field Goal",
+   "text": "C. Buhr 31 yd FG GOOD",
+   "home": 0,
+   "away": 3
+  },
+  {
+   "q": 1,
+   "clock": "5:56",
+   "team": "IOWA",
+   "type": "Touchdown",
+   "text": "L.J. Phillips Jr. run for 15 yds, for a TD (C. Buhr PAT MISSED)",
+   "home": 0,
+   "away": 9
+  },
+  {
+   "q": 2,
+   "clock": "14:17",
+   "team": "IOWA",
+   "type": "Touchdown",
+   "text": "H. Brown pass to T. Diaz for 32 yds, for a TD (C. Buhr KICK)",
+   "home": 0,
+   "away": 16
+  }
+ ],
+ "drives": [
+  {
+   "team": "IOWA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "7 plays, 63 yards, 3:17",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TENN",
+   "q": 1,
+   "start": "11:43",
+   "desc": "13 plays, 59 yards, 4:48",
+   "result": "Blocked FG"
+  },
+  {
+   "team": "IOWA",
+   "q": 1,
+   "start": "6:48",
+   "desc": "3 plays, 4 yards, 0:57",
+   "result": "Punt"
+  },
+  {
+   "team": "IOWA",
+   "q": 1,
+   "start": "5:56",
+   "desc": "1 play, 15 yards, 0:02",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TENN",
+   "q": 1,
+   "start": "5:56",
+   "desc": "3 plays, 6 yards, 1:08",
+   "result": "Punt"
+  },
+  {
+   "team": "IOWA",
+   "q": 1,
+   "start": "4:37",
+   "desc": "3 plays, -3 yards, 2:33",
+   "result": "Punt"
+  },
+  {
+   "team": "TENN",
+   "q": 1,
+   "start": "2:07",
+   "desc": "4 plays, 24 yards, 1:22",
+   "result": "Fumble"
+  },
+  {
+   "team": "IOWA",
+   "q": 1,
+   "start": "0:36",
+   "desc": "4 plays, 47 yards, 1:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TENN",
+   "q": 2,
+   "start": null,
+   "desc": "2 plays, 8 yards, 0:33",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "TENN",
+   "cat": "Passing Yards",
+   "who": "George MacIntyre",
+   "line": "8/12, 44 YDS"
+  },
+  {
+   "team": "TENN",
+   "cat": "Rushing Yards",
+   "who": "Javin Gordon",
+   "line": "5 CAR, 27 YDS"
+  },
+  {
+   "team": "TENN",
+   "cat": "Receiving Yards",
+   "who": "Braylon Staley",
+   "line": "3 REC, 19 YDS"
+  },
+  {
+   "team": "TENN",
+   "cat": "Tackles",
+   "who": "Arion Carter",
+   "line": "4"
+  },
+  {
+   "team": "IOWA",
+   "cat": "Passing Yards",
+   "who": "Hank Brown",
+   "line": "4/7, 57 YDS, 1 TD"
+  },
+  {
+   "team": "IOWA",
+   "cat": "Rushing Yards",
+   "who": "L.J. Phillips Jr.",
+   "line": "7 CAR, 73 YDS, 1 TD"
+  },
+  {
+   "team": "IOWA",
+   "cat": "Receiving Yards",
+   "who": "Tony Diaz",
+   "line": "1 REC, 32 YDS, 1 TD"
+  },
+  {
+   "team": "IOWA",
+   "cat": "Tackles",
+   "who": "Cam Buffington",
+   "line": "5"
+  }
+ ],
+ "stats": {
+  "IOWA": {
+   "1st Downs": "5",
+   "3rd down efficiency": "1-4",
+   "4th down efficiency": "0-0",
+   "Total Yards": "134",
+   "Passing": "57",
+   "Comp/Att": "4/7",
+   "Yards per pass": "8.1",
+   "Rushing": "77",
+   "Rushing Attempts": "10",
+   "Yards per rush": "7.7",
+   "Penalties": "1-5",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 8:25"
+  },
+  "TENN": {
+   "1st Downs": "5",
+   "3rd down efficiency": "2-4",
+   "4th down efficiency": "0-0",
+   "Total Yards": "97",
+   "Passing": "44",
+   "Comp/Att": "8/12",
+   "Yards per pass": "3.7",
+   "Rushing": "53",
+   "Rushing Attempts": "9",
+   "Yards per rush": "5.9",
+   "Penalties": "1-8",
+   "Turnovers": "2",
+   "Fumbles lost": "2",
+   "Interceptions thrown": "0",
+   "Possession": " 7:57"
+  }
+ },
+ "espn_headline": null,
+ "slot": "R1-G2"
+}

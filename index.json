@@ -7,6 +7,14 @@
   "slot": "R1-G4",
   "state": "post"
  },
+ "401874296": {
+  "detail": "13:02 - 2nd",
+  "done": false,
+  "fetched": "2026-12-19T18:04:52+00:00",
+  "post_at": null,
+  "slot": "R1-G2",
+  "state": "in"
+ },
  "401874403": {
   "detail": "Final",
   "done": true,
