@@ -22,10 +22,24 @@ const EXPECTED = Object.fromEntries(Object.entries(read('tests/fixtures/season/e
   assert.strictEqual(Object.keys(counts).length, 25, '25 players own squares');
   assert.ok(Object.values(counts).every(n => n === 4), 'every player owns 4 squares');
 
+  // Team names per slot, resolved like facts.js and the site: seeds stripped; later playoff rounds take
+  // "winner <slot>" from that slot's locked final; the higher seed (lower number) goes on rows.
+  const teamName = n => String(n || '').replace(/^\d+\s+/, '');
+  const seedOf = n => ((bracket.teams || {})[n] || {}).seed == null ? '' : bracket.teams[n].seed;
+  const names = {};
+  for (const s of bracket.slots) {
+    let nm = s.rows ? [teamName(s.rows), teamName(s.cols)]
+      : (s.from || []).map(f => f.startsWith('winner ') ? (() => { const w = f.slice(7), r = results[w], n = names[w];
+          const fin = r && r.moments && r.moments.FINAL; return fin && n ? (fin[0] > fin[1] ? n[0] : n[1]) : null; })() : teamName(f));
+    if (nm[0] && nm[1] && seedOf(nm[0]) !== '' && seedOf(nm[1]) !== '' && seedOf(nm[1]) < seedOf(nm[0])) nm = [nm[1], nm[0]];
+    names[s.id] = nm;
+  }
+
   let checked = 0;
   for (const [slotId, want] of Object.entries(EXPECTED)) {
     const s = bracket.slots.find(x => x.id === slotId);
-    const tm = [s.rows, s.cols].map(n => String(n || '').replace(/^\d+\s+/, '')).map(n => ({ name: n, abbr: (bracket.teams[n] || {}).abbr, espn_id: (bracket.teams[n] || {}).espn_id }));
+    assert.ok(names[slotId] && names[slotId][0] && names[slotId][1], `${slotId}: both teams known`);
+    const tm = names[slotId].map(n => ({ name: n, abbr: (bracket.teams[n] || {}).abbr, espn_id: (bracket.teams[n] || {}).espn_id }));
     const m = C.matchEvent(events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
     assert.ok(m, `${slotId}: ESPN event found`);
     const parsed = C.parseEvent(m.ev, m.rowsId);
