@@ -3,20 +3,22 @@
  "date": "2026-12-19T20:30Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "14:14 - 2nd",
+ "detail": "8:28 - 4th",
  "home": {
   "id": "251",
   "name": "Texas",
   "nick": "Longhorns",
   "abbr": "TEX",
   "color": "af5c37",
-  "score": 7,
+  "score": 41,
   "winner": false,
   "record": "10-3",
   "rank": null,
   "ls": [
    7,
-   0
+   17,
+   10,
+   7
   ]
  },
  "away": {
@@ -25,13 +27,15 @@
   "nick": "Broncos",
   "abbr": "BOIS",
   "color": "0033a0",
-  "score": 0,
+  "score": 18,
   "winner": false,
   "record": "11-2",
   "rank": null,
   "ls": [
    0,
-   0
+   0,
+   12,
+   6
   ]
  },
  "venue": "DKR-Texas Memorial Stadium",
@@ -52,6 +56,87 @@
    "text": "A. Manning pass to R. Wingo for 22 yds, for a TD (G. Spetic KICK)",
    "home": 7,
    "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "10:06",
+   "team": "TEX",
+   "type": "Touchdown",
+   "text": "A. Manning pass to R. Wingo for 26 yds, for a TD (G. Spetic KICK)",
+   "home": 14,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "1:18",
+   "team": "TEX",
+   "type": "Touchdown",
+   "text": "M. Terry III run for 11 yds, for a TD (G. Spetic KICK)",
+   "home": 21,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "0:08",
+   "team": "TEX",
+   "type": "Field Goal",
+   "text": "G. Spetic 21 yd FG GOOD",
+   "home": 24,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "11:07",
+   "team": "BOIS",
+   "type": "Touchdown",
+   "text": "M. Cutforth pass to K. Browne for 18 yds, for a TD (Two-Point Conversion failed)",
+   "home": 24,
+   "away": 6
+  },
+  {
+   "q": 3,
+   "clock": "8:12",
+   "team": "TEX",
+   "type": "Field Goal",
+   "text": "G. Spetic 53 yd FG GOOD",
+   "home": 27,
+   "away": 6
+  },
+  {
+   "q": 3,
+   "clock": "6:46",
+   "team": "BOIS",
+   "type": "Touchdown",
+   "text": "R. Brown run for -8 yds, R. Brown fumbled, recovered by B. Phelps,  return  for 53 yds for a TD (Canaan Moore PAT failed)",
+   "home": 27,
+   "away": 12
+  },
+  {
+   "q": 3,
+   "clock": "5:16",
+   "team": "TEX",
+   "type": "Touchdown",
+   "text": "D. Cooper run for 49 yds, for a TD (G. Spetic KICK)",
+   "home": 34,
+   "away": 12
+  },
+  {
+   "q": 4,
+   "clock": "12:06",
+   "team": "TEX",
+   "type": "Touchdown",
+   "text": "A. Manning pass to R. Wingo for 3 yds, for a TD (G. Spetic KICK)",
+   "home": 41,
+   "away": 12
+  },
+  {
+   "q": 4,
+   "clock": "9:15",
+   "team": "BOIS",
+   "type": "Touchdown",
+   "text": "M. Cutforth pass to D. Riley for 8 yds, for a TD (Two-Point Conversion failed) (Two-Point Conversion failed), Texas Penalty, holding (X. Filsaime)",
+   "home": 41,
+   "away": 18
   }
  ],
  "drives": [
@@ -89,6 +174,125 @@
    "start": "0:39",
    "desc": "4 plays, 30 yards, 1:25",
    "result": "Punt"
+  },
+  {
+   "team": "TEX",
+   "q": 2,
+   "start": "14:07",
+   "desc": "9 plays, 98 yards, 4:08",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BOIS",
+   "q": 2,
+   "start": "10:06",
+   "desc": "5 plays, 11 yards, 2:20",
+   "result": "Punt"
+  },
+  {
+   "team": "BOIS",
+   "q": 2,
+   "start": "7:41",
+   "desc": "7 plays, 12 yards, 2:46",
+   "result": "Missed FG"
+  },
+  {
+   "team": "TEX",
+   "q": 2,
+   "start": "4:47",
+   "desc": "10 plays, 80 yards, 3:42",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BOIS",
+   "q": 2,
+   "start": "1:14",
+   "desc": "6 plays, -9 yards, 0:49",
+   "result": "Fumble"
+  },
+  {
+   "team": "TEX",
+   "q": 2,
+   "start": "0:21",
+   "desc": "4 plays, 7 yards, 0:17",
+   "result": "Field Goal"
+  },
+  {
+   "team": "BOIS",
+   "q": 2,
+   "start": "0:05",
+   "desc": "1 play, -2 yards, 0:05",
+   "result": "End Of Half"
+  },
+  {
+   "team": "TEX",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, -9 yards, 1:20",
+   "result": "Punt"
+  },
+  {
+   "team": "BOIS",
+   "q": 3,
+   "start": "13:36",
+   "desc": "6 plays, 59 yards, 2:33",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TEX",
+   "q": 3,
+   "start": "11:07",
+   "desc": "8 plays, 40 yards, 2:55",
+   "result": "Field Goal"
+  },
+  {
+   "team": "BOIS",
+   "q": 3,
+   "start": "8:12",
+   "desc": "3 plays, 0 yards, 0:44",
+   "result": "Punt"
+  },
+  {
+   "team": "TEX",
+   "q": 3,
+   "start": "7:17",
+   "desc": "2 plays, -58 yards, 0:42",
+   "result": "Fumble Return Touchdown"
+  },
+  {
+   "team": "TEX",
+   "q": 3,
+   "start": "6:39",
+   "desc": "4 plays, 68 yards, 1:23",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BOIS",
+   "q": 3,
+   "start": "5:16",
+   "desc": "3 plays, -2 yards, 1:30",
+   "result": "Punt"
+  },
+  {
+   "team": "TEX",
+   "q": 3,
+   "start": "3:40",
+   "desc": "12 plays, 70 yards, 6:43",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BOIS",
+   "q": 4,
+   "start": "11:58",
+   "desc": "6 plays, 66 yards, 2:43",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TEX",
+   "q": 4,
+   "start": null,
+   "desc": "2 plays, 20 yards, 0:46",
+   "result": null
   }
  ],
  "leaders": [
@@ -96,85 +300,97 @@
    "team": "TEX",
    "cat": "Passing Yards",
    "who": "Arch Manning",
-   "line": "5/9, 82 YDS, 1 TD"
+   "line": "22/31, 248 YDS, 3 TD"
   },
   {
    "team": "TEX",
    "cat": "Rushing Yards",
-   "who": "Arch Manning",
-   "line": "1 CAR, 12 YDS"
+   "who": "Derrek Cooper",
+   "line": "20 CAR, 143 YDS, 1 TD"
   },
   {
    "team": "TEX",
    "cat": "Receiving Yards",
    "who": "Ryan Wingo",
-   "line": "2 REC, 61 YDS, 1 TD"
+   "line": "7 REC, 105 YDS, 3 TD"
+  },
+  {
+   "team": "TEX",
+   "cat": "Sacks",
+   "who": "Zina Umeozulu",
+   "line": "1"
   },
   {
    "team": "TEX",
    "cat": "Tackles",
-   "who": "Rasheem Biles",
-   "line": "3"
+   "who": "Jelani McDonald",
+   "line": "9"
   },
   {
    "team": "BOIS",
    "cat": "Passing Yards",
-   "who": "Maddux Madsen",
-   "line": "8/15, 100 YDS"
+   "who": "Max Cutforth",
+   "line": "14/27, 155 YDS, 2 TD"
   },
   {
    "team": "BOIS",
    "cat": "Rushing Yards",
    "who": "Dylan Riley",
-   "line": "4 CAR, 7 YDS"
+   "line": "6 CAR, 16 YDS"
   },
   {
    "team": "BOIS",
    "cat": "Receiving Yards",
-   "who": "Matt Wagner",
-   "line": "3 REC, 35 YDS"
+   "who": "Rasean Jones",
+   "line": "7 REC, 78 YDS"
+  },
+  {
+   "team": "BOIS",
+   "cat": "Sacks",
+   "who": "Max Stege",
+   "line": "1"
   },
   {
    "team": "BOIS",
    "cat": "Tackles",
-   "who": "Travis Anderson",
-   "line": "2"
+   "who": "Boen Phelps",
+   "line": "9"
   }
  ],
  "stats": {
   "BOIS": {
-   "1st Downs": "7",
-   "3rd down efficiency": "3-6",
-   "4th down efficiency": "0-0",
-   "Total Yards": "109",
-   "Passing": "100",
-   "Comp/Att": "8/15",
-   "Yards per pass": "6.7",
-   "Rushing": "9",
-   "Rushing Attempts": "7",
-   "Yards per rush": "1.3",
-   "Penalties": "2-10",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "1st Downs": "17",
+   "3rd down efficiency": "6-14",
+   "4th down efficiency": "1-1",
+   "Total Yards": "276",
+   "Passing": "255",
+   "Comp/Att": "22/42",
+   "Yards per pass": "6.1",
+   "Rushing": "21",
+   "Rushing Attempts": "17",
+   "Yards per rush": "1.2",
+   "Penalties": "6-45",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "10:43"
+   "Possession": "24:25"
   },
   "TEX": {
-   "1st Downs": "4",
-   "3rd down efficiency": "2-3",
-   "4th down efficiency": "0-0",
-   "Total Yards": "105",
-   "Passing": "82",
-   "Comp/Att": "5/9",
-   "Yards per pass": "9.1",
-   "Rushing": "23",
-   "Rushing Attempts": "4",
-   "Yards per rush": "5.8",
-   "Penalties": "3-24",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "1st Downs": "23",
+   "3rd down efficiency": "4-10",
+   "4th down efficiency": "2-2",
+   "Total Yards": "449",
+   "Passing": "248",
+   "Comp/Att": "22/31",
+   "Yards per pass": "8.0",
+   "Rushing": "201",
+   "Rushing Attempts": "34",
+   "Yards per rush": "5.9",
+   "Penalties": "4-26",
+   "Turnovers": "2",
+   "Fumbles lost": "2",
    "Interceptions thrown": "0",
-   "Possession": " 5:03"
+   "Possession": "27:07"
   }
  },
  "espn_headline": null,
