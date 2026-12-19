@@ -25,7 +25,7 @@ const EXPECTED = Object.fromEntries(Object.entries(read('tests/fixtures/season/e
   let checked = 0;
   for (const [slotId, want] of Object.entries(EXPECTED)) {
     const s = bracket.slots.find(x => x.id === slotId);
-    const tm = [s.rows, s.cols].map(n => ({ name: n, abbr: (bracket.teams[n] || {}).abbr, espn_id: (bracket.teams[n] || {}).espn_id }));
+    const tm = [s.rows, s.cols].map(n => String(n || '').replace(/^\d+\s+/, '')).map(n => ({ name: n, abbr: (bracket.teams[n] || {}).abbr, espn_id: (bracket.teams[n] || {}).espn_id }));
     const m = C.matchEvent(events, s.espn_event_id, tm, `${s.date}T12:00:00-05:00`);
     assert.ok(m, `${slotId}: ESPN event found`);
     const parsed = C.parseEvent(m.ev, m.rowsId);
