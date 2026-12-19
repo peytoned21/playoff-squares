@@ -8,7 +8,7 @@ Every number in the email comes from facts.json. copy.json holds only words; in 
   {7-3}   a square chip        {7-3!}  a highlighted (winning) square chip       **bold**
 copy.json keys (all optional except headline): subject, preheader, banner, headline, dek, tiles,
   intro, bullets[], lead{slot, title, paragraphs[], chart{people[], caption}, board(bool)},
-  games{slot: note}, heartbreak{label, text, chart, slot, moment, person, style}, play{slot, moment, swing, person, card_text, style, placement, label, text}, race_note, chat{sub, intro, lines[{name, text, when}]}, storylines[{label, text}], next_up[], everyone_note, signoff
+  games{slot: note}, heartbreak{label, text, chart, slot, moment, person, style}, play{slot, moment, swing, person, card_text, style, placement, label, text}, race_note, chat{sub, intro, lines[{name, text, when}], join (set by chat.py verify)}, storylines[{label, text}], next_up[], everyone_note, signoff
   (EVERYONE'S SHOT is built from facts next.everyone; set "everyone": false to leave it out)
 """
 import json, os, re, sys, html
@@ -386,7 +386,10 @@ def main():
     if ch and ch.get('lines'):
         qh = ''.join(f'''<tr><td style="padding:12px 0;border-bottom:1px solid {RULE}"><div style="{SERIF}font-size:17px;line-height:25px;color:{INK}">&ldquo;{html.escape(l['text'], quote=False)}&rdquo;</div><div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding-top:4px"><b style="color:{NAVY}">{html.escape(l['name'])}</b>, {nw(html.escape(l.get('when', '')))}</div></td></tr>''' for l in ch['lines'])
         intro = f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 2px">{nw(rich(ch["intro"]))}</div>' if ch.get('intro') else ''
-        rows.append(block(head('FROM THE CHAT', html.escape(ch.get('sub', ''))) + intro + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{qh}</table>', '20px 24px 8px 24px'))
+        jn = ch.get('join') or ''
+        join = (f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:12px 0 2px">Not in the chat yet? '
+                f'<a href="{html.escape(jn)}" style="color:{NAVY};font-weight:bold;text-decoration:underline">Join the group on GroupMe</a></div>') if re.fullmatch(r'https://groupme\.com/join_group/\d+/\w+', jn) else ''
+        rows.append(block(head('FROM THE CHAT', html.escape(ch.get('sub', ''))) + intro + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{qh}</table>' + join, '20px 24px 8px 24px'))
 
     if Cp.get('storylines'):
         slh = ''.join(f'<tr><td style="padding:12px 0;border-bottom:1px solid {RULE}"><div style="{SANS}font-size:10px;letter-spacing:1.8px;font-weight:bold;color:{GOLDD};padding-bottom:4px">{html.escape(s["label"].upper())}</div><div style="{SANS}font-size:15px;line-height:22px;color:{INK}">{rich(s["text"])}</div></td></tr>' for s in Cp['storylines'])

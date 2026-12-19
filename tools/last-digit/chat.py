@@ -12,7 +12,8 @@ tag     Labels each message with the game, quarter, clock and score at the momen
         @mentions, under 3 words, sent before the game day). Writes out/<day>/chat_candidates.json.
         A missing or unreadable chat file writes an empty candidates file; it never fails the run.
 verify  Checks copy.json's optional "chat" block: 1-3 lines, each copied word for word from a usable candidate,
-        said by that person, first names only, no money or links. On any problem it REMOVES the chat block from
+        said by that person, first names only, no money or links. On a pass it adds chat.join, the group's invite link
+        (from join_url.txt next to the chat file), which render.py shows under the lines. On any problem it REMOVES the chat block from
         copy.json (the original goes to out/<day>/chat_rejected.json) and prints FAIL. It always exits 0: the chat
         section can drop out, but it never holds the issue.
 
@@ -137,6 +138,12 @@ def tag(args):
         json.dump(res, open(os.path.join(outd, 'chat_candidates.json'), 'w'), indent=1, ensure_ascii=False)
         print('chat: none (' + res['note'] + ')')
         return
+    try:  # the group's invite link lives in the private repo, next to latest.json (never in this public repo)
+        ju = open(os.path.join(os.path.dirname(a['--chat']), 'join_url.txt')).read().strip()
+        if re.fullmatch(r'https://groupme\.com/join_group/\d+/\w+', ju):
+            res['join_url'] = ju
+    except OSError:
+        pass
     games = load_games(a.get('--feed', 'feed'), day)
     res['games'] = [{'slot': g['slot'], 'game': g['name'], 'final': g['final'],
                      'start_et': g['start'].astimezone(ET).strftime('%H:%M'), 'end_et': g['end'].astimezone(ET).strftime('%H:%M')} for g in games]
@@ -172,10 +179,13 @@ def verify(d):
         print('chat: NONE (no section today)')
         return
     errs = []
+    join = None
     try:
-        cands = json.load(open(os.path.join(d, 'chat_candidates.json')))['candidates']
+        CC = json.load(open(os.path.join(d, 'chat_candidates.json')))
+        cands, join = CC['candidates'], CC.get('join_url')
     except Exception:
         cands, _ = [], errs.append('no chat_candidates.json (run chat.py tag first)')
+    ch.pop('join', None)  # only verify sets this, from the private repo's join_url.txt
     lines = ch.get('lines') if isinstance(ch, dict) else None
     if not isinstance(lines, list) or not 1 <= len(lines) <= 3:
         errs.append('chat.lines must have 1 to 3 lines')
@@ -208,7 +218,10 @@ def verify(d):
         for e in errs:
             print('  ' + e)
     else:
-        print(f'chat: PASS ({len(lines)} line{"s" if len(lines) > 1 else ""})')
+        if join:
+            ch['join'] = join
+        json.dump(Cp, open(cp_path, 'w'), indent=1, ensure_ascii=False)
+        print(f'chat: PASS ({len(lines)} line{"s" if len(lines) > 1 else ""})' + ('' if join else '; no invite link found, section shows without it'))
 
 
 if __name__ == '__main__':

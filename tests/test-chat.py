@@ -26,6 +26,7 @@ try:
             {'time_et': '2026-12-17 21:00', 'name': 'Peyton', 'text': 'Old news from the day before', 'likes': 0},
             {'time_et': '2026-12-18 17:11', 'name': 'Brett', 'text': 'I owe Peyton for two', 'likes': 0}]
     json.dump({'messages': msgs}, open(os.path.join(tmp, 'latest.json'), 'w'))
+    open(os.path.join(tmp, 'join_url.txt'), 'w').write('https://groupme.com/join_group/1/fakeToken\n')
     out = os.path.join(tmp, 'out')
     if os.path.exists(os.path.join(feed, 'raw', '401874406.json.gz')):
         chat.tag(['--chat', os.path.join(tmp, 'latest.json'), '--feed', feed, '--day', '2026-12-18', '--out', out])
@@ -49,6 +50,13 @@ try:
             chat.verify(out)
             after = json.load(open(os.path.join(out, 'copy.json')))
             check(f'verify {label}', ('chat' in after) == keep and after['headline'] == 'x')
+            if keep: check('join link added on pass', after['chat'].get('join') == 'https://groupme.com/join_group/1/fakeToken')
+        cp = dict(base, chat=dict(base['chat'], join='https://evil.example/x'))
+        json.dump(cp, open(os.path.join(out, 'copy.json'), 'w')); chat.verify(out)
+        check('writer-supplied join replaced', json.load(open(os.path.join(out, 'copy.json')))['chat']['join'].startswith('https://groupme.com/'))
+        open(os.path.join(tmp, 'join_url.txt'), 'w').write('https://evil.example/join\n')
+        chat.tag(['--chat', os.path.join(tmp, 'latest.json'), '--feed', feed, '--day', '2026-12-18', '--out', out])
+        check('non-GroupMe link ignored', 'join_url' not in json.load(open(os.path.join(out, 'chat_candidates.json'))))
     else:
         print('skip tag tests: no feed raw for B05')
     os.makedirs(os.path.join(tmp, 'o2'))

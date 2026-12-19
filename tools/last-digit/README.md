@@ -169,6 +169,10 @@ chat to this public repo**; `chat.py` writes only to `out/<day>/` (gitignored).
    it never holds the issue. lint.py skips the verbatim `name`/`text` (people type dashes); it still checks `sub`,
    `intro` and `when`.
 
+On a pass, verify adds `chat.join`, the group's invite link, read from `join_url.txt` next to the chat file (private
+repo only: anyone with the link can join, so it never goes in this repo's code). render.py puts "Not in the chat yet?
+Join the group on GroupMe" under the lines. Public archives drop `join` along with the quoted text.
+
 The section renders after THE RACE and before STORYLINES. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat).
 
 ## copy.json

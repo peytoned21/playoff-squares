@@ -29,6 +29,7 @@ def walk(x, path):
     elif isinstance(x, dict):
         for k, v in x.items():
             if k in SKIP: continue
+            if path == 'chat' and k == 'join': continue  # invite URL, set by chat.py verify
             if path.startswith('chat.lines') and k in ('name', 'text'): continue  # verbatim chat: chat.py verify checks it
             walk(v, f'{path}.{k}' if path else k)
 walk(Cp, '')
