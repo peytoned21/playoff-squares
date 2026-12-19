@@ -1,0 +1,10 @@
+{
+ "day": "2026-12-18",
+ "subject": "The commissioner's dad is in first",
+ "dateline": "THE LAST DIGIT · SAT, DEC 19",
+ "draft_id": "r-3351248821844314074",
+ "held_at": "2026-12-19T10:46:51.086623+00:00",
+ "reasons": [
+  "step 8: node tests/test-season.js failed after lock_results.py: AssertionError [ERR_ASSERTION]: R1-G4: ESPN event found (lock not committed; an accidental push of the lock commit was reverted on main)"
+ ]
+}
