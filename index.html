@@ -2280,7 +2280,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (!list.length) return '';
     if (Math.max(...list.map(x => x.p)) < 0.02) return '<b>Long shot</b> this game: under 2% on everything.';
     const b = list.slice().sort((a, c) => c.p * c.pts - a.p * a.pts)[0];
-    return `<b>Your best shot:</b> ${esc(L(b.m))}, ${pct(b.p)} for ${money(b.pts)}.`;
+    return `<b>Best shot:</b> ${esc(L(b.m).replace(/^the /, ''))} · ${pct(b.p)} · ${money(b.pts)}`;
   }
   const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : t; // "End of Q1" -> "end of Q1"
   // ---------- outlook: the rest of the tournament, simulated ----------
@@ -2750,7 +2750,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       const list = od.open.map(mm => ({ m: mm, p: od.by[mm].reduce((a, v, i) => a + (owners[i] === id ? v : 0), 0), pts: g.pts[C.MOMENTS.indexOf(mm)] }));
       const live = g.live && g.next && g.parsed ? owners[C.cellFor(d, g.parsed.live[0], g.parsed.live[1])] : null;
       best = bestShot(list, live === id ? g.next : null);
-      if (!you) best = best.replace('Your best shot', 'Best shot').replace("You're leading", 'Leading');
+      if (!you) best = best.replace("You're leading", 'Leading');
     }
     const who = you ? '<span class="you-l">Your squares</span><span class="you-s">Yours</span>' : `${esc(nameOf(id))}'s`;
     const head = opts.title ? `<div class="you-t"><a href="#/game/${g.slot.id}"><b>${esc(opts.title)}</b></a></div>` : '';
@@ -2773,16 +2773,16 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       if (pcs.some(x => !x)) return '';
       const pFin = pcs[3], rank = i => 1 + pFin.filter(v => v > pFin[i]).length;
       const best = mine.slice().sort((a, b) => pFin[b] - pFin[a])[0], rk = rank(best);
-      const grade = rk <= 5 ? `one of the 5 best squares for the final` : rk <= 10 ? 'a top-10 square for the final' : rk <= 25 ? 'in the top quarter for the final' : 'a long shot for the final';
+      const grade = rk <= 5 ? 'top 5' : rk <= 10 ? 'top 10' : rk <= 25 ? 'top quarter' : 'long shot';
       const pair = i => pairOf(g, d, i);
       const per = pcs.map(pc => mine.reduce((a, i) => a + pc[i], 0));
       return `<a class="yd-g" href="#/game/${g.slot.id}"><div class="yd-h"><b>${esc(matchup(g, abbr))}</b> <span class="muted">${esc(fmtET(kick(g.slot), { hour: 'numeric', minute: '2-digit' }))} · ${esc(g.slot.bowl || ROUND_NAME[g.slot.round])}</span></div>
-        <div>Best single square: <b class="mono">${pair(best)}</b>, ${grade} (<span class="mono">${pct(pFin[best])}</span>)</div>
+        <div>Best square for the final: <b class="mono">${pair(best)}</b> · <span class="mono">${pct(pFin[best])}</span> · ${grade}</div>
         <div class="muted">All your squares: <span class="mono">${mine.map(pair).join('  ')}</span></div>
         <div>Your chance: ${C.MOMENTS.map((m, k) => `${esc(SHORT[m])} <b class="mono">${pct(per[k])}</b>`).join(' · ')}</div>
         <div>${bestShot(C.MOMENTS.map((m, k) => ({ m, p: per[k], pts: g.pts[k] })))}</div></a>`;
     }).join('');
-    return rows ? `<section class="yday"><h2>${esc(label)}</h2><p class="sub">Digits are drawn fresh for every game, so your squares get new numbers each time. Pregame odds, with the betting line when ESPN has one.</p>${rows}</section>` : '';
+    return rows ? `<section class="yday"><h2>${esc(label)}</h2>${rows}</section>` : '';
   }
   // Sparkline of your chance at the next payout. Built from the game's play-by-play (the same points as the game page's
   // Chart) so it covers the whole period; until that has loaded, from what this page has seen since it opened.
@@ -2878,7 +2878,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const s = nx.slot, started = kick(s) <= now();
     let nums = '';
     if (owners && S.digits[s.id] && nx.ready) {
-      if (S.me && !started) nums = '<div class="rn-me">Your numbers and odds are below.</div>';
+      if (S.me && !started) nums = '';
       else if (S.me) {
         const d = S.digits[s.id];
         const pairs = owners.map((o, i) => o === S.me ? pairOf(nx, d, i) : null).filter(Boolean);
@@ -2949,7 +2949,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const tkMap = Object.fromEntries(tk.map(x => [x.id, x.tickets]));
     const totalT = tk.reduce((a, x) => a + x.tickets, 0);
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
-    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button>${S.me && S.standings.rows.some(r => r.id === S.me) ? ' <button class="btn" data-act="jump-me">Jump to my row</button>' : ''}</p><p class="sub">${money(S.remaining)} of the ${money(allPts())} pot still in play. Won is what's already yours.${S.moveSlot && Object.keys(S.move).length ? ` Arrows show moves in the last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''} Ties: title-game winnings, then semifinal winnings, then final-score wins.</p>${(() => { const has = S.standings.rows.filter(r => r.points || r.id === S.me), zero = S.standings.rows.filter(r => !r.points && r.id !== S.me); return zero.length > 5 ? standTable(has, false) + `<details class="zeros"><summary>${zero.length} players with nothing won yet</summary>${standTable(zero, false)}</details>` : standTable(S.standings.rows, false); })()}
+    return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button>${S.me && S.standings.rows.some(r => r.id === S.me) ? ' <button class="btn" data-act="jump-me">Jump to my row</button>' : ''}</p><p class="sub">${money(S.remaining)} of the ${money(allPts())} pot still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows: last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''}</p>${(() => { const has = S.standings.rows.filter(r => r.points || r.id === S.me), zero = S.standings.rows.filter(r => !r.points && r.id !== S.me); return zero.length > 5 ? standTable(has, false) + `<details class="zeros"><summary>${zero.length} players with nothing won yet</summary>${standTable(zero, false)}</details>` : standTable(S.standings.rows, false); })()}
       ${outlookHtml()}
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${usd(S.standings.slush)}</b> has landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
@@ -2982,7 +2982,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const c = store.get('sq-winless-off-' + id) ? null : closestList(id)[0];
     const close = c && c.p >= 0.05 ? `<div class="wl-close"><b>Closest call so far:</b> ${pct(c.p)} for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.pay ? `, which went to ${esc(nameOf(c.pay.owner))}` : ''}. <button class="linkish" data-act="winless-off" data-id="${esc(id)}">Hide</button></div>` : '';
     if (!strip && !close) return '';
-    return `<section class="winless"><div class="wl-h">${me ? 'No wins yet. Plenty left.' : `${esc(nameOf(id))} hasn't won yet`}</div>${strip}${close}</section>`;
+    return `<section class="winless"><div class="wl-h">${me ? 'No wins yet' : `${esc(nameOf(id))} hasn't won yet`}</div>${strip}${close}</section>`;
   }
   function closestCalls(id) {
     const calls = []; let any = false;
@@ -2999,7 +2999,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const me = id === S.me, who = me ? 'You' : esc(nameOf(id));
     if (!calls.length || calls[0].p < 0.05) return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">No near-misses yet: ${who} never got above 5% on a payout ${me ? 'you' : 'they'} didn't win.</p>`;
     const li = c => `<li><b class="mono cc-p">${pct(c.p)}</b><span>for the ${({ Q1: 'Q1 payout', HALF: 'halftime payout', Q3: 'Q3 payout', FINAL: 'final' })[c.m]} of <a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))}</a>${c.q ? ` at ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''}${c.sc ? `, <span class="mono">${c.sc.join('-')}</span>` : ''}. ${c.pay && c.pay.owner ? `Went to ${pTag(c.pay.owner)} (${money(c.pts)}).` : ''}</span></li>`;
-    return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">The payouts ${me ? 'you' : who} came nearest to winning, with the chance at that moment.</p><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
+    return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
   }
 
   // My Tournament: one page per player, shareable as #/me/<id>.
@@ -3020,8 +3020,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const status = !S.payouts.length ? 'No games played yet.'
       : !S.remaining ? `Finished ${tied ? 'tied for ' : ''}${ord(st.rank)} of ${n}${st.rank === 1 ? '. Champion!' : '.'}`
       : st.rank === 1 ? (gap === 0 && S.standings.rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead.' : 'Leading the pool.')
-      : gap > S.remaining ? `${money(gap)} behind the leader, with ${money(S.remaining)} left in play: out of the running for first.`
-      : `${money(gap)} behind the leader, with ${money(S.remaining)} still in play.`;
+      : gap > S.remaining ? `${money(gap)} back · ${money(S.remaining)} left · can't catch first`
+      : `${money(gap)} back · ${money(S.remaining)} still in play`;
     const tiles = `<div class="facts"><div><b class="mono">${S.payouts.length && st.points ? `${placeOf(st)}<small>/${n}</small>` : '—'}</b><span>${S.payouts.length && !st.points ? 'nothing won yet' : 'place'}</span></div><div><b class="mono">${usd(st.points)}</b><span>won</span></div><div><b class="mono">${st.wins}</b><span>wins (${st.finalWins} finals)</span></div><div><b class="mono">${st.best ? money(st.best) : '—'}</b><span>best game</span></div></div>`;
     // Winnings by round as one bar, a segment per round
     const tot = Math.max(1, st.points);
@@ -3059,13 +3059,13 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
       <h2>Wins</h2>${winRows}${closestCalls(id)}
-      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Scores and squares read like ESPN: away team first, home team second. Gold = won.</p>${games}`;
+      <h2>${id === S.me ? 'Your numbers' : 'Numbers'}, game by game</h2><p class="sub">Away team first. Gold = won.</p>${games}`;
   }
 
   // The 100 fixed squares, glowing by how many payouts each has won across the playoff.
   function board() {
     if (!S.sq) return '';
-    let h = '<section class="boardsec"><h2>The board</h2><p class="sub">Your squares stay put all playoff. The more a square wins, the brighter it glows.</p><div class="bgrid">';
+    let h = '<section class="boardsec"><h2>The board</h2><p class="sub">Squares stay put; digits change every game. Brighter = more wins.</p><div class="bgrid">';
     for (let i = 0; i < 100; i++) {
       const o = S.sq.owners[i], n = S.cellWins[i] || 0;
       h += `<button class="cell ${n ? 'tier-' + Math.min(n, 5) : ''}${o ? '' : ' blank'}${o && o === S.me ? ' me' : ''}${o && o === S.hl ? ' hl' : ''}" style="--pc:${o ? colorOf(o) : 'transparent'}" data-act="hl" data-id="${esc(o || '')}" aria-label="${esc((o ? initials(o) + ', ' : '') + C.cellName(i) + ': ' + (o ? nameOf(o) : 'blank') + (n ? ', ' + n + ' wins' : ''))}">${o ? esc(initials(o)) : ''}${n ? `<i class="wb">${n}</i>` : ''}</button>`;
