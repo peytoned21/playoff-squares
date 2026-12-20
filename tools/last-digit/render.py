@@ -22,7 +22,7 @@ MOM = ['Q1', 'HALF', 'Q3', 'FINAL']
 RATE = None
 
 
-def usd(pts, cents=True):
+def usd(pts, cents=False):  # whole dollars everywhere (Dec 19, Peyton)
     if RATE is None:
         return str(pts)
     v = pts * RATE

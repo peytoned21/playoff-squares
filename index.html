@@ -1509,9 +1509,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const allPts = () => S.settle ? S.settle.total : S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
   const perPt = () => S.pool && S.pool.pot ? S.pool.pot / allPts() : 0;
   const money = pts => '$' + Math.round(pts * perPt()).toLocaleString();
-  // Dollars to the cent, for money already won (payouts, standings): every player's total adds up to the pot.
-  // The site shows only dollars (Dec 19, Peyton): points stay inside the split math and never reach the page.
-  const usd = pts => '$' + (pts * perPt()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // The site shows only whole dollars (Dec 19, Peyton): points stay inside the split math and never reach the page.
+  const usd = money;
   // Place as shown: "T5" when tied, "—" for nothing won yet.
   const placeOf = r => { if (!r || !r.points) return '—'; const t = S.standings.rows.filter(x => x.rank === r.rank).length > 1; return (t ? 'T' : '') + r.rank; };
   const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
@@ -2358,8 +2357,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   }
   function renderOutlook() { const el = document.getElementById('outlook'); if (el) el.outerHTML = outlookHtml(); }
   const sgn = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1);
-  // Luck in dollars: "+$12.74", "−$3.18".
-  const sgnD = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + '$' + Math.abs(x * perPt()).toFixed(2);
+  // Luck in whole dollars: "+$13", "−$3".
+  const sgnD = x => { const v = Math.round(x * perPt()); return (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v); };
   function outlookHtml(onlyMe) {
     if (!S.standings || !S.players.length) return '';
     if (!PROJ.val) return `<section id="outlook" class="outlook"><h2>The outlook</h2><p class="muted">${PROJ.err ? esc('Could not simulate: ' + PROJ.err) : PROJ.busy ? `Simulating the rest of the tournament… ${Math.round(PROJ.progress * 100)}%` : 'Simulating the rest of the tournament…'}</p></section>`;
@@ -3285,7 +3284,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins that payout. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Payouts</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
       <p>The playoff carries most of the money: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${money(cfp)} of ${money(all)} (${Math.round(100 * cfp / all)}%)`; })()}. </p>
-      <h2 id="money">How the money works</h2><p>Every payout is a fixed slice of the <b class="mono">$${(S.pool.pot || 0).toLocaleString()}</b> pot, set by its round and quarter (the table above), and the slices add up to the whole pot, so every dollar goes to someone. The table rounds to the dollar; what you've won (the Won column in Standings) is exact to the cent. If a game is never played, its money is spread across every other payout in proportion, so each one grows a little. Projected dollars (marked ≈) are estimates. Money is settled with Peyton.</p>
+      <h2 id="money">How the money works</h2><p>Every payout is a fixed slice of the <b class="mono">$${(S.pool.pot || 0).toLocaleString()}</b> pot, set by its round and quarter (the table above), and the slices add up to the whole pot, so every dollar goes to someone. Amounts are rounded to the nearest dollar, so a column of them can be a dollar off the exact total; the final settle-up uses the exact split. If a game is never played, its money is spread across every other payout in proportion, so each one grows a little. Projected dollars (marked ≈) are estimates. Money is settled with Peyton.</p>
       ${S.sq && !S.sq.blanks ? `<p>This year's ${S.players.length} players split the board evenly (${S.sq.perPlayer} squares each), so there are no blank squares and no Slush Cup.</p>` : `<p>If a payout lands on a blank square, its money goes to the Slush Cup pot. After the title game, the pot is raffled as a separate side prize that does not change the standings. ${S.pool.slush_cup.weighting === 'points' ? 'Everyone gets one ticket plus one per point.' : 'Everyone gets tickets by place: first place holds one, and each place lower holds one more, so last place has the best odds.'}</p>`}
       <p>Ties in the standings are broken by winnings in the title game, then winnings in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
       <h2 id="odds">Odds</h2><p class="calm-cta"><a class="btn" href="#/model">Under the hood: the odds playground and report card →</a></p><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 7,630 college games from the 2017–2025 seasons. It also uses the betting line to know which team is stronger (except in the last 2 minutes of a half), and timeouts left late in each half. Tested on games it had never seen, squares it called 10-20% won about 14% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>

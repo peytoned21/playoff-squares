@@ -91,8 +91,8 @@
   }
   function renderOutlook() { const el = document.getElementById('outlook'); if (el) el.outerHTML = outlookHtml(); }
   const sgn = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1);
-  // Luck in dollars: "+$12.74", "−$3.18".
-  const sgnD = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + '$' + Math.abs(x * perPt()).toFixed(2);
+  // Luck in whole dollars: "+$13", "−$3".
+  const sgnD = x => { const v = Math.round(x * perPt()); return (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v); };
   function outlookHtml(onlyMe) {
     if (!S.standings || !S.players.length) return '';
     if (!PROJ.val) return `<section id="outlook" class="outlook"><h2>The outlook</h2><p class="muted">${PROJ.err ? esc('Could not simulate: ' + PROJ.err) : PROJ.busy ? `Simulating the rest of the tournament… ${Math.round(PROJ.progress * 100)}%` : 'Simulating the rest of the tournament…'}</p></section>`;

@@ -101,7 +101,7 @@ function saveState(st) {
     }
     // Dollars as on the site: pot ÷ every point still payable (cancelled checkpoints dropped).
     const SET = C.settlePoints(bracket.slots, pool.points, Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g.moments])), overrides);
-    const usd = pts => pool.pot && SET.total ? '$' + (pts * pool.pot / SET.total).toFixed(2) : `${pts} points`;
+    const usd = pts => pool.pot && SET.total ? '$' + Math.round(pts * pool.pot / SET.total) : `${pts} points`;
     const out = [];
     let live = false, open = false;
     for (const s of daySlots) {

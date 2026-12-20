@@ -329,7 +329,7 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
 - Money: dollars only, never points (Dec 19; STYLE.md). Each payout has `dollars`; `standings[].dollars` and
   `day_dollars` are what each person has won in total and on the day; `dollars_left` is what's still in play;
   `next.sweating[].expected_dollars` and `next.everyone[].expected_dollars` are expectations. All are points × pot ÷
-  3,140 (exact, since every square has an owner). E.g. "Shannon's final was worth $19.11"; a title-game final is about
+  3,140 (exact, since every square has an owner). Write them as whole dollars ("Shannon's final was worth $19"); a title-game final is about
   $143. Lint warns on "N points" in the copy.
 - Scores and squares read like ESPN: away team first, home team second. Every `score` and `square` in facts.json is
   already away-home (`away_team`, `home_team`; `next.games[].away/home`). Write "Kennesaw State 23, Tulsa 29" and
