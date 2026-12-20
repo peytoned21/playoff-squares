@@ -248,8 +248,13 @@ regulars are and how they talk, the running bits (with start dates), and The Las
 Read it every morning before the story hunt. Use it for voice (write to this room), for spotting a payoff to a
 running bit, and for rotating who gets featured. It never promotes a weaker story, never gives talkers more airtime
 in the squares stories, and never changes the rule above: outside FROM THE CHAT, no quoting, paraphrasing or
-attributing chat. Update it after each run that read the chat: edit lines in place, add a bit only when it's
-clearly running, retire stale ones. Same kindness rules; nothing from it goes to the public repo.
+attributing chat.
+
+When: read it in step 3, right after chat_candidates.json (if ../squares-chat/cast.md is missing, carry on without
+it). Update it in step 9, just before the private chat archive commit, on every run that read the chat, sent or
+held: edit lines in place, add a bit only when it's clearly running, retire stale ones, follow the rules at the top
+of the file. Commit it with the archive: `git -C ../squares-chat add used cast.md` instead of `add used`. Same
+kindness rules; nothing from it goes to the public repo, and chat_notes.md may mention what changed in it.
 
 The section renders after THE RACE and before STORYLINES, with "Not in the chat yet? Join the group on GroupMe"
 under it. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat only).
