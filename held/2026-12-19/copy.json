@@ -1,0 +1,91 @@
+{
+ "subject": "The commissioner needed one extra point",
+ "preheader": "Plus: Trey went from zero to first in one afternoon.",
+ "headline": "Larry I. Wins Miami on the Last Snap of Double Overtime",
+ "dek": "Keith, still looking for a first dollar, was 95% to take the Miami final with 45 seconds left in regulation. Miami tied it at 0:06, and the square went around the room.",
+ "tiles": [
+  [
+   "3",
+   "GAMES"
+  ],
+  [
+   "+$56",
+   "TREY'S DAY"
+  ],
+  [
+   "95%",
+   "KEITH AT 0:45"
+  ]
+ ],
+ "intro": "Morning. Three playoff games yesterday. Six tries after touchdowns failed, and every final leaned on one. Where the money went:",
+ "bullets": [
+  "**Trey** won the Iowa-Tennessee final on {5-4!}. Less than an hour later Trey's {0-7!} took the Texas first quarter. That's $56, a new pool record for one day, and first place for someone who woke up at zero.",
+  "**Larry I.** took the Miami final on {3-5!} for $48, a first win in this pool, when Texas Tech's two-point try in the second overtime failed.",
+  "Boise State missed all three of its tries after touchdowns and finished on 18, which is how **Miguel** got $48 for {8-4!}."
+ ],
+ "lead": {
+  "slot": "R1-G3",
+  "title": "Miami Gardens: Texas Tech 33, Miami 35 (2OT)",
+  "paragraphs": [
+   "Keith has not won a dollar in this pool. With 45 seconds left in regulation last night, Keith was 95% to win $48.",
+   "Stone Harrington kicked a 44-yarder at 2:18 to make it Texas Tech 20, Miami 17. That's {0-7}, Keith's. Miami's next drive ended on downs. Texas Tech got the ball back, Thomas Castellanos threw deep, JJ Dunnigan picked it off, and Miami took over at its own 12.",
+   "Mensah completed four straight passes and spiked it. Javian Mallory caught a 26-yarder to the Texas Tech 16 with 14 seconds left, and suddenly Kevin was in it: a Miami touchdown would have made it 20-24, Kevin's {0-4}. For one snap the two of them were even at 42%. After another spike, a throw to the end zone fell incomplete, and Jake Weinberg kicked a 34-yard field goal at 0:06. 20-20.",
+   "The tie put it on Gray Z.'s {0-0} (Gray Z. had already won the first quarter on it). Castellanos hit Terrance Carter Jr. from 12 for {7-0}, Kellianne's. Mensah found Elija Lofton from 7 for {7-7}, Jessica's. In the second overtime Cooper Barkate caught a 3-yarder and Mensah threw the two-pointer to Malachi Toney: 27-35, {7-5}, John Ta. Then Castellanos found Carter again from 9. 33-35, {3-5}, Larry I. A Texas Tech conversion would have made it {5-5} for Mike and sent everyone to a third overtime. It failed.",
+   "Keith lost the half in this game too: 56% on {3-7} at 1:44 of the second quarter, before a pass interference flag in the end zone put Miami at the 2 and Mensah ran it in at 0:35. 3-14, {3-4!}, $16 and Brett's first win of the season.",
+   "On the field, Miami didn't lead from 2:50 of the third quarter until Barkate's catch in the second overtime. Mensah threw for 360 yards. Castellanos had a hand in all four Texas Tech touchdowns (three throws and the 38-yard run) and threw two interceptions. Both cost Keith money: the first set up Mensah's touchdown before the half, the second was Dunnigan's."
+  ],
+  "chart": {
+   "people": [
+    "Larry I.",
+    "Keith",
+    "Kevin",
+    "Brett"
+   ],
+   "caption": "Chances at the Miami final. Keith peaks at 95% with 45 seconds left. Kevin's first bump is Harrington's kick at 2:18; the 42% at 0:14 is the sliver at the far right. Larry I. owns only the last snap."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "R1-G3",
+  "moment": "FINAL",
+  "swing": 2,
+  "person": "Keith",
+  "card_text": "Jake Weinberg ties it from 34 yards with six seconds left.",
+  "style": "team",
+  "placement": "lead"
+ },
+ "games": {
+  "R1-G2": "Tony's {9-0!} won the first quarter because Caden Buhr missed the extra point after L.J. Phillips Jr.'s 15-yard run. Yesterday's email said the line pointed to 16-20, Dustin's {6-0}. Close enough: 16-10 is the same square, and Cooper Ranvier's 49-yarder at 4:49 of the third made Dustin 72% for the quarter. Javin Gordon's 14-yard run at 2:52 moved it to {6-7!}, the square that had already won the half. That's Austin, and $24 on the day for the commissioner's brother.",
+  "R1-G1": "Ryan Wingo caught all three of Arch Manning's touchdown passes, and the first, a 22-yarder at 0:39 of the first quarter, took the quarter off Austin's 88% {0-0} and gave it to Trey. John Th. was 58% for the half with 17 seconds left on {0-8}, the Texas touchdown square; Texas kicked instead, and Gianni Spetic's 21-yarder at 0:08 put it on Jessica's {0-4!}. Derrek Cooper's 49-yard run won Christopher the third quarter on {2-4!}. Spetic's 51-yarder at 6:27 of the fourth took the final off Mike's {8-1} and gave it to Miguel."
+ },
+ "heartbreak": {
+  "label": "The commissioner's 6-4",
+  "text": "Peyton started the day at zero with {6-4} at noon. At 0:24 of the half Ranvier made a 47-yarder for 16-10, and Tennessee waved it off to take an Iowa holding penalty and first down at the 19. Peyton went from 6% to 41%, since a touchdown meant 16-14. One snap later MacIntyre was intercepted at the Iowa 2. The fourth quarter was a family affair. Peyton's dad, Larry E., held the final on {9-4} from 7:39 and was 55% at 4:08, until Brown hit a 34-yard pass to the Tennessee 20. At 2:35 Brown ran 17 yards, lost the ball at the 3 and fell on it in the end zone. 25-24. Larry E. dropped to 2%. An extra point would have made it 26-24, {6-4}, and Peyton was 51%. Iowa went for two, Brown's throw missed, and Trey's {5-4!} survived the last 2:35 for $48.",
+  "chart": true,
+  "slot": "R1-G2",
+  "moment": "FINAL",
+  "person": "Peyton",
+  "style": "gold"
+ },
+ "race_note": "Trey leads Larry E. by $2, and Larry E. started the day in first: 54% for the Texas third quarter on {2-7} after Boen Phelps's 53-yard fumble return, 55% for the Iowa final. Either keeps the top spot. Jessica, Larry I. and Miguel are tied at $48, and the race model likes Larry I. best now: 9% to finish first, up from 5%. $2,022 is still out there.",
+ "storylines": [
+  {
+   "label": "Kevin, shut out",
+   "text": "Yesterday's email said Kevin had more riding on Saturday than anyone. Kevin was 62% for the Miami third quarter on {0-4} until Castellanos ran 38 yards at 2:50 for Bryce's {7-4!}, and 42% for the final with 14 seconds left. Season total: still $3."
+  },
+  {
+   "label": "Kellianne and Miguel",
+   "text": "Miguel won $48 in Austin, a first of the season. Kellianne held the Miami final for one overtime possession on {7-0} and is still at zero, with Adam, John Th., Keith and Peyton. As households go, the pool's married couple is doing fine."
+  }
+ ],
+ "next_up": [
+  "Nothing on Sunday. Monday has two bowls, each with a $19 final.",
+  "**Monday, 11 a.m., ESPN:** Myrtle Beach Bowl, App State at Middle Tennessee. App State by 6, total 52.5, about 29-23. That's {9-3}, Larry I.'s.",
+  "**Monday, 2:30 p.m., ESPN:** Idaho Potato Bowl, Western Michigan at Texas State. Texas State by 13.5, total 55.5, about 21-35: {1-5}, Jessica's.",
+  "Nobody has more riding on Monday than Keith (about $4 in expected winnings), and Keith's best square is {0-7} in the Myrtle Beach Bowl. Same digits as Saturday night. Keith would like a different last 45 seconds."
+ ],
+ "signoff": "That's the morning. No games tonight, so no email tomorrow. See you Tuesday.",
+ "everyone_note": "Each person's best Monday square, its odds of hitting a final, and expected Monday winnings.",
+ "chat_included": true,
+ "chat_line_count": 2
+}

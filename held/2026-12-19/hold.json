@@ -1,0 +1,9 @@
+{
+ "day": "2026-12-19",
+ "subject": "The commissioner needed one extra point",
+ "dateline": "THE LAST DIGIT · SUN, DEC 20",
+ "held_at": "2026-12-20T10:50:54.092438+00:00",
+ "reasons": [
+  "Final check failed on the second run after one round of MINOR fixes (MINOR): the lead chart caption said \"Kevin's spike is the Mallory catch at 0:14\", but the visible Kevin spike on chart_lead.png is Harrington's 44-yard field goal at 2:18 (about 25%); the 0:14 moment is a thin sliver at the far right. (First run's MINOR, the lead chart alt text \"Game: each person's chance at the final\", was fixed.) The caption has since been corrected in the draft."
+ ]
+}
