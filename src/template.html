@@ -498,6 +498,10 @@ button, a, select { touch-action: manipulation; }
 .pch-scoretxt { font: 600 9.5px var(--mono); fill: var(--muted); letter-spacing: .02em; }
 .pch-rest { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .22; stroke-linejoin: round; }
 .pch-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.pch-line.won { stroke-width: 3.5; }
+.pch-line.lost, .pch-dot.lost, .pch-lab.lost { opacity: .4; }
+.pch-v.won { fill: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pch-swing { margin: 8px 0 2px; font-size: .95rem; line-height: 1.35; }
 .pch-me { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linejoin: round; opacity: .85; }
 .pch-dot { stroke: var(--card); stroke-width: 2; }
 .pch-dot.me { fill: var(--ink); }

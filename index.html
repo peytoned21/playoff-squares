@@ -498,6 +498,10 @@ button, a, select { touch-action: manipulation; }
 .pch-scoretxt { font: 600 9.5px var(--mono); fill: var(--muted); letter-spacing: .02em; }
 .pch-rest { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .22; stroke-linejoin: round; }
 .pch-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.pch-line.won { stroke-width: 3.5; }
+.pch-line.lost, .pch-dot.lost, .pch-lab.lost { opacity: .4; }
+.pch-v.won { fill: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pch-swing { margin: 8px 0 2px; font-size: .95rem; line-height: 1.35; }
 .pch-me { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linejoin: round; opacity: .85; }
 .pch-dot { stroke: var(--card); stroke-width: 2; }
 .pch-dot.me { fill: var(--ink); }
@@ -2003,9 +2007,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
     const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
     return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
-      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Each line is a square. It moves after every play. Scores are last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
+      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
       ${s && s.tl.mismatch && s.tl.mismatch[C.MOMENTS.indexOf(cur) + 1] ? `<p class="muted small">ESPN's play-by-play for this quarter is missing a score right now, so the lines may be off. The payout uses ESPN's official quarter score.</p>` : ''}
+      <p class="pch-swing" hidden></p>
       <div class="pch-legend" aria-hidden="true"></div>
       <div class="pch-plot"><p class="muted small pch-msg">Loading the play-by-play…</p></div>
       <details class="pch-table"><summary class="small">Table</summary><div></div></details>
@@ -2065,6 +2070,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     let lastLabX = -99;
     const scoreMarks = scores.map(s2 => { const show = s2.x - lastLabX > 44; if (show) lastLabX = s2.x; return `<line class="pch-score" x1="${s2.x}" x2="${s2.x}" y1="${T - 4}" y2="${H - B}"/>${show ? `<text class="pch-scoretxt" x="${s2.x}" y="${T - 8}" text-anchor="middle">${esc(s2.lab)}</text>` : ''}`; }).join('');
     const lead = top.slice().sort((a, b) => last[b] - last[a])[0];
+    // Final for this payout: the winning square's line goes gold and heavier, the near-misses fade back.
+    const won = done && last[lead] > 0.5 ? lead : null;
+    const lineCol = i => i === won ? 'var(--gold)' : `var(--s${colorOfCell[i]})`;
     const areaD = `${path(lead)}L${X(pts[pts.length - 1].T).toFixed(1)},${Y(0)}L${X(pts[0].T).toFixed(1)},${Y(0)}Z`;
     const animKey = id + m + top.join(',');
     const anim = !CH.drawn.has(animKey) && !reduced(); CH.drawn.add(animKey);
@@ -2075,16 +2083,16 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const over = labs.length ? labs[labs.length - 1].y - (H - B) : 0; if (over > 0) labs.forEach(l => { l.y -= over; });
     for (let j = 0; j < labs.length; j++) if (labs[j].y < T) labs[j].y = T + j * 15;
     const who = i => owners[i] ? nameOf(owners[i]) : 'Blank';
-    const labSvg = labs.map(l => `<text class="pch-lab" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-sc">${sc(l.i)}</tspan> ${esc(narrow && who(l.i).length > 6 && owners[l.i] ? initials(owners[l.i]) : who(l.i))} <tspan class="pch-v">${pct(last[l.i])}</tspan></text>`).join('');
+    const labSvg = labs.map(l => `<text class="pch-lab${won != null && l.i !== won ? ' lost' : ''}" x="${lx + 10}" y="${l.y + 4}"><tspan class="pch-sc">${sc(l.i)}</tspan> ${esc(narrow && who(l.i).length > 6 && owners[l.i] ? initials(owners[l.i]) : who(l.i))} <tspan class="pch-v${l.i === won ? ' won' : ''}">${l.i === won ? 'won' : pct(last[l.i])}</tspan></text>`).join('');
     const live = !done && g.live;
     const svg = `<svg class="pch-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Chance to win ${C.MOMENT_LABEL[m]}: ${top.map(i => `${sc(i)} ${who(i)} ${pct(last[i])}`).join(', ')}`)}">
-      <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--s${colorOfCell[lead]})" stop-opacity=".22"/><stop offset="1" stop-color="var(--s${colorOfCell[lead]})" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="pchg-${esc(id)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${lineCol(lead)}" stop-opacity=".22"/><stop offset="1" stop-color="${lineCol(lead)}" stop-opacity="0"/></linearGradient></defs>
       ${grid}${xt}${scoreMarks}
       ${rest.map(i => `<path class="pch-rest" data-i="${i}" d="${path(i)}"/>`).join('')}
       <path class="pch-area${anim ? ' fade' : ''}" d="${areaD}" fill="url(#pchg-${esc(id)})"/>
       ${mine != null ? `<path class="pch-me${anim ? ' draw' : ''}" d="${path(mine)}"/>` : ''}
-      ${top.map(i => `<path class="pch-line${anim ? ' draw' : ''}" style="stroke:var(--s${colorOfCell[i]})" d="${path(i)}" pathLength="1"/>`).join('')}
-      ${top.map(i => `<circle class="pch-dot${live ? ' now' : ''}" cx="${lx}" cy="${Y(last[i])}" r="4.5" style="fill:var(--s${colorOfCell[i]})"/>`).join('')}
+      ${top.map(i => `<path class="pch-line${anim ? ' draw' : ''}${won != null ? (i === won ? ' won' : ' lost') : ''}" style="stroke:${lineCol(i)}" d="${path(i)}" pathLength="1"/>`).join('')}
+      ${top.map(i => `<circle class="pch-dot${live ? ' now' : ''}${won != null && i !== won ? ' lost' : ''}" cx="${lx}" cy="${Y(last[i])}" r="${i === won ? 5.5 : 4.5}" style="fill:${lineCol(i)}"/>`).join('')}
       ${mine != null ? `<circle class="pch-dot me" cx="${lx}" cy="${Y(last[mine])}" r="3.5"/>` : ''}
       ${labSvg}
       <line class="pch-hair" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
@@ -2092,11 +2100,13 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     </svg>`;
     const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.</p>` : '';
     plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div><div class="pch-read" aria-live="off"></div>` + note;
-    el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:var(--s${colorOfCell[i]})"></i><b class="mono">${sc(i)}</b> ${esc(who(i))}</span>`).join('') +
+    el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:${lineCol(i)}"></i><b class="mono">${sc(i)}</b> ${esc(who(i))}</span>`).join('') +
       (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${sc(mine)}</b></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
     const tb = el.querySelector('.pch-table > div');
     if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${sc(i)}<br><span class="muted">${esc(who(i))}</span></th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, X, Y, W, H, T, B, L, Rm, m, who, sc };
+    const sw = el.querySelector('.pch-swing');
+    if (sw) { const h = pending ? '' : swingLine(g, pts, p => p.c, done ? 'Biggest swing' : 'Biggest swing so far'); sw.innerHTML = h; sw.hidden = !h; }
+    CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, col: lineCol, X, Y, W, H, T, B, L, Rm, m, who, sc };
     chReadoutAfterPaint(id);
   }
   const chAbbr = (g, side) => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n || (side === 'rows' ? 'rows' : 'columns'); };
@@ -2110,26 +2120,41 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
 
   // Biggest swing this quarter, for the live card: the single play that moved one person's chance at the next payout
   // the most (their squares summed). Needs the play-by-play the chart already loads; nothing until it's there.
+  // A non-scoring play in a few words from ESPN's text ("No Huddle-Shotgun #5 D.Williams pass complete … for 31 yards"
+  // → "a 31-yard pass"). ESPN's text leads with formation and jersey numbers, so it's never shown raw.
+  function playGist(text) {
+    const t = String(text || '').toLowerCase(), yd = (t.match(/for (\d+) yards?/) || [])[1];
+    const kind = /intercept/.test(t) ? 'interception' : /fumble/.test(t) ? 'fumble' : /sack/.test(t) ? 'sack' : /punt/.test(t) ? 'punt'
+      : /field goal.*(no good|missed|blocked)/.test(t) ? 'missed field goal' : /pass/.test(t) ? (/incomplete/.test(t) ? 'incomplete pass' : 'pass')
+      : /rush|run|scramble|kneel/.test(t) ? 'run' : /penalty/.test(t) ? 'penalty' : '';
+    if (!kind) return 'one play';
+    const big = yd && +yd >= 10 && /^(pass|run)$/.test(kind);
+    return big ? `a ${yd}-yard ${kind}` : `${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind}`;
+  }
+  // The one play that moved one person's chance at this payout the most (their squares summed), as a line of text.
+  // Used by the live card ("this quarter") and as the headline over every chart, finished payouts included.
+  function swingLine(g, pts, chances, label) {
+    const owners = S.sq && S.sq.owners; if (!owners) return '';
+    let best = null, prev = null;
+    for (const x of pts) {
+      const pr = chances(x), bo = {};
+      for (let i = 0; i < 100; i++) if (owners[i]) bo[owners[i]] = (bo[owners[i]] || 0) + pr[i];
+      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x }; }
+      prev = bo;
+    }
+    if (!best || Math.abs(best.d) < 0.12 || !best.x.play) return '';
+    const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
+    const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
+      : playGist(pl.text);
+    return `${esc(label)}: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> on ${esc(what)}${pl.clock ? ` <span class="mono">(${pl.per > 4 ? 'OT' : 'Q' + pl.per} ${esc(pl.clock)})</span>` : ''}`;
+  }
   CH.swing = {};
   function chSwing(g) {
     const id = g.slot.id, m = g.next, sum = CH.sum[id], cache = CH.pts[id + m];
     if (!sum || !cache || !S.sq) return '';
     const pts = SquaresOdds.windowPoints(sum.tl, m, false).filter(x => cache[chKey(x)]);
     const key = id + m + pts.length; if (CH.swing[id] && CH.swing[id].key === key) return CH.swing[id].html;
-    const owners = S.sq.owners; let best = null, prev = null;
-    for (const x of pts) {
-      const pr = cache[chKey(x)], bo = {};
-      for (let i = 0; i < 100; i++) if (owners[i]) bo[owners[i]] = (bo[owners[i]] || 0) + pr[i];
-      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x }; }
-      prev = bo;
-    }
-    let html = '';
-    if (best && Math.abs(best.d) >= 0.12 && best.x.play) {
-      const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
-      const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
-        : (String(pl.text || '').replace(/\s+/g, ' ').replace(/^\(\d+:\d+\)\s*/, '').split(/[.(]/)[0].slice(0, 48) || 'one play');
-      html = `<div class="rn-swing">Biggest swing this quarter: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> on ${esc(what)}${pl.clock ? ` <span class="mono">(${pl.per > 4 ? 'OT' : 'Q' + pl.per} ${esc(pl.clock)})</span>` : ''}</div>`;
-    }
+    const line = swingLine(g, pts, x => cache[chKey(x)], 'Biggest swing this quarter'), html = line ? `<div class="rn-swing">${line}</div>` : '';
     CH.swing[id] = { key, html };
     return html;
   }
@@ -2148,9 +2173,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       for (let i = 0; i < 100; i++) if (owners[i] === S.me && (myNow == null || p.c[i] > p.c[myNow] + 1e-9)) myNow = i;
       if (v.mine != null && myNow != null && p.c[v.mine] >= p.c[myNow] - 1e-9) myNow = v.mine; // a tie goes to the dashed "your best" line
     }
-    return [...lead.map(i => ({ i, k: v.colorOfCell[i], me: !!S.me && owners[i] === S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
+    return [...lead.map(i => ({ i, k: v.colorOfCell[i], col: v.colorOfCell[i] ? v.col(i) : null, me: !!S.me && owners[i] === S.me })), ...(myNow != null ? [{ i: myNow, me: true, mineOnly: true }] : [])];
   }
-  const chSw = (v, row) => row.k ? `<i class="sw" style="background:var(--s${row.k})"></i>` : `<i class="sw${row.mineOnly || row.i === v.mine ? ' me' : ' rest'}"></i>`;
+  const chSw = (v, row) => row.k ? `<i class="sw" style="background:${row.col}"></i>` : `<i class="sw${row.mineOnly || row.i === v.mine ? ' me' : ' rest'}"></i>`;
   function chClearMarks(svg) {
     svg.querySelectorAll('.pch-hdot').forEach(n => n.remove());
     svg.querySelectorAll('.pch-rest.hot').forEach(n => n.classList.remove('hot'));
@@ -2162,7 +2187,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
     for (const row of rows) {
       const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('class', 'pch-hdot' + (row.k ? '' : ' off')); dot.setAttribute('cx', hx); dot.setAttribute('cy', v.Y(p.c[row.i])); dot.setAttribute('r', row.k ? 4.5 : 3.5);
-      if (row.k) dot.style.fill = `var(--s${row.k})`;
+      if (row.k) dot.style.fill = row.col;
       svg.appendChild(dot);
       if (!row.k) { const rp = svg.querySelector(`.pch-rest[data-i="${row.i}"]`); if (rp) rp.classList.add('hot'); }
     }
