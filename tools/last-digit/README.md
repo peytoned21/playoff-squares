@@ -242,6 +242,15 @@ safe recurring target; everyone else should mostly look clever, lucky, sharp or 
 the last issues (feed/issues `chat_included`) and `squares-chat/used/`: rotate people, don't repeat a joke, and use an
 old quote only when today's result gives it a real payoff (and it verifies as a callback).
 
+### The cast (squares-chat/cast.md, private)
+The chat file only covers the last 36 hours, so The Last Digit keeps a running memory in the private repo: who the
+regulars are and how they talk, the running bits (with start dates), and The Last Digit's own place in the chat.
+Read it every morning before the story hunt. Use it for voice (write to this room), for spotting a payoff to a
+running bit, and for rotating who gets featured. It never promotes a weaker story, never gives talkers more airtime
+in the squares stories, and never changes the rule above: outside FROM THE CHAT, no quoting, paraphrasing or
+attributing chat. Update it after each run that read the chat: edit lines in place, add a bit only when it's
+clearly running, retire stale ones. Same kindness rules; nothing from it goes to the public repo.
+
 The section renders after THE RACE and before STORYLINES, with "Not in the chat yet? Join the group on GroupMe"
 under it. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat only).
 
