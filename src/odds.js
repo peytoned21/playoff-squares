@@ -478,7 +478,7 @@ const SquaresOdds = (() => {
     const t = (comp.status || {}).type || {};
     // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
     // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).
-    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => cst.period > k || (cst.period === k && (ctn === 'STATUS_END_PERIOD' || ctn === 'STATUS_HALFTIME'));
+    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => ctn === 'STATUS_HALFTIME' ? k <= 2 : cst.period > k || (cst.period === k && ctn === 'STATUS_END_PERIOD');
     const lsOf = c => { let a = 0; return (c.linescores || []).map(l => a += Number(l.value ?? l.displayValue) || 0); };
     const ls = { rows: lsOf(R ? H : A), cols: lsOf(R ? A : H) }, mismatch = {};
     for (let k = 1; k <= 4; k++) {

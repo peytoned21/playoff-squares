@@ -90,8 +90,14 @@ const SquaresCore = (() => {
     if (t.name === 'STATUS_FINAL') return true;
     if (t.state !== 'in') return false;                 // pre-game, postponed, canceled, suspended-as-post
     const p = MOMENT_PERIOD[moment];
+    // Halftime ends the first half and nothing later, whatever period ESPN shows. Seen live Dec 19 (R1-G3, ~9:41 PM):
+    // coming out of halftime ESPN briefly had the period at 3 while the status still said halftime, and the bot posted
+    // the Q3 payout at the halftime score.
+    if (t.name === 'STATUS_HALFTIME') return p <= 2;
     if (status.period > p) return true;
-    return status.period === p && (t.name === 'STATUS_END_PERIOD' || t.name === 'STATUS_HALFTIME');
+    // End of a period: the clock has run out. A fresh 15:00 clock in that period means it has just started.
+    const fresh = /^15:00$/.test(String(status.displayClock || '')) || status.clock === 900;
+    return status.period === p && t.name === 'STATUS_END_PERIOD' && !fresh;
   }
 
   // Is the rows team ESPN's home team? Scores and squares are written away-first, like ESPN. From the ESPN event when

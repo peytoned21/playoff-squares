@@ -135,6 +135,13 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 2), 'HALF'), true);
     assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 2), 'Q3'), false);
     assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 4), 'FINAL'), false, 'end of regulation before OT');
+    // Seen live Dec 19, R1-G3 ~9:41 PM: coming out of halftime ESPN had period 3 while the status still said halftime.
+    assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 3, '15:00'), 'Q3'), false, 'halftime never ends Q3');
+    assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 3, '15:00'), 'HALF'), true);
+    assert.strictEqual(S(base('STATUS_HALFTIME', 'in', 3, '0:00'), 'Q3'), false);
+    assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 3, '15:00'), 'Q3'), false, 'a fresh 15:00 clock is the start of Q3, not its end');
+    assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 3), 'Q3'), true);
+    assert.strictEqual(S(base('STATUS_END_PERIOD', 'in', 2), 'HALF'), true);
     assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 5), 'Q3'), true);
     assert.strictEqual(S(base('STATUS_IN_PROGRESS', 'in', 5), 'FINAL'), false);
     assert.strictEqual(S({ period: 2, type: { name: 'STATUS_POSTPONED', state: 'post', completed: false } }, 'Q1'), false, 'postponed pays nothing');
