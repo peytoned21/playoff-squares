@@ -40,4 +40,6 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -qm "feed $(date -u +%FT%TZ)"
-          git push -q origin HEAD:feed
+          # The morning email also pushes to feed: on a rejected push, rebase and try again (audit #2).
+          for i in 1 2 3; do git push -q origin HEAD:feed && exit 0; git pull -q --rebase origin feed || true; sleep 5; done
+          echo "::error::feed push failed after 3 tries"; exit 1
