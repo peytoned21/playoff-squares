@@ -81,6 +81,18 @@ function saveState(st) {
   const t0 = Date.now(), stopAt = Date.parse(`${DATE}T06:00:00-05:00`) + 864e5;  // 6 a.m. the next morning at the latest
   const dateKey = DATE.replace(/-/g, '');
 
+  // Earlier games today's matchups depend on ("winner R1-G3"), when results.json hasn't locked them yet (audit #12): their
+  // ESPN scoreboards are fetched once and used only to work out who advanced. Locked results and overrides still win.
+  const bySlot = Object.fromEntries(bracket.slots.map(s => [s.id, s])), needDates = new Set();
+  const walk = s => { for (const f of s.from || []) if (f.startsWith('winner ')) { const p = bySlot[f.slice(7)]; if (!p) continue; const lk = results[p.id] && results[p.id].moments && results[p.id].moments.FINAL; if (!lk && p.date !== DATE) needDates.add(p.date); walk(p); } };
+  bracket.slots.filter(s => s.date === DATE).forEach(walk);
+  const prior = {};
+  for (const d of needDates) {
+    try { prior[d] = arg('sb') ? [] : (await get(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=${d.replace(/-/g, '')}`)).events || []; log(`earlier results fetched for ${d} (not locked yet)`); }
+    catch (e) { prior[d] = []; log(`::warning::could not fetch ${d} to resolve today's matchups: ${e.message}`); }
+  }
+  let warnedUnresolved = false;
+
   async function pass() {
     const events = (arg('sb') ? J(arg('sb')) : await get(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&dates=${dateKey}`)).events || [];
     // Every slot in bracket order, like facts.js, so playoff matchups resolve from earlier winners.
@@ -90,8 +102,8 @@ function saveState(st) {
       let names = s.rows ? [teamName(s.rows), teamName(s.cols)] : s.from.map(f => f.startsWith('winner ') ? (G[f.slice(7)] || {}).winner || null : teamName(f));
       if (names[0] && names[1] && seedOf(names[0]) !== '' && seedOf(names[1]) !== '' && seedOf(names[1]) < seedOf(names[0])) names.reverse();
       g.names = names; g.ready = !!(names[0] && names[1]);
-      if (g.ready && s.date === DATE) {
-        const m = C.matchEvent(events, s.espn_event_id, names.map(n => ({ name: n, abbr: team(n).abbr, espn_id: team(n).espn_id })), `${s.date}T12:00:00-05:00`);
+      if (g.ready && (s.date === DATE || prior[s.date])) {
+        const m = C.matchEvent(s.date === DATE ? events : prior[s.date], s.espn_event_id, names.map(n => ({ name: n, abbr: team(n).abbr, espn_id: team(n).espn_id })), `${s.date}T12:00:00-05:00`);
         if (m) { g.ev = m.ev; g.rowsId = m.rowsId; try { g.parsed = C.parseEvent(m.ev, m.rowsId); } catch (e) { g.err = e.message; } }
       }
       g.moments = C.resolveMoments(s.id, { results, overrides, parsed: g.parsed });
@@ -103,6 +115,8 @@ function saveState(st) {
     // Dollars as on the site: pot ÷ every point still payable (cancelled checkpoints dropped).
     const SET = C.settlePoints(bracket.slots, pool.points, Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g.moments])), overrides);
     const usd = pts => pool.pot && SET.total ? '$' + Math.round(pts * pool.pot / SET.total) : `${pts} points`;
+    const unresolved = bracket.slots.filter(s => s.date === DATE && !G[s.id].ready).map(s => s.id);
+    if (unresolved.length && !warnedUnresolved) { warnedUnresolved = true; log(`::error::can't work out today's matchup for ${unresolved.join(', ')}: an earlier game isn't locked or final. Lock it (results.json) or add an override.`); process.exitCode = 1; }
     const out = [];
     let live = false, open = false;
     for (const s of daySlots) {

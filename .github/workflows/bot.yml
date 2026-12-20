@@ -58,7 +58,7 @@ jobs:
           if [ -n "$TEXT" ]; then node main/tools/bot/post.js
           else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET-$D.json"; fi
       - name: Hand off to a fresh run
-        if: steps.bot.outputs.continue == 'true'
+        if: always() && steps.bot.outputs.continue == 'true'  # hand off even when this run flagged an error
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run bot.yml -R "${{ github.repository }}" -f date="${{ steps.bot.outputs.date }}" -f target="${{ steps.tgt.outputs.target }}"
