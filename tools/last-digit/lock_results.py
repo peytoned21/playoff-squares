@@ -10,8 +10,9 @@ commissioner panel (?admin=1).
       # tests/fixtures/season/scoreboard-<date>.json and its winners to tests/fixtures/season/expected.json.
       # Run `node tests/test-season.js` afterwards and commit results.json and tests/fixtures/season/ together.
 
-A game is locked only if ESPN says it's final, all four moments came from ESPN, and the play-by-play agrees
-with the line score at every quarter (no model_mismatch). Never overwrites an existing entry: a game that is
+A game is locked only if ESPN says it's final, all four moments came from ESPN, the game summary exists and its
+quarter scores equal the scoreboard's at all four payouts (no source_mismatch; audit Dec 19), and the play-by-play
+agrees with the line score at every quarter (no model_mismatch). Never overwrites an existing entry: a game that is
 already locked with different numbers is reported, and stays as it is for Peyton to look at.
 """
 import json, os, sys
@@ -26,6 +27,10 @@ for g in F['games']:
         problems.append(f"{g['slot']}: not final ({g.get('status')})"); continue
     if any(not m.get(k) or m[k]['source'] != 'espn' for k in ('Q1', 'HALF', 'Q3', 'FINAL')):
         if g['slot'] not in R: problems.append(f"{g['slot']}: a moment isn't from ESPN"); continue
+    if g['slot'] not in R and g.get('no_pbp'):
+        problems.append(f"{g['slot']}: no ESPN game summary to check the scoreboard against; not locking"); continue
+    if g.get('source_mismatch'):
+        problems.append(f"{g['slot']}: ESPN's scoreboard and game summary disagree ({'; '.join(g['source_mismatch'])}); not locking"); continue
     if g.get('model_mismatch'):
         problems.append(f"{g['slot']}: play-by-play disagrees with the line score at quarter(s) {', '.join(g['model_mismatch'])}; not locking"); continue
     entry = {'eventId': g.get('event_id'), 'rows': g['rows'], 'cols': g['cols'], 'moments': {k: m[k]['score'] for k in ('Q1', 'HALF', 'Q3', 'FINAL')},

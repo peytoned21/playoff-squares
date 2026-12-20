@@ -171,6 +171,17 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
       if (P.completed) full.push({ T: 3600, q: 4, clock: 'Final', score: AH(g.final[0], g.final[1]), scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
       out.final_chart = full;
       out.model_mismatch = tl.mismatch;
+      // Two ESPN sources must agree before a game locks (audit Dec 19, #1): the scoreboard scores that decide payouts
+      // against the game summary's own quarter scores, and the summary must say final too. Locked or overridden
+      // moments are left alone. lock_results.py skips (and the morning run holds) on any entry here.
+      const sm = [], idx = { Q1: 0, HALF: 1, Q3: 2 };
+      for (const m of MOM) {
+        const mm = g.moments[m]; if (!mm || mm.source !== 'espn') continue;
+        const i = m === 'FINAL' ? Math.max(tl.ls.rows.length, tl.ls.cols.length) - 1 : idx[m], r = tl.ls.rows[i], c = tl.ls.cols[i];
+        if (r == null || c == null || r !== mm.score[0] || c !== mm.score[1]) sm.push(`${m}: scoreboard ${mm.score.join('-')}, summary ${r == null ? '?' : r}-${c == null ? '?' : c} (rows-cols)`);
+      }
+      if (P.completed && !tl.final) sm.push('scoreboard says final, summary does not');
+      out.source_mismatch = sm;
     } else out.no_pbp = true;
     if (rd) out.espn = { scoring: rd.scoring, leaders: rd.leaders, stats: rd.stats, venue: rd.venue, city: rd.city, attendance: rd.attendance,
       weather: rd.weather, records: { [rd.home.abbr]: rd.home.record, [rd.away.abbr]: rd.away.record }, ranks: { [rd.home.abbr]: rd.home.rank, [rd.away.abbr]: rd.away.rank },

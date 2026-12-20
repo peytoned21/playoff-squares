@@ -74,6 +74,16 @@ F2 = facts['2026-12-16']; fp2 = os.path.join(tempfile.mkdtemp(), 'facts.json'); 
 r = subprocess.run([sys.executable, LOCK, fp2], capture_output=True, text=True)
 ok(not [l for l in r.stdout.splitlines() if l.startswith('SKIP')], f'clean Dec 16 facts should print no SKIP, got {r.stdout!r}')
 
+# ---- audit Dec 19 #1: scoreboard vs game summary must agree, and a game needs a summary, before it locks ----
+for label, patch, want in [('source_mismatch', {'source_mismatch': ['Q1: scoreboard 3-9, summary 0-9 (rows-cols)']}, 'disagree'),
+                           ('no summary', {'no_pbp': True, 'slot': 'ZZ1'}, 'no ESPN game summary')]:
+    F = cp.deepcopy(facts['2026-12-16']); F['games'][0].update(patch)
+    for mm in F['games'][0]['moments'].values(): mm['source'] = 'espn'  # as on the morning before the lock
+    fp = os.path.join(tempfile.mkdtemp(), 'facts.json'); json.dump(F, open(fp, 'w'))
+    r = subprocess.run([sys.executable, LOCK, fp], capture_output=True, text=True)
+    sk = [l for l in r.stdout.splitlines() if l.startswith('SKIP')]
+    ok(len(sk) == 1 and want in sk[0], f'{label} should print one SKIP ({want!r}), got {r.stdout!r}')
+
 # ---- 2.6 every FINAL peak is on the lead chart ----
 def peaks_on_chart(F, tag):
     for g in F['games']:
