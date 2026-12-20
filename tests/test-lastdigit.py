@@ -92,7 +92,7 @@ if '--feed' in sys.argv:
         subprocess.run(['node', os.path.join(ROOT, 'tools/last-digit/facts.js'), '--day', d, '--feed', feed, '--out', out], check=True, capture_output=True)
         F = json.load(open(os.path.join(out, 'facts.json'))); peaks_on_chart(F, f'{d} (fresh)')
         for g, h in zip(F['games'], facts[d]['games']):  # payout fields unchanged vs the fixture
-            strip = lambda ps: [{k: v for k, v in x.items() if k != 'pregame_p'} for x in ps]  # pregame_p follows the odds model
+            strip = lambda ps: [{k: v for k, v in x.items() if k not in ('pregame_p', 'dollars')} for x in ps]  # pregame_p follows the odds model; dollars added Dec 19
             ok(strip(g['payouts']) == strip(h['payouts']), f'{d} {g["slot"]}: payouts changed')
 
 # ---- 5.6: a lock adds the game to the season regression (needs --feed) ----

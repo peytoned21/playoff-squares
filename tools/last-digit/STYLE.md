@@ -57,6 +57,10 @@ Avoid: clickbait ("You won't believe…"), all caps, emoji, exclamation points, 
   money, the payout decided in the last minute, the square that changed hands five times, the person on a heater.
 - **Stakes in dollars and in the race.** $19 for a bowl final, $143 for the title-game final; a jump in someone's
   chance to finish first; the leader's cushion.
+- **Dollars only, never points** (Peyton, Dec 19). The site and the email show the pool's money only in dollars:
+  payouts, totals, gaps, the race, tiles (`+$48`, not `+60`). Won money to the cent from facts.json (`dollars`,
+  `day_dollars`, `standings[].dollars`: "Larry E. took $47.77"); rounded is fine for stakes and gaps ("a $19 final",
+  "$8 clear of Jessica"). `points` fields are internal math. Football scoring ("a 21-point lead") is fine.
 - **People over math.** Every number should be attached to a name and a moment.
 - **Blowouts still have a lead.** When the football was decided early, the money usually wasn't: the lead is the
   day's strongest squares story (a late swing, a near miss, a first win, the race), never "not much happened". Don't

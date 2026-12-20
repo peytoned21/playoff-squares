@@ -105,6 +105,10 @@ if colons > 4: warns.append(f'{colons} mid-sentence colons. Rewrite some as two 
 ends_q = sum(1 for t in paras if t.rstrip().endswith('?'))
 if ends_q > 2: warns.append(f'{ends_q} paragraphs end on a question')
 words = len(re.findall(r"[A-Za-z0-9']+", allprose))
+# Dollars only (Dec 19, Peyton): the pool's money is never written as points. "Scored 21 points" about football is fine.
+for p, t in prose:
+    for m in re.finditer(r'\b\d[\d,]*[- ](?:points?|pts)\b', t):
+        warns.append(f'{p}: "{m.group(0)}": write pool winnings in dollars, never points (fine only for a football score)')
 ngames = len([g for g in F.get('games', []) if g.get('payouts')])
 cap = 1300 if ngames >= 3 else 850
 if words > cap: warns.append(f'{words} words of copy (aim under {cap} for a {ngames}-game day). Cut.')
@@ -129,7 +133,7 @@ harvest(F)
 pot, total = (F.get('pool') or {}).get('pot'), F.get('points_total')
 if pot and total:  # dollar figures for any points value
     for v in list(known):
-        try: known.add(str(round(float(v) * pot / total)))
+        try: f = float(v) * pot / total; known.update({str(round(f)), f'{f:.2f}', f'{f:,.2f}'})
         except ValueError: pass
 if feed:
     for g in F.get('games', []):
@@ -201,8 +205,9 @@ def check_claim(p, sent, who, span, games):
             if int(n) not in ok_pts:
                 errors.append(f'{p}: claim gives {who} {n} points for the {m}; facts.json has {x["points"]} (day/season totals {sorted(ok_pts - {x["points"]})}): "{sent.strip()[:110]}"')
         ok_usd = {money(v) for v in ok_pts} | {round(r.get('dollars') or -1) for r in F.get('standings', []) if r['name'] == who}
-        for n in re.findall(r'\$(\d+)\b', span):
-            if pot and total and int(n) not in ok_usd:
+        for n in re.findall(r'\$(\d[\d,]*(?:\.\d\d)?)', span):
+            n = round(float(n.replace(',', '')))
+            if pot and total and n not in ok_usd:
                 errors.append(f'{p}: claim gives {who} ${n} for the {m}; that payout is ${money(x["points"])}: "{sent.strip()[:110]}"')
         sc = re.findall(r'(?<![\d{-])(\d{1,3})-(\d{1,3})(?![\d}])', re.sub(r'\{\d-\d!?\}', ' ', span))
         if sc and not any(sorted(map(int, s)) == sorted(x['score']) for s in sc) and len(sc) == 1 and int(sc[0][0]) + int(sc[0][1]) > 9:

@@ -109,7 +109,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     const pre = pregame(L && L.sb);
     out.pregame_top = Object.fromEntries(MOM.map(m => [m, pre[m].map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i, v]) => ({ square: AH(Math.floor(i / 10), i % 10).join('-'), owner: ownerOfScore(s.id, Math.floor(i / 10), i % 10), p: r4(v) }))]));
     out.pregame_by_owner = Object.fromEntries(MOM.map(m => [m, Object.entries(byOwner(s.id, pre[m])).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, r4(v)])]));
-    out.payouts = g.payouts.map(p => ({ moment: p.moment, score: AH(p.rows, p.cols), square: AH(p.rowDigit, p.colDigit).join('-'), board_square: `${p.rowDigit}-${p.colDigit}`, owner: who(p.owner), points: p.points,
+    out.payouts = g.payouts.map(p => ({ moment: p.moment, score: AH(p.rows, p.cols), square: AH(p.rowDigit, p.colDigit).join('-'), board_square: `${p.rowDigit}-${p.colDigit}`, owner: who(p.owner), points: p.points, dollars: pool.pot ? Math.round(p.points * pool.pot / SETTLE().total * 100) / 100 : null,
       pregame_p: r4(pre[p.moment][p.rowDigit * 10 + p.colDigit]), source: p.source,
       last_paid_before: p.owner ? (lastPaid[who(p.owner)] || 'never') : null }));
     const own = {}; for (const p of out.payouts) own[p.owner] = (own[p.owner] || 0) + p.points;
@@ -182,7 +182,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   const rankB = Object.fromEntries(sB.rows.map(r => [r.id, r.rank]));
   const dayPts = {}; for (const p of through.filter(p => kick(G[p.slot].slot) >= dayStart)) { const n = who(p.owner); dayPts[n] = (dayPts[n] || 0) + p.points; }
   const standings = sA.rows.map(r => ({ rank: r.rank, name: NAME[r.id], points: r.points, dollars: pool.pot ? Math.round(r.points * pool.pot / SETTLE().total * 100) / 100 : null, wins: r.wins, final_wins: r.finalWins,
-    prev_rank: rankB[r.id], day_points: dayPts[NAME[r.id]] || 0,
+    prev_rank: rankB[r.id], day_points: dayPts[NAME[r.id]] || 0, day_dollars: pool.pot ? Math.round((dayPts[NAME[r.id]] || 0) * pool.pot / SETTLE().total * 100) / 100 : null,
     last_paid: through.filter(p => p.owner === r.id).map(p => G[p.slot].slot.date).sort().pop() || null }));
   const totalPts = SETTLE().total;
   const paidPts = through.reduce((a, p) => a + p.points, 0);
@@ -244,7 +244,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     // "Sweating tonight": who has the most riding on the next game day (expected points and dollars across every payout)
     const rate = pool.pot ? pool.pot / SETTLE().total : null;
     next.sweating = Object.entries(exp).filter(([k]) => k !== 'Slush Cup').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ name: k, expected_points: Math.round(v * 10) / 10, expected_dollars: rate ? Math.round(v * rate * 100) / 100 : null, best: best[k] || null }));
-    next.everyone = ids.map(id => NAME[id]).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, ...(best[n] || {}), expected_points: Math.round((exp[n] || 0) * 10) / 10 }));
+    next.everyone = ids.map(id => NAME[id]).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, ...(best[n] || {}), expected_points: Math.round((exp[n] || 0) * 10) / 10, expected_dollars: rate ? Math.round((exp[n] || 0) * rate * 100) / 100 : null }));
     next.game_days_after = [...new Set(later.map(s => s.date))].slice(0, 6);
   }
 
@@ -360,7 +360,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   seeds.sort((a, b) => b.weight - a.weight);
   const facts = {
     day: DAY, generated: new Date().toISOString(), pool: { players: ids.length, squares_each: sq.perPlayer, slush_squares: sq.blanks, pot: ids.length * 100 },
-    points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, points_cancelled: SETTLE().dropped, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
+    points_total: totalPts, points_paid: paidPts, points_left: totalPts - paidPts, dollars_left: pool.pot ? Math.round((totalPts - paidPts) * pool.pot / SETTLE().total) : null, points_cancelled: SETTLE().dropped, slush_points: sA.slush, slush_points_day: sA.slush - sB.slush,
     games, standings, next, heartbreaks: heartbreaks.slice(0, 5), story_seeds: seeds.slice(0, 25), book: season,
     next_date_sent: new Date(dayEnd + 6 * 3600e3).toISOString().slice(0, 10),
     grids: Object.fromEntries(daySlots.map(s => [s.id, { rows: digits[s.id].rows, cols: digits[s.id].cols, owners: owners.map(o => o ? NAME[o] : null) }])),

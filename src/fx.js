@@ -33,7 +33,7 @@
       const g = S.games[p.slot], mine = S.me && p.owner === S.me;
       const who = p.owner ? esc(nameOf(p.owner)) : 'the Slush Cup';
       const score = g ? ah(g, `${esc((team(g.rowsName) || {}).abbr || g.rowsName)} ${p.rows}`, `${esc((team(g.colsName) || {}).abbr || g.colsName)} ${p.cols}`).join(', ') : `${p.rows}-${p.cols}`;
-      this.toast(`<span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span><b class="mono">+${p.points}</b> ${mine ? '<b>You!</b>' : who} <span class="muted">· ${esc(SHORT[p.moment])} · ${score}</span>`, mine, p.slot);
+      this.toast(`<span class="pdot" style="--pc:${p.owner ? colorOf(p.owner) : 'transparent'}"></span><b class="mono">+${usd(p.points)}</b> ${mine ? '<b>You!</b>' : who} <span class="muted">· ${esc(SHORT[p.moment])} · ${score}</span>`, mine, p.slot);
       if (navigator.vibrate && mine) try { navigator.vibrate([60, 40, 120]); } catch (e) { /* not allowed */ }
       this.confetti(mine ? 160 : p.moment === 'FINAL' ? 70 : 0, p.owner ? colorOf(p.owner) : null);
     },

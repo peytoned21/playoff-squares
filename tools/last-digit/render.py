@@ -18,6 +18,15 @@ import kit
 
 SITE = 'https://peytoned21.github.io/playoff-squares/'
 MOM = ['Q1', 'HALF', 'Q3', 'FINAL']
+# The email shows only dollars (Dec 19, Peyton): pot ÷ points_total, set in main(). Points stay inside the math.
+RATE = None
+
+
+def usd(pts, cents=True):
+    if RATE is None:
+        return str(pts)
+    v = pts * RATE
+    return f'${v:,.2f}' if cents else f'${round(v):,}'
 MLAB = {'Q1': 'Q1', 'HALF': 'HALF', 'Q3': 'Q3', 'FINAL': 'FINAL'}
 ROUND = {0: 'Bowl', 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal', 4: 'National Championship'}
 
@@ -222,7 +231,7 @@ def strip(g):
     for m in MOM:
         p = next((x for x in g['payouts'] if x['moment'] == m), None)
         if p:
-            rows.append((MLAB[m], p['square'], p['owner'], f"+{p['points']}", 'g' if m == 'FINAL' else None))
+            rows.append((MLAB[m], p['square'], p['owner'], f"+{usd(p['points'])}", 'g' if m == 'FINAL' else None))
         else:
             rows.append((MLAB[m], '–', '–', '', 'x'))
     return payout_strip(rows)
@@ -262,19 +271,19 @@ def race_table(F, note):
         ws = f'{w:.0f}%' if w >= 9.5 else f'{w:.1f}%' if w >= 0.95 else '<1%'
         return (f'<tr><td width="26" style="padding:8px 0;border-bottom:1px solid {RULE};{SANS}font-size:13px;font-weight:bold;color:{NAVY}">{r["rank"]}</td>'
                 f'<td style="padding:8px 0;border-bottom:1px solid {RULE};{SANS}font-size:15px;color:{INK};font-weight:bold">{html.escape(r["name"])}'
-                f'<span style="{SANS}font-size:11px;font-weight:normal;color:{"#2e8b57" if day else SOFT};padding-left:6px">{("+" + str(day)) if day else ""}</span></td>'
-                f'<td align="right" style="padding:8px 8px;border-bottom:1px solid {RULE};{SERIF}font-size:17px;color:{INK}">{r["points"]}</td>'
+                f'<span style="{SANS}font-size:11px;font-weight:normal;color:{"#2e8b57" if day else SOFT};padding-left:6px">{("+" + usd(day)) if day else ""}</span></td>'
+                f'<td align="right" style="padding:8px 8px;border-bottom:1px solid {RULE};{SERIF}font-size:17px;color:{INK}">{usd(r["points"])}</td>'
                 f'<td align="right" width="46" style="padding:8px 0;border-bottom:1px solid {RULE};{SANS}font-size:14px;color:{INK}">{ws}</td>'
                 f'<td align="right" width="36" style="padding:8px 0;border-bottom:1px solid {RULE};{SANS}font-size:12px">{mv(r)}</td></tr>')
-    hdr = f'<tr><td></td><td></td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 8px 2px">PTS</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">WIN</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">±</td></tr>'
+    hdr = f'<tr><td></td><td></td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 8px 2px">WON</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">WIN</td><td align="right" style="{SANS}font-size:10px;letter-spacing:1.5px;color:{SOFT};padding:8px 0 2px">±</td></tr>'
     body = ''.join(row(r) for r in top)
     rest = st[5:]
     tail = ''
     if rest:
         def item(r):
             day = r['day_points']
-            plus = f' <span style="color:#2e8b57;font-size:11px">+{day}</span>' if day else ''
-            return f'<span style="white-space:nowrap">{r["rank"]}.&nbsp;{html.escape(r["name"])}&nbsp;<b style="color:{INK}">{r["points"]}</b>{plus}</span>'
+            plus = f' <span style="color:#2e8b57;font-size:11px">+{usd(day)}</span>' if day else ''
+            return f'<span style="white-space:nowrap">{r["rank"]}.&nbsp;{html.escape(r["name"])}&nbsp;<b style="color:{INK}">{usd(r["points"])}</b>{plus}</span>'
         from itertools import groupby
         groups = []
         for pts, grp in groupby(rest, key=lambda r: r['points']):
@@ -282,12 +291,12 @@ def race_table(F, note):
             if len(grp) == 1:
                 groups.append(item(grp[0]))
             else:
-                names = ', '.join(html.escape(r['name']) + (f' <span style="color:#2e8b57;font-size:11px">+{r["day_points"]}</span>' if r['day_points'] else '') for r in grp)
-                groups.append(f'<b style="color:{INK}">{pts}</b>&nbsp;pts: {names}')
+                names = ', '.join(html.escape(r['name']) + (f' <span style="color:#2e8b57;font-size:11px">+{usd(r["day_points"])}</span>' if r['day_points'] else '') for r in grp)
+                groups.append(f'<b style="color:{INK}">{usd(pts) if pts else "Nothing yet"}</b>:&nbsp;{names}')
         tail = (f'<div style="{SANS}font-size:13px;line-height:22px;color:{MUTED};padding-top:12px"><b style="color:{SOFT};font-size:10px;letter-spacing:1.5px">EVERYONE ELSE&nbsp;&nbsp;</b>'
                 + ' &nbsp;·&nbsp; '.join(groups) + '</div>'
                 + f'<div style="{SANS}font-size:13px;padding-top:10px"><a href="{SITE}#/standings" style="color:{NAVY};font-weight:bold;text-decoration:none">Full standings, odds and projections &rarr;</a></div>')
-    out = head('THE RACE', 'points · chance to finish first') + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{hdr}{body}</table>{tail}<div style="height:14px"></div>'
+    out = head('THE RACE', 'won so far · chance to finish first') + f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{hdr}{body}</table>{tail}<div style="height:14px"></div>'
     if note:
         out += P(rich(note), f'font-size:14px;color:{MUTED}')
     return out
@@ -296,6 +305,9 @@ def race_table(F, note):
 def main():
     d = sys.argv[1]
     F = json.load(open(os.path.join(d, 'facts.json')))
+    global RATE
+    pot, tot = (F.get('pool') or {}).get('pot'), F.get('points_total')
+    RATE = pot / tot if pot and tot else None
     Cp = json.load(open(os.path.join(d, 'copy.json')))
     games = [g for g in F['games'] if g.get('payouts')]
     atts, rows = [], []
@@ -307,8 +319,8 @@ def main():
     day_pts = sorted(((r['day_points'], r['name']) for r in F['standings'] if r['day_points']), reverse=True)
     tiles = Cp.get('tiles') or [
         (str(len(games)), 'GAME' if len(games) == 1 else 'GAMES', '#ffffff'),
-        (f'+{day_pts[0][0]}' if day_pts else '0', (day_pts[0][1].upper() + "'S DAY") if day_pts else 'TOP DAY', '#7fd49a'),
-        (f"{F['points_left']:,}", 'POINTS LEFT', GOLD)]
+        (f'+{usd(day_pts[0][0], False)}' if day_pts else '$0', (day_pts[0][1].upper() + "'S DAY") if day_pts else 'TOP DAY', '#7fd49a'),
+        (usd(F['points_left'], False), 'STILL IN PLAY', GOLD)]
     tiles = [tuple(t) + (('#ffffff',) if len(t) == 2 else ()) for t in tiles]
     kicker = f"THE LAST DIGIT · {fmt_day(F['next_date_sent'] if F.get('next_date_sent') else F['day'], True).upper()}"
     rows.append(header(kicker, html.escape(Cp['headline']), rich(Cp.get('dek', '')), tiles, banner=Cp.get('banner')))
@@ -316,7 +328,7 @@ def main():
     # Good morning + bullets + top 5
     if Cp.get('intro') or Cp.get('bullets'):
         bh = ''.join(f'<tr><td width="18" valign="top" style="{SANS}font-size:15px;color:{OR};font-weight:bold;padding:2px 0 10px">›</td><td style="{SANS}font-size:15px;line-height:22px;color:{INK};padding:0 0 10px">{rich(b)}</td></tr>' for b in Cp.get('bullets', []))
-        top5 = ' &nbsp;·&nbsp; '.join(f'<b>{html.escape(r["name"])}</b> {r["points"]}' for r in F['standings'][:5])
+        top5 = ' &nbsp;·&nbsp; '.join(f'<b>{html.escape(r["name"])}</b> {usd(r["points"])}' for r in F['standings'][:5])
         rows.append(block(f'''<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid {NAVY};border-radius:12px"><tr><td style="padding:16px 18px 6px"><div style="{SANS}font-size:15px;line-height:22px;color:{INK};padding-bottom:12px">{rich(Cp.get('intro', ''))}</div><table width="100%" cellpadding="0" cellspacing="0" border="0">{bh}</table>
 <div style="border-top:1px solid {RULE};padding:10px 0 8px;{SANS}font-size:13px;line-height:20px;color:{MUTED}"><span style="letter-spacing:1.5px;font-size:10px;font-weight:bold;color:{SOFT}">TOP 5&nbsp;&nbsp;</span>{top5}</div></td></tr></table>''', '22px 24px 6px 24px'))
 
@@ -352,8 +364,7 @@ def main():
         if pg and 0 <= i < len(sws):
             sw = dict(sws[i]); sw['_moment'] = pl['moment']
             pay = next((p for p in pg['payouts'] if p['moment'] == pl['moment']), None)
-            usd = (F.get('pool') or {}).get('pot'); tot = F.get('points_total')
-            won = (f"Went on to win it: {pay['points']} points" + (f", ${round(pay['points'] * usd / tot)}" if usd and tot else '')) if pay and pl.get('person') and pay['owner'] == pl['person'] else None
+            won = f"Went on to win it: {usd(pay['points'])}" if pay and pl.get('person') and pay['owner'] == pl['person'] else None
             play_card(pg, sw, os.path.join(d, 'play.png'), pl.get('style', 'team'), pl.get('person'), pl.get('card_text'), won)
             play_html = img(add_img('play.png'), 'Play of the day') + (f'<div style="{SANS}font-size:14px;line-height:21px;color:{INK};padding:10px 2px 0">{rich(pl["text"])}</div>' if pl.get('text') else '')
     rows[:] = [r.replace('<<LEADPLAY>>', ('<div style="height:16px"></div>' + play_html) if play_html else '') for r in rows]
@@ -413,11 +424,11 @@ def main():
             gl = '' if one_game else f'<span style="color:{SOFT};font-size:12px">{html.escape(e["game"])}</span> '
             return (f'<tr><td style="{td};font-weight:bold">{html.escape(e["name"])}</td>'
                     f'<td style="{td};white-space:nowrap">{gl}{chip(e["square"], None)}</td>'
-                    f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{e["expected_points"]:.1f}</td></tr>')
+                    f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{usd(e["expected_points"])}</td></tr>')
         nx = F.get('next') or {}
-        note = Cp.get('everyone_note') or ((f"One game today ({next(iter(games_ev))}). " if one_game else '') + "Your single best square for a final, its chance before kickoff, and the points you'd expect across every payout today.")
+        note = Cp.get('everyone_note') or ((f"One game today ({next(iter(games_ev))}). " if one_game else '') + "Your single best square for a final, its chance before kickoff, and the money you'd expect to win across every payout today.")
         rows.append(block(head("EVERYONE'S SHOT", fmt_day(nx['date']) if nx.get('date') else '') + f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 10px">{rich(note)}</div>'
-            + f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><th style="{th}">NAME</th><th style="{th}">BEST SQUARE</th><th style="{th};text-align:right">FINAL</th><th style="{th};text-align:right">EXP PTS</th></tr>'
+            + f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><th style="{th}">NAME</th><th style="{th}">BEST SQUARE</th><th style="{th};text-align:right">FINAL</th><th style="{th};text-align:right">EXPECTED</th></tr>'
             + ''.join(erow(e) for e in ev) + '</table>', '20px 24px 8px 24px'))
 
     rows.append(button(SITE))

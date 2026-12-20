@@ -101,7 +101,7 @@ STORYLINES item (`label` like "RECORD BOOK", "THE BOARD", "DROUGHT WATCH") or a 
 - **Streaks and droughts** (`book.hot`, `book.droughts`, `book.never_paid`, `book.drought_ended_today`). A drought
   ending (3+ game days) is a great one-liner; a long drought can become a gentle running joke (rotate who). The
   never-paid count is good early in the season and stops being interesting once it's small.
-- **Sweating tonight** (`next.sweating`: who has the most riding on the next game day, in expected points and dollars,
+- **Sweating tonight** (`next.sweating`: who has the most riding on the next game day, in expected dollars,
   with their best square). Most days, one line in NEXT UP, phrased differently each time.
 
 Write at least 8 candidates, one line each with the people, the numbers and why it's interesting, ranked. Then assign:
@@ -325,9 +325,12 @@ games, the day's top gain, points left). `banner` (optional) puts a strip above 
   next game day, its pregame chance, and expected points across the day. No copy needed; `everyone_note` can add a line
   ("Keith has the best number in the pool tonight"). Set `"everyone": false` only on the last issue.
 - NEXT UP rotates its angle: the betting-line score and whose square it lands on; who has the most riding on the day
-  (`next.expected_points`); the game that moves the race most; who's due.
-- Money: `standings[].dollars` is what each person has already won (points × pot ÷ 3,140; exact, since every square has an
-  owner). Fine to mention, e.g. "Shannon's final was worth $19"; a title-game final is about $143.
+  (`next.expected_points`, but write it in dollars); the game that moves the race most; who's due.
+- Money: dollars only, never points (Dec 19; STYLE.md). Each payout has `dollars`; `standings[].dollars` and
+  `day_dollars` are what each person has won in total and on the day; `dollars_left` is what's still in play;
+  `next.sweating[].expected_dollars` and `next.everyone[].expected_dollars` are expectations. All are points × pot ÷
+  3,140 (exact, since every square has an owner). E.g. "Shannon's final was worth $19.11"; a title-game final is about
+  $143. Lint warns on "N points" in the copy.
 - Scores and squares read like ESPN: away team first, home team second. Every `score` and `square` in facts.json is
   already away-home (`away_team`, `home_team`; `next.games[].away/home`). Write "Kennesaw State 23, Tulsa 29" and
   a {3-9} chip in that order (winner-first is fine in a plain sentence like "Tulsa won 29-23").

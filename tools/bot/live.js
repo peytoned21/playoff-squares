@@ -11,7 +11,7 @@
 // --catchup   on a first run for the date, also post payouts that were already locked (default: mark them seen quietly,
 //             so a late start never floods the chat with old news)
 // Exit code 0. Writes `continue=true` to $GITHUB_OUTPUT when time ran out with games still going (the workflow re-dispatches).
-// Posts points only (no dollars): settling up is Peyton's business, not the chat's.
+// Posts dollars won, never points (Dec 19, Peyton: one currency everywhere). Paying up still isn't the chat's business.
 const fs = require('fs'), path = require('path'), https = require('https'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const C = require(path.join(ROOT, 'src/core.js'));
@@ -99,6 +99,9 @@ function saveState(st) {
       g.payouts = g.ready ? C.payoutsForGame({ slotId: s.id, round: s.round, digits: digits[s.id], owners, moments: g.moments, points: g.pts }) : [];
       allPay.push(...g.payouts.map(p => Object.assign({ slot: s.id }, p))); G[s.id] = g;
     }
+    // Dollars as on the site: pot ÷ every point still payable (cancelled checkpoints dropped).
+    const SET = C.settlePoints(bracket.slots, pool.points, Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g.moments])), overrides);
+    const usd = pts => pool.pot && SET.total ? '$' + (pts * pool.pot / SET.total).toFixed(2) : `${pts} points`;
     const out = [];
     let live = false, open = false;
     for (const s of daySlots) {
@@ -117,15 +120,15 @@ function saveState(st) {
         if (prev && prev.owner === owner && prev.square === sq) continue;
         let text;
         if (prev) {
-          text = `Correction · ${line1}\n${owner} (${sq}) takes ${p.points} points, not ${end(prev.owner)} ESPN updated the score.`;
+          text = `Correction · ${line1}\n${owner} (${sq}) takes ${usd(p.points)}, not ${end(prev.owner)} ESPN updated the score.`;
         } else {
           const extras = [];
           const mine = g.payouts.filter(x => x.owner === p.owner);
           if (p.moment === 'FINAL' && mine.length === 4) extras.push('A clean sweep: all four payouts.');
-          else if (p.moment === 'FINAL' && mine.length > 1) extras.push(`${owner}'s game: ${mine.reduce((t, x) => t + x.points, 0)} points.`);
+          else if (p.moment === 'FINAL' && mine.length > 1) extras.push(`${owner}'s game: ${usd(mine.reduce((t, x) => t + x.points, 0))}.`);
           const before = allPay.filter(x => x.owner === p.owner && (kick(G[x.slot].slot) < kick(s) || (x.slot === s.id && C.MOMENTS.indexOf(x.moment) < C.MOMENTS.indexOf(p.moment))));
-          if (p.owner && !before.length) extras.push(end(`First points of the season for ${owner}`));
-          text = `${line1}\n${owner} (${sq}) takes ${p.points} points.${extras.length ? ' ' + extras.join(' ') : ''}`;
+          if (p.owner && !before.length) extras.push(end(`First money of the season for ${owner}`));
+          text = `${line1}\n${owner} (${sq}) takes ${usd(p.points)}.${extras.length ? ' ' + extras.join(' ') : ''}`;
         }
         out.push({ key, owner, square: sq, text });
       }

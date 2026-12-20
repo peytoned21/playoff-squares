@@ -96,7 +96,7 @@ with sync_playwright() as p:
             txt = pg.inner_text('main')
             ok('≈$' in txt, '4.3 projected winnings carry ≈ on the Me page')
         if h == '#/rules':
-            ok('÷' in txt and '$2,500' in txt and 'a point' in txt, '4.3 Rules shows the dollar formula')
+            ok('$2,500' in txt and 'fixed slice' in txt, '4.3 Rules explains the money')
             ok('5:10 p.m.' in txt and '6731396' in txt and '3:30 p.m.' in txt, '4.4 Rules: 5:10 p.m. freeze, 3:30 deadline, round 6731396')
     pg.context.close()
 
