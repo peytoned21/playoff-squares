@@ -201,23 +201,24 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   // ---------- the race: Monte Carlo over every payout not yet decided ----------
   function race(paid, seed) {
     let st = seed >>> 0; const rand = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const idx = Object.fromEntries(ids.map((id, i) => [id, i])), base = new Float64Array(ids.length);
+    const idx = Object.fromEntries(ids.map((id, i) => [id, i])), base = new Float64Array(ids.length), baseK = new Float64Array(ids.length);
     const done = new Set(paid.map(p => p.slot + '|' + p.moment));
-    for (const p of paid) if (p.owner) base[idx[p.owner]] += p.points;
+    for (const p of paid) if (p.owner) { base[idx[p.owner]] += p.points; baseK[idx[p.owner]] += C.rankWeight(p.points, p.round, p.moment); }
     const open = [];
     for (const s of bracket.slots) MOM.forEach((m, mi) => {
       if (done.has(s.id + '|' + m)) return;
       const g = G[s.id], L = g.ready ? sbFor(g) : null, pr = pregame(L && L.sb)[m];
       const cdf = []; let a = 0; for (let i = 0; i < 100; i++) { a += pr[i]; cdf.push(a); }
       const lut = []; for (let i = 0; i < 100; i++) { const o = owners[C.cellFor(digits[s.id], Math.floor(i / 10), i % 10)]; lut.push(o ? idx[o] : -1); }
-      open.push({ cdf, tot: a, lut, pts: pool.points[s.round][mi] });
+      open.push({ cdf, tot: a, lut, pts: pool.points[s.round][mi], kw: C.rankWeight(pool.points[s.round][mi], s.round, m) });
     });
-    const first = new Float64Array(ids.length), share = new Float64Array(ids.length), tot = new Float64Array(ids.length);
+    // First place by the real standings order (audit #17); share stays on total points.
+    const first = new Float64Array(ids.length), share = new Float64Array(ids.length), tot = new Float64Array(ids.length), key = new Float64Array(ids.length);
     for (let it = 0; it < N_RACE; it++) {
-      tot.set(base);
-      for (const o of open) { const u = rand() * o.tot; let lo = 0, hi = 99; while (lo < hi) { const md = (lo + hi) >> 1; if (o.cdf[md] < u) lo = md + 1; else hi = md; } const w = o.lut[lo]; if (w >= 0) tot[w] += o.pts; }
-      let mx = -1, nmx = 0, sum = 0; for (let i = 0; i < tot.length; i++) { sum += tot[i]; if (tot[i] > mx) { mx = tot[i]; nmx = 1; } else if (tot[i] === mx) nmx++; }
-      for (let i = 0; i < tot.length; i++) { if (tot[i] === mx) first[i] += 1 / nmx; share[i] += sum ? tot[i] / sum : 0; }
+      tot.set(base); key.set(baseK);
+      for (const o of open) { const u = rand() * o.tot; let lo = 0, hi = 99; while (lo < hi) { const md = (lo + hi) >> 1; if (o.cdf[md] < u) lo = md + 1; else hi = md; } const w = o.lut[lo]; if (w >= 0) { tot[w] += o.pts; key[w] += o.kw; } }
+      let mx = -1, nmx = 0, sum = 0; for (let i = 0; i < tot.length; i++) { sum += tot[i]; if (key[i] > mx) { mx = key[i]; nmx = 1; } else if (key[i] === mx) nmx++; }
+      for (let i = 0; i < tot.length; i++) { if (key[i] === mx) first[i] += 1 / nmx; share[i] += sum ? tot[i] / sum : 0; }
     }
     return Object.fromEntries(ids.map((id, i) => [NAME[id], { win: r4(first[i] / N_RACE), share: r4(share[i] / N_RACE) }]));
   }

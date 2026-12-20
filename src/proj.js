@@ -58,7 +58,7 @@
             if (g.ready) { const pc = pregameCells(g, m); if (pc) pc.forEach((p, c) => { if (own[c] >= 0) luckExp[own[c]] += p * pts; }); }
           } else if (!g.cancelled) { // a cancelled game's open checkpoints are never paid
             const pc = live && live.by[m] ? live.by[m] : pregameCells(g, m);
-            if (pc) open.push({ pts, pc });
+            if (pc) open.push({ pts, pc, kw: C.rankWeight(pts, s.round, m) });
           }
           if (++k % 2 === 0 && Object.keys(PROJ.pre).length !== nPre) { PROJ.progress = k / (slots.length * 4); renderOutlook(); await projTick(); }
         }
@@ -66,14 +66,17 @@
       // Expected final points (exact) and the chance to finish first (simulated).
       const cur = ids.map(id => (S.standings.rows.find(r => r.id === id) || { points: 0 }).points);
       const exp = cur.slice(); let expOwned = cur.reduce((a, b) => a + b, 0);
-      const cum = open.map(o => { const c = new Float64Array(100); let a = 0; for (let i = 0; i < 100; i++) { a += o.pc[i]; c[i] = a; } for (let i = 0; i < 100; i++) if (own[i] >= 0) { exp[own[i]] += o.pc[i] * o.pts / a; expOwned += o.pc[i] * o.pts / a; } return { c, tot: a, pts: o.pts }; });
+      const cum = open.map(o => { const c = new Float64Array(100); let a = 0; for (let i = 0; i < 100; i++) { a += o.pc[i]; c[i] = a; } for (let i = 0; i < 100; i++) if (own[i] >= 0) { exp[own[i]] += o.pc[i] * o.pts / a; expOwned += o.pc[i] * o.pts / a; } return { c, tot: a, pts: o.pts, kw: o.kw }; });
+      // First place is decided the way the standings decide it: total, then title-game, then semifinal, then final-score
+      // wins (audit #17), folded into one exact number per player (C.rankWeight).
+      const curK = ids.map(id => { const r = S.standings.rows.find(x => x.id === id); return r ? C.rankKey(r) : 0; }), key = new Float64Array(ids.length);
       const first = new Float64Array(ids.length), top3 = new Float64Array(ids.length), tot = new Float64Array(ids.length);
       let seed = 0x9e3779b9 ^ open.length; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       for (let n = 0; n < PROJ_N; n++) {
-        for (let i = 0; i < ids.length; i++) tot[i] = cur[i];
-        for (const o of cum) { const r = rnd() * o.tot; let c = 0; while (c < 99 && o.c[c] < r) c++; if (own[c] >= 0) tot[own[c]] += o.pts; }
-        let best = -1, nb = 0; for (let i = 0; i < ids.length; i++) { if (tot[i] > best) { best = tot[i]; nb = 1; } else if (tot[i] === best) nb++; }
-        for (let i = 0; i < ids.length; i++) if (tot[i] === best) first[i] += 1 / nb;
+        for (let i = 0; i < ids.length; i++) { tot[i] = cur[i]; key[i] = curK[i]; }
+        for (const o of cum) { const r = rnd() * o.tot; let c = 0; while (c < 99 && o.c[c] < r) c++; if (own[c] >= 0) { tot[own[c]] += o.pts; key[own[c]] += o.kw; } }
+        let best = -1, nb = 0; for (let i = 0; i < ids.length; i++) { if (key[i] > best) { best = key[i]; nb = 1; } else if (key[i] === best) nb++; }
+        for (let i = 0; i < ids.length; i++) if (key[i] === best) first[i] += 1 / nb;
         // Top 3: ties at the cutoff share the places left (5 tied for 3rd -> 1/5 each)
         const sorted = Array.from(tot).sort((a, b) => b - a), cut = sorted[Math.min(2, sorted.length - 1)];
         let above = 0, tied = 0; for (let i = 0; i < ids.length; i++) { if (tot[i] > cut) above++; else if (tot[i] === cut) tied++; }

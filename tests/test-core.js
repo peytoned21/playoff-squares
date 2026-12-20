@@ -39,6 +39,17 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.strictEqual(p.moments.Q3, null);
   });
 
+  await t('rankKey orders players exactly like the standings tiebreaks (audit #17)', () => {
+    const pay = (owner, points, round, moment) => ({ owner, points, round, moment });
+    const ps = [pay('a', 60, 1, 'FINAL'), pay('b', 30, 4, 'Q1'), pay('b', 30, 1, 'HALF'), pay('c', 20, 3, 'Q1'), pay('c', 40, 0, 'Q3'), pay('d', 60, 0, 'Q3')];
+    const st = C.standings(['a', 'b', 'c', 'd'], ps).rows;
+    const byKey = st.slice().sort((x, y) => C.rankKey(y) - C.rankKey(x)).map(r => r.id);
+    assert.deepStrictEqual(byKey, st.map(r => r.id));
+    assert.strictEqual(st[0].id, 'b'); // 60 each; b has title-game points
+    const sum = {}; for (const p of ps) sum[p.owner] = (sum[p.owner] || 0) + C.rankWeight(p.points, p.round, p.moment);
+    for (const r of st) assert.strictEqual(sum[r.id], C.rankKey(r));
+  });
+
   await t('a tied final is held, never paid or advanced (audit #7)', () => {
     const e = ev(fx.events[0].id);
     const c0 = e.competitions[0];

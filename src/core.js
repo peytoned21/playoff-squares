@@ -235,6 +235,12 @@ const SquaresCore = (() => {
     return { rows, slush };
   }
 
+  // The standings order as one exact number (audit #17, for the outlook simulations): total points, then title-game
+  // points, then semifinal points, then final-score wins. Each part stays far below the next one's unit (max 3,140
+  // points, 300 title, 400 semi, 47 finals), and the sum stays an exact integer.
+  const rankWeight = (pts, round, moment) => pts * 1e9 + (round === 4 ? pts * 1e6 : 0) + (round === 3 ? pts * 1e3 : 0) + (moment === 'FINAL' ? 1 : 0);
+  const rankKey = r => r.points * 1e9 + r.champ * 1e6 + r.semi * 1e3 + r.finalWins;
+
   // Who won: every player still tied for first after all tiebreaks (co-champions), and, when first place was decided on
   // a tiebreak, which one (Release 3.5).
   function champions(standingRows) {
@@ -313,7 +319,7 @@ const SquaresCore = (() => {
     return c ? String(c.team.id) : null;
   }
 
-  return { champions, isCancelled, settlePoints, patPending, patScorer, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
+  return { rankWeight, rankKey, champions, isCancelled, settlePoints, patPending, patScorer, matchEvent, MOMENTS, MOMENT_LABEL, DRAND, drandRoundAt, drandTimeOf, sha256Hex, shuffle, assignSquares, drawDigits, cellFor, cellName, norm, momentDone, parseEvent, rowsIsHome, liveLabel, nextMoment, resolveMoments, payoutsForGame, standings, slushTickets, drawSlush, nextScoreChips };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresCore;
 // ==END CORE==
