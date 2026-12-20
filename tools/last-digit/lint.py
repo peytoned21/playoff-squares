@@ -205,6 +205,10 @@ def check_claim(p, sent, who, span, games):
             if int(n) not in ok_pts:
                 errors.append(f'{p}: claim gives {who} {n} points for the {m}; facts.json has {x["points"]} (day/season totals {sorted(ok_pts - {x["points"]})}): "{sent.strip()[:110]}"')
         ok_usd = {money(v) for v in ok_pts} | {round(r.get('dollars') or -1) for r in F.get('standings', []) if r['name'] == who}
+        # A claim about one payout gets that payout's amount only, unless the sentence also says it's a total (audit #16:
+        # "Mike won the Gasparilla final for $22" passed because $22 was his game total).
+        if not re.search(r'\b(total|in all|all told|for the (day|night|game|season)|on the (day|night)|so far|season|game total|whole game|sweep|combined|altogether|overall)\b', span, re.I):
+            ok_usd = {money(x['points'])} | {money(y['points']) for _, y in mine}
         for n in re.findall(r'\$(\d[\d,]*(?:\.\d\d)?)', span):
             n = round(float(n.replace(',', '')))
             if pot and total and n not in ok_usd:
