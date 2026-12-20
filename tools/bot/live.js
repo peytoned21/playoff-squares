@@ -59,13 +59,14 @@ function post(text) {
     q.on('error', rej); q.end(body);
   });
 }
+let stateOk = true;  // did the last state push reach the bot branch? (audit #4: a lost push used to pass silently)
 function saveState(st) {
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
   const dir = path.dirname(STATE);
   if (!DRY && fs.existsSync(path.join(dir, '.git'))) {  // commit right away so a restart never posts twice
-    try { execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash', timeout: 90e3 }); }
-    catch (e) { log('state push failed (will retry next post):', e.message); }
+    try { stateOk = true; execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash', timeout: 90e3 }); }
+    catch (e) { stateOk = false; log('state push failed (will retry next post):', e.message); }
   }
 }
 
@@ -145,18 +146,26 @@ function saveState(st) {
     st.primed = true; saveState(st);
     if (out.length) log(`primed quietly with ${out.length} payout(s) already locked`);
   }
-  let passes = 0;
+  let passes = 0, finalTries = 0;
+  const failed = new Set();  // payouts GroupMe refused; re-collected by the next pass because they aren't in st.posted
+  // Leaving: a run never ends green with a payout unposted or the state unsaved (audit #4, e.g. the title-game final).
+  const finish = msg => {
+    if (!stateOk && !DRY) saveState(st);
+    if (failed.size || (!stateOk && !DRY)) { log(`${msg}, BUT ${failed.size ? `not posted: ${[...failed].join(', ')}` : 'state not saved'}`); process.exitCode = 1; }
+    else log(msg);
+  };
   while (true) {
     let r;
     try { r = await pass(); } catch (e) { log('ESPN fetch failed:', e.message); await sleep(60e3); if (Date.now() - t0 > MINUTES * 60e3) break; continue; }
     if (!(++passes % 15) || r.out.length) log(`pass ${passes}: ${r.live ? 'live' : 'waiting'}, ${r.out.length} to post`);  // heartbeat so a frozen run shows in the log
     for (const m of r.out) {
-      try { await post(m.text); log('posted', m.key, m.owner); st.posted[m.key] = { owner: m.owner, square: m.square, at: new Date().toISOString() }; saveState(st); }
-      catch (e) { log('post failed:', m.key, e.message); }
+      try { await post(m.text); log('posted', m.key, m.owner); failed.delete(m.key); st.posted[m.key] = { owner: m.owner, square: m.square, at: new Date().toISOString() }; saveState(st); }
+      catch (e) { failed.add(m.key); log('post failed:', m.key, e.message); }
       await sleep(1500);
     }
-    if (ONCE || !r.open) { log(r.open ? 'one pass done' : `all ${daySlots.length} games final; done`); return; }
-    if (Date.now() > stopAt) { log('past 6 a.m.; stopping'); return; }
+    if (!ONCE && !r.open && failed.size && ++finalTries <= 5) { log(`all games final, ${failed.size} post(s) failed; retrying in 60 s (${finalTries}/5)`); await sleep(60e3); continue; }
+    if (ONCE || !r.open) { finish(r.open ? 'one pass done' : `all ${daySlots.length} games final; done`); return; }
+    if (Date.now() > stopAt) { finish('past 6 a.m.; stopping'); return; }
     if (Date.now() - t0 > MINUTES * 60e3) {
       if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'continue=true\n');
       log('time limit: handing off to a fresh run'); return;
