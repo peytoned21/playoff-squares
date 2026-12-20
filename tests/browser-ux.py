@@ -108,6 +108,16 @@ with sync_playwright() as p:
             ok('5:10 p.m.' in txt and '6731396' in txt and '3:30 p.m.' in txt, '4.4 Rules: 5:10 p.m. freeze, 3:30 deadline, round 6731396')
     pg.context.close()
 
+    # ---- the outlook runs once, then stops (Dec 19: a shadowed cache key re-ran it forever and redrew the page every second) ----
+    pg = page(br, 390, 844); go(pg, '#/standings', secs=40)
+    st = pg.evaluate("() => ({ key: typeof __sq.PROJ.key, busy: __sq.PROJ.busy, val: !!__sq.PROJ.val })")
+    ok(st['key'] == 'string' and st['val'] and not st['busy'], f'outlook settles after one run: {st}')
+    pg.evaluate("() => { window.__m = 0; new MutationObserver(ms => { window.__m += ms.length; }).observe(document.getElementById('app'), { childList: true }); }")
+    for _ in range(30): bp.advance(pg, 1000, 1000)
+    n30 = pg.evaluate("() => window.__m")
+    ok(n30 <= 12, f'Standings redrew {n30} times in 30 s with nothing changing')
+    pg.context.close()
+
     # ---- 4.5 jump to my row at 320 px ----
     pg = page(br, 320, 640, view=''); go(pg, '#/standings')
     pg.click('button[data-act="jump-me"]', force=True); bp.advance(pg, 300, 300)  # force: the outlook keeps redrawing while it simulates
