@@ -35,5 +35,23 @@
     "HALF": "Casey",
     "Q3": "Bryce",
     "FINAL": "Larry E."
+  },
+  "R1-G2": {
+    "Q1": "Tony",
+    "HALF": "Austin",
+    "Q3": "Austin",
+    "FINAL": "Trey"
+  },
+  "R1-G1": {
+    "Q1": "Trey",
+    "HALF": "Jessica",
+    "Q3": "Christopher",
+    "FINAL": "Miguel"
+  },
+  "R1-G3": {
+    "Q1": "Gray Z.",
+    "HALF": "Brett",
+    "Q3": "Bryce",
+    "FINAL": "Larry I."
   }
 }
