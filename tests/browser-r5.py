@@ -20,7 +20,7 @@ ROOT = bp.ROOT
 def feed(d):
     t = os.popen(f'git -C {ROOT} show feed:scoreboard/{d}.json 2>/dev/null || git -C {ROOT} show origin/feed:scoreboard/{d}.json 2>/dev/null').read()
     return json.loads(t) if t.strip().startswith('{') else None
-B18 = feed('20261218'); RESULTS = json.load(open(os.path.join(ROOT, 'results.json')))
+B18 = json.loads(json.dumps(bp.BASE)); RESULTS = bp.RESULTS_THEN  # as of 9 AM Dec 18
 fails, n = [], 0
 def ok(c, m):
     global n
@@ -49,14 +49,15 @@ def page(br, board, me='peyton', seen=None, t=datetime(2026, 12, 18, 9, 0, tzinf
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     def sb(r):
         m = re.search(r'dates=(\d{8})', r.request.url); d = m.group(1) if m else '20261218'
-        body = board if d == '20261218' else (feed(d) or board)
+        body = board if d == '20261218' else ((bp.pregame(feed(d)) if d > '20261218' else feed(d)) if feed(d) else board)
         r.fulfill(status=200, content_type='application/json', body=json.dumps(body))
     def summ(r):  # ESPN game summary (play-by-play) from the feed branch's raw/<event>.json.gz
         m = re.search(r'event=(\d+)', r.request.url)
-        raw = os.popen(f'git -C {ROOT} show feed:raw/{m.group(1)}.json.gz 2>/dev/null | gunzip 2>/dev/null').read() if m else ''
+        raw = os.popen(f'(git -C {ROOT} show feed:raw/{m.group(1)}.json.gz 2>/dev/null || git -C {ROOT} show origin/feed:raw/{m.group(1)}.json.gz 2>/dev/null) | gunzip 2>/dev/null').read() if m else ''
         r.fulfill(status=200 if raw else 404, content_type='application/json', body=raw or '{}')
     pg.route('https://site.api.espn.com/**', lambda r: sb(r) if '/scoreboard' in r.request.url else summ(r) if '/summary' in r.request.url else r.fulfill(status=404, body='{}'))
     pg.route('https://api.drand.sh/**', lambda r: r.fulfill(status=404, body='{}'))
+    pg.route(lambda u: '/results.json' in u, lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(RESULTS)))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=404, body=''))
     pg.clock.install(time=t)
     return pg
@@ -91,7 +92,7 @@ with sync_playwright() as p:
     ok(best is not None and f'{round(best * 100)}%' in txt, f"5.2 closest call is Peyton's top peak {best}: {txt!r}")
     ok(not pg.query_selector('.facts') and len(pg.query_selector_all('.you')) == 1, '5.2 one card: no zero tiles, no second strip')
     ok(pg.evaluate("() => [...document.querySelectorAll('nav.tabs a.on')].map(a => a.textContent).join()") == 'Me', '5.2 your own page lights the Me tab')
-    pg.click('.winless button[data-act="winless-off"]'); bp.advance(pg, 300, 300)
+    pg.evaluate("() => document.querySelector('.winless button[data-act=\"winless-off\"]').click()"); bp.advance(pg, 300, 300)  # a JS click: the page keeps redrawing while the outlook simulates
     ok(pg.query_selector('section.winless') and 'Closest call' not in pg.inner_text('section.winless'), '5.2 the closest call can be hidden; the next-game card stays')
     go(pg, '#/me/john', secs=6)
     ok(pg.evaluate("() => [...document.querySelectorAll('nav.tabs a.on')].map(a => a.textContent).join()") == 'Standings', "5.2 someone else's page lights Standings, not Me")

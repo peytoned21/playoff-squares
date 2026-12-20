@@ -30,6 +30,7 @@ def page_values(board, reload_too=False):
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.route('https://site.api.espn.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(board)) if '/scoreboard' in r.request.url else r.fulfill(status=404, body='{}'))
         pg.route('https://api.drand.sh/**', lambda r: r.fulfill(status=404, body='{}'))
+        pg.route(lambda u: '/results.json' in u, lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(bp.RESULTS_THEN)))
         pg.clock.install(time=datetime(2026, 12, 18, 9, 0, tzinfo=bp.ET))
         for _ in range(2 if reload_too else 1):
             pg.goto(f'http://127.0.0.1:{port}/index.html?hooks=1#/home')
@@ -47,7 +48,7 @@ def page_values(board, reload_too=False):
     httpd.shutdown()
     return out
 
-board = bp.board(state='pre', name='STATUS_SCHEDULED', period=0, clock='0:00', byu=(), iu=())
+board = bp.pregame(bp.board(state='pre', name='STATUS_SCHEDULED', period=0, clock='0:00', byu=(), iu=()))  # every Dec 18 game before kickoff
 for e in board['events']:
     if e['id'] == bp.EVENT:
         for c in e['competitions'][0]['competitors']: c.pop('linescores', None); c['score'] = '0'

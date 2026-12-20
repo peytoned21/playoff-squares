@@ -23,15 +23,22 @@ sys.argv = ARGS
 from playwright.sync_api import sync_playwright
 ROOT = bp.ROOT
 SHOTS = ARGS[ARGS.index('--shots') + 1] if '--shots' in ARGS else None
-BOARD = json.loads(os.popen(f'git -C {ROOT} show feed:scoreboard/20261218.json 2>/dev/null || git -C {ROOT} show origin/feed:scoreboard/20261218.json').read() or '{}')
+BOARD = json.loads(json.dumps(bp.BASE))  # Dec 18 before kickoff, with betting lines (tests/fixtures/scoreboard-20261218-pre.json)
+def pregame(B):  # the feed now holds finals for Dec 18 on; this test is set at 9 AM Dec 18, before any of them
+  for _e in B.get('events', []):
+    _e['status'] = {'clock': 3600.0, 'displayClock': '15:00', 'period': 0, 'type': {'name': 'STATUS_SCHEDULED', 'state': 'pre', 'completed': False, 'detail': 'Scheduled', 'shortDetail': 'Scheduled'}}
+    for _c in _e['competitions'][0]['competitors']: _c['score'] = '0'; _c.pop('linescores', None); _c.pop('winner', None)
+    _e['competitions'][0]['status'] = _e['status']
+  return B
+pregame(BOARD)
 _SB = {}
 def board_for(url):  # the archived ESPN scoreboard for the date asked (feed branch), else Dec 18's
     m = re.search(r'dates=(\d{8})', url); d = m.group(1) if m else '20261218'
     if d not in _SB:
         t = os.popen(f'git -C {ROOT} show feed:scoreboard/{d}.json 2>/dev/null || git -C {ROOT} show origin/feed:scoreboard/{d}.json 2>/dev/null').read()
-        _SB[d] = t if t.strip().startswith('{') else json.dumps(BOARD)
+        _SB[d] = json.dumps(BOARD) if not t.strip().startswith('{') else json.dumps(pregame(json.loads(t))) if d >= '20261218' else t
     return _SB[d]
-RESULTS = json.load(open(os.path.join(ROOT, 'results.json')))
+RESULTS = bp.RESULTS_THEN  # results.json as of Dec 18, 9 AM (what the page is served)
 fails, n = [], 0
 def ok(c, m):
     global n
@@ -46,6 +53,7 @@ def page(br, w, h, me='peyton', view='odds', scale=1):
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     pg.route('https://site.api.espn.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=board_for(r.request.url)) if '/scoreboard' in r.request.url else r.fulfill(status=404, body='{}'))
     pg.route('https://api.drand.sh/**', lambda r: r.fulfill(status=404, body='{}'))
+    pg.route(lambda u: '/results.json' in u, lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(bp.RESULTS_THEN)))  # as of Dec 18, 9 AM
     pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=404, body=''))
     pg.clock.install(time=datetime(2026, 12, 18, 9, 0, tzinfo=bp.ET))
     return pg
@@ -102,7 +110,7 @@ with sync_playwright() as p:
 
     # ---- 4.5 jump to my row at 320 px ----
     pg = page(br, 320, 640, view=''); go(pg, '#/standings')
-    pg.click('button[data-act="jump-me"]'); bp.advance(pg, 300, 300)
+    pg.click('button[data-act="jump-me"]', force=True); bp.advance(pg, 300, 300)  # force: the outlook keeps redrawing while it simulates
     vis = pg.evaluate("() => { const r = document.querySelector('table.st tr.me').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; }")
     ok(vis[0] >= 0 and vis[1] <= vis[2], f'4.5 your row on screen after one tap: {vis}'); shot(pg, 'standings-jump-320.png')
     pg.context.close()

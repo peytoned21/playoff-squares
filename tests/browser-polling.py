@@ -20,12 +20,22 @@ ET = timezone(timedelta(hours=-5))
 
 def base_board():
     if len(sys.argv) > 1: return json.load(open(sys.argv[1]))
+    fx = os.path.join(ROOT, 'tests/fixtures/scoreboard-20261218-pre.json')  # the feed's 10:16 AM Dec 18 copy: pregame, with lines
+    if os.path.exists(fx): return json.load(open(fx))
     for ref in ('feed', 'origin/feed', 'feedsnap'):
         r = subprocess.run(['git', '-C', ROOT, 'show', f'{ref}:scoreboard/20261218.json'], capture_output=True, text=True)
         if r.returncode == 0: return json.loads(r.stdout)
     sys.exit('need the Dec 18 scoreboard: pass a path, or fetch the feed branch')
 
 BASE = base_board()
+# results.json as it was on Dec 18 (Dec 18's games not locked yet), so the scenarios still have a live game to poll.
+def pregame(B):  # a scoreboard reset to before kickoff (the feed now holds finals for Dec 18 on; tests run at 9 AM Dec 18)
+    for e in B.get('events', []):
+        e['status'] = {'clock': 3600.0, 'displayClock': '15:00', 'period': 0, 'type': {'name': 'STATUS_SCHEDULED', 'state': 'pre', 'completed': False, 'detail': 'Scheduled', 'shortDetail': 'Scheduled'}}
+        for c in e['competitions'][0]['competitors']: c['score'] = '0'; c.pop('linescores', None); c.pop('winner', None)
+        e['competitions'][0]['status'] = e['status']
+    return B
+RESULTS_THEN = {k: v for k, v in json.load(open(os.path.join(ROOT, 'results.json'))).items() if k not in ('B04', 'B05', 'R1-G4')}
 
 def board(state='in', name='STATUS_IN_PROGRESS', period=4, clock='2:00', completed=False, byu=(7, 7, 3, 7), iu=(3, 7, 7, 3)):
     b = copy.deepcopy(BASE)
@@ -63,6 +73,7 @@ def run(scenario, start_et, fn):
             route.fulfill(status=200, content_type='application/json', body=json.dumps(state['board']))
         pg.route('https://site.api.espn.com/**', espn)
         pg.route('https://api.drand.sh/**', lambda r: r.fulfill(status=404, body='{}'))
+        pg.route(lambda u: '/results.json' in u, lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(RESULTS_THEN)))
         pg.clock.install(time=start_et)
         state['board'] = board()
         fn(pg, state, errors)
