@@ -426,7 +426,7 @@ def main():
             gl = '' if one_game else f'<span style="color:{SOFT};font-size:12px">{html.escape(e["game"])}</span> '
             return (f'<tr><td style="{td};font-weight:bold">{html.escape(e["name"])}</td>'
                     f'<td style="{td};white-space:nowrap">{gl}{chip(e["square"], None)}</td>'
-                    f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{usd(e["expected_points"])}</td></tr>')
+                    f'<td style="{td};text-align:right;white-space:nowrap">{pc}</td><td style="{td};text-align:right;color:{MUTED}">{"$" + format(round(e["expected_dollars"]), ",") if e.get("expected_dollars") is not None else usd(e["expected_points"])}</td></tr>')
         nx = F.get('next') or {}
         note = Cp.get('everyone_note') or ((f"One game today ({next(iter(games_ev))}). " if one_game else '') + "Your single best square for a final, its chance before kickoff, and the money you'd expect to win across every payout today.")
         rows.append(block(head("EVERYONE'S SHOT", fmt_day(nx['date']) if nx.get('date') else '') + f'<div style="{SANS}font-size:13px;line-height:19px;color:{MUTED};padding:10px 0 10px">{rich(note)}</div>'
