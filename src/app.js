@@ -184,7 +184,9 @@
   // progress, delayed, or final without a usable final score (a weather delay, a held final): polling must not stop
   // on a game that hasn't finished.
   const LONG_MS = 14 * 3600e3;
-  const usableFinal = g => !!(g && g.parsed && g.parsed.statusName === 'STATUS_FINAL' && g.parsed.completed && g.parsed.moments.FINAL);
+  // Settled for the pool, not just over on the field: all four payouts resolved (audit Dec 19, #3: a final with a missing
+  // Q3 line score used to stop polling with the Q3 payout still open).
+  const usableFinal = g => !!(g && g.parsed && g.parsed.statusName === 'STATUS_FINAL' && g.parsed.completed && C.MOMENTS.every(m => g.parsed.moments[m] || (g.moments && g.moments[m])));
   const unresolved = g => !!(g && g.parsed && !usableFinal(g) && (g.parsed.state === 'in' || /DELAY|FINAL/.test(g.parsed.statusName || '')));
   const inWindow = (s, t) => t >= kick(s) - PRE_MS && (t <= kick(s) + WINDOW_MS || (t <= kick(s) + LONG_MS && unresolved(S.games[s.id])));
   const lockedFinal = s => !!(S.results[s.id] && S.results[s.id].moments && S.results[s.id].moments.FINAL);
@@ -745,6 +747,8 @@
     }).join('');
     const nx = byKick.find(g => !g.final && !g.cancelled && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final && !g.cancelled);
     if (!nx) {
+      // No "Final standings" until every payout of every game is settled or cancelled (audit #3).
+      if (byKick.some(g => !g.cancelled && C.MOMENTS.some(m => !g.moments[m]))) return '';
       const top = S.standings && S.standings.rows[0];
       const ch = C.champions(S.standings && S.standings.rows), list = ids => ids.map(id => esc(nameOf(id))).join(ids.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ', and $1');
       const line = !top || !ch.ids.length ? '' : ch.ids.length > 1 ? `${list(ch.ids)} share the title with ${usd(ch.points)} each` : `${list(ch.ids)} wins with ${usd(ch.points)}${ch.tiebreak ? ` (on ${ch.tiebreak})` : ''}`;
@@ -1222,7 +1226,7 @@
     let locked = 0, checked = 0;
     for (const s of S.bracket.slots) {
       const g = S.games[s.id];
-      if (g.parsed && g.parsed.statusName === 'STATUS_FINAL' && g.parsed.moments.FINAL && !S.results[s.id]) {
+      if (g.parsed && g.parsed.statusName === 'STATUS_FINAL' && C.MOMENTS.every(m => g.parsed.moments[m]) && !S.results[s.id]) { // all four, or not exported (audit #3)
         out[s.id] = { eventId: g.parsed.eventId, rows: g.rowsName, cols: g.colsName, moments: Object.fromEntries(C.MOMENTS.map(m => [m, g.parsed.moments[m]])), lockedAt: new Date().toISOString() };
       }
       const res = S.results[s.id];
