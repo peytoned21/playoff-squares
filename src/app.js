@@ -427,7 +427,7 @@
     if (REPLAY.on) bits.push(`<b class="rp">Replay${REPLAY.label ? ' of ' + esc(REPLAY.label) : ''} ${REPLAY.speed}x${REPLAY.paused ? ' (paused)' : ''}</b> · ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })} ET <button class="mini" data-act="rp-toggle">${REPLAY.paused ? 'Play' : 'Pause'}</button><button class="mini" data-act="rp-faster">Faster</button>`);
     else if (Number.isFinite(NOW0)) bits.push(`<b class="rp">Clock set to ${fmtET(now(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</b>`);
     if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad" title="${esc(S.errMsg)}">Live scores paused: can't reach ESPN. Trying again.</span>`);
-    else if (S.lastOk) bits.push(`Updated ${ago(S.lastOk)} ago from ESPN`);
+    else if (S.lastOk) bits.push(`Updated <span class="ago">${ago(S.lastOk)}</span> ago from ESPN`);
     else {
       const nx = S.bracket.slots.filter(s => kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
       bits.push(nx ? `Live scores start at kickoff (next in ${until(kick(nx))})` : 'All games final');
@@ -1261,11 +1261,18 @@
     else if (r[0] === 'rules') body = viewRules();
     else if (r[0] === 'model') body = viewModel();
     else body = viewHome();
+    const routeKey = r.join('/');
+    const html = header() + `<main>${body}</main><footer class="mono">Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
+    // Nothing on screen changed (most polls): leave the page alone, so a tap never lands on a button that's being
+    // replaced, open details stay open, and text selection survives. Only the "Updated 12s ago" counter moves.
+    const sameKey = html.replace(/<span class="ago">[^<]*<\/span>/g, '');
+    if (routeKey === S.lastRoute && sameKey === S.lastHtml) { const st = document.querySelector('.status'); if (st) st.innerHTML = statusLine(); chMount(); sbarWatch(); return; }
+    S.lastHtml = sameKey;
     const keepY = window.scrollY;
-    const routeKey = r.join('/'), before = {};
+    const before = {};
     if (routeKey === S.lastRoute) document.querySelectorAll('table.st tr[data-id]').forEach(tr => { before[tr.closest('table').className + '|' + tr.dataset.id] = { top: tr.getBoundingClientRect().top - tr.closest('table').getBoundingClientRect().top, pts: Number(tr.dataset.pts) }; });
     S.lastRoute = routeKey;
-    $('#app').innerHTML = header() + `<main>${body}</main><footer class="mono">Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
+    $('#app').innerHTML = html;
     window.scrollTo(0, keepY);
     slideRows(before);
     chMount();
