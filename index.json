@@ -9,19 +9,27 @@
  },
  "401874296": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-19T23:58:52+00:00",
+  "done": true,
+  "fetched": "2026-12-20T10:28:17+00:00",
   "post_at": 1797715711.0742707,
   "slot": "R1-G2",
   "state": "post"
  },
  "401874297": {
-  "detail": "7:58 - 4th",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-19T23:58:52+00:00",
-  "post_at": null,
+  "fetched": "2026-12-20T10:28:17+00:00",
+  "post_at": 1797762497.2623794,
   "slot": "R1-G1",
-  "state": "in"
+  "state": "post"
+ },
+ "401874298": {
+  "detail": "Final/2OT",
+  "done": false,
+  "fetched": "2026-12-20T10:28:17+00:00",
+  "post_at": 1797762497.517184,
+  "slot": "R1-G3",
+  "state": "post"
  },
  "401874403": {
   "detail": "Final",

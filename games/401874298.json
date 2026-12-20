@@ -1,0 +1,476 @@
+{
+ "id": "401874298",
+ "date": "2026-12-20T00:30Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final/2OT",
+ "home": {
+  "id": "2390",
+  "name": "Miami",
+  "nick": "Hurricanes",
+  "abbr": "MIA",
+  "color": "f47423",
+  "score": 35,
+  "winner": true,
+  "record": "12-2",
+  "rank": null,
+  "ls": [
+   0,
+   14,
+   0,
+   6,
+   7,
+   8
+  ]
+ },
+ "away": {
+  "id": "2641",
+  "name": "Texas Tech",
+  "nick": "Red Raiders",
+  "abbr": "TTU",
+  "color": "da291c",
+  "score": 33,
+  "winner": false,
+  "record": "11-3",
+  "rank": null,
+  "ls": [
+   0,
+   3,
+   14,
+   3,
+   7,
+   6
+  ]
+ },
+ "venue": "Hard Rock Stadium",
+ "city": "Miami Gardens",
+ "attendance": 64285,
+ "weather": null,
+ "line": {
+  "details": "MIA -8.5",
+  "ou": 61.5,
+  "spread": -8.5
+ },
+ "scoring": [
+  {
+   "q": 2,
+   "clock": "10:06",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "Mark Fletcher Jr. 1 Yd Run (Jake Weinberg Kick)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "5:48",
+   "team": "TTU",
+   "type": "Field Goal",
+   "text": "Stone Harrington 32 Yd Field Goal  ",
+   "home": 7,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "0:35",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "Darian Mensah 2 Yd Run (Jake Weinberg Kick)",
+   "home": 14,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "5:44",
+   "team": "TTU",
+   "type": "Touchdown",
+   "text": "Micah Hudson 2 Yd pass from Thomas Castellanos (Stone Harrington Kick)",
+   "home": 14,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "2:50",
+   "team": "TTU",
+   "type": "Touchdown",
+   "text": "Thomas Castellanos 38 Yd Run (Stone Harrington Kick)",
+   "home": 14,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "6:23",
+   "team": "MIA",
+   "type": "Field Goal",
+   "text": "Jake Weinberg 31 Yd Field Goal  ",
+   "home": 17,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "2:18",
+   "team": "TTU",
+   "type": "Field Goal",
+   "text": "Stone Harrington 44 Yd Field Goal  ",
+   "home": 17,
+   "away": 20
+  },
+  {
+   "q": 4,
+   "clock": "0:06",
+   "team": "MIA",
+   "type": "Field Goal",
+   "text": "Jake Weinberg 34 Yd Field Goal  ",
+   "home": 20,
+   "away": 20
+  },
+  {
+   "q": 5,
+   "clock": "0:00",
+   "team": "TTU",
+   "type": "Touchdown",
+   "text": "Terrance Carter Jr. 12 Yd pass from Thomas Castellanos (Stone Harrington Kick)",
+   "home": 20,
+   "away": 27
+  },
+  {
+   "q": 5,
+   "clock": "0:00",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "Elija Lofton 7 Yd pass from Darian Mensah (Jake Weinberg Kick)",
+   "home": 27,
+   "away": 27
+  },
+  {
+   "q": 6,
+   "clock": "0:00",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "Cooper Barkate 3 Yd pass from Darian Mensah (Darian Mensah Pass to Malachi Toney for Two-Point Conversion)",
+   "home": 35,
+   "away": 27
+  },
+  {
+   "q": 6,
+   "clock": "0:00",
+   "team": "TTU",
+   "type": "Touchdown",
+   "text": "Terrance Carter Jr. 9 Yd pass from Thomas Castellanos (Two-Point Pass Conversion Failed)",
+   "home": 35,
+   "away": 33
+  }
+ ],
+ "drives": [
+  {
+   "team": "TTU",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 2 yards, 0:51",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "13:57",
+   "desc": "5 plays, -8 yards, 3:11",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 1,
+   "start": "10:47",
+   "desc": "6 plays, 21 yards, 2:02",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "8:46",
+   "desc": "3 plays, 8 yards, 1:57",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 1,
+   "start": "6:41",
+   "desc": "3 plays, 1 yard, 1:07",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "5:22",
+   "desc": "5 plays, 17 yards, 2:59",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 1,
+   "start": "2:51",
+   "desc": "3 plays, 12 yards, 1:41",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "1:02",
+   "desc": "11 plays, 65 yards, 6:06",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TTU",
+   "q": 2,
+   "start": "10:06",
+   "desc": "9 plays, 62 yards, 4:18",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MIA",
+   "q": 2,
+   "start": "5:48",
+   "desc": "3 plays, 6 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 2,
+   "start": "3:47",
+   "desc": "4 plays, 30 yards, 1:28",
+   "result": "Interception"
+  },
+  {
+   "team": "MIA",
+   "q": 2,
+   "start": "2:25",
+   "desc": "7 plays, 58 yards, 1:58",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TTU",
+   "q": 2,
+   "start": "0:35",
+   "desc": "3 plays, 9 yards, 0:35",
+   "result": "End Of Half"
+  },
+  {
+   "team": "MIA",
+   "q": 3,
+   "start": "15:00",
+   "desc": "8 plays, 24 yards, 4:04",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 3,
+   "start": "10:47",
+   "desc": "12 plays, 88 yards, 5:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 3,
+   "start": "5:39",
+   "desc": "3 plays, 3 yards, 0:35",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 3,
+   "start": "4:56",
+   "desc": "7 plays, 66 yards, 2:14",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 3,
+   "start": "2:50",
+   "desc": "5 plays, 18 yards, 3:42",
+   "result": "Punt"
+  },
+  {
+   "team": "TTU",
+   "q": 4,
+   "start": "14:04",
+   "desc": "5 plays, 15 yards, 2:37",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 4,
+   "start": "11:16",
+   "desc": "12 plays, 65 yards, 5:08",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TTU",
+   "q": 4,
+   "start": "6:18",
+   "desc": "9 plays, 52 yards, 4:00",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MIA",
+   "q": 4,
+   "start": "2:18",
+   "desc": "7 plays, 41 yards, 1:02",
+   "result": "Downs"
+  },
+  {
+   "team": "TTU",
+   "q": 4,
+   "start": "1:10",
+   "desc": "3 plays, 3 yards, 0:16",
+   "result": "Interception"
+  },
+  {
+   "team": "MIA",
+   "q": 4,
+   "start": "0:45",
+   "desc": "9 plays, 72 yards, 0:51",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TTU",
+   "q": 4,
+   "start": "0:06",
+   "desc": "1 play, -3 yards, 0:06",
+   "result": "End Of Half"
+  },
+  {
+   "team": "TTU",
+   "q": 5,
+   "start": null,
+   "desc": "2 plays, 25 yards",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 5,
+   "start": null,
+   "desc": "4 plays, 25 yards",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 6,
+   "start": null,
+   "desc": "8 plays, 25 yards",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TTU",
+   "q": 6,
+   "start": null,
+   "desc": "6 plays, 25 yards",
+   "result": "Touchdown"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "MIA",
+   "cat": "Passing Yards",
+   "who": "Darian Mensah",
+   "line": "41/52, 360 YDS, 2 TD"
+  },
+  {
+   "team": "MIA",
+   "cat": "Rushing Yards",
+   "who": "Mark Fletcher Jr.",
+   "line": "12 CAR, 28 YDS, 1 TD"
+  },
+  {
+   "team": "MIA",
+   "cat": "Receiving Yards",
+   "who": "Malachi Toney",
+   "line": "12 REC, 90 YDS"
+  },
+  {
+   "team": "MIA",
+   "cat": "Sacks",
+   "who": "Marquise Lightfoot",
+   "line": "2"
+  },
+  {
+   "team": "MIA",
+   "cat": "Tackles",
+   "who": "Marquise Lightfoot",
+   "line": "9"
+  },
+  {
+   "team": "TTU",
+   "cat": "Passing Yards",
+   "who": "Thomas Castellanos",
+   "line": "18/36, 240 YDS, 3 TD, 2 INT"
+  },
+  {
+   "team": "TTU",
+   "cat": "Rushing Yards",
+   "who": "Thomas Castellanos",
+   "line": "19 CAR, 69 YDS, 1 TD"
+  },
+  {
+   "team": "TTU",
+   "cat": "Receiving Yards",
+   "who": "Kenny Johnson",
+   "line": "7 REC, 105 YDS"
+  },
+  {
+   "team": "TTU",
+   "cat": "Sacks",
+   "who": "A.J. Holmes Jr.",
+   "line": "1"
+  },
+  {
+   "team": "TTU",
+   "cat": "Tackles",
+   "who": "Austin Romaine",
+   "line": "14"
+  }
+ ],
+ "stats": {
+  "TTU": {
+   "1st Downs": "22",
+   "3rd down efficiency": "3-15",
+   "4th down efficiency": "2-2",
+   "Total Yards": "405",
+   "Passing": "240",
+   "Comp/Att": "18/36",
+   "Yards per pass": "6.7",
+   "Rushing": "165",
+   "Rushing Attempts": "38",
+   "Yards per rush": "4.3",
+   "Penalties": "8-86",
+   "Turnovers": "2",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "2",
+   "Possession": "26:32"
+  },
+  "MIA": {
+   "1st Downs": "27",
+   "3rd down efficiency": "6-17",
+   "4th down efficiency": "2-3",
+   "Total Yards": "388",
+   "Passing": "360",
+   "Comp/Att": "41/55",
+   "Yards per pass": "6.5",
+   "Rushing": "28",
+   "Rushing Attempts": "33",
+   "Yards per rush": "0.8",
+   "Penalties": "8-67",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "33:28"
+  }
+ },
+ "espn_headline": "Inside the Miami comebacks: How the Hurricanes pulled off a CFP win over Texas Tech",
+ "recap": {
+  "headline": "Inside the Miami comebacks: How the Hurricanes pulled off a CFP win over Texas Tech",
+  "source": "AP",
+  "published": "2026-12-20T05:17:31Z",
+  "type": "Recap",
+  "text": "MIAMI GARDENS, Fla. -- \u2014 Miami had to erase three deficits in the fourth quarter and overtime to keep its season alive Saturday night in the opening round of the College Football Playoff. \r A look inside the rallies, on the way to Miami holding off Texas Tech 35-33 in double overtime: \r Down 17-14, middle of the fourth quarter\r Miami led 14-3 at the half and had punted the ball away on all three of its second-half possessions before getting the ball back with 11:31 left in the fourth. \r The Hurricanes got to the Texas Tech 13, then settled for a 31-yard field goal from Jake Weinberg with 6:23 left to tie it at 17. It was a 12-play, 65-yard drive. \r Down 20-17, final seconds of regulation\r The Hurricanes got the ball back at their own 12 with 57 seconds remaining after Texas Tech's Thomas Castellanos lofted a ball down the left sideline and it was intercepted by Miami's JJ Dunnigan \u2014 who held on while colliding with a teammate. \r And that's when Miami quarterback Darian Mensah went to work. \r \u201cI was thinking about what play we were going to run,\u201d Mensah said. He and offensive coordinator Shannon Dawson put it together nearly perfectly. \r Added Dawson: \u201cIt\u2019s emotional because I love everybody here. But I\u2019m glad we won.\u201d \r The drive: \r \u2014 3-yard pass to Malachi Toney. \r \u2014 23-yard pass to Vandrevius Jacobs. \r \u2014 7-yard pass to Toney. \r \u2014 13-yard pass to Toney. \r \u2014 Spike to stop the clock. \r \u2014 26-yard pass to Javian Mallory. \r \u2014 Spike to stop the clock. \r \u2014 Incomplete pass intended for Cooper Barkate near the goal line. \r Weinberg delivered the tying field goal with six seconds left, and the Hurricanes had saved the season by forcing overtime. \r \u201cTo be honest, I think adversity brings us closer,\u201d Toney said. \r Down 27-20, 1st overtime\r Castellanos needed only two plays in the first OT to get Texas Tech into the end zone and give the Red Raiders a 27-20 lead. \r Mensah and Miami had their back to the wall again \u2014 and didn't flinch. A four-play drive tied the game, Mensah finding Elija Lofton with a 7-yard pass to send the game to a second overtime. And the Hurricanes wouldn't trail again, eventually pulling off a 35-33 win. \r \u201cJust really grateful to be the quarterback of this team,\u201d Mensah said. \u201cIt wasn't easy, but that's what makes it that much sweeter.\u201d"
+ },
+ "slot": "R1-G3"
+}
