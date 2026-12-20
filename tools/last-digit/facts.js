@@ -168,7 +168,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         if (peakAt.has(p)) pt.peak = peakAt.get(p);
         full.push(pt);
       }
-      if (P.completed) full.push({ T: 3600, q: 4, clock: 'Final', score: AH(g.final[0], g.final[1]), scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
+      if (P.completed && g.final) full.push({ T: 3600, q: 4, clock: 'Final', score: AH(g.final[0], g.final[1]), scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
       out.final_chart = full;
       out.model_mismatch = tl.mismatch;
       // Two ESPN sources must agree before a game locks (audit Dec 19, #1): the scoreboard scores that decide payouts
