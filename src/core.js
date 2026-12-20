@@ -247,7 +247,7 @@ const SquaresCore = (() => {
     const rows = standingRows || [], top = rows.filter(r => r.rank === 1);
     if (!top.length || !top[0].points) return { ids: [], points: 0, tiebreak: null };
     const next = rows.find(r => r.rank !== 1 && r.points === top[0].points);
-    const tiebreak = !next ? null : next.champ !== top[0].champ ? 'title-game points' : next.semi !== top[0].semi ? 'semifinal points' : 'final-score wins';
+    const tiebreak = !next ? null : next.champ !== top[0].champ ? 'title-game winnings' : next.semi !== top[0].semi ? 'semifinal winnings' : 'final-score wins';
     return { ids: top.map(r => r.id), points: top[0].points, tiebreak };
   }
 

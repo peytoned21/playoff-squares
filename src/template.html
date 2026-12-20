@@ -465,7 +465,7 @@ button, a, select { touch-action: manipulation; }
   .axtop { padding-left: 44px; }
   table.st:not(.compact):not(.plain) thead { display: none; }
   table.st:not(.compact):not(.plain) tr { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: 2px; border-bottom: 1px solid var(--line); padding: 2px 0 6px; }
-  table.st:not(.compact):not(.plain) td { border: 0; padding: 0 2px; font-size: .8rem; grid-row: 2; }
+  table.st:not(.compact):not(.plain) td { border: 0; padding: 0 2px; font-size: .8rem; } /* row 2 and on, by auto-placement: a 7th+ stat wraps to a new row instead of an 8th column (audit #22) */
   table.st:not(.compact):not(.plain) td::before { content: attr(data-l); display: block; font-family: var(--head); text-transform: uppercase; font-size: .62rem; color: var(--muted); letter-spacing: .03em; white-space: nowrap; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"] { grid-row: 1; grid-column: 1; font-size: 1.15rem; font-weight: 600; align-self: center; }
   table.st:not(.compact):not(.plain) td[data-l="Player"] { grid-row: 1; grid-column: 2 / span 4; }

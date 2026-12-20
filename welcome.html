@@ -349,10 +349,10 @@ document.documentElement.classList.add('js');
   var sa = $('sa'), sh = $('sh'), moment = $('moment'), feed = $('feed'), hint = $('hint');
   var STAGES = [
     { name: 'Kickoff', a: 0, h: 0 },
-    { name: 'End of Q1', a: 7, h: 3, pts: 4 },
-    { name: 'Halftime', a: 14, h: 10, pts: 8 },
-    { name: 'End of Q3', a: 21, h: 10, pts: 4 },
-    { name: 'Final', a: 27, h: 17, pts: 24 }
+    { name: 'End of Q1', a: 7, h: 3, pts: 3 },
+    { name: 'Halftime', a: 14, h: 10, pts: 6 },
+    { name: 'End of Q3', a: 21, h: 10, pts: 3 },
+    { name: 'Final', a: 27, h: 17, pts: 19 }  // whole dollars, like the site (audit #20)
   ];
   function squareFor(a, h) { return rows.indexOf(h % 10) * 10 + cols.indexOf(a % 10); }
   function clearWin() { cells.forEach(function (x) { x.classList.remove('win'); }); }
@@ -374,7 +374,7 @@ document.documentElement.classList.add('js');
     var idx = squareFor(s.a, s.h), o = owners[idx];
     cells[idx].classList.add('win');
     var li = document.createElement('li');
-    li.innerHTML = '<span>' + s.name + ', ' + s.a + '-' + s.h + '</span><b>' + (o >= 0 ? NAMES[o] : 'Slush Cup') + ' +' + s.pts + '</b>';
+    li.innerHTML = '<span>' + s.name + ', ' + s.a + '-' + s.h + '</span><b>' + (o >= 0 ? NAMES[o] : 'Slush Cup') + ' +$' + s.pts + '</b>';
     feed.appendChild(li); requestAnimationFrame(function () { li.classList.add('on'); });
   }
   function play() {

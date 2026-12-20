@@ -343,8 +343,8 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.deepStrictEqual(C.champions(rank([row('A', 300), row('B', 250)])), { ids: ['A'], points: 300, tiebreak: null });
   });
   await t('champions: a points tie broken by title-game points names one winner and the tiebreak', () => {
-    assert.deepStrictEqual(C.champions(rank([row('A', 300, 0), row('B', 300, 30)])), { ids: ['B'], points: 300, tiebreak: 'title-game points' });
-    assert.strictEqual(C.champions(rank([row('A', 300, 30, 0), row('B', 300, 30, 20)])).tiebreak, 'semifinal points');
+    assert.deepStrictEqual(C.champions(rank([row('A', 300, 0), row('B', 300, 30)])), { ids: ['B'], points: 300, tiebreak: 'title-game winnings' });
+    assert.strictEqual(C.champions(rank([row('A', 300, 30, 0), row('B', 300, 30, 20)])).tiebreak, 'semifinal winnings');
   });
   await t('champions: a true tie after every tiebreak names both (co-champions)', () => {
     const c = C.champions(rank([row('A', 300, 30, 20, 2), row('B', 300, 30, 20, 2), row('C', 200)]));

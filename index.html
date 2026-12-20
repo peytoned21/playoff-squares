@@ -465,7 +465,7 @@ button, a, select { touch-action: manipulation; }
   .axtop { padding-left: 44px; }
   table.st:not(.compact):not(.plain) thead { display: none; }
   table.st:not(.compact):not(.plain) tr { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: 2px; border-bottom: 1px solid var(--line); padding: 2px 0 6px; }
-  table.st:not(.compact):not(.plain) td { border: 0; padding: 0 2px; font-size: .8rem; grid-row: 2; }
+  table.st:not(.compact):not(.plain) td { border: 0; padding: 0 2px; font-size: .8rem; } /* row 2 and on, by auto-placement: a 7th+ stat wraps to a new row instead of an 8th column (audit #22) */
   table.st:not(.compact):not(.plain) td::before { content: attr(data-l); display: block; font-family: var(--head); text-transform: uppercase; font-size: .62rem; color: var(--muted); letter-spacing: .03em; white-space: nowrap; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"] { grid-row: 1; grid-column: 1; font-size: 1.15rem; font-weight: 600; align-self: center; }
   table.st:not(.compact):not(.plain) td[data-l="Player"] { grid-row: 1; grid-column: 2 / span 4; }
@@ -859,7 +859,7 @@ const SquaresCore = (() => {
     const rows = standingRows || [], top = rows.filter(r => r.rank === 1);
     if (!top.length || !top[0].points) return { ids: [], points: 0, tiebreak: null };
     const next = rows.find(r => r.rank !== 1 && r.points === top[0].points);
-    const tiebreak = !next ? null : next.champ !== top[0].champ ? 'title-game points' : next.semi !== top[0].semi ? 'semifinal points' : 'final-score wins';
+    const tiebreak = !next ? null : next.champ !== top[0].champ ? 'title-game winnings' : next.semi !== top[0].semi ? 'semifinal winnings' : 'final-score wins';
     return { ids: top.map(r => r.id), points: top[0].points, tiebreak };
   }
 
@@ -3304,7 +3304,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<article class="calm"><h1>Rules</h1>
       <p class="newhere">New to squares? Start with the <a href="welcome.html">illustrated explainer →</a></p>
       <ul class="tldr"><li><b>Same squares all season.</b> Your ${k || ''} square${k === 1 ? '' : 's'} stay put from the first bowl to the title game.</li><li><b>New digits every game.</b> Each game draws fresh 0-9 numbers across and down.</li><li><b>Four payouts a game:</b> end of Q1, halftime, end of Q3, final. The last digit of each score picks the square. Playoff games pay more.</li></ul>
-      <p>The buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. In playoff games the higher seed is on the rows and the lower seed on the columns; in bowl games the team listed first in the bracket is on the rows. Scores and squares are written like ESPN, away team first: a 4-7 square wins when the away team's score ends in 4 and the home team's in 7.</p>
+      <p>The buy-in and payouts are settled with Peyton. One 10x10 grid of squares for the whole bowl season and playoff: you keep the same squares from the first bowl game to the title game. Each of the ${S.bracket.slots.length} games gets fresh 0-9 digits on both axes. Scores and winning squares are always shown away team first, home team second, like ESPN: a 4-7 square wins when the away team's score ends in 4 and the home team's in 7. On the grid, follow the team names printed above and beside the board.</p>
       <p>At the end of the first quarter, halftime, end of the third quarter and the final, take the last digit of each team's score. The square where those digits meet wins that payout. Overtime counts toward the final. A payout locks only when ESPN's game status says that period is over, never from the clock alone.</p>
       <h2>Payouts</h2><table class="st plain"><thead><tr><th>Round</th><th>Games</th><th>Q1 / Half / Q3 / Final</th><th>Round total</th></tr></thead><tbody>${ptsRows}</tbody></table>
       <p>The playoff carries most of the money: ${(() => { const all = S.bracket.slots.reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0), cfp = S.bracket.slots.filter(s => s.round > 0).reduce((a, s) => a + P[s.round].reduce((x, y) => x + y, 0), 0); return `${money(cfp)} of $${(S.pool.pot || 0).toLocaleString()} (${Math.round(100 * cfp / all)}%)`; })()}. </p>
