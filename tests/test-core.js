@@ -194,6 +194,8 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     const evs = fx.events;
     const ga = { name: 'Georgia', abbr: 'UGA', espn_id: '61' }, tx = { name: 'Texas', abbr: 'TEX', espn_id: '251' };
     assert.deepStrictEqual((({ how, rowsId }) => ({ how, rowsId }))(C.matchEvent(evs, '401869545', [ga, tx], '2026-12-05T12:00:00-05:00')), { how: 'id', rowsId: '61' });
+    // right event id, rows team right, opponent wrong -> no id match, and no name match either (audit #8)
+    assert.strictEqual(C.matchEvent(evs, '401869545', [ga, { name: 'Indiana', abbr: 'IU', espn_id: '84' }], '2026-12-05T12:00:00-05:00'), null);
     // wrong/missing id -> falls back to names
     const m = C.matchEvent(evs, '999', [tx, ga], '2026-12-05T12:00:00-05:00');
     assert.deepStrictEqual([m.how, m.ev.id, m.rowsId], ['name', '401869545', '251']);
