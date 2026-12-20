@@ -23,6 +23,16 @@ path = os.path.join(ROOT, 'results.json'); R = json.load(open(path))
 added, problems = [], []
 for g in F['games']:
     m = g.get('moments') or {}
+    if g.get('cancelled'):  # audit #11: keep the payouts it decided before it stopped; no SKIP, so no hold
+        done = {k: m[k]['score'] for k in ('Q1', 'HALF', 'Q3', 'FINAL') if m.get(k) and m[k]['source'] == 'espn'}
+        old = R.get(g['slot'])
+        if done and not old:
+            R[g['slot']] = {'eventId': g.get('event_id'), 'rows': g['rows'], 'cols': g['cols'], 'moments': done, 'cancelled': True,
+                            'lockedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'lockedBy': 'the-last-digit'}
+            added.append(f"{g['slot']} (cancelled) keeps {done}")
+        else:
+            print('note', g['slot'], 'cancelled', 'already locked' if old else 'with no payouts decided')
+        continue
     if not g.get('completed'):
         problems.append(f"{g['slot']}: not final ({g.get('status')})"); continue
     if any(not m.get(k) or m[k]['source'] != 'espn' for k in ('Q1', 'HALF', 'Q3', 'FINAL')):

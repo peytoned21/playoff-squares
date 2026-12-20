@@ -95,9 +95,9 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
   for (const s of daySlots) {
     const g = G[s.id], out = { slot: s.id, round: s.round, bowl: s.bowl || null, bowl_full: s.bowl_full || s.bowl || null, venue: s.venue || null,
       kickoff_et: s.kickoff_et, tv: s.tv, rows: g.names[0], cols: g.names[1], points: g.pts };
-    if (!g.parsed) { out.status = 'no data'; games.push(out); continue; }
+    if (!g.parsed) { out.status = 'no data'; out.cancelled = C.isCancelled(s.id, overrides); games.push(out); continue; }
     const P = g.parsed, rd = readable(g.ev.id);
-    out.status = P.detail; out.final = g.final; out.completed = P.completed;
+    out.status = P.detail; out.final = g.final; out.completed = P.completed; out.cancelled = C.isCancelled(s.id, overrides);
     out.event_id = P.eventId; out.espn_moments = P.moments; out.moments = Object.fromEntries(MOM.map(m => [m, g.moments[m] ? { score: g.moments[m].score, source: g.moments[m].source } : null]));
     out.rows_team = { name: P.rows.name, abbr: P.rows.abbr, color: P.rows.color, periods: P.rows.periods, score: P.rows.score };
     out.cols_team = { name: P.cols.name, abbr: P.cols.abbr, color: P.cols.color, periods: P.cols.periods, score: P.cols.score };
@@ -207,6 +207,7 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     const open = [];
     for (const s of bracket.slots) MOM.forEach((m, mi) => {
       if (done.has(s.id + '|' + m)) return;
+      if (C.isCancelled(s.id, overrides)) return;  // never paid, so never simulated (audit #11)
       const g = G[s.id], L = g.ready ? sbFor(g) : null, pr = pregame(L && L.sb)[m];
       const cdf = []; let a = 0; for (let i = 0; i < 100; i++) { a += pr[i]; cdf.push(a); }
       const lut = []; for (let i = 0; i < 100; i++) { const o = owners[C.cellFor(digits[s.id], Math.floor(i / 10), i % 10)]; lut.push(o ? idx[o] : -1); }

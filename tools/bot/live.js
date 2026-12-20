@@ -122,7 +122,7 @@ function saveState(st) {
     for (const s of daySlots) {
       const g = G[s.id];
       if (g.parsed && g.parsed.state === 'in') live = true;
-      if (!g.moments.FINAL) open = true;
+      if (!g.moments.FINAL && !C.isCancelled(s.id, overrides)) open = true;  // never wait on a cancelled game (audit #11)
       if (!g.parsed) continue;
       const rh = C.rowsIsHome(s, g.ev, g.rowsId);
       const tm = [g.parsed.rows.name, g.parsed.cols.name];

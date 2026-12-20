@@ -54,7 +54,7 @@ const EXPECTED = Object.fromEntries(Object.entries(read('tests/fixtures/season/e
       checked++;
     }
   }
-  const all = Object.keys(results).filter(k => k !== '_note');
+  const all = Object.keys(results).filter(k => k !== '_note' && !results[k].cancelled)  // a cancelled game's partial lock has no final to re-derive (audit #11);
   assert.deepStrictEqual(all.sort(), Object.keys(EXPECTED).sort(), 'every locked game in results.json has a fixture and expected winners here');
   console.log(`ok - ${checked} locked payouts re-derived from archived ESPN scoreboards`);
 })().catch(e => { console.error(e); process.exit(1); });
