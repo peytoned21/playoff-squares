@@ -239,8 +239,10 @@ def strip(g):
 
 def game_block(g, note_html, extra=''):
     r, c = g['rows_team'], g['cols_team']
-    win_r = r['score'] > c['score']
-    teams = [(r['name'], r.get('color') or '14213d', r['score'], win_r, None), (c['name'], c.get('color') or '8a8577', c['score'], not win_r, None)]
+    # The authoritative final (override > locked > ESPN; rows-cols), so the score bars match the payouts (audit #9).
+    rs, cs = (g['final'][0], g['final'][1]) if g.get('final') else (r['score'], c['score'])
+    win_r = rs > cs
+    teams = [(r['name'], r.get('color') or '14213d', rs, win_r, None), (c['name'], c.get('color') or '8a8577', cs, not win_r, None)]
     if g.get('rows_is_home', True): teams.reverse()  # away team on top, like ESPN
     meta = ' · '.join(x for x in [g.get('status'), g.get('tv'), (g.get('espn') or {}).get('city') or g.get('venue')] if x)
     tb = ''.join(teambar(*t) for t in teams)

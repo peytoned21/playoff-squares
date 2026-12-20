@@ -38,10 +38,12 @@ for g in F['games']:
     if g.get('peak_by_id'): entry['peaks'] = g['peak_by_id']  # each player's best moment per payout: [id, p, quarter, clock, away-home score]
     old = R.get(g['slot'])
     if old:
-        if old.get('moments') != entry['moments']:
-            problems.append(f"{g['slot']}: already locked as {old.get('moments')} but ESPN now says {entry['moments']}; left as is")
+        fresh = {k: v for k, v in (g.get('espn_moments') or {}).items() if v}  # ESPN now, not the resolved (locked) moments (audit #9)
+        diff = [k for k in ('Q1', 'HALF', 'Q3', 'FINAL') if k in fresh and fresh[k] != (old.get('moments') or {}).get(k)]
+        if diff:
+            problems.append(f"{g['slot']}: already locked as {old.get('moments')} but ESPN now says {fresh} ({', '.join(diff)}); left as is")
         elif 'peaks' not in old and entry.get('peaks'):
-            old['peaks'] = entry['peaks']; added.append(f"{g['slot']} peaks (closest calls) added to the existing lock")  # adds a field, never changes a result
+            old['peaks'] = entry['peaks']; added.append(f"{g['slot']} peaks (closest calls) added to the existing lock")
         continue
     R[g['slot']] = entry; added.append(f"{g['slot']} {g['rows']} vs {g['cols']} {entry['moments']}")
 for a in added: print('lock', a)
