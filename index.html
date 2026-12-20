@@ -2833,7 +2833,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const abbr = n => (team(n) || {}).abbr || n;
     const byKick = games.slice().sort((a, b) => kick(a.slot) - kick(b.slot));
     let last = null;
-    for (const g of byKick) for (const p of g.payouts) last = { p, g };
+    // Latest by when each payout was probably decided, not by kickoff (audit #23: a noon final at 3:45 came after a 3:00
+    // game's Q1). The site doesn't keep lock times, so this uses typical game pace: Q1 ~50 min in, half ~95, Q3 ~140, final ~200.
+    const AT = { Q1: 50, HALF: 95, Q3: 140, FINAL: 200 }, at = (g, p) => kick(g.slot) + AT[p.moment] * 60e3;
+    for (const g of byKick) for (const p of g.payouts) if (!last || at(g, p) >= at(last.g, last.p)) last = { p, g };
     const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${usd(last.p.points)}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${ah(last.g, `${esc(abbr(last.g.rowsName))} ${last.p.rows}`, `${esc(abbr(last.g.colsName))} ${last.p.cols}`).join(', ')}</span></div>` : '';
     const live = byKick.filter(g => g.live);
     if (live.length && S.me && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
