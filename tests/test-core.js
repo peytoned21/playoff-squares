@@ -27,6 +27,28 @@ const t = async (name, fn) => { await fn(); n++; console.log('ok -', name); };
     assert.deepStrictEqual(C.parseEvent(e, c0.competitors[0].team.id).moments.Q1, [7, 6]);
   });
 
+  await t('halftime shown with the period at 3 still waits for the extra point (audit #6)', () => {
+    const e = ev(fx.events[0].id);
+    const c0 = e.competitions[0];
+    e.status = { period: 3, displayClock: '15:00', clock: 900, type: { name: 'STATUS_HALFTIME', state: 'in', completed: false } };
+    c0.competitors.forEach((c, i) => { c.linescores = [{ value: i ? 7 : 3, period: 1 }, { value: i ? 9 : 3, period: 2 }]; c.score = String(i ? 16 : 6); });
+    c0.situation = { lastPlay: { text: 'X 2 yd run, TOUCHDOWN', scoreValue: 6, team: { id: c0.competitors[1].team.id } } };
+    const p = C.parseEvent(e, c0.competitors[0].team.id);
+    assert.strictEqual(p.moments.HALF, null); assert.ok(p.pat);
+    assert.deepStrictEqual(p.moments.Q1, [3, 7]);
+    assert.strictEqual(p.moments.Q3, null);
+  });
+
+  await t('a tied final is held, never paid or advanced (audit #7)', () => {
+    const e = ev(fx.events[0].id);
+    const c0 = e.competitions[0];
+    e.status = { period: 4, displayClock: '0:00', type: { name: 'STATUS_FINAL', state: 'post', completed: true } };
+    c0.competitors.forEach(c => { c.linescores = [7, 7, 0, 7].map((v, i) => ({ value: v, period: i + 1 })); c.score = '21'; });
+    const p = C.parseEvent(e, c0.competitors[0].team.id);
+    assert.strictEqual(p.moments.FINAL, null); assert.ok(p.conflict);
+    assert.deepStrictEqual(p.moments.Q3, [14, 14]);
+  });
+
   await t('a touchdown later in the next quarter does not reopen a locked quarter', () => {
     const e = ev(fx.events[0].id);
     const c0 = e.competitions[0];

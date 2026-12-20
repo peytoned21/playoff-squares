@@ -146,6 +146,9 @@ const SquaresCore = (() => {
         const complete = k => k.periods.length >= 4 && Array.from(k.periods, v => Number.isFinite(v)).every(Boolean);
         const sr = rows.periods.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0), sc = cols.periods.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
         if (complete(rows) && complete(cols) && (sr !== rows.score || sc !== cols.score)) { out.moments.FINAL = null; out.conflict = true; out.warnings.push("Final on hold: ESPN's quarter-by-quarter scores don't add up to its final score yet. It pays once they agree or Peyton confirms it."); continue; }
+        // College football can't end tied; a tied "final" is ESPN mid-update. Hold it, or it would pay the final and send
+        // the wrong team on in the bracket (audit Dec 19, #7).
+        if (rows.score === cols.score) { out.moments.FINAL = null; out.conflict = true; out.warnings.push('Final on hold: ESPN shows a tied final score. It pays once ESPN updates or Peyton confirms it.'); continue; }
         if (rows.periods.length && (sr !== rows.score || sc !== cols.score)) out.warnings.push(`FINAL: linescores incomplete (${sr}-${sc}); using score ${rows.score}-${cols.score}`);
         out.moments.FINAL = [rows.score, cols.score];
         continue;
@@ -157,7 +160,9 @@ const SquaresCore = (() => {
       // a locked quarter (seen live Dec 15: a UNT TD at 0:05 of Q2 briefly unlocked the Q1 payout).
       const atEnd = status.type.name === 'STATUS_END_PERIOD' || status.type.name === 'STATUS_HALFTIME';
       const freshPeriod = /^15:00$/.test(String(status.displayClock || '')) || status.clock === 900;
-      const lastEnded = atEnd ? status.period : freshPeriod ? status.period - 1 : null;
+      // Halftime always means the second quarter just ended, whatever period ESPN shows (audit Dec 19, #6: halftime with
+      // the period already at 3 and a 15:00 clock skipped the PAT wait and paid the half before the kick).
+      const lastEnded = status.type.name === 'STATUS_HALFTIME' ? 2 : atEnd ? status.period : freshPeriod ? status.period - 1 : null;
       if (p === lastEnded && patPending((comp.situation || {}).lastPlay)) { out.moments[m] = null; out.pat = true; out.warnings.push(`${m}: waiting for the extra point`); continue; }
       const have = k => k.periods.slice(0, p).filter(v => Number.isFinite(v)).length === p;
       if (!have(rows) || !have(cols)) { out.moments[m] = null; out.warnings.push(`${m}: status says over but linescores incomplete; waiting`); continue; }
