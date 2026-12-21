@@ -491,6 +491,21 @@ const SquaresOdds = (() => {
   }
   // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
   // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
+  // The scoreboard's down and distance can trail the play-by-play around a change of possession (WMU-TXST, Dec 21: "4th & 13
+  // at WMU 35" for a minute after the punt, then the old down with the new spot). When it still shows a situation the
+  // play-by-play has already moved past, at the same score and clock, take the newest play's situation instead.
+  function catchUp(state, tl) {
+    const ps = tl && tl.plays, n = ps ? ps.length : 0;
+    if (!state || state.off < 0 || state.pat != null || state.kick || n < 2) return state;
+    const lp = ps[n - 1], a = lp.st;
+    if (lp.per > 4 || a.off < 0 || a.pat != null || a.hs !== state.hs || a.as !== state.as || Math.abs(state.T - a.T) > 10) return state;
+    const same = (x, y) => x.off === y.off && x.down === y.down && Math.abs(x.ytg - y.ytg) <= 1 && (x.dist === y.dist || !x.down);
+    if (same(state, a)) return state;
+    const older = ps.slice(Math.max(0, n - 4), n - 1).filter(p => p.per === lp.per && p.st.down >= 1).map(p => p.st);
+    const past = older.some(o => same(state, o));
+    const pv = older[older.length - 1], half = !!pv && state.down === 4 && pv.down === 4 && pv.off === state.off && a.off !== state.off; // the ball changed hands on 4th down
+    return past || half ? { ...state, off: a.off, down: a.down, dist: a.dist, ytg: a.ytg, ...(a.kick ? { kick: true } : {}) } : state;
+  }
   const otAhead = st => !!st && st.T >= GAME && st.hs !== st.as;
   function windowPoints(tl, moment, final) {
     const k = { Q1: 1, HALF: 2, Q3: 3, FINAL: 4 }[moment], start = (k - 1) * QTR, end = k * QTR;
@@ -512,7 +527,7 @@ const SquaresOdds = (() => {
     return pts;
   }
 
-  return { otAhead, build, predict, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, catchUp, build, predict, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==

@@ -3,6 +3,7 @@
   // point is the same model the Odds view uses, run from the situation right after that play (seeded, so every phone matches).
   const CH = { sum: {}, tab: {}, pts: {}, busy: {}, drawn: new Set(), err: {}, hover: null };
   const CH_N = 1500;
+  const CH_WIN = { Q1: 'Q1', HALF: 'the half', Q3: 'Q3', FINAL: 'the final' };
   const CH_COLORS = 3; // three line colors, validated as one palette (light + dark, all pairs, color-blind safe); see CSS --s1..--s3
 
   // Play-by-play for this game: the live ESPN summary (refreshed at most every 30 s while it is being watched), or, in a replay, the plays replayed so far.
@@ -80,7 +81,7 @@
     const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
     const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
     return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}" data-m="${cur}">
-      <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
+      <div class="pch-head"><div><h3>Chance to win ${CH_WIN[cur]}</h3><p class="muted small">Last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
       ${s && s.tl.mismatch && s.tl.mismatch[C.MOMENTS.indexOf(cur) + 1] ? `<p class="muted small">ESPN's play-by-play for this quarter is missing a score right now, so the lines may be off. The payout uses ESPN's official quarter score.</p>` : ''}
       <p class="pch-swing" hidden></p>
@@ -208,10 +209,17 @@
   }
   const chAbbr = (g, side) => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n || (side === 'rows' ? 'rows' : 'columns'); };
   const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? chOt(p.play.per) : 'Q' + p.play.per + ' ' + p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
+  // ESPN's play text in plainer words: no clock stamp, formation, jersey numbers or tackler lists.
+  function chClean(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().replace(/^\(\d+:\d+\) ?/, '').replace(/^(no huddle|shotgun|pistol|under center)([- ]+(no huddle|shotgun|pistol))* /i, '')
+      .replace(/\s*\([^()]*(\)|$)/g, '').replace(/#\d+ /g, '').replace(/\b([A-Z])\.(?=[A-Z][a-z])/g, '$1. ').replace(/,? clock \d+:\d+/gi, '').replace(/,? end of play\b.*/i, '')
+      .replace(/ yards? gain\b/g, m => m.replace(' gain', '')).replace(/ broken up by.*$/i, '').replace(/ thrown to [A-Z]+\d+/g, '').replace(/ caught at [A-Z]+\d+,?/g, '')
+      .replace(/\bto the ([A-Z]{2,}?)0?0\b/g, 'to the goal line').replace(/\b([A-Z]{2,})0?(\d{1,2})\b/g, '$1 $2').trim();
+  }
   function chPlayText(p, g) {
     if (!p.play || p.play.kickoff) return 'Kickoff';
     if (p.play.end) return `End: ${ah(g, p.st.hs, p.st.as).join('-')}`;  // st.hs/as = rows/cols score
-    const s = p.st, t = String(p.play.text || '').replace(/\s+/g, ' ');
+    const s = p.st, t = chClean(p.play.text);
     return `${ah(g, s.hs, s.as).join('-')} · ${t.length > 90 ? t.slice(0, 88) + '…' : t}`;
   }
 
@@ -232,19 +240,21 @@
   // Used by the live card ("this quarter") and as the headline over every chart, finished payouts included.
   function swingLine(g, pts, chances, label) {
     const owners = S.sq && S.sq.owners; if (!owners) return '';
-    let best = null, prev = null;
+    let best = null, prev = null, px = null;
     for (const x of pts) {
       const pr = chances(x), bo = {};
       for (let i = 0; i < 100; i++) if (owners[i]) bo[owners[i]] = (bo[owners[i]] || 0) + pr[i];
-      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x }; }
-      prev = bo;
+      if (prev) for (const k of new Set([...Object.keys(bo), ...Object.keys(prev)])) { const d = (bo[k] || 0) - (prev[k] || 0); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, from: prev[k] || 0, to: bo[k] || 0, d, x, px }; }
+      prev = bo; px = x;
     }
     if (!best || Math.abs(best.d) < 0.12 || !best.x.play) return '';
-    const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
+    // The kickoff after a touchdown is the first point that knows how the conversion went: that's what moved the odds.
+    const conv = /kickoff/i.test(best.x.play.text || '') && best.px && best.px.play && best.px.play.score && best.px.play.score.pts === 6 ? best.px.play : null;
+    const pl = conv || best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
     const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
       : playGist(pl.text);
     // The closing point of an overtime game covers every play since the odds paused, so it is never "one play".
-    const how = pl.per > 4 || (pl.end && best.x.u > 3600) ? 'in overtime' : pl.end ? 'by the end' : `on ${esc(what)}`;
+    const how = conv && !(pl.per > 4) ? `on the conversion after the ${esc(what)}` : pl.per > 4 || (pl.end && best.x.u > 3600) ? 'in overtime' : pl.end ? 'by the end' : `on ${esc(what)}`;
     return `${esc(label)}: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> ${how}${pl.clock && !(pl.per > 4) ? ` <span class="mono">(Q${pl.per} ${esc(pl.clock)})</span>` : ''}`;
   }
   CH.swing = {};
@@ -325,7 +335,7 @@
     const sub = document.createElement('div'); sub.className = 'tt-s'; sub.textContent = 'Most likely right here'; tip.appendChild(sub);
     for (const row of rows) {
       const d = document.createElement('div'); d.className = 'tt-r' + (row.mineOnly ? ' tt-me' : '');
-      const sw = document.createElement('i'); sw.className = 'sw' + (row.k ? '' : row.mineOnly || row.i === v.mine ? ' me' : ' rest'); if (row.k) sw.style.background = `var(--s${row.k})`;
+      const sw = document.createElement('i'); sw.className = 'sw' + (row.k ? '' : row.mineOnly || row.i === v.mine ? ' me' : ' rest'); if (row.k) sw.style.background = row.col;
       const val = document.createElement('b'); val.className = 'mono'; val.textContent = pct(p.c[row.i]);
       const nm = document.createElement('span'); nm.textContent = ` ${v.sc(row.i)} ${v.who(row.i)}${row.me ? ' (you)' : ''}`;
       d.append(sw, val, nm); tip.appendChild(d);

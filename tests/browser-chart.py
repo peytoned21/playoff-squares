@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser test of the Dec 21 chart and game-page fixes. Needs Python Playwright, Chrome and the feed branch
+"""Browser test of the Dec 21 chart, game-page and standings fixes. Needs Python Playwright, Chrome and the feed branch
 (git fetch --depth=1 origin feed:feed). Usage: python3 tests/browser-chart.py [folder for screenshots]
 
 Replays R1-G3 (Texas Tech-Miami, overtime) as a live game on the B08 slot, and opens finished games."""
@@ -95,5 +95,35 @@ with sync_playwright() as pw:
     ot = [p['wallclock'] for p in plays if p['period']['number'] == 6][2]
     cx, pg = page(live(ot)); chart(pg); ok(pg.locator('.pch-divide').count() == 1 and pg.locator('.pr-h b').inner_text() == '2OT', 'live overtime: ' + pg.locator('.pr-h').inner_text().replace('\n', ' ')); shot(pg, 'ot_live'); cx.close()
     cx, pg = page('#/game/R1-G1'); chart(pg); ok(pg.locator('.pch-divide').count() == 0, 'a game without overtime keeps the normal axis'); cx.close()
+    # ---- second batch: shorter Standings, "you win if", wording, play text ----
+    cx, pg = page('#/standings'); pg.wait_for_selector('table.ol tr.rest', state='attached', timeout=60000); pg.wait_for_timeout(500)
+    hs = pg.evaluate("[...document.querySelectorAll('table.st:not(.ol) tbody tr')].filter(r => r.offsetHeight).map(r => r.offsetHeight)")
+    H = pg.evaluate('document.documentElement.scrollHeight'); ok(max(hs) <= 60 and H < 3000, f'phone standings: one line per player (max {max(hs)}px), page {H}px'); shot(pg, 'standings', '#app')
+    b = pg.locator('.tgl button:visible').first; b.click(); ok(b.get_attribute('aria-expanded') == 'true' and pg.locator('tr.more td[data-l="Best game"]').is_visible(), 'the arrow opens a player\'s details')
+    shot(pg, 'row_open', 'table.st'); b.click(); ok(pg.locator('tr.more').count() == 0, 'and closes them')
+    seen = lambda: pg.evaluate("[...document.querySelectorAll('table.ol tbody tr')].filter(r => r.offsetHeight).length")
+    ok(seen() in (5, 6), f'outlook shows the top 5 plus you ({seen()})'); pg.locator('[data-act=ol-all]').click(); ok(seen() == 25, 'and all 25 on request')
+    ok(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'standings: no sideways scroll'); cx.close()
+    cx, pg = page('#/standings', 1280, 900); pg.wait_for_selector('table.ol', timeout=60000)
+    ok(seen() == 25 and pg.locator('.tgl:visible').count() == 0 and pg.locator('td[data-l="Behind"]').first.is_visible(), 'desktop standings unchanged'); shot(pg, 'standings_wide', '#app'); cx.close()
+
+    cx, pg = page('#/'); pg.wait_for_timeout(1500); ok('Best shot' not in ' '.join(pg.locator('.yd-g').all_inner_texts()), '"Your numbers" cards say each number once')
+    if pg.locator('.yday').count(): shot(pg, 'yday', '.yday')
+    pg.goto(URL + '#/me/peyton'); pg.wait_for_timeout(2500)
+    t = pg.locator('main').inner_text().lower(); ok(t.count('no wins yet') <= 1, 'Me says "No wins yet" at most once'); shot(pg, 'me', '#app'); cx.close()
+
+    late = max(p['wallclock'] for p in plays if p['period']['number'] == 2 and int(p['clock']['displayValue'].split(':')[0]) == 0 and int(p['clock']['displayValue'].split(':')[1]) >= 15)
+    cx, pg = page(live(late)); pg.wait_for_selector('.you', timeout=20000); pg.wait_for_timeout(1500)
+    y = pg.locator('.you').inner_text(); ok('If the half ends' not in y, 'late in the half, no far-fetched halftime example: ' + ' / '.join(y.split('\n')))
+    ok(re.search(r'DEL\s+\d+.*M-OH\s+\d+', pg.locator('.ghead .board .big').inner_text(), re.S), 'the big score names the teams: ' + pg.locator('.ghead .board .big').inner_text()); ok(pg.evaluate("(() => { const a = document.querySelector('.board .big').getBoundingClientRect(), b = document.querySelector('.board .glabel').getBoundingClientRect(); return b.top < a.bottom; })()"), 'score and clock share a line on phones'); shot(pg, 'live_top', '#app')
+    ok('1, H, 3 or F' in pg.locator('.legend').first.inner_text(), 'the legend matches the badges'); chart(pg)
+    ok('the half' in pg.locator('.pch-head h3').inner_text().lower(), 'chart title: ' + pg.locator('.pch-head h3').inner_text()); r = pg.locator('.pr-p').inner_text(); ok(not re.search(r'Shotgun|#\d|\(\d', r), 'readout in plain words: ' + r)
+    box = pg.locator('.oddsbox').inner_text(); ok(not re.search(r'Estimate [A-Z-]+ ball', box), 'odds line: ' + box.split('\n')[-1][:70]); shot(pg, 'plain'); cx.close()
+
+    cx, pg = page('#/game/R1-G3', 1280, 900); chart(pg); pg.evaluate("document.querySelector('.pchart').scrollIntoView({block: 'center'})"); pg.locator('.pchart .seg', has_text=re.compile('^Q3$')).click(); pg.wait_for_timeout(1500)
+    bx = pg.locator('.pch-hit').bounding_box(); pg.mouse.move(bx['x'] + bx['width'] * .85, bx['y'] + 90); pg.wait_for_timeout(300)
+    tip = pg.evaluate("[...document.querySelectorAll('.pch-tip .tt-r')].filter(r => /Bryce/.test(r.innerText)).map(r => getComputedStyle(r.querySelector('i')).backgroundColor)[0]"); leg = pg.evaluate("[...document.querySelectorAll('.pch-legend span')].filter(r => /Bryce/.test(r.innerText)).map(r => getComputedStyle(r.querySelector('i')).backgroundColor)[0]")
+    ok(tip and tip == leg, f'the hover box uses the winner\'s gold ({tip})'); cx.close()
+    cx, pg = page('#/game/R1-G2'); chart(pg); t = pg.locator('.pch-swing').inner_text(); ok('conversion after the IOWA touchdown' in t, t); cx.close()
     ok(not errs, f'no page errors {errs[:3]}')
 print(n, 'chart checks passed')

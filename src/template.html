@@ -138,6 +138,9 @@ table.st { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .gtitle .vs { font-size: .5em; color: var(--muted); }
 .board { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .board .big { font-size: 2.2rem; font-weight: 600; }
+.board .big small { font-size: 1rem; color: var(--muted); font-weight: 600; } .board .big { display: inline-flex; gap: 14px; } .bs { white-space: nowrap; word-spacing: -.3em; }
+@media (max-width: 600px) { .board { gap: 12px; } .board .big { font-size: 1.9rem; gap: 10px; } .board .big small { font-size: .85rem; } .board .glabel { font-size: .85rem; } }
+.tgl, .ol-more { display: none; }
 .moments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
 .mo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: .85rem; }
 .mo.done { border-color: var(--gold); }
@@ -470,7 +473,15 @@ button, a, select { touch-action: manipulation; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"] { grid-row: 1; grid-column: 1; font-size: 1.15rem; font-weight: 600; align-self: center; }
   table.st:not(.compact):not(.plain) td[data-l="Player"] { grid-row: 1; grid-column: 2 / span 4; }
   table.st:not(.compact):not(.plain) td[data-l="Won"] { grid-row: 1; grid-column: 6; font-size: 1.15rem; align-self: center; text-align: right; }
-  table.st:not(.compact):not(.plain) td[data-l="Behind"] { grid-row: 1; grid-column: 7; align-self: center; text-align: right; }
+  /* one line per player; the arrow opens the rest */
+  table.st:not(.compact):not(.plain):not(.ol) tr { grid-template-columns: repeat(6, 1fr) 44px; align-items: center; padding: 0; }
+  table.st:not(.compact):not(.plain):not(.ol) tr:not(.more) td:not([data-l="Rank"]):not([data-l="Player"]):not([data-l="Won"]):not(.tgl) { display: none; }
+  table.st:not(.compact):not(.plain):not(.ol) tr.more { padding-bottom: 8px; }
+  table.st:not(.compact):not(.plain):not(.ol) td.tgl { display: block; grid-row: 1; grid-column: 7; padding: 0; } table.st td.tgl::before { display: none !important; }
+  .tgl button { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .tgl button::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+  tr.more .tgl button::after { transform: translateY(2px) rotate(-135deg); }
+  table.ol:not(.all) tr.rest { display: none !important; } .ol-more { display: block; }
   table.st:not(.compact):not(.plain) td[data-l="Rank"]::before, table.st:not(.compact):not(.plain) td[data-l="Player"]::before, table.st:not(.compact):not(.plain) td[data-l="Won"]::before { display: none; }
 }
 
@@ -607,7 +618,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visib
 
 /* ---------- Release 5 ---------- */
 .winless { margin: 10px 0 14px; }
-.winless .wl-h { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.winless .wl-h { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
 .winless .you { margin: 0; }
 .wl-close { font-size: .875rem; margin-top: 8px; line-height: 1.4; }
 .linkish { background: none; border: 0; padding: 0 2px; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 0; }

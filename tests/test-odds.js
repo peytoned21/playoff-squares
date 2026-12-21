@@ -245,4 +245,12 @@ t('a timeout keeps the clock stopped (B03: timeout at 0:03, FG stamped 0:00 -> h
   const p = O.predict(T, to.st, 'HALF', 1200)[(to.st.hs % 10) * 10 + to.st.as % 10];
   assert.ok(p < 0.95, `14-0 at the half with a 45-yard try coming should be well under 100%, got ${p}`);
 });
+t('catchUp: a scoreboard still on 4th down after the punt takes the newest play (WMU-TXST, Dec 21)', () => {
+  const st = (off, down, dist, ytg) => ({ T: 2039, hs: 37, as: 10, off, down, dist, ytg }), tl = { plays: [{ per: 3, st: st(1, 3, 13, 35) }, { per: 3, st: st(1, 4, 13, 35) }, { per: 3, st: st(0, 1, 10, 96) }] };
+  const now = tl.plays[2].st;
+  assert.deepStrictEqual(O.catchUp(st(1, 4, 13, 35), tl), now, 'old situation');
+  assert.deepStrictEqual(O.catchUp(st(1, 4, 13, 20), tl), now, 'old down, new spot');
+  for (const ok of [now, st(0, 2, 6, 92)]) assert.deepStrictEqual(O.catchUp(ok, tl), ok, 'right or newer: untouched');
+  const later = { ...st(1, 4, 13, 35), T: 2100 }; assert.deepStrictEqual(O.catchUp(later, tl), later, 'play-by-play is the stale one: untouched');
+});
 console.log(`\n${n} odds tests passed`);
