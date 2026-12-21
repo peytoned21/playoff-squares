@@ -1,0 +1,313 @@
+{
+ "id": "401874407",
+ "date": "2026-12-21T16:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "3:56 - 3rd",
+ "home": {
+  "id": "2393",
+  "name": "Middle Tennessee",
+  "nick": "Blue Raiders",
+  "abbr": "MTSU",
+  "color": "036eb7",
+  "score": 7,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   0,
+   7,
+   0
+  ]
+ },
+ "away": {
+  "id": "2026",
+  "name": "App State",
+  "nick": "Mountaineers",
+  "abbr": "APP",
+  "color": "000000",
+  "score": 38,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   10,
+   21,
+   7
+  ]
+ },
+ "venue": "Brooks Stadium (SC)",
+ "city": "Conway",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "APP -7",
+  "ou": 49.5,
+  "spread": 7.0
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "3:09",
+   "team": "APP",
+   "type": "Field Goal",
+   "text": "J. London 47 yd FG GOOD",
+   "home": 0,
+   "away": 3
+  },
+  {
+   "q": 1,
+   "clock": "0:16",
+   "team": "APP",
+   "type": "Touchdown",
+   "text": "J. Lewis run for 2 yds, for a TD (J. London KICK)",
+   "home": 0,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "9:48",
+   "team": "APP",
+   "type": "Touchdown",
+   "text": "M. Singleton pass to C. Lofton for 52 yds, for a TD (J. London KICK)",
+   "home": 0,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "9:33",
+   "team": "APP",
+   "type": "Touchdown",
+   "text": "R. Williams pass intercepted, K. Henderson return  for 25 yds, for a TD (J. London KICK)",
+   "home": 0,
+   "away": 24
+  },
+  {
+   "q": 2,
+   "clock": "3:52",
+   "team": "APP",
+   "type": "Touchdown",
+   "text": "T. Webb run for 52 yds, for a TD (J. London KICK)",
+   "home": 0,
+   "away": 31
+  },
+  {
+   "q": 2,
+   "clock": "0:53",
+   "team": "MTSU",
+   "type": "Touchdown",
+   "text": "R. Williams pass to AJ Jones for 15 yds, for a TD (D. Bourgeois KICK)",
+   "home": 7,
+   "away": 31
+  },
+  {
+   "q": 3,
+   "clock": "3:56",
+   "team": "APP",
+   "type": "Touchdown",
+   "text": "J. Lewis run for 14 yds, for a TD (J. London KICK)",
+   "home": 7,
+   "away": 38
+  }
+ ],
+ "drives": [
+  {
+   "team": "APP",
+   "q": 1,
+   "start": "14:53",
+   "desc": "18 plays, 72 yards, 8:08",
+   "result": "Downs"
+  },
+  {
+   "team": "MTSU",
+   "q": 1,
+   "start": "6:41",
+   "desc": "3 plays, 5 yards, 0:52",
+   "result": "Punt"
+  },
+  {
+   "team": "APP",
+   "q": 1,
+   "start": "5:50",
+   "desc": "7 plays, 15 yards, 2:44",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MTSU",
+   "q": 1,
+   "start": "3:09",
+   "desc": "3 plays, 3 yards, 1:27",
+   "result": "Punt"
+  },
+  {
+   "team": "APP",
+   "q": 1,
+   "start": "1:33",
+   "desc": "3 plays, 51 yards, 1:26",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MTSU",
+   "q": 1,
+   "start": "0:16",
+   "desc": "6 plays, 23 yards, 2:58",
+   "result": "Punt"
+  },
+  {
+   "team": "APP",
+   "q": 2,
+   "start": "12:12",
+   "desc": "5 plays, 90 yards, 2:30",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MTSU",
+   "q": 2,
+   "start": "9:43",
+   "desc": "1 play, 0 yards, 0:10",
+   "result": "Interception Touchdown"
+  },
+  {
+   "team": "MTSU",
+   "q": 2,
+   "start": "9:33",
+   "desc": "6 plays, 19 yards, 3:26",
+   "result": "Punt"
+  },
+  {
+   "team": "APP",
+   "q": 2,
+   "start": "5:56",
+   "desc": "5 plays, 86 yards, 2:15",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MTSU",
+   "q": 2,
+   "start": "3:48",
+   "desc": "6 plays, 76 yards, 2:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "APP",
+   "q": 2,
+   "start": "0:47",
+   "desc": "7 plays, 28 yards, 0:47",
+   "result": "Missed FG"
+  },
+  {
+   "team": "MTSU",
+   "q": 3,
+   "start": "14:54",
+   "desc": "18 plays, 77 yards, 7:54",
+   "result": "Downs"
+  },
+  {
+   "team": "APP",
+   "q": 3,
+   "start": "6:53",
+   "desc": "7 plays, 96 yards, 3:04",
+   "result": "Touchdown"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "MTSU",
+   "cat": "Passing Yards",
+   "who": "Rocco Williams",
+   "line": "12/24, 128 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "MTSU",
+   "cat": "Rushing Yards",
+   "who": "Antonio Martin",
+   "line": "9 CAR, 38 YDS"
+  },
+  {
+   "team": "MTSU",
+   "cat": "Receiving Yards",
+   "who": "Ziyon Butler",
+   "line": "5 REC, 58 YDS"
+  },
+  {
+   "team": "MTSU",
+   "cat": "Sacks",
+   "who": "Jayson Lowe",
+   "line": "0.5"
+  },
+  {
+   "team": "MTSU",
+   "cat": "Tackles",
+   "who": "Korey Smith",
+   "line": "10"
+  },
+  {
+   "team": "APP",
+   "cat": "Passing Yards",
+   "who": "Malachi Singleton",
+   "line": "18/22, 243 YDS, 1 TD"
+  },
+  {
+   "team": "APP",
+   "cat": "Rushing Yards",
+   "who": "Jaquari Lewis",
+   "line": "16 CAR, 82 YDS, 2 TD"
+  },
+  {
+   "team": "APP",
+   "cat": "Receiving Yards",
+   "who": "Chris Lofton",
+   "line": "6 REC, 103 YDS, 1 TD"
+  },
+  {
+   "team": "APP",
+   "cat": "Sacks",
+   "who": "Caleb Sandstrom",
+   "line": "0.5"
+  },
+  {
+   "team": "APP",
+   "cat": "Tackles",
+   "who": "Devin Henderson",
+   "line": "8"
+  }
+ ],
+ "stats": {
+  "APP": {
+   "1st Downs": "22",
+   "3rd down efficiency": "3-6",
+   "4th down efficiency": "1-2",
+   "Total Yards": "441",
+   "Passing": "243",
+   "Comp/Att": "18/23",
+   "Yards per pass": "10.6",
+   "Rushing": "198",
+   "Rushing Attempts": "27",
+   "Yards per rush": "7.3",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "21:07"
+  },
+  "MTSU": {
+   "1st Downs": "11",
+   "3rd down efficiency": "3-10",
+   "4th down efficiency": "2-3",
+   "Total Yards": "208",
+   "Passing": "128",
+   "Comp/Att": "12/24",
+   "Yards per pass": "5.3",
+   "Rushing": "80",
+   "Rushing Attempts": "19",
+   "Yards per rush": "4.2",
+   "Penalties": "2-15",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "19:57"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B06"
+}
