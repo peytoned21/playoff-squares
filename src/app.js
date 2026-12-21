@@ -1376,7 +1376,8 @@
     compute(); render(); ensureOdds();
     const firstKick = Math.min(...S.bracket.slots.map(kick));
     const deepLink = /^#\/(game|me|model|standings)/.test(location.hash) && now() >= firstKick;
-    if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink) FX.reveal();
+    // Once the season has kicked off the draw is old news: it only plays from the Rules page.
+    if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink && now() < firstKick) FX.reveal();
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.

@@ -169,7 +169,7 @@ table.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-
 .cell .wb { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: .55rem; line-height: 1; background: var(--ink); color: var(--bg); padding: 1px 2px; border-radius: 3px; }
 .cell.lead { outline: 3px dashed var(--orange); outline-offset: -1px; animation: pulse 1.6s ease-in-out infinite; }
 .cell.sel { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 1; }
-@keyframes pulse { 50% { outline-color: transparent; } }
+@keyframes pulse { 50% { outline-color: color-mix(in srgb, var(--orange) 45%, transparent); } } /* never fades out fully: a glance must find the leader */
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .75rem; color: var(--muted); margin: 8px 0 0 46px; }
 .lg { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
 .lg-me { background: color-mix(in srgb, var(--gold) 55%, var(--card)); box-shadow: inset 0 0 0 3px var(--gold); } .lg-tw { border: 0; width: auto; height: auto; color: var(--accent); font-style: normal; font-weight: 700; margin-right: 3px; } .lg-won { border: 2px solid var(--ink); } .lg-lead { outline: 2px dashed var(--orange); } .lg-blank { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px); }
@@ -544,6 +544,9 @@ button, a, select { touch-action: manipulation; }
 .pch-table summary { cursor: pointer; color: var(--muted); margin-top: 4px; }
 .pch-table > div { max-height: 260px; overflow: auto; margin-top: 6px; }
 .pch-table table { font-size: .78rem; }
+.pch-divide { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.pch-table .pt-play { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 600px) { .pch-table table { table-layout: fixed; width: 100%; } .pch-table th, .pch-table td { padding: 6px 3px; } .pch-table th:first-child { width: 46px; } .pch-table th:nth-child(n+3) { width: 46px; } .pch-table thead th { position: sticky; top: 0; background: var(--card); } }
 .pch-line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pchdraw 1.4s cubic-bezier(.3,.7,.2,1) forwards; }
 .pch-me.draw { animation: pchfade .9s ease .5s both; }
 .pch-area.fade { animation: pchfade 1.2s ease .6s both; }
@@ -598,6 +601,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visib
 .lg-me { position: relative; }
 .lg-me::before { content: ''; position: absolute; top: 0; left: 0; border-style: solid; border-width: 6px 6px 0 0; border-color: var(--ink) transparent transparent transparent; }
 .cell.won { border-width: 3px; }
+/* phones: the badge hangs off the corner so it never covers the initials */
+@media (max-width: 600px) { .cell.won { z-index: 2; } .cell.won .wb { right: -6px; bottom: -6px; } }
 @media (prefers-reduced-motion: reduce) { tr.flash td { animation: none; } }
 
 /* ---------- Release 5 ---------- */

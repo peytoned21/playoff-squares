@@ -52,6 +52,7 @@ Live site: https://peytoned21.github.io/playoff-squares/
 - `?replay=<file>&speed=30[&from=<ISO time>]` plays a recording through the site.
 - `node tests/test-season.js` re-derives every locked payout from the archived ESPN scoreboards in `tests/fixtures/season/` using only the site's code (results.json is the expected answer, not an input). After each lock, add that day's scoreboard from the feed branch and the expected winners.
 - `python3 tests/browser-polling.py` (needs Python Playwright and Chrome) drives the built site with a fake ESPN and a fake clock: polling survives a hung request, a render error, a game running past kickoff + 6 h, and a final ESPN hasn't marked completed.
+- `python3 tests/browser-chart.py [screenshot folder]` checks the chart between quarters, in overtime and on phones, plus the winner badges, the leading ring and the draw reveal (needs the feed branch).
 - `node tests/replay-check.js <recording.json> <event id> <rows team id>` replays a recording through the payout code. It prints when each moment locked and fails if a locked score ever changes.
 
 ### Army-Navy dress rehearsal (Sat. Dec. 12, 3:00 PM ET, ESPN event 401862844)

@@ -15,7 +15,7 @@
       tl.plays = tl.plays.filter(p => (REPLAY.playT[p.id] || 0) <= cut);
       tl.final = !!(g.parsed && g.parsed.state === 'post');
       const key = tl.plays.length + '|' + tl.final;
-      if (!have || have.key !== key) { CH.sum[id] = { tl, key, at: Date.now() }; chCompute(g); }
+      if (!have || have.key !== key) { CH.sum[id] = { tl, key, at: Date.now() }; chCompute(g); if (!have) setTimeout(render, 0); }
       return;
     }
     // A locked game isn't polled any more (its scoreboard date is skipped), so after a fresh load it has no ESPN event.
@@ -68,7 +68,10 @@
   function chTab(g) {
     const t = CH.tab[g.slot.id];
     if (t) return t;
-    return g.next || 'FINAL';
+    // Between quarters the next payout has no plays yet: stay on the one that just finished until it does.
+    const nx = g.next || 'FINAL', k = C.MOMENTS.indexOf(nx) + 1, s = CH.sum[g.slot.id];
+    if (k > 1 && s && s.tl.plays.length && !s.tl.plays.some(p => p.per >= k)) return C.MOMENTS[k - 2];
+    return nx;
   }
 
   // The chart's frame (filled in by chPaint once it is in the page and its width is known).
@@ -76,7 +79,7 @@
     const id = g.slot.id, cur = chTab(g), s = CH.sum[id];
     const started = m => { if (!s) return m === 'Q1'; const k = C.MOMENTS.indexOf(m) + 1; return k === 1 || s.tl.plays.some(p => p.per >= k); };
     const tabs = C.MOMENTS.map(m => `<button class="seg${m === cur ? ' on' : ''}" data-act="ch-tab" data-m="${m}" aria-pressed="${m === cur}"${started(m) ? '' : ' disabled'}>${esc(SHORT[m])}</button>`).join('');
-    return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}">
+    return `<section class="pchart" id="pchart-${esc(id)}" data-slot="${esc(id)}" data-m="${cur}">
       <div class="pch-head"><div><h3>Chance to win ${esc(C.MOMENT_LABEL[cur])}</h3><p class="muted small">Last digits, ${esc(ah(g, chAbbr(g, 'rows'), chAbbr(g, 'cols'))[0])} (away) first.</p></div>
       <div class="viewtog small-tog" role="group" aria-label="Payout">${tabs}</div></div>
       ${s && s.tl.mismatch && s.tl.mismatch[C.MOMENTS.indexOf(cur) + 1] ? `<p class="muted small">ESPN's play-by-play for this quarter is missing a score right now, so the lines may be off. The payout uses ESPN's official quarter score.</p>` : ''}
@@ -87,15 +90,36 @@
     </section>`;
   }
 
+  // Overtime has no running clock (every play is stamped at the end of regulation), so its plays are spaced evenly in a
+  // stretch of their own after 0:00. `u` is a point's place on the axis: game seconds, then the overtime stretch.
+  const CH_OT = 270;
+  const chOt = per => per > 5 ? `${per - 4}OT` : 'OT';
+  const chOtPlays = tl => { const o = tl.plays.filter(p => p.per > 4); return o.map((p, i) => ({ p, u: 3600 + CH_OT * (i + 1) / (o.length + 1) })); };
+  function chPlace(tl, m, pts) {
+    const at = m === 'FINAL' ? new Map(chOtPlays(tl).map(o => [o.p, o.u])) : new Map();
+    return pts.map(p => ({ ...p, u: at.size && p.done ? 3600 + CH_OT : at.get(p.play) || p.T }));
+  }
+  // An open play table stays open (and where it was scrolled) when the page redraws as the game moves on.
+  CH.table = {};
+  function chKeepTable(el, id) {
+    const d = el.querySelector('.pch-table'); if (!d || d.dataset.keep) return;
+    const st = CH.table[id] || (CH.table[id] = { open: false, y: 0 }), box = d.querySelector('div');
+    d.dataset.keep = '1'; d.open = st.open;
+    d.querySelector('summary').addEventListener('click', () => { st.open = !d.open; });
+    box.addEventListener('scroll', () => { st.y = box.scrollTop; }, { passive: true });
+  }
+
   // Draws (or redraws) the chart for one game from whatever points are worked out so far.
   function chPaint(id) {
     const el = document.getElementById('pchart-' + id); if (!el) return;
     const g = S.games[id], m = chTab(g), s = CH.sum[id], plot = el.querySelector('.pch-plot');
+    if (el.dataset.m !== m) { setTimeout(render, 0); return; } // the chart moved on to a new quarter: redraw its title and tabs too
+    chKeepTable(el, id);
     if (!s) { plot.innerHTML = `<p class="muted small pch-msg">${esc(CH.err[id] || 'Loading the play-by-play…')}</p>`; return; }
     const owners = S.sq && S.sq.owners; if (!owners) return;
     const dg = S.digits[id], sc = i => pairOf(g, dg, i);
     const all = SquaresOdds.windowPoints(s.tl, m, g.final || s.tl.final), cache = CH.pts[id + m] || {};
-    const pts = all.filter(p => cache[chKey(p)]).map(p => ({ ...p, c: cache[chKey(p)] }));
+    const pts = chPlace(s.tl, m, all).filter(p => cache[chKey(p)]).map(p => ({ ...p, c: cache[chKey(p)] }));
     if (!all.length) { plot.innerHTML = `<p class="muted small pch-msg">Starts when ${esc(SHORT[m] === 'Q1' ? 'the game kicks off' : 'this quarter begins')}.</p>`; return; }
     if (pts.length < 2) { plot.innerHTML = `<p class="muted small pch-msg">Working out the odds for ${all.length} plays…</p>`; return; }
     const pending = all.length - pts.length;
@@ -126,27 +150,29 @@
     // Geometry from the real width, so text stays its true size on a phone.
     const W = Math.max(300, plot.clientWidth || 600), narrow = W < 520;
     const H = narrow ? 230 : 270, L = 34, Rm = narrow ? 104 : 156, T = 22, B = 26;
-    const k = C.MOMENTS.indexOf(m) + 1, x0 = (k - 1) * 900, x1 = k * 900;
+    const k = C.MOMENTS.indexOf(m) + 1, x0 = (k - 1) * 900, xr = k * 900, ot = m === 'FINAL' && s.tl.plays.some(p => p.per > 4), x1 = xr + (ot ? CH_OT : 0);
     const ymaxRaw = Math.max(...top.map(i => peak[i]), mine != null ? peak[mine] : 0, 0.05);
     const ymax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find(v => v >= ymaxRaw - 1e-9) || 1;
     const X = t => L + (Math.min(x1, Math.max(x0, t)) - x0) / (x1 - x0) * (W - L - Rm), Y = v => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
-    const path = i => pts.map((p, j) => `${j ? 'L' : 'M'}${X(p.T).toFixed(1)},${Y(p.c[i]).toFixed(1)}`).join('');
+    const path = i => pts.map((p, j) => `${j ? 'L' : 'M'}${X(p.u).toFixed(1)},${Y(p.c[i]).toFixed(1)}`).join('');
     const step = { 0.1: 0.05, 0.2: 0.1, 0.3: 0.1, 0.4: 0.1, 0.5: 0.1, 0.6: 0.2, 0.8: 0.2, 1: 0.25 }[ymax] || ymax / 4; // round ticks: 0/10/20/30%, not 8/15/22
     const yt = []; for (let v = 0; v <= ymax + 1e-9; v += step) yt.push(Math.round(v * 100) / 100);
     const grid = yt.map(v => `<line class="pch-grid" x1="${L}" x2="${W - Rm + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="pch-ax" x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${Math.round(v * 100)}%</text>`).join('');
-    const xt = [0, 300, 600, 900].map(o => `<text class="pch-ax" x="${X(x0 + o)}" y="${H - 8}" text-anchor="${o === 0 ? 'start' : o === 900 ? 'end' : 'middle'}">${['15:00', '10:00', '5:00', '0:00'][o / 300]}</text>`).join('');
+    const xt = [0, 300, 600, 900].map(o => `<text class="pch-ax" x="${X(x0 + o)}" y="${H - 8}" text-anchor="${o === 0 ? 'start' : o === 900 ? 'end' : 'middle'}">${['15:00', '10:00', '5:00', '0:00'][o / 300]}</text>`).join('')
+      + (ot ? `<line class="pch-divide" x1="${X(xr)}" x2="${X(xr)}" y1="${T}" y2="${H - B}"/><text class="pch-ax" x="${(X(xr) + X(x1)) / 2}" y="${H - 8}" text-anchor="middle">OT</text>` : '');
     const ra = (team(g.rowsName) || {}).abbr || g.rowsName, ca = (team(g.colsName) || {}).abbr || g.colsName;
-    const scores = pts.filter(p => p.play && p.play.score).map(p => { const sc = p.play.score; const what = sc.pts >= 6 ? 'TD' : sc.pts === 3 ? 'FG' : sc.pts === 2 ? 'SAF' : sc.pts === 1 ? 'XP' : '+' + sc.pts; return { x: X(p.T), lab: `${sc.side === 'rows' ? ra : ca} ${what}` }; });
+    const otHid = ot ? chOtPlays(s.tl).filter(o => o.p.score && !pts.some(q => q.play === o.p)).map(o => ({ u: o.u, play: o.p })) : []; // scores while the odds are paused still get a mark
+    const scores = [...pts.filter(p => p.play && p.play.score), ...otHid].map(p => { const sc = p.play.score; const what = sc.pts >= 6 ? 'TD' : sc.pts === 3 ? 'FG' : sc.pts === 2 ? 'SAF' : sc.pts === 1 ? 'XP' : '+' + sc.pts; return { x: X(p.u), lab: `${sc.side === 'rows' ? ra : ca} ${what}` }; });
     let lastLabX = -99;
     const scoreMarks = scores.map(s2 => { const show = s2.x - lastLabX > 44; if (show) lastLabX = s2.x; return `<line class="pch-score" x1="${s2.x}" x2="${s2.x}" y1="${T - 4}" y2="${H - B}"/>${show ? `<text class="pch-scoretxt" x="${s2.x}" y="${T - 8}" text-anchor="middle">${esc(s2.lab)}</text>` : ''}`; }).join('');
     const lead = top.slice().sort((a, b) => last[b] - last[a])[0];
     // Final for this payout: the winning square's line goes gold and heavier, the near-misses fade back.
     const won = done && last[lead] > 0.5 ? lead : null;
     const lineCol = i => i === won ? 'var(--gold)' : `var(--s${colorOfCell[i]})`;
-    const areaD = `${path(lead)}L${X(pts[pts.length - 1].T).toFixed(1)},${Y(0)}L${X(pts[0].T).toFixed(1)},${Y(0)}Z`;
+    const areaD = `${path(lead)}L${X(pts[pts.length - 1].u).toFixed(1)},${Y(0)}L${X(pts[0].u).toFixed(1)},${Y(0)}Z`;
     const animKey = id + m + top.join(',');
     const anim = !CH.drawn.has(animKey) && !reduced(); CH.drawn.add(animKey);
-    const lx = X(pts[pts.length - 1].T);
+    const lx = X(pts[pts.length - 1].u);
     // Direct labels at the end of each colored line, nudged apart so they never overlap.
     const labs = [...top.map(i => ({ i, y: Y(last[i]), k: colorOfCell[i] })), ...(mine != null ? [{ i: mine, y: Y(last[mine]), me: true }] : [])].sort((a, b) => a.y - b.y);
     for (let j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 15) labs[j].y = labs[j - 1].y + 15;
@@ -168,19 +194,20 @@
       <line class="pch-hair" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
       <rect class="pch-hit" x="${L}" y="0" width="${W - L - Rm}" height="${H}" fill="transparent"/>
     </svg>`;
-    const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.</p>` : '';
+    const note = pending ? `<p class="muted small pch-msg">Working out ${pending} more play${pending === 1 ? '' : 's'}…</p>` : done ? `<p class="muted small pch-msg">Final for this payout.${ot && s.tl.plays.some(p => p.per > 4 && SquaresOdds.otAhead(p.st)) ? ' In overtime the odds pause while one team is ahead.' : ''}</p>` : '';
     plot.innerHTML = svg + `<div class="pch-tip" role="status" aria-live="off" hidden></div><div class="pch-read" aria-live="off"></div>` + note;
     el.querySelector('.pch-legend').innerHTML = top.map(i => `<span><i class="sw" style="background:${lineCol(i)}"></i><b class="mono">${sc(i)}</b> ${esc(who(i))}</span>`).join('') +
       (mine != null ? `<span><i class="sw me"></i>your best: <b class="mono">${sc(mine)}</b></span>` : '') + (rest.length ? `<span><i class="sw rest"></i>other squares</span>` : '');
     const tb = el.querySelector('.pch-table > div');
-    if (tb) tb.innerHTML = `<table class="st"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${sc(i)}<br><span class="muted">${esc(who(i))}</span></th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small">${esc(chPlayText(p, g))}</td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (tb) tb.innerHTML = `<table class="st plain"><thead><tr><th>Time</th><th>Play</th>${top.map(i => `<th class="mono">${sc(i)}<br><span class="muted">${esc(narrow && owners[i] ? initials(owners[i]) : who(i))}</span></th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td class="mono">${esc(chWhen(p, m))}</td><td class="small"><span class="pt-play">${esc(chPlayText(p, g))}</span></td>${top.map(i => `<td class="mono">${pct(p.c[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (tb && CH.table[id].open && CH.table[id].y) tb.scrollTop = CH.table[id].y;
     const sw = el.querySelector('.pch-swing');
     if (sw) { const h = pending ? '' : swingLine(g, pts, p => p.c, done ? 'Biggest swing' : 'Biggest swing so far'); sw.innerHTML = h; sw.hidden = !h; }
     CH.view = CH.view || {}; CH.view[id] = { pts, top, mine, colorOfCell, col: lineCol, X, Y, W, H, T, B, L, Rm, m, who, sc };
     chReadoutAfterPaint(id);
   }
   const chAbbr = (g, side) => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n || (side === 'rows' ? 'rows' : 'columns'); };
-  const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? 'OT' : 'Q' + p.play.per} ${p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
+  const chWhen = (p, m) => p.play && p.play.kickoff ? 'Kickoff' : p.play && p.play.end ? 'End' : p.play && p.play.clock ? `${p.play.per > 4 ? chOt(p.play.per) : 'Q' + p.play.per + ' ' + p.play.clock}` : `Start of Q${C.MOMENTS.indexOf(m) + 1}`;
   function chPlayText(p, g) {
     if (!p.play || p.play.kickoff) return 'Kickoff';
     if (p.play.end) return `End: ${ah(g, p.st.hs, p.st.as).join('-')}`;  // st.hs/as = rows/cols score
@@ -216,7 +243,9 @@
     const pl = best.x.play, ab = side => { const n = side === 'rows' ? g.rowsName : g.colsName; return (team(n) || {}).abbr || n; };
     const what = pl.score ? `${ab(pl.score.side)} ${pl.score.pts >= 6 ? 'touchdown' : pl.score.pts === 3 ? 'field goal' : pl.score.pts === 2 ? 'safety' : '+' + pl.score.pts}`
       : playGist(pl.text);
-    return `${esc(label)}: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> on ${esc(what)}${pl.clock ? ` <span class="mono">(${pl.per > 4 ? 'OT' : 'Q' + pl.per} ${esc(pl.clock)})</span>` : ''}`;
+    // The closing point of an overtime game covers every play since the odds paused, so it is never "one play".
+    const how = pl.per > 4 || (pl.end && best.x.u > 3600) ? 'in overtime' : pl.end ? 'by the end' : `on ${esc(what)}`;
+    return `${esc(label)}: ${pTag(best.k)} <b class="mono">${pct(best.from)} → ${pct(best.to)}</b> ${how}${pl.clock && !(pl.per > 4) ? ` <span class="mono">(Q${pl.per} ${esc(pl.clock)})</span>` : ''}`;
   }
   CH.swing = {};
   function chSwing(g) {
@@ -233,7 +262,7 @@
   // so a finger never hides the lines; the strip shows the latest play at rest and keeps a scrubbed moment after the
   // finger lifts (tap "Now" to go back). Either way it lists the 4 most likely squares at THAT play, plus your best then.
   const chNarrow = v => v.W < 520 || window.matchMedia('(max-width: 600px)').matches;
-  const chNearest = (v, x) => { let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].T) - x) < Math.abs(v.X(v.pts[best].T) - x)) best = j; return v.pts[best]; };
+  const chNearest = (v, x) => { let best = 0; for (let j = 1; j < v.pts.length; j++) if (Math.abs(v.X(v.pts[j].u) - x) < Math.abs(v.X(v.pts[best].u) - x)) best = j; return v.pts[best]; };
   function chRows(v, p) {
     const owners = S.sq ? S.sq.owners : [];
     // top 4 at this play; squares under 0.5% are noise once one square is a lock, so they're dropped (the leader always stays)
@@ -253,7 +282,7 @@
   }
   function chMarks(svg, v, p, rows) {
     chClearMarks(svg);
-    const hx = v.X(p.T), hair = svg.querySelector('.pch-hair'), NS = 'http://www.w3.org/2000/svg';
+    const hx = v.X(p.u), hair = svg.querySelector('.pch-hair'), NS = 'http://www.w3.org/2000/svg';
     hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
     for (const row of rows) {
       const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('class', 'pch-hdot' + (row.k ? '' : ' off')); dot.setAttribute('cx', hx); dot.setAttribute('cy', v.Y(p.c[row.i])); dot.setAttribute('r', row.k ? 4.5 : 3.5);
@@ -287,7 +316,9 @@
     const p = chNearest(v, x), rows = chRows(v, p);
     const hx = chMarks(svg, v, p, rows);
     const tip = box.querySelector('.pch-tip');
-    if (chNarrow(v)) { tip.hidden = true; CH.scrub = CH.scrub || {}; CH.scrub[id + '|' + v.m] = p.T; chStrip(box, v, p, rows, true); return; }
+    if (chNarrow(v)) { tip.hidden = true;
+      if (p === v.pts[v.pts.length - 1]) { chNow(id); return; } // the last play, or the empty space after it: stay live, don't pin
+      CH.scrub = CH.scrub || {}; CH.scrub[id + '|' + v.m] = p.u; chStrip(box, v, p, rows, true); return; }
     tip.hidden = false; tip.textContent = '';
     const h = document.createElement('div'); h.className = 'tt-h mono'; h.textContent = chWhen(p, v.m); tip.appendChild(h);
     const pl = document.createElement('div'); pl.className = 'tt-p'; pl.textContent = chPlayText(p, S.games[id]); tip.appendChild(pl);
