@@ -87,5 +87,11 @@
  "signoff": "That's the morning. No games tonight, so no email tomorrow. See you Tuesday.",
  "everyone_note": "Each person's best Monday square, its odds of hitting a final, and expected Monday winnings.",
  "chat_included": true,
- "chat_line_count": 2
+ "chat_line_count": 2,
+ "sent_by_hand": true,
+ "sent": true,
+ "sent_at": "2026-12-20T12:22:59Z",
+ "held_reasons": [
+  "Final check failed on the second run after one round of MINOR fixes (MINOR): the lead chart caption said \"Kevin's spike is the Mallory catch at 0:14\", but the visible Kevin spike on chart_lead.png is Harrington's 44-yard field goal at 2:18 (about 25%); the 0:14 moment is a thin sliver at the far right. (First run's MINOR, the lead chart alt text \"Game: each person's chance at the final\", was fixed.) The caption has since been corrected in the draft."
+ ]
 }
