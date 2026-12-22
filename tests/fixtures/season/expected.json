@@ -53,5 +53,17 @@
     "HALF": "Brett",
     "Q3": "Bryce",
     "FINAL": "Larry I."
+  },
+  "B06": {
+    "Q1": "Brett",
+    "HALF": "Austin",
+    "Q3": "Jessica",
+    "FINAL": "Shannon"
+  },
+  "B07": {
+    "Q1": "Mike",
+    "HALF": "Trey",
+    "Q3": "Shannon",
+    "FINAL": "Austin"
   }
 }
