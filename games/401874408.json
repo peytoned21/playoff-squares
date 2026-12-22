@@ -1,0 +1,468 @@
+{
+ "id": "401874408",
+ "date": "2026-12-21T19:30Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "326",
+  "name": "Texas State",
+  "nick": "Bobcats",
+  "abbr": "TXST",
+  "color": "501214",
+  "score": 65,
+  "winner": true,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   14,
+   23,
+   7,
+   21
+  ]
+ },
+ "away": {
+  "id": "2711",
+  "name": "Western Michigan",
+  "nick": "Broncos",
+  "abbr": "WMU",
+  "color": "532e1f",
+  "score": 17,
+  "winner": false,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   0,
+   7,
+   10,
+   0
+  ]
+ },
+ "venue": "Albertsons Stadium",
+ "city": "Boise",
+ "attendance": 8316,
+ "weather": null,
+ "line": {
+  "details": "TXST -16.5",
+  "ou": 59.5,
+  "spread": -16.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "7:21",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Torrance Burgess Jr. 19 Yd Run (Jacob Bonilla Kick)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "1:04",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Torrance Burgess Jr. 4 Yd Run (Jacob Bonilla Kick)",
+   "home": 14,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "13:33",
+   "team": "TXST",
+   "type": "Safety",
+   "text": "Team Safety ",
+   "home": 16,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "11:02",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Davian Jackson 3 Yd Run (Jacob Bonilla Kick)",
+   "home": 23,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "4:37",
+   "team": "WMU",
+   "type": "Touchdown",
+   "text": "Cole Cabana 13 Yd pass from Mason Reynolds (Dieter Kelly Kick)",
+   "home": 23,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "1:56",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Arvis Battle Jr. 2 Yd pass from Brad Jackson (Jacob Bonilla Kick)",
+   "home": 30,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "0:04",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Brad Jackson 1 Yd Run (Jacob Bonilla Kick)",
+   "home": 37,
+   "away": 7
+  },
+  {
+   "q": 3,
+   "clock": "13:34",
+   "team": "WMU",
+   "type": "Field Goal",
+   "text": "Dieter Kelly 39 Yd Field Goal  ",
+   "home": 37,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "5:18",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Torrance Burgess Jr. 5 Yd Run (Jacob Bonilla Kick)",
+   "home": 44,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "3:42",
+   "team": "WMU",
+   "type": "Touchdown",
+   "text": "Nate Levicki 67 Yd pass from Mason Reynolds (Dieter Kelly Kick)",
+   "home": 44,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "13:22",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Torrance Burgess Jr. 43 Yd Run (Jacob Bonilla Kick)",
+   "home": 51,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "7:01",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Davian Jackson 4 Yd Run (Jacob Bonilla Kick)",
+   "home": 58,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "5:01",
+   "team": "TXST",
+   "type": "Touchdown",
+   "text": "Zechariah Sample 77 Yd Punt Return (Michael James Kick)",
+   "home": 65,
+   "away": 17
+  }
+ ],
+ "drives": [
+  {
+   "team": "TXST",
+   "q": 1,
+   "start": "14:52",
+   "desc": "3 plays, 8 yards, 1:27",
+   "result": "Punt"
+  },
+  {
+   "team": "WMU",
+   "q": 1,
+   "start": "13:25",
+   "desc": "6 plays, 25 yards, 4:09",
+   "result": "Punt"
+  },
+  {
+   "team": "TXST",
+   "q": 1,
+   "start": "9:05",
+   "desc": "5 plays, 71 yards, 1:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 1,
+   "start": "7:21",
+   "desc": "9 plays, 30 yards, 4:52",
+   "result": "Downs"
+  },
+  {
+   "team": "TXST",
+   "q": 1,
+   "start": "1:59",
+   "desc": "5 plays, 55 yards, 1:25",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 1,
+   "start": "1:01",
+   "desc": "3 plays, 2 yards, 1:44",
+   "result": "Punt"
+  },
+  {
+   "team": "TXST",
+   "q": 2,
+   "start": "14:01",
+   "desc": "3 plays, 2 yards, 0:40",
+   "result": "Punt"
+  },
+  {
+   "team": "WMU",
+   "q": 2,
+   "start": "13:33",
+   "desc": "1 play, -1 yard, 0:04",
+   "result": "Safety"
+  },
+  {
+   "team": "TXST",
+   "q": 2,
+   "start": "13:27",
+   "desc": "5 plays, 59 yards, 2:25",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 2,
+   "start": "10:56",
+   "desc": "12 plays, 63 yards, 6:19",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TXST",
+   "q": 2,
+   "start": "4:31",
+   "desc": "7 plays, 60 yards, 2:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 2,
+   "start": "1:56",
+   "desc": "3 plays, -10 yards, 0:43",
+   "result": "Punt"
+  },
+  {
+   "team": "TXST",
+   "q": 2,
+   "start": "1:03",
+   "desc": "6 plays, 26 yards, 1:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 2,
+   "start": "0:02",
+   "desc": "0 plays, 0 yards, 0:00",
+   "result": "End of Half"
+  },
+  {
+   "team": "WMU",
+   "q": 3,
+   "start": "14:44",
+   "desc": "4 plays, -4 yards, 1:10",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TXST",
+   "q": 3,
+   "start": "13:34",
+   "desc": "5 plays, 18 yards, 2:32",
+   "result": "Punt"
+  },
+  {
+   "team": "WMU",
+   "q": 3,
+   "start": "10:50",
+   "desc": "4 plays, 10 yards, 2:07",
+   "result": "Interception"
+  },
+  {
+   "team": "TXST",
+   "q": 3,
+   "start": "8:49",
+   "desc": "3 plays, 1 yard, 0:58",
+   "result": "Punt"
+  },
+  {
+   "team": "WMU",
+   "q": 3,
+   "start": "7:51",
+   "desc": "4 plays, 7 yards, 1:01",
+   "result": "Downs"
+  },
+  {
+   "team": "TXST",
+   "q": 3,
+   "start": "6:56",
+   "desc": "4 plays, 25 yards, 1:38",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 3,
+   "start": "5:18",
+   "desc": "4 plays, 75 yards, 1:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 3,
+   "start": "3:42",
+   "desc": "5 plays, 8 yards, 2:45",
+   "result": "Missed FG"
+  },
+  {
+   "team": "TXST",
+   "q": 3,
+   "start": "0:46",
+   "desc": "6 plays, 75 yards, 2:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 4,
+   "start": "13:18",
+   "desc": "6 plays, 32 yards, 2:35",
+   "result": "Downs"
+  },
+  {
+   "team": "TXST",
+   "q": 4,
+   "start": "10:35",
+   "desc": "7 plays, 57 yards, 3:42",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 4,
+   "start": "6:58",
+   "desc": "3 plays, 1 yard, 1:57",
+   "result": "Punt Touchdown"
+  },
+  {
+   "team": "WMU",
+   "q": 4,
+   "start": "5:02",
+   "desc": "3 plays, 1 yard, 1:41",
+   "result": "Punt"
+  },
+  {
+   "team": "TXST",
+   "q": 4,
+   "start": "3:15",
+   "desc": "6 plays, 8 yards, 3:21",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "TXST",
+   "cat": "Passing Yards",
+   "who": "Brad Jackson",
+   "line": "16/23, 190 YDS, 1 TD"
+  },
+  {
+   "team": "TXST",
+   "cat": "Rushing Yards",
+   "who": "Torrance Burgess Jr.",
+   "line": "21 CAR, 174 YDS, 4 TD"
+  },
+  {
+   "team": "TXST",
+   "cat": "Receiving Yards",
+   "who": "Tucker Cusano",
+   "line": "4 REC, 61 YDS"
+  },
+  {
+   "team": "TXST",
+   "cat": "Sacks",
+   "who": "Tymere Jackson",
+   "line": "2"
+  },
+  {
+   "team": "TXST",
+   "cat": "Tackles",
+   "who": "Terrence Cooks II",
+   "line": "11"
+  },
+  {
+   "team": "WMU",
+   "cat": "Passing Yards",
+   "who": "Mason Reynolds",
+   "line": "16/28, 208 YDS, 2 TD, 1 INT"
+  },
+  {
+   "team": "WMU",
+   "cat": "Rushing Yards",
+   "who": "Donovan Triplett",
+   "line": "8 CAR, 21 YDS"
+  },
+  {
+   "team": "WMU",
+   "cat": "Receiving Yards",
+   "who": "Nate Levicki",
+   "line": "4 REC, 90 YDS, 1 TD"
+  },
+  {
+   "team": "WMU",
+   "cat": "Tackles",
+   "who": "Dillon Moore",
+   "line": "7"
+  }
+ ],
+ "stats": {
+  "WMU": {
+   "1st Downs": "12",
+   "3rd down efficiency": "3-16",
+   "4th down efficiency": "3-6",
+   "Total Yards": "244",
+   "Passing": "213",
+   "Comp/Att": "17/31",
+   "Yards per pass": "6.9",
+   "Rushing": "31",
+   "Rushing Attempts": "34",
+   "Yards per rush": "0.9",
+   "Penalties": "5-28",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "33:18"
+  },
+  "TXST": {
+   "1st Downs": "24",
+   "3rd down efficiency": "7-12",
+   "4th down efficiency": "1-1",
+   "Total Yards": "482",
+   "Passing": "207",
+   "Comp/Att": "17/24",
+   "Yards per pass": "8.6",
+   "Rushing": "275",
+   "Rushing Attempts": "41",
+   "Yards per rush": "6.7",
+   "Penalties": "6-55",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "26:42"
+  }
+ },
+ "espn_headline": "Burgess runs for 174 yards and 4 TDs as Texas State routs WMU 65-17 in Famous Idaho Potato Bowl",
+ "recap": {
+  "headline": "Burgess runs for 174 yards and 4 TDs as Texas State routs WMU 65-17 in Famous Idaho Potato Bowl",
+  "source": "AP",
+  "published": "2026-12-21T23:27:32Z",
+  "type": "Recap",
+  "text": "BOISE, Idaho -- \u2014 Torrance Burgess Jr. ran for 174 yards and four touchdowns, Brad Jackson accounted for 272 yards and two scores, and Texas State rolled to a 65-17 victory over Western Michigan on Monday in the Famous Idaho Potato Bowl at Albertsons Stadium. \r Texas State (8-5) moves to 4-0 overall in bowl games. The Bobcats beat Rice 45-21 in last season\u2019s Armed Forces Bowl and have back-to-back wins in the First Responder Bowl against North Texas (2024) and Rice (2023). \r Burgess had touchdown runs from 19 and four yards out in the first quarter and from five yards in the third. His 43-yard touchdown run stretched Texas State\u2019s lead to 51-17 early in the fourth. \r Jackson completed 16 of 23 passes for 190 yards with a touchdown. He added 82 yards on the ground and scored on a 1-yard run just before halftime that gave Texas State a 37-7 lead. \r Davian Jackson added two scoring runs from short yardage for the Bobcats. \r Mason Reynolds was 16-of-28 passing for 208 yards and threw two touchdown passes and an interception for Western Michigan (8-5). Nate Levicki had four receptions for 90 yards that included a 67-yard touchdown catch. \r Western Michigan dropped to 0-3 in the 30th rendition of the bowl game in Boise, Idaho. The Broncos lost to Air Force 38-24 in 2014 and to BYU 49-18 in 2018. The Broncos defeated Kennesaw State 41\u20136 in last season's Myrtle Beach Bowl."
+ },
+ "slot": "B07"
+}
