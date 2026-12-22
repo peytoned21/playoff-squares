@@ -1,0 +1,276 @@
+{
+ "id": "401874409",
+ "date": "2026-12-22T18:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "3:37 - 3rd",
+ "home": {
+  "id": "193",
+  "name": "Miami (OH)",
+  "nick": "RedHawks",
+  "abbr": "M-OH",
+  "color": "c41230",
+  "score": 7,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   0,
+   7,
+   0
+  ]
+ },
+ "away": {
+  "id": "48",
+  "name": "Delaware",
+  "nick": "Blue Hens",
+  "abbr": "DEL",
+  "color": "00539f",
+  "score": 3,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   0,
+   3,
+   0
+  ]
+ },
+ "venue": "Juan Ram\u00f3n Loubriel Stadium",
+ "city": "Bayamon",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "DEL -4",
+  "ou": 58.5,
+  "spread": 4.0
+ },
+ "scoring": [
+  {
+   "q": 2,
+   "clock": "6:44",
+   "team": "DEL",
+   "type": "Field Goal",
+   "text": "T. Smack 24 yd FG GOOD",
+   "home": 0,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "1:50",
+   "team": "M-OH",
+   "type": "Touchdown",
+   "text": "D. Bellisari run for 45 yds, for a TD (B. Stidham KICK)",
+   "home": 7,
+   "away": 3
+  }
+ ],
+ "drives": [
+  {
+   "team": "DEL",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 6 yards, 2:08",
+   "result": "Punt"
+  },
+  {
+   "team": "M-OH",
+   "q": 1,
+   "start": "12:43",
+   "desc": "4 plays, 28 yards, 1:55",
+   "result": "Punt"
+  },
+  {
+   "team": "DEL",
+   "q": 1,
+   "start": "10:48",
+   "desc": "7 plays, 48 yards, 3:29",
+   "result": "Interception"
+  },
+  {
+   "team": "M-OH",
+   "q": 1,
+   "start": "7:22",
+   "desc": "3 plays, 2 yards, 0:55",
+   "result": "Punt"
+  },
+  {
+   "team": "DEL",
+   "q": 1,
+   "start": "6:33",
+   "desc": "15 plays, 72 yards, 7:32",
+   "result": "Downs"
+  },
+  {
+   "team": "M-OH",
+   "q": 2,
+   "start": "13:50",
+   "desc": "4 plays, 18 yards, 1:45",
+   "result": "Punt"
+  },
+  {
+   "team": "DEL",
+   "q": 2,
+   "start": "12:16",
+   "desc": "12 plays, 59 yards, 5:32",
+   "result": "Field Goal"
+  },
+  {
+   "team": "M-OH",
+   "q": 2,
+   "start": "6:44",
+   "desc": "5 plays, 39 yards, 1:29",
+   "result": "Downs"
+  },
+  {
+   "team": "DEL",
+   "q": 2,
+   "start": "5:07",
+   "desc": "5 plays, 20 yards, 2:34",
+   "result": "Fumble"
+  },
+  {
+   "team": "M-OH",
+   "q": 2,
+   "start": "2:41",
+   "desc": "3 plays, 52 yards, 0:51",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DEL",
+   "q": 2,
+   "start": "1:50",
+   "desc": "6 plays, 51 yards, 1:26",
+   "result": "Missed FG"
+  },
+  {
+   "team": "M-OH",
+   "q": 2,
+   "start": "0:22",
+   "desc": "1 play, -1 yard, 0:24",
+   "result": "End Of Half"
+  },
+  {
+   "team": "M-OH",
+   "q": 3,
+   "start": "15:00",
+   "desc": "4 plays, 49 yards, 1:06",
+   "result": "Fumble"
+  },
+  {
+   "team": "DEL",
+   "q": 3,
+   "start": "13:27",
+   "desc": "10 plays, 35 yards, 5:59",
+   "result": "Punt"
+  },
+  {
+   "team": "M-OH",
+   "q": 3,
+   "start": "7:45",
+   "desc": "4 plays, 35 yards, 1:41",
+   "result": "Punt"
+  },
+  {
+   "team": "DEL",
+   "q": 3,
+   "start": "6:01",
+   "desc": "7 plays, 28 yards, 2:36",
+   "result": "Downs"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "M-OH",
+   "cat": "Passing Yards",
+   "who": "Drew Bellisari",
+   "line": "1/13, 37 YDS"
+  },
+  {
+   "team": "M-OH",
+   "cat": "Rushing Yards",
+   "who": "Drew Bellisari",
+   "line": "5 CAR, 99 YDS, 1 TD"
+  },
+  {
+   "team": "M-OH",
+   "cat": "Receiving Yards",
+   "who": "Damarion Witten",
+   "line": "1 REC, 37 YDS"
+  },
+  {
+   "team": "M-OH",
+   "cat": "Sacks",
+   "who": "Zhaiylen Scott",
+   "line": "2"
+  },
+  {
+   "team": "M-OH",
+   "cat": "Tackles",
+   "who": "Dillon Tatum",
+   "line": "8"
+  },
+  {
+   "team": "DEL",
+   "cat": "Passing Yards",
+   "who": "Nick Minicucci",
+   "line": "15/24, 204 YDS, 1 INT"
+  },
+  {
+   "team": "DEL",
+   "cat": "Rushing Yards",
+   "who": "Nick Minicucci",
+   "line": "9 CAR, 17 YDS"
+  },
+  {
+   "team": "DEL",
+   "cat": "Receiving Yards",
+   "who": "Bryson Graves",
+   "line": "5 REC, 107 YDS"
+  },
+  {
+   "team": "DEL",
+   "cat": "Tackles",
+   "who": "Jawarren Corbin",
+   "line": "3"
+  }
+ ],
+ "stats": {
+  "DEL": {
+   "1st Downs": "19",
+   "3rd down efficiency": "4-13",
+   "4th down efficiency": "3-5",
+   "Total Yards": "308",
+   "Passing": "262",
+   "Comp/Att": "19/32",
+   "Yards per pass": "8.2",
+   "Rushing": "46",
+   "Rushing Attempts": "31",
+   "Yards per rush": "1.5",
+   "Penalties": "4-45",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "31:16"
+  },
+  "M-OH": {
+   "1st Downs": "6",
+   "3rd down efficiency": "1-6",
+   "4th down efficiency": "0-1",
+   "Total Yards": "241",
+   "Passing": "37",
+   "Comp/Att": "1/13",
+   "Yards per pass": "2.8",
+   "Rushing": "204",
+   "Rushing Attempts": "15",
+   "Yards per rush": "13.6",
+   "Penalties": "7-50",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "10:06"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B08"
+}
