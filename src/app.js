@@ -840,21 +840,47 @@
     const mine = S.me && tkMap[S.me] ? ` You hold ${tkMap[S.me]} of ${totalT} tickets.` : '';
     return `<h1>Standings</h1><p class="prow"><button class="btn ghost" data-act="share-standings">Share standings</button>${S.me && S.standings.rows.some(r => r.id === S.me) ? ' <button class="btn" data-act="jump-me">Jump to my row</button>' : ''}</p><p class="sub">${money(S.remaining)} of the ${money(allPts())} pot still in play.${S.moveSlot && Object.keys(S.move).length ? ` Arrows: last game (${esc(matchup(S.games[S.moveSlot], n => (team(n) || {}).abbr || n))}).` : ''}</p>${(() => { const has = S.standings.rows.filter(r => r.points || r.id === S.me), zero = S.standings.rows.filter(r => !r.points && r.id !== S.me); return zero.length > 5 ? standTable(has, false) + `<details class="zeros"><summary>${zero.length} players with nothing won yet</summary>${standTable(zero, false)}</details>` : standTable(S.standings.rows, false); })()}
       ${outlookHtml()}
+      ${mostRobbed()}
       ${board()}
       ${!(S.sq && S.sq.blanks) && !S.standings.slush ? '' : `<section class="slush"><h2>Slush Cup</h2><p><b class="mono">${usd(S.standings.slush)}</b> has landed on blank squares so far. After the title game the pot is raffled as a side prize; it does not change the standings. Tickets: ${S.pool.slush_cup.weighting === 'points' ? 'one base ticket plus one per point' : 'one per place from the top, so last place holds the most'}.${mine}</p>${slushResult()}</section>`}`;
   }
-  // Closest calls: the payouts this player came nearest to winning without winning, from each locked game's play-by-play
-  // odds (results.json "peaks", written each morning with The Last Digit). Biggest first.
-  function closestList(id) {
+  // Near misses: every payout someone had a real chance at and didn't win, from each locked game's play-by-play odds
+  // (results.json "peaks", written each morning with The Last Digit). Biggest chance first. Shared by the closest calls
+  // on player pages and Most robbed on Standings, so the two always agree.
+  // A stored 100% that lost is a play-by-play clock glitch at the end of a quarter (B03 half, B08 Q3), not a near miss: skipped.
+  const SURE = 0.995;
+  function nearMisses() {
     const calls = [];
     for (const [slot, r] of Object.entries(S.results || {})) {
       const g = S.games[slot]; if (!g || !r || !r.peaks) continue;
       C.MOMENTS.forEach((m, mi) => {
-        const pay = g.payouts.find(x => x.moment === m);
-        for (const [pid, p, q, clock, sc] of (r.peaks[m] || [])) if (pid === id && !(pay && pay.owner === id)) calls.push({ g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
+        const pay = g.payouts.find(x => x.moment === m); if (!pay) return;
+        for (const [id, p, q, clock, sc] of (r.peaks[m] || [])) if (pay.owner !== id && p < SURE) calls.push({ id, g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
       });
     }
     return calls.sort((a, b) => b.p - a.p);
+  }
+  const closestList = id => nearMisses().filter(c => c.id === id);
+  // Most robbed (Standings): payouts someone was favored to win (better than even at some point) and lost.
+  // Robberies rank by chance x prize; people rank by how many, then by the money that got away.
+  const ROBBED = 0.5, MR_TOP = 5, MR_WHO = 3;
+  function robbed() {
+    const list = nearMisses().filter(c => c.p > ROBBED && S.players.some(p => p.id === c.id));
+    const by = {}; for (const c of list) { const r = by[c.id] = by[c.id] || { id: c.id, n: 0, pts: 0 }; r.n++; r.pts += c.pts; }
+    return { top: list.slice().sort((a, b) => b.p * b.pts - a.p * a.pts || b.p - a.p), who: Object.values(by).sort((a, b) => b.n - a.n || b.pts - a.pts || nameOf(a.id).localeCompare(nameOf(b.id))) };
+  }
+  function mostRobbed() {
+    const R = robbed(); if (!R.top.length) return '';
+    const ab = n => (team(n) || {}).abbr || n, all = !!S.ui.mrAll;
+    const what = { Q1: 'Q1', HALF: 'half', Q3: 'Q3', FINAL: 'final' };
+    const li = (c, i) => `<li${c.id === S.me ? ' class="me"' : ''}><b class="mono mr-p">${pct(c.p)}</b><span>${pTag(c.id)} <span class="mr-for">for <b class="mono">${money(c.pts)}</b></span><small><a href="#/game/${c.g.slot.id}">${esc(matchup(c.g, ab))} ${what[c.m]}</a>${c.q ? ` · ${c.q > 4 ? 'OT' : 'Q' + c.q} ${esc(c.clock || '')}` : ''} · ${c.pay.owner ? `${esc(nameOf(c.pay.owner))} got it` : 'landed on a blank square'}</small></span></li>`;
+    const mine = R.who.findIndex(r => r.id === S.me);
+    const shown = all ? R.who : R.who.filter((r, i) => i < MR_WHO || i === mine);
+    const row = r => `<li${r.id === S.me ? ' class="me"' : ''}><span>${pTag(r.id)}${r.id === S.me ? ' (you)' : ''}</span><b class="mono">${r.n}</b><span class="mono mr-d">${money(r.pts)}</span></li>`;
+    return `<section class="robbed" id="robbed"><h2>Most robbed</h2><p class="sub">Payouts people were favored to win, then lost. The % is their best chance along the way; bigger prizes rank higher.</p>
+      <div class="mr-g"><div><h3>Biggest robberies</h3><ol class="mr-top">${R.top.slice(0, MR_TOP).map(li).join('')}</ol></div>
+      <div><h3>Robbed most often</h3><ul class="mr-who"><li class="mr-hd" aria-hidden="true"><span></span><span>Times</span><span>Got away</span></li>${shown.map(row).join('')}</ul>${R.who.length > shown.length || all ? `<button class="btn ghost" data-act="mr-all" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${R.who.length}`}</button>` : ''}</div></div>
+      <p class="muted small">Finished games only. Updates each morning.</p></section>`;
   }
   // 5.2: a player with no wins yet sees their next chance first, then their closest call. Dismissible, per player.
   // 5.2, reworked Dec 17 after Peyton's phone check: for a player with no wins yet, ONE card at the top: the next game's
@@ -874,16 +900,8 @@
     return `<section class="winless"><div class="wl-h">${me ? 'No wins yet' : `${esc(nameOf(id))} hasn't won yet`}</div>${strip}${close}</section>`;
   }
   function closestCalls(id) {
-    const calls = []; let any = false;
-    for (const [slot, r] of Object.entries(S.results || {})) {
-      const g = S.games[slot]; if (!g || !r || !r.peaks) continue; any = true;
-      C.MOMENTS.forEach((m, mi) => {
-        const pay = g.payouts.find(x => x.moment === m);
-        for (const [pid, p, q, clock, sc] of (r.peaks[m] || [])) if (pid === id && !(pay && pay.owner === id)) calls.push({ g, m, p, q, clock, sc, pay, pts: g.pts[mi] });
-      });
-    }
-    if (!any) return '';
-    calls.sort((a, b) => b.p - a.p);
+    if (!Object.entries(S.results || {}).some(([slot, r]) => S.games[slot] && r && r.peaks)) return '';
+    const calls = closestList(id);
     const ab = n => (team(n) || {}).abbr || n;
     const me = id === S.me, who = me ? 'You' : esc(nameOf(id));
     if (!calls.length || calls[0].p < 0.05) return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><p class="sub">No near-misses yet: ${who} never got above 5% on a payout ${me ? 'you' : 'they'} didn't win.</p>`;
@@ -1326,6 +1344,7 @@
     else if (a === 'share-pay') sharePayout(b);
     else if (a === 'skip-grid') { const t = document.querySelector(matchMedia('(min-width: 900px)').matches ? '.gright' : '#after-grid'); if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } }
     else if (a === 'row-more') { S.ui.more[b.dataset.id] = !S.ui.more[b.dataset.id]; b.closest('tr').classList.toggle('more', S.ui.more[b.dataset.id]); b.setAttribute('aria-expanded', !!S.ui.more[b.dataset.id]); }
+    else if (a === 'mr-all') { S.ui.mrAll = !S.ui.mrAll; render(); const x = document.querySelector('[data-act="mr-all"]'); if (x) x.focus({ preventScroll: true }); }
     else if (a === 'ol-all') { S.ui.olAll = true; renderOutlook(); const x = document.querySelector('table.ol tr.rest a'); if (x) x.focus({ preventScroll: true }); }
     else if (a === 'jump-me') { const r = document.querySelector('table.st tr.me'); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1600); const l = r.querySelector('a'); if (l) l.focus({ preventScroll: true }); } }
     else if (a === 'me-change') { S.ui.pick = true; render(); const sel = document.querySelector('select[data-act="me"]'); if (sel) sel.focus(); }
@@ -1390,6 +1409,6 @@
     if (REPLAY.on) await REPLAY.start(); else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
-  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes };
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed };
 })();
 // ==END APP==
