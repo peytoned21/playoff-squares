@@ -26,6 +26,7 @@ ESPN ──(GitHub Action; the task also dispatches it)──▶ feed branch ─
    every FINAL peak of 10%+ with the plays either side of it, at the same value as `peaks_FINAL`, marked `peak`), a Monte Carlo of the race to first place
    before and after the day, and the next game day (betting-line projected score and whose square it lands on,
    expected points per person). Everything is by name.
+   A chance of 99.5%+ that then lost is an ESPN clock glitch: facts.js drops it, uses the person's best real moment, and lists it in the game's `odds_glitches`.
 3. **Copy.** Claude reads `facts.json` and `feed/games/<event>.json` (scoring plays, leaders, team stats) and writes
    `out/<day>/copy.json`. Words only. Every number and name in it must be in those files, the game's `recap`, or
    `out/<day>/notes/` (see "Background reading").

@@ -84,6 +84,19 @@ for label, patch, want in [('source_mismatch', {'source_mismatch': ['Q1: scorebo
     sk = [l for l in r.stdout.splitlines() if l.startswith('SKIP')]
     ok(len(sk) == 1 and want in sk[0], f'{label} should print one SKIP ({want!r}), got {r.stdout!r}')
 
+# ---- a chance of 99.5%+ that lost is an ESPN clock glitch and never reaches the email (Dec 23; B08 Q3) ----
+if '--feed' in sys.argv:
+    _feed = os.path.abspath(sys.argv[sys.argv.index('--feed') + 1])
+    if os.path.exists(os.path.join(_feed, 'raw', '401874410.json.gz')) or os.path.exists(os.path.join(_feed, 'scoreboard', '20261222.json')):
+        _o = tempfile.mkdtemp()
+        subprocess.run(['node', os.path.join(ROOT, 'tools/last-digit/facts.js'), '--day', '2026-12-22', '--feed', _feed, '--out', _o, '--race', '200'], check=True, capture_output=True)
+        _F = json.load(open(os.path.join(_o, 'facts.json'))); _g = next(x for x in _F['games'] if x['slot'] == 'B08')
+        for _x in _F['games']:
+            for _m in ('Q1', 'HALF', 'Q3', 'FINAL'):
+                ok(not [q for q in _x.get(f'peaks_{_m}', []) if not q['won'] and q['p'] >= .995], f"{_x['slot']} {_m}: nobody at 100% lost")
+        ok(next(q['p'] for q in _g['peaks_Q3'] if q['owner'] == 'Kevin') == .7175, "B08 Q3: Kevin's best real chance is 72%")
+        ok(_g.get('odds_glitches') == [{'moment': 'Q3', 'q': 3, 'clock': '0:43'}], 'B08 Q3: the glitch is recorded')
+
 # ---- 2.6 every FINAL peak is on the lead chart ----
 def peaks_on_chart(F, tag):
     for g in F['games']:

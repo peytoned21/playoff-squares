@@ -121,13 +121,20 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
     if (sum) {
       const tl = O.timelineFromSummary(sum, out.rows_is_home);
       out.moment_swings = {}; out.moment_chart = {}; let peakPlays = [];
+      // Someone at 99.5%+ who then lost the payout is a clock glitch in ESPN's play-by-play (B08 Q3: a 6-yard TD run stamped
+      // 0:00 made the play before it look like the last one), not a real chance. Those odds never reach the email or
+      // results.json: the person's best real moment is used instead. Payouts don't depend on any of this.
+      const falseSure = (bo, winner) => !!winner && Object.entries(bo).some(([k, v]) => k !== winner && v >= 0.995);
+      const dropped = [];
       for (const m of MOM) {
         const pts = O.windowPoints(tl, m, P.completed); if (!pts.length) continue;
         const rowsOut = []; let prevHold = null; const swings = []; const peak = {}; let prevBo = null;
+        const wonBy = (out.payouts.find(p => p.moment === m) || {}).owner;
         for (const pt of pts) {
           const pr = pt.done ? (() => { const a = new Array(100).fill(0); a[(pt.st.hs % 10) * 10 + pt.st.as % 10] = 1; return a; })() : O.predict(TABLES, pt.st, m, N_LIVE);
           const bo = byOwner(s.id, pr), hold = ownerOfScore(s.id, pt.st.hs, pt.st.as);
-          if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as), _play: pt.play && pt.play.st === pt.st ? pt.play : null };
+          if (!pt.done && falseSure(bo, wonBy)) { dropped.push({ moment: m, q: pt.play && pt.play.per, clock: pt.play && pt.play.clock }); if (!(pt.play && pt.play.score)) continue; }
+          else if (!pt.done) for (const [k, v] of Object.entries(bo)) if (!peak[k] || v > peak[k].p) peak[k] = { p: r4(v), clock: pt.play && pt.play.clock, q: pt.play && pt.play.per, score: AH(pt.st.hs, pt.st.as), _play: pt.play && pt.play.st === pt.st ? pt.play : null };
           rowsOut.push([pt.T, Object.fromEntries(Object.entries(bo).filter(([, v]) => v >= 0.005).map(([k, v]) => [k, r4(v)]))]);
           if (pt.play && pt.play.score) swings.push({ q: pt.play.per, clock: pt.play.clock, side: pt.play.score.side, pts: pt.play.score.pts, score: AH(pt.st.hs, pt.st.as),
             text: pt.play.text.slice(0, 200), square_now: AH(pt.st.hs % 10, pt.st.as % 10).join('-'), from: prevHold, to: hold, fav_after: Object.entries(bo).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => [k, r4(v)]),
@@ -135,16 +142,16 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
             moved: prevBo ? [...new Set([...Object.keys(bo), ...Object.keys(prevBo)])].map(k => [k, r4(prevBo[k] || 0), r4(bo[k] || 0)]).sort((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1])).slice(0, 3) : [] });
           // Any play (scoring or not: a red-zone pick, a missed field goal, a fourth-down stop) that moved someone's chance
           // at this payout by 15+ points goes in big_plays, with ESPN's play text.
-          if (prevBo && pt.play && !pt.done) {
+          if (prevBo && pt.play && !pt.done && !falseSure(bo, wonBy)) {
             const mv = [...new Set([...Object.keys(bo), ...Object.keys(prevBo)])].map(k => [k, r4(prevBo[k] || 0), r4(bo[k] || 0)]).sort((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1]));
             if (mv.length && Math.abs(mv[0][2] - mv[0][1]) >= 0.15) (out.big_plays = out.big_plays || []).push({ moment: m, q: pt.play.per, clock: pt.play.clock, score: AH(pt.st.hs, pt.st.as),
               scoring: !!pt.play.score, text: String(pt.play.text || '').slice(0, 220), moved: mv.slice(0, 3), swing: r4(Math.abs(mv[0][2] - mv[0][1])) });
           }
-          prevHold = hold; prevBo = bo;
+          prevHold = hold; if (pt.done || !falseSure(bo, wonBy)) prevBo = bo;
         }
         out.moment_chart[m] = rowsOut;
         out.moment_swings[m] = swings;
-        const winner = (out.payouts.find(p => p.moment === m) || {}).owner;
+        const winner = wonBy;
         // The plays where people peaked at the final, so the lead chart can show those exact moments (2.6, Dec 17 audit).
         if (m === 'FINAL') peakPlays = Object.entries(peak).filter(([, v]) => v.p >= PEAK_CHART && v._play).map(([k, v]) => [k, v._play]);
 
@@ -164,12 +171,14 @@ const readable = id => J(path.join(FEED, 'games', `${id}.json`), null);
         const forced = near.has(p);
         if (!(forced || p.score || p.T - last >= 120)) continue; last = p.T;
         const pr = O.predict(TABLES, p.st, 'FINAL', forced ? N_LIVE : 800);
+        if (P.completed && g.final && falseSure(byOwner(s.id, pr), ownerOfScore(s.id, g.final[0], g.final[1]))) continue;
         const pt = { T: p.T, q: p.per, clock: p.clock, score: AH(p.st.hs, p.st.as), scoring: !!p.score, holds: ownerOfScore(s.id, p.st.hs, p.st.as), text: p.score ? p.text.slice(0, 160) : undefined, by: Object.fromEntries(Object.entries(byOwner(s.id, pr)).filter(([, v]) => v >= 0.01).map(([k, v]) => [k, r4(v)])) };
         if (peakAt.has(p)) pt.peak = peakAt.get(p);
         full.push(pt);
       }
       if (P.completed && g.final) full.push({ T: 3600, q: 4, clock: 'Final', score: AH(g.final[0], g.final[1]), scoring: false, by: { [ownerOfScore(s.id, g.final[0], g.final[1])]: 1 } });
       out.final_chart = full;
+      if (dropped.length) out.odds_glitches = dropped;
       out.model_mismatch = tl.mismatch;
       // Two ESPN sources must agree before a game locks (audit Dec 19, #1): the scoreboard scores that decide payouts
       // against the game summary's own quarter scores, and the summary must say final too. Locked or overridden
