@@ -2,8 +2,8 @@
  "id": "401874412",
  "date": "2026-12-23T19:00Z",
  "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "2:00 - 2nd",
+ "status": "STATUS_HALFTIME",
+ "detail": "Halftime",
  "home": {
   "id": "55",
   "name": "Jacksonville State",
@@ -25,13 +25,13 @@
   "nick": "Ragin' Cajuns",
   "abbr": "UL",
   "color": "ce181e",
-  "score": 14,
+  "score": 21,
   "winner": false,
   "record": "9-3",
   "rank": null,
   "ls": [
    7,
-   7
+   14
   ]
  },
  "venue": "Caesars Superdome",
@@ -79,6 +79,15 @@
    "text": "J. Moran run for 5 yds, for a TD (G. Rippa KICK)",
    "home": 10,
    "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "0:27",
+   "team": "UL",
+   "type": "Touchdown",
+   "text": "L. Winfield pass to T. Chaney for 30 yds, for a TD (T. Sterner KICK)",
+   "home": 10,
+   "away": 21
   }
  ],
  "drives": [
@@ -148,9 +157,30 @@
   {
    "team": "UL",
    "q": 2,
-   "start": null,
-   "desc": "5 plays, 39 yards, 2:23",
-   "result": null
+   "start": "4:22",
+   "desc": "6 plays, 38 yards, 2:43",
+   "result": "Punt"
+  },
+  {
+   "team": "JXST",
+   "q": 2,
+   "start": "1:38",
+   "desc": "4 plays, 41 yards, 0:32",
+   "result": "Interception"
+  },
+  {
+   "team": "UL",
+   "q": 2,
+   "start": "1:15",
+   "desc": "4 plays, 58 yards, 0:48",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JXST",
+   "q": 2,
+   "start": "0:27",
+   "desc": "1 play, 5 yards, 0:27",
+   "result": "End Of Half"
   }
  ],
  "leaders": [
@@ -158,7 +188,7 @@
    "team": "JXST",
    "cat": "Passing Yards",
    "who": "Jack Moran",
-   "line": "9/14, 92 YDS"
+   "line": "12/19, 138 YDS, 1 INT"
   },
   {
    "team": "JXST",
@@ -182,19 +212,19 @@
    "team": "UL",
    "cat": "Passing Yards",
    "who": "Lunch Winfield",
-   "line": "6/7, 63 YDS, 1 INT"
+   "line": "9/11, 111 YDS, 1 TD, 1 INT"
   },
   {
    "team": "UL",
    "cat": "Rushing Yards",
    "who": "Steven Blanco",
-   "line": "11 CAR, 51 YDS"
+   "line": "12 CAR, 56 YDS"
   },
   {
    "team": "UL",
    "cat": "Receiving Yards",
-   "who": "Landon Strother",
-   "line": "1 REC, 33 YDS"
+   "who": "Trenton Chaney",
+   "line": "2 REC, 39 YDS, 1 TD"
   },
   {
    "team": "UL",
@@ -205,38 +235,38 @@
  ],
  "stats": {
   "UL": {
-   "1st Downs": "10",
-   "3rd down efficiency": "4-6",
+   "1st Downs": "12",
+   "3rd down efficiency": "4-7",
    "4th down efficiency": "0-0",
-   "Total Yards": "179",
-   "Passing": "63",
-   "Comp/Att": "6/7",
-   "Yards per pass": "9.0",
-   "Rushing": "116",
-   "Rushing Attempts": "23",
+   "Total Yards": "232",
+   "Passing": "111",
+   "Comp/Att": "9/11",
+   "Yards per pass": "10.1",
+   "Rushing": "121",
+   "Rushing Attempts": "24",
    "Yards per rush": "5.0",
-   "Penalties": "2-15",
+   "Penalties": "3-25",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": "15:58"
+   "Possession": "17:06"
   },
   "JXST": {
-   "1st Downs": "6",
+   "1st Downs": "8",
    "3rd down efficiency": "1-5",
    "4th down efficiency": "0-0",
-   "Total Yards": "139",
-   "Passing": "109",
-   "Comp/Att": "10/15",
-   "Yards per pass": "7.3",
+   "Total Yards": "185",
+   "Passing": "155",
+   "Comp/Att": "13/20",
+   "Yards per pass": "7.8",
    "Rushing": "30",
    "Rushing Attempts": "9",
    "Yards per rush": "3.3",
-   "Penalties": "3-27",
-   "Turnovers": "0",
+   "Penalties": "4-42",
+   "Turnovers": "1",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": "11:55"
+   "Interceptions thrown": "1",
+   "Possession": "12:54"
   }
  },
  "espn_headline": null,
