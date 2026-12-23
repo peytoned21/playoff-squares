@@ -118,11 +118,12 @@ function saveState(st) {
     const unresolved = bracket.slots.filter(s => s.date === DATE && !G[s.id].ready).map(s => s.id);
     if (unresolved.length && !warnedUnresolved) { warnedUnresolved = true; log(`::error::can't work out today's matchup for ${unresolved.join(', ')}: an earlier game isn't locked or final. Lock it (results.json) or add an override.`); process.exitCode = 1; }
     const out = [];
-    let live = false, open = false;
+    let live = false, open = false, due = false;
     for (const s of daySlots) {
       const g = G[s.id];
       if (g.parsed && g.parsed.state === 'in') live = true;
       if (!g.moments.FINAL && !C.isCancelled(s.id, overrides)) open = true;  // never wait on a cancelled game (audit #11)
+      if (!g.moments.FINAL && !C.isCancelled(s.id, overrides) && kick(s) <= Date.now()) due = true;
       if (!g.parsed) continue;
       const rh = C.rowsIsHome(s, g.ev, g.rowsId);
       const tm = [g.parsed.rows.name, g.parsed.cols.name];
@@ -148,7 +149,7 @@ function saveState(st) {
         out.push({ key, owner, square: sq, text });
       }
     }
-    return { out, live, open, events };
+    return { out, live, open, due, events };
   }
 
   if (firstRun && !CATCHUP) {  // quietly mark anything already locked, so a late start doesn't post old news
@@ -186,7 +187,10 @@ function saveState(st) {
     }
     const next = daySlots.map(kick).filter(k => k > Date.now()).sort()[0];
     const soon = next && next - Date.now() < 15 * 60e3;
-    const wait = r.live || soon ? 40e3 : Math.min(Math.max(60e3, (next ? next - 10 * 60e3 : Date.now() + 5 * 60e3) - Date.now()), t0 + MINUTES * 60e3 - Date.now() + 1000);
+    // A game past its kickoff and not final counts as live even while ESPN still says "scheduled" (kickoffs run a few minutes
+    // late). Without this the bot slept until the day's next game and missed the one starting (Dec 19 and Dec 22).
+    const wait = r.live || r.due || soon ? 40e3 : Math.min(Math.max(60e3, (next ? next - 10 * 60e3 : Date.now() + 5 * 60e3) - Date.now()), t0 + MINUTES * 60e3 - Date.now() + 1000);
+    if (wait > 60e3) log(`sleeping ${Math.round(wait / 60e3)} min`);
     await sleep(Math.max(20e3, wait));
   }
 })().catch(e => { console.error('bot error:', e.message); process.exitCode = 1; });
