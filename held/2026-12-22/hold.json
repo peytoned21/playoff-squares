@@ -1,0 +1,9 @@
+{
+ "day": "2026-12-22",
+ "subject": "Keith finally got paid. Three times.",
+ "dateline": "THE LAST DIGIT · WED, DEC 23",
+ "held_at": "2026-12-23T10:50:25+00:00",
+ "reasons": [
+  "Final check failed on the second run after one round of MINOR fixes (MINOR): the intro's first sentence was false: \"Two people in this pool had never been paid going into Tuesday. Both have been now.\" Five people were at $0 going into Tuesday (Keith, John Th., Adam, Kellianne and Peyton), and the email itself says \"Still at zero: Adam, Kellianne and Peyton\", so it contradicted its own opener. (The first run's four MINOR problems, the $5 gap that should read $4, Keith's \"came to $13\", Kevin's \"$29 night\" and the repeated opener, were fixed. The intro has since been corrected in the draft to say five people went in at zero and two of them, Keith and John Th., have a dollar now.)"
+ ]
+}
