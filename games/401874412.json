@@ -1,0 +1,244 @@
+{
+ "id": "401874412",
+ "date": "2026-12-23T19:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "2:00 - 2nd",
+ "home": {
+  "id": "55",
+  "name": "Jacksonville State",
+  "nick": "Gamecocks",
+  "abbr": "JXST",
+  "color": "cc0000",
+  "score": 10,
+  "winner": false,
+  "record": "10-3",
+  "rank": null,
+  "ls": [
+   3,
+   7
+  ]
+ },
+ "away": {
+  "id": "309",
+  "name": "Louisiana",
+  "nick": "Ragin' Cajuns",
+  "abbr": "UL",
+  "color": "ce181e",
+  "score": 14,
+  "winner": false,
+  "record": "9-3",
+  "rank": null,
+  "ls": [
+   7,
+   7
+  ]
+ },
+ "venue": "Caesars Superdome",
+ "city": "New Orleans",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UL -6.5",
+  "ou": 48.5,
+  "spread": 6.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "8:36",
+   "team": "UL",
+   "type": "Touchdown",
+   "text": "L. Winfield run for 5 yds, for a TD (T. Sterner KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "1:52",
+   "team": "JXST",
+   "type": "Field Goal",
+   "text": "G. Rippa 25 yd FG GOOD",
+   "home": 3,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:21",
+   "team": "UL",
+   "type": "Touchdown",
+   "text": "L. Winfield run for 1 yd, for a TD (T. Sterner KICK)",
+   "home": 3,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "8:55",
+   "team": "JXST",
+   "type": "Touchdown",
+   "text": "J. Moran run for 5 yds, for a TD (G. Rippa KICK)",
+   "home": 10,
+   "away": 14
+  }
+ ],
+ "drives": [
+  {
+   "team": "JXST",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 1 yard, 2:11",
+   "result": "Punt"
+  },
+  {
+   "team": "UL",
+   "q": 1,
+   "start": "12:41",
+   "desc": "8 plays, 55 yards, 4:13",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JXST",
+   "q": 1,
+   "start": "8:36",
+   "desc": "6 plays, 14 yards, 2:20",
+   "result": "Punt"
+  },
+  {
+   "team": "UL",
+   "q": 1,
+   "start": "6:16",
+   "desc": "3 plays, 4 yards, 1:28",
+   "result": "Interception"
+  },
+  {
+   "team": "JXST",
+   "q": 1,
+   "start": "4:56",
+   "desc": "8 plays, 37 yards, 2:56",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UL",
+   "q": 1,
+   "start": "1:52",
+   "desc": "11 plays, 75 yards, 5:31",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JXST",
+   "q": 2,
+   "start": "11:13",
+   "desc": "5 plays, 75 yards, 2:18",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UL",
+   "q": 2,
+   "start": "8:47",
+   "desc": "3 plays, 9 yards, 2:15",
+   "result": "Punt"
+  },
+  {
+   "team": "JXST",
+   "q": 2,
+   "start": "6:27",
+   "desc": "3 plays, 7 yards, 2:02",
+   "result": "Punt"
+  },
+  {
+   "team": "UL",
+   "q": 2,
+   "start": null,
+   "desc": "5 plays, 39 yards, 2:23",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "JXST",
+   "cat": "Passing Yards",
+   "who": "Jack Moran",
+   "line": "9/14, 92 YDS"
+  },
+  {
+   "team": "JXST",
+   "cat": "Rushing Yards",
+   "who": "Khristian Lando",
+   "line": "3 CAR, 15 YDS"
+  },
+  {
+   "team": "JXST",
+   "cat": "Receiving Yards",
+   "who": "Deondre Johnson",
+   "line": "2 REC, 58 YDS"
+  },
+  {
+   "team": "JXST",
+   "cat": "Tackles",
+   "who": "Jacob Cruz",
+   "line": "4"
+  },
+  {
+   "team": "UL",
+   "cat": "Passing Yards",
+   "who": "Lunch Winfield",
+   "line": "6/7, 63 YDS, 1 INT"
+  },
+  {
+   "team": "UL",
+   "cat": "Rushing Yards",
+   "who": "Steven Blanco",
+   "line": "11 CAR, 51 YDS"
+  },
+  {
+   "team": "UL",
+   "cat": "Receiving Yards",
+   "who": "Landon Strother",
+   "line": "1 REC, 33 YDS"
+  },
+  {
+   "team": "UL",
+   "cat": "Tackles",
+   "who": "Jake St. Andre",
+   "line": "4"
+  }
+ ],
+ "stats": {
+  "UL": {
+   "1st Downs": "10",
+   "3rd down efficiency": "4-6",
+   "4th down efficiency": "0-0",
+   "Total Yards": "179",
+   "Passing": "63",
+   "Comp/Att": "6/7",
+   "Yards per pass": "9.0",
+   "Rushing": "116",
+   "Rushing Attempts": "23",
+   "Yards per rush": "5.0",
+   "Penalties": "2-15",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "15:58"
+  },
+  "JXST": {
+   "1st Downs": "6",
+   "3rd down efficiency": "1-5",
+   "4th down efficiency": "0-0",
+   "Total Yards": "139",
+   "Passing": "109",
+   "Comp/Att": "10/15",
+   "Yards per pass": "7.3",
+   "Rushing": "30",
+   "Rushing Attempts": "9",
+   "Yards per rush": "3.3",
+   "Penalties": "3-27",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "11:55"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B11"
+}

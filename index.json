@@ -103,6 +103,14 @@
   "slot": "B10",
   "state": "post"
  },
+ "401874412": {
+  "detail": "2:00 - 2nd",
+  "done": false,
+  "fetched": "2026-12-23T20:16:34+00:00",
+  "post_at": null,
+  "slot": "B11",
+  "state": "in"
+ },
  "401932016": {
   "detail": "Final",
   "done": true,
