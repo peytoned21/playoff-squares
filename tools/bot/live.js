@@ -8,6 +8,7 @@
 // --once      one pass and exit (default: keep polling until the day's games are final or --minutes runs out)
 // --dry       print messages instead of posting
 // --sb FILE   read a saved ESPN scoreboard instead of fetching (tests)
+// --practice  print instead of posting, but save state (target: practice in bot.yml)
 // --catchup   on a first run for the date, also post payouts that were already locked (default: mark them seen quietly,
 //             so a late start never floods the chat with old news)
 // Exit code 0. Writes `continue=true` to $GITHUB_OUTPUT when time ran out with games still going (the workflow re-dispatches).
@@ -19,6 +20,8 @@ const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } cat
 const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; }, flag = k => argv.includes('--' + k);
 const DATE = arg('date'), STATE = arg('state', `botstate/${DATE}.json`), ONCE = flag('once'), DRY = flag('dry'), CATCHUP = flag('catchup');
 const MINUTES = Number(arg('minutes', 330));
+const MAX_NAP = 5 * 60e3;  // never go longer than this without asking ESPN, whatever the schedule says (Dec 22)
+const PRACTICE = flag('practice');  // print instead of posting, but save state like a real run (watchdog drills)
 const pool = J(path.join(ROOT, 'pool.json')), bracket = J(path.join(ROOT, 'bracket.json'));
 const results = J(path.join(ROOT, 'results.json'), {}), overrides = J(path.join(ROOT, 'overrides.json'), []);
 const NOTES = J(path.join(ROOT, 'tools/bot/notes.json'), {});
@@ -49,7 +52,7 @@ function get1(url) {  // through Python's urllib, like fetch_feed.py: ESPN's CDN
   });
 }
 function post(text) {
-  if (DRY) { console.log('--- would post ---\n' + text); return Promise.resolve(); }
+  if (DRY || PRACTICE) { console.log('--- would post ---\n' + text); return Promise.resolve(); }
   const bot = (process.env.GROUPME_BOT_ID || '').trim();
   if (!bot) throw new Error('GROUPME_BOT_ID is not set');
   const body = JSON.stringify({ bot_id: bot, text });
@@ -66,12 +69,14 @@ function saveState(st) {
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
   const dir = path.dirname(STATE);
   if (!DRY && fs.existsSync(path.join(dir, '.git'))) {  // commit right away so a restart never posts twice
-    try { stateOk = true; execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || (git -C ${dir} commit -qm "bot ${DATE}" && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))))`, { stdio: 'inherit', shell: '/bin/bash', timeout: 90e3 }); }
+    try { stateOk = true; execSync(`git -C ${dir} add -A && (git -C ${dir} diff --cached --quiet || git -C ${dir} commit -qm "bot ${DATE}") && (git -C ${dir} push -q origin HEAD:bot || (git -C ${dir} pull -q --rebase origin bot && git -C ${dir} push -q origin HEAD:bot))`, { stdio: 'inherit', shell: '/bin/bash', timeout: 90e3 }); }
     catch (e) { stateOk = false; log('state push failed (will retry next post):', e.message); }
   }
 }
 
 (async () => {
+  if (PRACTICE && process.env.FREEZE === 'crash') throw new Error('practice: crashing on purpose');
+  if (PRACTICE && process.env.FREEZE === 'true') { log('practice: freezing on purpose'); await new Promise(() => setInterval(() => {}, 1e6)); }
   const daySlots = bracket.slots.filter(s => s.date === DATE).sort((a, b) => kick(a) - kick(b));
   if (!daySlots.length) { log(`no games on ${DATE}`); return; }
   const ids = pool.players.map(p => p.id);
@@ -174,6 +179,7 @@ function saveState(st) {
   };
   while (true) {
     let r;
+    if (!stateOk && !DRY) saveState(st);  // the watchdog reads this file: an unsaved post would look like a missed one
     try { r = await pass(); } catch (e) { log('ESPN fetch failed:', e.message); await sleep(60e3); if (Date.now() - t0 > MINUTES * 60e3) break; continue; }
     if (!(++passes % 15) || r.out.length) log(`pass ${passes}: ${r.live ? 'live' : 'waiting'}, ${r.out.length} to post`);  // heartbeat so a frozen run shows in the log
     for (const m of r.out) {
@@ -192,8 +198,7 @@ function saveState(st) {
     const soon = next && next - Date.now() < 15 * 60e3;
     // A game past its kickoff and not final counts as live even while ESPN still says "scheduled" (kickoffs run a few minutes
     // late). Without this the bot slept until the day's next game and missed the one starting (Dec 19 and Dec 22).
-    const wait = r.live || r.due || soon ? 40e3 : Math.min(Math.max(60e3, (next ? next - 10 * 60e3 : Date.now() + 5 * 60e3) - Date.now()), t0 + MINUTES * 60e3 - Date.now() + 1000);
-    if (wait > 60e3) log(`sleeping ${Math.round(wait / 60e3)} min`);
+    const wait = r.live || r.due || soon ? 40e3 : Math.min(MAX_NAP, Math.max(60e3, (next ? next - 10 * 60e3 : Date.now() + 5 * 60e3) - Date.now()), t0 + MINUTES * 60e3 - Date.now() + 1000);
     await sleep(Math.max(20e3, wait));
   }
 })().catch(e => { console.error('bot error:', e.message); process.exitCode = 1; });

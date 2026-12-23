@@ -11,14 +11,24 @@ on:
         description: 'ET game date, YYYY-MM-DD (default: today)'
         required: false
       target:
-        description: 'test or live (default: tools/bot/target.txt)'
+        description: 'live, test or practice (prints only, never posts). Default: tools/bot/target.txt'
         required: false
       text:
         description: 'Post just this message and stop'
         required: false
+      catchup:
+        description: 'true: if nothing is saved for the date yet, post what is already decided (watchdog restarts)'
+        required: false
+      restarts:
+        description: 'Watchdog restarts so far today'
+        required: false
+      freeze:
+        description: 'Practice only, to test the watchdog. true: hang on purpose; crash: stop with an error'
+        required: false
 permissions:
   contents: write
   actions: write
+  issues: write   # the watchdog opens an issue, which emails Peyton
 concurrency:
   group: bot-${{ inputs.text != '' && github.run_id || inputs.date }}
   cancel-in-progress: false
@@ -41,7 +51,7 @@ jobs:
           IN: ${{ inputs.target }}
         run: |
           T=${IN:-$(tr -d '[:space:]' < main/tools/bot/target.txt)}
-          case "$T" in live|test) ;; *) T=test;; esac
+          case "$T" in live|test|practice) ;; *) T=test;; esac
           echo "target=$T" >> "$GITHUB_OUTPUT"; echo "target: $T"
       - id: bot
         env:
@@ -50,15 +60,35 @@ jobs:
           DATE: ${{ inputs.date }}
           TEXT: ${{ inputs.text }}
           TARGET: ${{ steps.tgt.outputs.target }}
+          CATCHUP: ${{ inputs.catchup }}
+          FREEZE: ${{ inputs.freeze }}
         run: |
+          EXTRA=""; if [ "$CATCHUP" = true ]; then EXTRA="--catchup"; fi
+          if [ "$TARGET" = practice ]; then EXTRA="$EXTRA --practice"; ID_TEST=none; TEXT=""; fi
           if [ "$TARGET" = live ]; then export GROUPME_BOT_ID="$ID_LIVE"; else export GROUPME_BOT_ID="$ID_TEST"; fi
           if [ -z "$GROUPME_BOT_ID" ]; then echo "::error::secret GROUPME_BOT_ID_${TARGET^^} is not set in this repo"; exit 1; fi
           D=${DATE:-$(TZ=America/New_York date +%F)}
           echo "date=$D" >> "$GITHUB_OUTPUT"
           if [ -n "$TEXT" ]; then node main/tools/bot/post.js
-          else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET-$D.json"; fi
+          else node main/tools/bot/live.js --date "$D" --state "botstate/$TARGET-$D.json" $EXTRA; fi
       - name: Hand off to a fresh run
         if: always() && steps.bot.outputs.continue == 'true'  # hand off even when this run flagged an error
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run bot.yml -R "${{ github.repository }}" -f date="${{ steps.bot.outputs.date }}" -f target="${{ steps.tgt.outputs.target }}"
+        run: gh workflow run bot.yml -R "${{ github.repository }}" --ref "${{ github.ref_name }}" -f restarts="${{ inputs.restarts }}" -f date="${{ steps.bot.outputs.date }}" -f target="${{ steps.tgt.outputs.target }}"
+  # The watchdog: compares ESPN's decided payouts with what the bot has saved as posted (tools/bot/watch.js).
+  # Anything 5+ minutes overdue, or a crashed bot, gets a fresh run and an issue that emails Peyton.
+  watch:
+    if: inputs.text == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 359
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          IN_DATE: ${{ inputs.date }}
+          IN_TARGET: ${{ inputs.target }}
+          RESTARTS: ${{ inputs.restarts }}
+        run: node main/tools/bot/watch.js
