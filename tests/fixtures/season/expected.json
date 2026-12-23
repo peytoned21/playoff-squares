@@ -65,5 +65,23 @@
     "HALF": "Trey",
     "Q3": "Shannon",
     "FINAL": "Austin"
+  },
+  "B08": {
+    "Q1": "Trey",
+    "HALF": "Kevin",
+    "Q3": "Keith",
+    "FINAL": "Christopher"
+  },
+  "B09": {
+    "Q1": "Jessica",
+    "HALF": "Keith",
+    "Q3": "Keith",
+    "FINAL": "John Th."
+  },
+  "B10": {
+    "Q1": "Casey",
+    "HALF": "Larry E.",
+    "Q3": "Kevin",
+    "FINAL": "Kevin"
   }
 }
