@@ -1,0 +1,449 @@
+{
+ "id": "401874411",
+ "date": "2026-12-23T01:40Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "264",
+  "name": "Washington",
+  "nick": "Huskies",
+  "abbr": "WASH",
+  "color": "33006f",
+  "score": 41,
+  "winner": true,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   14,
+   17,
+   7,
+   3
+  ]
+ },
+ "away": {
+  "id": "9",
+  "name": "Arizona State",
+  "nick": "Sun Devils",
+  "abbr": "ASU",
+  "color": "ffc627",
+  "score": 23,
+  "winner": false,
+  "record": "6-7",
+  "rank": null,
+  "ls": [
+   14,
+   0,
+   6,
+   3
+  ]
+ },
+ "venue": "Independence Stadium",
+ "city": "Shreveport",
+ "attendance": 31641,
+ "weather": null,
+ "line": {
+  "details": "WASH -9.5",
+  "ou": 47.5,
+  "spread": -9.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "13:20",
+   "team": "ASU",
+   "type": "Touchdown",
+   "text": "Jake Fette 31 Yd Run (Carson Smith Kick)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "9:32",
+   "team": "WASH",
+   "type": "Touchdown",
+   "text": "Decker DeGraaf 41 Yd pass from Demond Williams Jr. (Tyler Robles Kick)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "6:02",
+   "team": "WASH",
+   "type": "Touchdown",
+   "text": "Kade Eldridge 1 Yd Run (Tyler Robles Kick)",
+   "home": 14,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "4:15",
+   "team": "ASU",
+   "type": "Touchdown",
+   "text": "Grayson Rigdon 38 Yd pass from Jake Fette (Carson Smith Kick)",
+   "home": 14,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "11:58",
+   "team": "WASH",
+   "type": "Touchdown",
+   "text": "Alex McLaughlin 13 Yd Fumble Return (Tyler Robles Kick)",
+   "home": 21,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "5:04",
+   "team": "WASH",
+   "type": "Touchdown",
+   "text": "Brian Bonner Jr. 13 Yd Run (Tyler Robles Kick)",
+   "home": 28,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "2:34",
+   "team": "WASH",
+   "type": "Field Goal",
+   "text": "Tyler Robles 25 Yd Field Goal  ",
+   "home": 31,
+   "away": 14
+  },
+  {
+   "q": 3,
+   "clock": "8:07",
+   "team": "WASH",
+   "type": "Touchdown",
+   "text": "Demond Williams Jr. 1 Yd Run (Tyler Robles Kick)",
+   "home": 38,
+   "away": 14
+  },
+  {
+   "q": 3,
+   "clock": "2:45",
+   "team": "ASU",
+   "type": "Touchdown",
+   "text": "Cardae Mack 2 Yd Run (Two-Point Run Conversion Failed)",
+   "home": 38,
+   "away": 20
+  },
+  {
+   "q": 4,
+   "clock": "13:57",
+   "team": "ASU",
+   "type": "Field Goal",
+   "text": "Carson Smith 47 Yd Field Goal  ",
+   "home": 38,
+   "away": 23
+  },
+  {
+   "q": 4,
+   "clock": "3:02",
+   "team": "WASH",
+   "type": "Field Goal",
+   "text": "Tyler Robles 34 Yd Field Goal  ",
+   "home": 41,
+   "away": 23
+  }
+ ],
+ "drives": [
+  {
+   "team": "WASH",
+   "q": 1,
+   "start": "15:00",
+   "desc": "4 plays, 9 yards, 0:52",
+   "result": "Downs"
+  },
+  {
+   "team": "ASU",
+   "q": 1,
+   "start": "14:00",
+   "desc": "3 plays, 34 yards, 0:48",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WASH",
+   "q": 1,
+   "start": "13:22",
+   "desc": "8 plays, 75 yards, 3:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ASU",
+   "q": 1,
+   "start": "9:32",
+   "desc": "3 plays, -2 yards, 1:38",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 1,
+   "start": "7:43",
+   "desc": "4 plays, 52 yards, 1:52",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ASU",
+   "q": 1,
+   "start": "6:02",
+   "desc": "5 plays, 75 yards, 1:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WASH",
+   "q": 1,
+   "start": "4:15",
+   "desc": "8 plays, 25 yards, 4:22",
+   "result": "Punt"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "14:48",
+   "desc": "3 plays, 5 yards, 0:42",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 2,
+   "start": "14:04",
+   "desc": "3 plays, -6 yards, 2:05",
+   "result": "Punt"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "11:58",
+   "desc": "1 play, 2 yards, 0:08",
+   "result": "Fumble Return Touchdown"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "11:58",
+   "desc": "3 plays, 23 yards, 2:35",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 2,
+   "start": "9:12",
+   "desc": "8 plays, 80 yards, 4:19",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "5:06",
+   "desc": "3 plays, 0 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 2,
+   "start": "3:24",
+   "desc": "4 plays, 6 yards, 0:58",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "2:34",
+   "desc": "5 plays, -5 yards, 0:59",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 2,
+   "start": "1:26",
+   "desc": "3 plays, 6 yards, 0:56",
+   "result": "Punt"
+  },
+  {
+   "team": "ASU",
+   "q": 2,
+   "start": "0:40",
+   "desc": "1 play, -3 yards, 0:39",
+   "result": "End Of Half"
+  },
+  {
+   "team": "ASU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "5 plays, 4 yards, 2:36",
+   "result": "Punt"
+  },
+  {
+   "team": "WASH",
+   "q": 3,
+   "start": "12:01",
+   "desc": "9 plays, 83 yards, 4:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ASU",
+   "q": 3,
+   "start": "8:07",
+   "desc": "14 plays, 75 yards, 5:22",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WASH",
+   "q": 3,
+   "start": "2:39",
+   "desc": "3 plays, -5 yards, 2:13",
+   "result": "Punt"
+  },
+  {
+   "team": "ASU",
+   "q": 3,
+   "start": "0:18",
+   "desc": "5 plays, 26 yards, 1:28",
+   "result": "Field Goal"
+  },
+  {
+   "team": "WASH",
+   "q": 4,
+   "start": "13:57",
+   "desc": "10 plays, 37 yards, 6:29",
+   "result": "Punt"
+  },
+  {
+   "team": "ASU",
+   "q": 4,
+   "start": "7:26",
+   "desc": "5 plays, 40 yards, 1:25",
+   "result": "Downs"
+  },
+  {
+   "team": "WASH",
+   "q": 4,
+   "start": "5:50",
+   "desc": "5 plays, 30 yards, 3:01",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ASU",
+   "q": 4,
+   "start": "3:02",
+   "desc": "6 plays, 47 yards, 1:12",
+   "result": "Interception"
+  },
+  {
+   "team": "WASH",
+   "q": 4,
+   "start": "1:36",
+   "desc": "3 plays, 1 yard, 1:50",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "WASH",
+   "cat": "Passing Yards",
+   "who": "Demond Williams Jr.",
+   "line": "24/34, 275 YDS, 1 TD"
+  },
+  {
+   "team": "WASH",
+   "cat": "Rushing Yards",
+   "who": "Demond Williams Jr.",
+   "line": "10 CAR, 31 YDS, 1 TD"
+  },
+  {
+   "team": "WASH",
+   "cat": "Receiving Yards",
+   "who": "Dezmen Roebuck",
+   "line": "8 REC, 76 YDS"
+  },
+  {
+   "team": "WASH",
+   "cat": "Sacks",
+   "who": "Taariq Al-Uqdah",
+   "line": "1"
+  },
+  {
+   "team": "WASH",
+   "cat": "Tackles",
+   "who": "Alex McLaughlin",
+   "line": "10"
+  },
+  {
+   "team": "ASU",
+   "cat": "Passing Yards",
+   "who": "Jake Fette",
+   "line": "12/24, 119 YDS, 1 TD"
+  },
+  {
+   "team": "ASU",
+   "cat": "Rushing Yards",
+   "who": "Cardae Mack",
+   "line": "11 CAR, 66 YDS, 1 TD"
+  },
+  {
+   "team": "ASU",
+   "cat": "Receiving Yards",
+   "who": "Grayson Rigdon",
+   "line": "3 REC, 78 YDS, 1 TD"
+  },
+  {
+   "team": "ASU",
+   "cat": "Sacks",
+   "who": "Jalen Thompson",
+   "line": "1"
+  },
+  {
+   "team": "ASU",
+   "cat": "Tackles",
+   "who": "Martell Hughes",
+   "line": "11"
+  }
+ ],
+ "stats": {
+  "ASU": {
+   "1st Downs": "16",
+   "3rd down efficiency": "1-10",
+   "4th down efficiency": "1-2",
+   "Total Yards": "281",
+   "Passing": "133",
+   "Comp/Att": "14/28",
+   "Yards per pass": "4.8",
+   "Rushing": "148",
+   "Rushing Attempts": "33",
+   "Yards per rush": "4.5",
+   "Penalties": "7-70",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "22:59"
+  },
+  "WASH": {
+   "1st Downs": "19",
+   "3rd down efficiency": "6-16",
+   "4th down efficiency": "1-2",
+   "Total Yards": "356",
+   "Passing": "293",
+   "Comp/Att": "26/36",
+   "Yards per pass": "8.1",
+   "Rushing": "63",
+   "Rushing Attempts": "34",
+   "Yards per rush": "1.9",
+   "Penalties": "9-98",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "37:00"
+  }
+ },
+ "espn_headline": "No. 19 Washington beats former Pac-12 foe Arizona State 41-23 in Independence Bowl",
+ "recap": {
+  "headline": "No. 19 Washington beats former Pac-12 foe Arizona State 41-23 in Independence Bowl",
+  "source": "AP",
+  "published": "2026-12-23T05:31:31Z",
+  "type": "Recap",
+  "text": "SHREVEPORT, La. -- \u2014 Demond Williams Jr. passed for 275 yards and a touchdown and ran for another score on Tuesday night to lead No. 19 Washington to a 41-23 Independence Bowl win over former Pac-12 opponent Arizona State. \r The Huskies (9-4) took control by scoring 24 points and shutting out Arizona State (6-7) in a 15-minute stretch of game time from 11:58 in the second quarter until the first touchdown after halftime. \r \u201cIf you look back at our season, to get to nine wins and to be where we are, I\u2019m proud of our team, but we\u2019re just getting started,\u201d Washington coach Jedd Fisch said, later adding. \u201cWe want to get back down here (in Louisiana) next year and play in New Orleans for the national championship.\u201d \r The lead was 31-17 at intermission before the third-year Washington quarterback guided his team on an 83-yard drive, scoring on a 1-yard sprint to the right side of the end zone at 8:07 of the third quarter. \r Williams completed 71% of his passes, connecting 24 times in 34 attempts, but he was sacked three times. He also caught a 16-yard pass from receiver Dezmen Roebuck that set up his own 1-yard keeper that pushed the Washington margin to 38-17. \r \u201cAt first, I was a little nervous running down there,\u201d Williams said of his catch that set up the score. \u201cWe worked on that play a lot.\u201d \r The Huskies broke open a back-and-forth game after Arizona State tied it at 14 on a Jake Fette touchdown pass of 38 yards to Grayson Rigdon with 4:14 left in the opening period. Fette had opened the night\u2019s scoring on a 31-yard scramble. \r \u201cThe first two drives, we were trying to make too many plays,\u201d Huskies safety Alex McLaughlin said. \u201cWe just went back out there and trusted the game plan.\u201d \r Washington\u2019s three second-quarter scores resulted in part from a fumble return and a special teams play. Arizona State\u2019s David Avit had the ball stripped by Darin Conley, and Alex McLaughlin picked it up and ran 13 yards to the end zone. Following a Brian Bonner 13-yard touchdown run at the end of an 80-yard Huskies drive, a tipped punt was returned 14 yards by Gavin Day to the Sun Devils' 14, but the Huskies settled for a 24-yard field goal by Tyler Robles. \r Carson Smith converted a 46-yard field goal for Arizone State at 13:57 of the fourth, and Robles scored the final points on a 34-yard field goal with 3:02 to play. \r The Takeaway\r Washington: The Huskies won six of their last seven games after a 3-3 start to the 2026 season. They capped it by winning the first bowl game between former Pac 12 members since both schools departed in 2023 conference realignment. The game followed Washington\u2019s 33-27 win on Nov. 28 over Oregon that denied the Ducks a spot in the Big Ten championship game or the College Football Playoff. \r It was the second Independence Bowl win for Washington, which defeated Tulane 24-12 in 1987. \r Arizona State: The Sun Devils had won 13 of the previous 16 meetings between the former conference opponents, though the Huskies won the last one three years ago before both left the Pac 12, taking a 15-7 win in Seattle on the way to an unbeaten 2023 regular season. Tuesday\u2019s loss put the Sun Devils under .500 for the year, at 6-7."
+ },
+ "slot": "B10"
+}

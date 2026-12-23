@@ -1,9 +1,9 @@
 {
  "id": "401874410",
  "date": "2026-12-22T22:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "7:23 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "290",
   "name": "Georgia Southern",
@@ -11,8 +11,8 @@
   "abbr": "GASO",
   "color": "041e42",
   "score": 21,
-  "winner": false,
-  "record": "9-4",
+  "winner": true,
+  "record": "10-4",
   "rank": null,
   "ls": [
    7,
@@ -29,7 +29,7 @@
   "color": "0b2240",
   "score": 13,
   "winner": false,
-  "record": "11-2",
+  "record": "11-3",
   "rank": null,
   "ls": [
    3,
@@ -40,7 +40,7 @@
  },
  "venue": "Acrisure Bounce House",
  "city": "Orlando",
- "attendance": null,
+ "attendance": 15167,
  "weather": null,
  "line": {
   "details": "GASO -13.5",
@@ -53,7 +53,7 @@
    "clock": "5:01",
    "team": "TOL",
    "type": "Field Goal",
-   "text": "R. Griffith 48 yd FG GOOD",
+   "text": "Reice Griffith 48 Yd Field Goal  ",
    "home": 0,
    "away": 3
   },
@@ -62,7 +62,7 @@
    "clock": "1:54",
    "team": "GASO",
    "type": "Touchdown",
-   "text": "M. Johnson pass to R. Helms for 13 yds, for a TD (T. Bryant KICK)",
+   "text": "River Helms 13 Yd pass from Max Johnson (Tripp Bryant Kick)",
    "home": 7,
    "away": 3
   },
@@ -71,7 +71,7 @@
    "clock": "10:03",
    "team": "GASO",
    "type": "Touchdown",
-   "text": "T. Helton pass to A. Greene Jr. for 28 yds, for a TD (T. Bryant KICK)",
+   "text": "Andre Greene Jr. 28 Yd pass from Turner Helton (Tripp Bryant Kick)",
    "home": 14,
    "away": 3
   },
@@ -80,7 +80,7 @@
    "clock": "10:57",
    "team": "TOL",
    "type": "Field Goal",
-   "text": "M. Meincke 38 yd FG GOOD",
+   "text": "Markus Meincke 38 Yd Field Goal  ",
    "home": 14,
    "away": 6
   },
@@ -89,7 +89,7 @@
    "clock": "8:07",
    "team": "TOL",
    "type": "Touchdown",
-   "text": "W. Moses pass to A. Dabbs for 5 yds, for a TD (R. Griffith KICK)",
+   "text": "Adjatay Dabbs 5 Yd pass from Walter Moses (Reice Griffith Kick)",
    "home": 14,
    "away": 13
   },
@@ -98,7 +98,7 @@
    "clock": "10:55",
    "team": "GASO",
    "type": "Touchdown",
-   "text": "W. Bryan run for 1 yd, for a TD (T. Bryant KICK)",
+   "text": "Weston Bryan 1 Yd Run (Tripp Bryant Kick)",
    "home": 21,
    "away": 13
   }
@@ -157,7 +157,7 @@
    "team": "GASO",
    "q": 2,
    "start": "11:09",
-   "desc": "4 plays, 68 yards, 1:14",
+   "desc": "4 plays, 53 yards, 1:14",
    "result": "Touchdown"
   },
   {
@@ -206,7 +206,7 @@
    "team": "TOL",
    "q": 3,
    "start": "9:20",
-   "desc": "3 plays, -3 yards, 1:27",
+   "desc": "3 plays, 5 yards, 1:27",
    "result": "Touchdown"
   },
   {
@@ -227,7 +227,7 @@
    "team": "GASO",
    "q": 4,
    "start": "14:42",
-   "desc": "7 plays, 71 yards, 3:55",
+   "desc": "7 plays, 86 yards, 3:55",
    "result": "Touchdown"
   },
   {
@@ -250,6 +250,27 @@
    "start": "9:10",
    "desc": "4 plays, -3 yards, 1:54",
    "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 4,
+   "start": "7:16",
+   "desc": "5 plays, 38 yards, 3:34",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 4,
+   "start": "3:41",
+   "desc": "11 plays, 23 yards, 2:35",
+   "result": "Downs"
+  },
+  {
+   "team": "GASO",
+   "q": 4,
+   "start": "1:14",
+   "desc": "2 plays, -4 yards, 1:14",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -262,8 +283,8 @@
   {
    "team": "GASO",
    "cat": "Rushing Yards",
-   "who": "Max Johnson",
-   "line": "3 CAR, 17 YDS"
+   "who": "Weston Bryan",
+   "line": "5 CAR, 24 YDS, 1 TD"
   },
   {
    "team": "GASO",
@@ -281,13 +302,13 @@
    "team": "GASO",
    "cat": "Tackles",
    "who": "Brandon Tyson",
-   "line": "11"
+   "line": "13"
   },
   {
    "team": "TOL",
    "cat": "Passing Yards",
-   "who": "Khamoni Robinson",
-   "line": "8/13, 56 YDS"
+   "who": "Walter Moses",
+   "line": "5/15, 67 YDS, 1 TD"
   },
   {
    "team": "TOL",
@@ -298,52 +319,59 @@
   {
    "team": "TOL",
    "cat": "Receiving Yards",
-   "who": "Daryl Barnett Jr.",
-   "line": "1 REC, 27 YDS"
+   "who": "Adjatay Dabbs",
+   "line": "4 REC, 49 YDS, 1 TD"
   },
   {
    "team": "TOL",
    "cat": "Tackles",
    "who": "Julian Fox",
-   "line": "10"
+   "line": "11"
   }
  ],
  "stats": {
   "TOL": {
-   "1st Downs": "13",
-   "3rd down efficiency": "5-16",
-   "4th down efficiency": "1-1",
-   "Total Yards": "173",
-   "Passing": "88",
-   "Comp/Att": "10/22",
-   "Yards per pass": "4.0",
-   "Rushing": "85",
-   "Rushing Attempts": "39",
-   "Yards per rush": "2.2",
-   "Penalties": "13-128",
+   "1st Downs": "16",
+   "3rd down efficiency": "6-18",
+   "4th down efficiency": "1-2",
+   "Total Yards": "186",
+   "Passing": "123",
+   "Comp/Att": "13/28",
+   "Yards per pass": "4.4",
+   "Rushing": "63",
+   "Rushing Attempts": "44",
+   "Yards per rush": "1.4",
+   "Penalties": "15-153",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "28:54"
+   "Possession": "31:29"
   },
   "GASO": {
-   "1st Downs": "19",
-   "3rd down efficiency": "3-10",
+   "1st Downs": "20",
+   "3rd down efficiency": "3-11",
    "4th down efficiency": "1-1",
-   "Total Yards": "282",
+   "Total Yards": "301",
    "Passing": "226",
    "Comp/Att": "23/35",
    "Yards per pass": "6.5",
-   "Rushing": "56",
-   "Rushing Attempts": "16",
-   "Yards per rush": "3.5",
-   "Penalties": "10-105",
+   "Rushing": "75",
+   "Rushing Attempts": "23",
+   "Yards per rush": "3.3",
+   "Penalties": "12-125",
    "Turnovers": "1",
    "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "23:43"
+   "Possession": "28:31"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Georgia Southern beats Toledo 21-13 at Cure Bowl, reaches 10 wins for first time since 2018",
+ "recap": {
+  "headline": "Georgia Southern beats Toledo 21-13 at Cure Bowl, reaches 10 wins for first time since 2018",
+  "source": "AP",
+  "published": "2026-12-23T02:00:31Z",
+  "type": "Recap",
+  "text": "ORLANDO, Fla. -- \u2014 Max Johnson was 21-of-31 passing for 184 yards and threw a 13-yard touchdown pass to tight end River Helms to help Georgia Southern beat Toledo 21-13 on Tuesday to win the Cure Bowl. \r Georgia Southern (10-4) won eight in a row to finish the season and reached double-digit victories for the first time since 2018. \r Toledo (11-3) made its sixth consecutive bowl appearance and the 24th in program history. \r Back-up quarterback Weston Bryan had a 1-yard rushing touchdown that capped seven-play, 71-yard drive and made it 21-13 with 10:55 left in the game. \r Festus Davies had two of Georgia Southern\u2019s three sacks on Toledo\u2019s final drive. The Eagles \u2014 who went into bowl season averaging 3.46 sacks per game (fourth in the FBS) \u2014 finished with six sacks. \r The Cure Bowl is the only non-College Football Playoff bowl game between two conference champions. Toledo beat Buffalo 17-16 to win the Mid-American Conference title and Georgia Southern beat Louisiana Tech 41-17 to win the Sun Belt Conference championship. \r The Eagles went scoreless in the third quarter, snapping Georgia Southern's streak of 25 consecutive scoring quarters, the longest active streak in the FBS entering the bowl season, which dates to a 19-3 home win over Appalachian State on Halloween. \r The Rockets were without All-MAC first team quarterback John Alan Richter, who is entering the transfer portal when it opens on Jan. 4. Khamoni Robinson, who started in Richter\u2019s place, finished 8-of-13 passing for 56 yards. Walter Moses started the second half and threw a 5-yard touchdown pass to Adjatay Dabbs about 7 minutes into the third quarter that trimmed Toledo\u2019s deficit to 14-13. \r Moses completed 5 of 15 for 67 yards. \r Fifth-year quarterback Turner Helton, son of Eagles\u2019 coach Clay Helton, played one drive and hit Andre Green Jr. \u2014 who made a spectacular grab \u2014 for a 28-yard touchdown early in the second quarter that gave the Eagles a 14-3 lead."
+ },
  "slot": "B09"
 }
