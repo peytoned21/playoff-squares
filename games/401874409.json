@@ -1,23 +1,24 @@
 {
  "id": "401874409",
  "date": "2026-12-22T18:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "3:37 - 3rd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "193",
   "name": "Miami (OH)",
   "nick": "RedHawks",
   "abbr": "M-OH",
   "color": "c41230",
-  "score": 7,
-  "winner": false,
-  "record": "8-4",
+  "score": 28,
+  "winner": true,
+  "record": "9-4",
   "rank": null,
   "ls": [
    0,
    7,
-   0
+   7,
+   14
   ]
  },
  "away": {
@@ -26,19 +27,20 @@
   "nick": "Blue Hens",
   "abbr": "DEL",
   "color": "00539f",
-  "score": 3,
+  "score": 9,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    0,
    3,
-   0
+   0,
+   6
   ]
  },
  "venue": "Juan Ram\u00f3n Loubriel Stadium",
  "city": "Bayamon",
- "attendance": null,
+ "attendance": 7500,
  "weather": null,
  "line": {
   "details": "DEL -4",
@@ -51,7 +53,7 @@
    "clock": "6:44",
    "team": "DEL",
    "type": "Field Goal",
-   "text": "T. Smack 24 yd FG GOOD",
+   "text": "Tucker Smack 24 Yd Field Goal  ",
    "home": 0,
    "away": 3
   },
@@ -60,9 +62,45 @@
    "clock": "1:50",
    "team": "M-OH",
    "type": "Touchdown",
-   "text": "D. Bellisari run for 45 yds, for a TD (B. Stidham KICK)",
+   "text": "Drew Bellisari 45 Yd Run (Brady Stidham Kick)",
    "home": 7,
    "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "0:00",
+   "team": "M-OH",
+   "type": "Touchdown",
+   "text": "D'Shawntae Jones 6 Yd Run (Brady Stidham Kick)",
+   "home": 14,
+   "away": 3
+  },
+  {
+   "q": 4,
+   "clock": "11:57",
+   "team": "M-OH",
+   "type": "Touchdown",
+   "text": "Rodney Nelson 37 Yd Run (Brady Stidham Kick)",
+   "home": 21,
+   "away": 3
+  },
+  {
+   "q": 4,
+   "clock": "10:31",
+   "team": "DEL",
+   "type": "Touchdown",
+   "text": "Da'Wain Lofton 38 Yd pass from Nick Minicucci (Two-Point Pass Conversion Failed)",
+   "home": 21,
+   "away": 9
+  },
+  {
+   "q": 4,
+   "clock": "5:00",
+   "team": "M-OH",
+   "type": "Touchdown",
+   "text": "D'Shawntae Jones 34 Yd Run (Kellan McLaughlin Kick)",
+   "home": 28,
+   "away": 9
   }
  ],
  "drives": [
@@ -119,7 +157,7 @@
    "team": "M-OH",
    "q": 2,
    "start": "6:44",
-   "desc": "5 plays, 39 yards, 1:29",
+   "desc": "5 plays, 43 yards, 1:29",
    "result": "Downs"
   },
   {
@@ -175,8 +213,71 @@
    "team": "DEL",
    "q": 3,
    "start": "6:01",
-   "desc": "7 plays, 28 yards, 2:36",
+   "desc": "7 plays, 17 yards, 2:36",
    "result": "Downs"
+  },
+  {
+   "team": "M-OH",
+   "q": 3,
+   "start": "3:25",
+   "desc": "7 plays, 44 yards, 3:38",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DEL",
+   "q": 4,
+   "start": "15:00",
+   "desc": "3 plays, 1 yard, 0:48",
+   "result": "Punt"
+  },
+  {
+   "team": "M-OH",
+   "q": 4,
+   "start": "14:06",
+   "desc": "4 plays, 60 yards, 2:15",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DEL",
+   "q": 4,
+   "start": "11:57",
+   "desc": "5 plays, 75 yards, 1:26",
+   "result": "Touchdown"
+  },
+  {
+   "team": "M-OH",
+   "q": 4,
+   "start": "10:30",
+   "desc": "3 plays, 1 yard, 2:20",
+   "result": "Punt"
+  },
+  {
+   "team": "DEL",
+   "q": 4,
+   "start": "7:58",
+   "desc": "3 plays, -3 yards, 1:31",
+   "result": "Punt"
+  },
+  {
+   "team": "M-OH",
+   "q": 4,
+   "start": "6:39",
+   "desc": "5 plays, 53 yards, 1:39",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DEL",
+   "q": 4,
+   "start": "5:00",
+   "desc": "9 plays, 32 yards, 3:08",
+   "result": "Interception"
+  },
+  {
+   "team": "M-OH",
+   "q": 4,
+   "start": "1:44",
+   "desc": "3 plays, -3 yards, 1:52",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -184,25 +285,25 @@
    "team": "M-OH",
    "cat": "Passing Yards",
    "who": "Drew Bellisari",
-   "line": "1/13, 37 YDS"
+   "line": "4/17, 89 YDS"
   },
   {
    "team": "M-OH",
    "cat": "Rushing Yards",
-   "who": "Drew Bellisari",
-   "line": "5 CAR, 99 YDS, 1 TD"
+   "who": "Rodney Nelson",
+   "line": "13 CAR, 124 YDS, 1 TD"
   },
   {
    "team": "M-OH",
    "cat": "Receiving Yards",
    "who": "Damarion Witten",
-   "line": "1 REC, 37 YDS"
+   "line": "2 REC, 61 YDS"
   },
   {
    "team": "M-OH",
    "cat": "Sacks",
    "who": "Zhaiylen Scott",
-   "line": "2"
+   "line": "4"
   },
   {
    "team": "M-OH",
@@ -214,63 +315,70 @@
    "team": "DEL",
    "cat": "Passing Yards",
    "who": "Nick Minicucci",
-   "line": "15/24, 204 YDS, 1 INT"
+   "line": "23/40, 329 YDS, 1 TD, 2 INT"
   },
   {
    "team": "DEL",
    "cat": "Rushing Yards",
-   "who": "Nick Minicucci",
-   "line": "9 CAR, 17 YDS"
+   "who": "Viron Ellison Jr.",
+   "line": "6 CAR, 16 YDS"
   },
   {
    "team": "DEL",
    "cat": "Receiving Yards",
    "who": "Bryson Graves",
-   "line": "5 REC, 107 YDS"
+   "line": "7 REC, 145 YDS"
   },
   {
    "team": "DEL",
    "cat": "Tackles",
-   "who": "Jawarren Corbin",
-   "line": "3"
+   "who": "Dominick Brogna",
+   "line": "6"
   }
  ],
  "stats": {
   "DEL": {
-   "1st Downs": "19",
-   "3rd down efficiency": "4-13",
-   "4th down efficiency": "3-5",
-   "Total Yards": "308",
-   "Passing": "262",
-   "Comp/Att": "19/32",
-   "Yards per pass": "8.2",
-   "Rushing": "46",
-   "Rushing Attempts": "31",
-   "Yards per rush": "1.5",
-   "Penalties": "4-45",
-   "Turnovers": "2",
+   "1st Downs": "23",
+   "3rd down efficiency": "4-18",
+   "4th down efficiency": "6-8",
+   "Total Yards": "415",
+   "Passing": "387",
+   "Comp/Att": "27/48",
+   "Yards per pass": "8.1",
+   "Rushing": "28",
+   "Rushing Attempts": "35",
+   "Yards per rush": "0.8",
+   "Penalties": "5-47",
+   "Turnovers": "3",
    "Fumbles lost": "1",
-   "Interceptions thrown": "1",
-   "Possession": "31:16"
+   "Interceptions thrown": "2",
+   "Possession": "38:09"
   },
   "M-OH": {
-   "1st Downs": "6",
-   "3rd down efficiency": "1-6",
-   "4th down efficiency": "0-1",
-   "Total Yards": "241",
-   "Passing": "37",
-   "Comp/Att": "1/13",
-   "Yards per pass": "2.8",
-   "Rushing": "204",
-   "Rushing Attempts": "15",
-   "Yards per rush": "13.6",
-   "Penalties": "7-50",
+   "1st Downs": "13",
+   "3rd down efficiency": "3-11",
+   "4th down efficiency": "1-2",
+   "Total Yards": "406",
+   "Passing": "89",
+   "Comp/Att": "4/17",
+   "Yards per pass": "5.2",
+   "Rushing": "317",
+   "Rushing Attempts": "33",
+   "Yards per rush": "9.6",
+   "Penalties": "9-60",
    "Turnovers": "1",
    "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "10:06"
+   "Possession": "21:51"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Miami of Ohio uses potent running game to win Puerto Rico Bowl, 28-9 over Delaware",
+ "recap": {
+  "headline": "Miami of Ohio uses potent running game to win Puerto Rico Bowl, 28-9 over Delaware",
+  "source": "AP",
+  "published": "2026-12-22T22:24:31Z",
+  "type": "Recap",
+  "text": "BAYAMON, Puerto Rico -- \u2014 Rodney Nelson ran for 124 yards, Drew Bellisari had 104 yards rushing, and Miami of Ohio defeated Delaware 28-9 in the Puerto Rico Bowl, the second bowl game ever played in Puerto Rico. \r Miami had 317 yards rushing. \r Miami managed only 157 total yards and four first downs in the first half, but the RedHawks led 7-3 at halftime after freshman quarterback Bellisari's 45-yard touchdown run with less than two minutes left in the second quarter. Bellisari, who at one point this season was fourth on the depth chart, was 1-for-9 passing for 37 yards in the first half. He finished 4-for-17 for 89 yards. \r A 6-yard run by D\u2019Shawntae Jones at the end of the third quarter made it 14-3. \r The RedHawks' longest drive came early in the fourth quarter when they went 60 yards in four plays, capped by a 37-yard touchdown run by Nelson for a 21-3 lead. \r Nelson's touchdown was the first time all game that Miami scored after a punt. The first touchdown was set up by a fumble recovery; the second when the RedHawks came up with a fourth-down sack. \r Delaware quarterback Nick Minicucci, who left the game for a while in the third quarter, returned to lead a 75-yard touchdown drive. His 38-yard touchdown pass to Da\u2019Wain Lofton made the score 21-9. A two-point try was unsuccessful. \r The Fightin' Blue Hens punted on their next possession and a 34-yard touchdown run by Jones wrapped up the win for Miami. \r Minicucci, the Conference USA Player of the Year, passed for 329 yards but was intercepted twice. \r Miami (9-4), a 17-time champion of the Mid-American Conference, improved to 10-8 in bowl games. \r Delaware (6-7) was one of three teams (UAB, Jacksonville State) to qualify for a bowl in their first two seasons in the Football Bowl Subdivision. The Blue Hens are 1-1 in those two games."
+ },
  "slot": "B08"
 }

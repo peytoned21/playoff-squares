@@ -80,11 +80,19 @@
   "state": "post"
  },
  "401874409": {
-  "detail": "3:37 - 3rd",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-22T20:54:53+00:00",
-  "post_at": null,
+  "fetched": "2026-12-23T01:17:37+00:00",
+  "post_at": 1797988657.4353404,
   "slot": "B08",
+  "state": "post"
+ },
+ "401874410": {
+  "detail": "7:23 - 4th",
+  "done": false,
+  "fetched": "2026-12-23T01:17:37+00:00",
+  "post_at": null,
+  "slot": "B09",
   "state": "in"
  },
  "401932016": {

@@ -1,0 +1,349 @@
+{
+ "id": "401874410",
+ "date": "2026-12-22T22:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "7:23 - 4th",
+ "home": {
+  "id": "290",
+  "name": "Georgia Southern",
+  "nick": "Eagles",
+  "abbr": "GASO",
+  "color": "041e42",
+  "score": 21,
+  "winner": false,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   7,
+   7,
+   0,
+   7
+  ]
+ },
+ "away": {
+  "id": "2649",
+  "name": "Toledo",
+  "nick": "Rockets",
+  "abbr": "TOL",
+  "color": "0b2240",
+  "score": 13,
+  "winner": false,
+  "record": "11-2",
+  "rank": null,
+  "ls": [
+   3,
+   0,
+   10,
+   0
+  ]
+ },
+ "venue": "Acrisure Bounce House",
+ "city": "Orlando",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "GASO -13.5",
+  "ou": 50.5,
+  "spread": -13.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "5:01",
+   "team": "TOL",
+   "type": "Field Goal",
+   "text": "R. Griffith 48 yd FG GOOD",
+   "home": 0,
+   "away": 3
+  },
+  {
+   "q": 1,
+   "clock": "1:54",
+   "team": "GASO",
+   "type": "Touchdown",
+   "text": "M. Johnson pass to R. Helms for 13 yds, for a TD (T. Bryant KICK)",
+   "home": 7,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "10:03",
+   "team": "GASO",
+   "type": "Touchdown",
+   "text": "T. Helton pass to A. Greene Jr. for 28 yds, for a TD (T. Bryant KICK)",
+   "home": 14,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "10:57",
+   "team": "TOL",
+   "type": "Field Goal",
+   "text": "M. Meincke 38 yd FG GOOD",
+   "home": 14,
+   "away": 6
+  },
+  {
+   "q": 3,
+   "clock": "8:07",
+   "team": "TOL",
+   "type": "Touchdown",
+   "text": "W. Moses pass to A. Dabbs for 5 yds, for a TD (R. Griffith KICK)",
+   "home": 14,
+   "away": 13
+  },
+  {
+   "q": 4,
+   "clock": "10:55",
+   "team": "GASO",
+   "type": "Touchdown",
+   "text": "W. Bryan run for 1 yd, for a TD (T. Bryant KICK)",
+   "home": 21,
+   "away": 13
+  }
+ ],
+ "drives": [
+  {
+   "team": "TOL",
+   "q": 1,
+   "start": "15:00",
+   "desc": "4 plays, 4 yards, 1:52",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 1,
+   "start": "12:52",
+   "desc": "6 plays, 31 yards, 2:53",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 1,
+   "start": "10:07",
+   "desc": "10 plays, 49 yards, 5:14",
+   "result": "Field Goal"
+  },
+  {
+   "team": "GASO",
+   "q": 1,
+   "start": "4:55",
+   "desc": "9 plays, 90 yards, 3:01",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TOL",
+   "q": 1,
+   "start": "1:54",
+   "desc": "3 plays, 0 yards, 0:54",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 1,
+   "start": "0:54",
+   "desc": "8 plays, 38 yards, 3:31",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 2,
+   "start": "12:19",
+   "desc": "3 plays, 4 yards, 1:12",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 2,
+   "start": "11:09",
+   "desc": "4 plays, 68 yards, 1:14",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TOL",
+   "q": 2,
+   "start": "10:03",
+   "desc": "3 plays, -6 yards, 1:15",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 2,
+   "start": "8:41",
+   "desc": "3 plays, 0 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 2,
+   "start": "7:13",
+   "desc": "15 plays, 22 yards, 7:22",
+   "result": "End Of Half"
+  },
+  {
+   "team": "GASO",
+   "q": 3,
+   "start": "14:56",
+   "desc": "3 plays, 7 yards, 1:54",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 3,
+   "start": "12:54",
+   "desc": "6 plays, 34 yards, 2:05",
+   "result": "Field Goal"
+  },
+  {
+   "team": "GASO",
+   "q": 3,
+   "start": "10:57",
+   "desc": "2 plays, -20 yards, 1:23",
+   "result": "Fumble"
+  },
+  {
+   "team": "TOL",
+   "q": 3,
+   "start": "9:20",
+   "desc": "3 plays, -3 yards, 1:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "GASO",
+   "q": 3,
+   "start": "8:07",
+   "desc": "6 plays, 19 yards, 3:32",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 3,
+   "start": "4:33",
+   "desc": "9 plays, 48 yards, 4:45",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 4,
+   "start": "14:42",
+   "desc": "7 plays, 71 yards, 3:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TOL",
+   "q": 4,
+   "start": "10:49",
+   "desc": "3 plays, 6 yards, 0:48",
+   "result": "Punt"
+  },
+  {
+   "team": "GASO",
+   "q": 4,
+   "start": "9:48",
+   "desc": "3 plays, 1 yard, 0:44",
+   "result": "Punt"
+  },
+  {
+   "team": "TOL",
+   "q": 4,
+   "start": "9:10",
+   "desc": "4 plays, -3 yards, 1:54",
+   "result": "Punt"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "GASO",
+   "cat": "Passing Yards",
+   "who": "Max Johnson",
+   "line": "21/31, 184 YDS, 1 TD"
+  },
+  {
+   "team": "GASO",
+   "cat": "Rushing Yards",
+   "who": "Max Johnson",
+   "line": "3 CAR, 17 YDS"
+  },
+  {
+   "team": "GASO",
+   "cat": "Receiving Yards",
+   "who": "Alex Taylor",
+   "line": "4 REC, 79 YDS"
+  },
+  {
+   "team": "GASO",
+   "cat": "Sacks",
+   "who": "MJ Stroud",
+   "line": "2"
+  },
+  {
+   "team": "GASO",
+   "cat": "Tackles",
+   "who": "Brandon Tyson",
+   "line": "11"
+  },
+  {
+   "team": "TOL",
+   "cat": "Passing Yards",
+   "who": "Khamoni Robinson",
+   "line": "8/13, 56 YDS"
+  },
+  {
+   "team": "TOL",
+   "cat": "Rushing Yards",
+   "who": "Autavius Ison",
+   "line": "11 CAR, 45 YDS"
+  },
+  {
+   "team": "TOL",
+   "cat": "Receiving Yards",
+   "who": "Daryl Barnett Jr.",
+   "line": "1 REC, 27 YDS"
+  },
+  {
+   "team": "TOL",
+   "cat": "Tackles",
+   "who": "Julian Fox",
+   "line": "10"
+  }
+ ],
+ "stats": {
+  "TOL": {
+   "1st Downs": "13",
+   "3rd down efficiency": "5-16",
+   "4th down efficiency": "1-1",
+   "Total Yards": "173",
+   "Passing": "88",
+   "Comp/Att": "10/22",
+   "Yards per pass": "4.0",
+   "Rushing": "85",
+   "Rushing Attempts": "39",
+   "Yards per rush": "2.2",
+   "Penalties": "13-128",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "28:54"
+  },
+  "GASO": {
+   "1st Downs": "19",
+   "3rd down efficiency": "3-10",
+   "4th down efficiency": "1-1",
+   "Total Yards": "282",
+   "Passing": "226",
+   "Comp/Att": "23/35",
+   "Yards per pass": "6.5",
+   "Rushing": "56",
+   "Rushing Attempts": "16",
+   "Yards per rush": "3.5",
+   "Penalties": "10-105",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "23:43"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B09"
+}
