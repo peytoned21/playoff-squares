@@ -1,6 +1,12 @@
 {
  "date": "2026-12-23",
- "posted": {},
+ "posted": {
+  "B11|Q1": {
+   "owner": "Christopher",
+   "square": "7-3",
+   "at": "2026-12-23T19:40:44.128Z"
+  }
+ },
  "started": "2026-12-23T10:28:49.063Z",
  "primed": true
 }
