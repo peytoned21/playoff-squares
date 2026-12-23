@@ -430,6 +430,18 @@ const SquaresOdds = (() => {
       for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1]);                              // a score a later play takes back
       return v; };
     const HS = clean('homeScore'), AS = clean('awayScore');
+    // The other way round: a real score wiped because ESPN never updated the plays listed after it (B11, Dec 23: a field goal
+    // at 7-3, then five plays still at 7-0). ESPN's official quarter score settles it: when it is higher than the cleaned
+    // play-by-play and scoring plays in that quarter reach exactly that score, they count from there on. Otherwise nothing changes.
+    const restore = (v, key, c) => { let off = 0;
+      (c.linescores || []).slice(0, 4).forEach((l, q) => {
+        off += Number(l.value ?? l.displayValue) || 0;
+        const idx = plays.map((p, i) => i).filter(i => plays[i].period.number === q + 1); if (!idx.length || v[idx[idx.length - 1]] >= off) return;
+        const hits = idx.filter(i => plays[i].scoringPlay === true && Number(plays[i][key]) > v[i] && Number(plays[i][key]) <= off);
+        if (!hits.length || Number(plays[hits[hits.length - 1]][key]) !== off) return;
+        for (const i of hits) for (let j = i; j < v.length; j++) v[j] = Math.max(v[j], Number(plays[i][key]));
+      }); };
+    restore(HS, 'homeScore', H); restore(AS, 'awayScore', A);
     const TT = playTimes(plays);
     const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
     let ph = 0, pa = 0;

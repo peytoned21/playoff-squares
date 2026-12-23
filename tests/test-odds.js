@@ -253,4 +253,14 @@ t('catchUp: a scoreboard still on 4th down after the punt takes the newest play 
   for (const ok of [now, st(0, 2, 6, 92)]) assert.deepStrictEqual(O.catchUp(ok, tl), ok, 'right or newer: untouched');
   const later = { ...st(1, 4, 13, 35), T: 2100 }; assert.deepStrictEqual(O.catchUp(later, tl), later, 'play-by-play is the stale one: untouched');
 });
+t('a real score ESPN forgot on later plays is kept when the official quarter score has it (B11, Dec 23)', () => {
+  const mk = (q1, fg = {}) => { const P = (id, clock, h, text, x = {}) => ({ id, period: { number: x.per || 1 }, clock: { displayValue: clock }, text, awayScore: 7, homeScore: h, scoringPlay: false, type: { text: 'Rush' }, end: { team: { id: '2' }, down: 1, distance: 10, yardsToEndzone: 75 }, ...x });
+    return O.timelineFromSummary({ header: { competitions: [{ status: { period: 2, type: { name: 'STATUS_IN_PROGRESS' } }, competitors: [
+      { homeAway: 'home', team: { id: '1', abbreviation: 'A' }, linescores: [{ displayValue: String(q1) }, { displayValue: '0' }] }, { homeAway: 'away', team: { id: '2', abbreviation: 'B' }, linescores: [{ displayValue: '7' }, { displayValue: '0' }] }] }] },
+      drives: { previous: [{ plays: [P('1', '1:56', 0, 'pass incomplete'), P('2', '1:52', 3, 'field goal GOOD', { scoringPlay: true, type: { text: 'Field Goal Good' }, end: {}, ...fg }), P('3', '1:52', 0, 'kickoff', { type: { text: 'Kickoff' } }), P('4', '1:13', 0, 'rush'), P('5', '14:51', q1, 'rush', { per: 2 })] }] } }, true); };
+  const ok = mk(3); assert.deepStrictEqual(ok.plays.map(p => p.st.hs), [0, 3, 3, 3, 3]); assert.deepStrictEqual(ok.mismatch, {});
+  assert.deepStrictEqual(ok.plays[1].score, { side: 'rows', pts: 3 });
+  assert.deepStrictEqual(mk(0).plays.map(p => p.st.hs), [0, 0, 0, 0, 0], 'official score without it: still not real');
+  const no = mk(3, { scoringPlay: false }); assert.deepStrictEqual(no.plays.map(p => p.st.hs), [0, 0, 0, 0, 3]); assert.ok(no.mismatch[1], 'nothing explains the gap: still flagged');
+});
 console.log(`\n${n} odds tests passed`);
