@@ -21,6 +21,7 @@ const DATE = arg('date'), STATE = arg('state', `botstate/${DATE}.json`), ONCE = 
 const MINUTES = Number(arg('minutes', 330));
 const pool = J(path.join(ROOT, 'pool.json')), bracket = J(path.join(ROOT, 'bracket.json'));
 const results = J(path.join(ROOT, 'results.json'), {}), overrides = J(path.join(ROOT, 'overrides.json'), []);
+const NOTES = J(path.join(ROOT, 'tools/bot/notes.json'), {});
 const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
 const MLAB = { Q1: 'Q1', HALF: 'Halftime', Q3: 'Q3', FINAL: 'Final' };
 const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal', 4: 'National Championship' };
@@ -144,6 +145,8 @@ function saveState(st) {
           else if (p.moment === 'FINAL' && mine.length > 1) extras.push(`${owner}'s game: ${usd(mine.reduce((t, x) => t + x.points, 0))}.`);
           const before = allPay.filter(x => x.owner === p.owner && (kick(G[x.slot].slot) < kick(s) || (x.slot === s.id && C.MOMENTS.indexOf(x.moment) < C.MOMENTS.indexOf(p.moment))));
           if (p.owner && !before.length) extras.push(end(`First money of the season for ${owner}`));
+          const note = NOTES[key];  // one-off closing line Peyton asked for (tools/bot/notes.json)
+          if (note && g.winner) extras.push(g.winner === note.team ? note.win : note.loss);
           text = `${line1}\n${owner} (${sq}) takes ${usd(p.points)}.${extras.length ? ' ' + extras.join(' ') : ''}`;
         }
         out.push({ key, owner, square: sq, text });
