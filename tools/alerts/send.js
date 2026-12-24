@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), { execFile, execSync } = require('child_process'), ROOT = path.join(__dirname, '..', '..');
 const av = process.argv.slice(2), arg = (k, d) => { const i = av.indexOf('--' + k); return i < 0 ? d : av[i + 1]; }, DRY = av.includes('--dry');
 const C = require(ROOT + '/src/core.js'), O = require(ROOT + '/src/odds.js'), box = require('./box.js'), J = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const MIN = 0.25, TESTERS = ['peyton'], BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/', RE = arg('replay');
+const MIN = 0.25, TESTERS = ['peyton', 'casey'], BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/', RE = arg('replay');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a), sleep = ms => new Promise(r => setTimeout(r, ms));
 if (!process.env.ALERTS_KEY) { console.log('::notice::ALERTS_KEY is not set yet, so phone alerts are off.'); process.exit(0); }
 const K = JSON.parse(Buffer.from(process.env.ALERTS_KEY.trim(), 'base64').toString()), pool = J(ROOT + '/pool.json');

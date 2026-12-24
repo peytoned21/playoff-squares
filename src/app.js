@@ -913,7 +913,7 @@
   // pool.json "alerts": "open" shows this to everyone; anything else shows it only to TESTERS (in the Home Screen app, which
   // never sees link flags) or with ?alerts=1; "off" hides it. Signing up sends the phone's push address, encrypted so only
   // our sender can read it, to a mailbox the sender empties. It's re-sent now and then when the site is opened, so none is lost.
-  const TESTERS = ['peyton'];
+  const TESTERS = ['peyton', 'casey'];
   const AL = { flag: Q.get('alerts') === '1', looked: false, on: false, st: '', busy: false,
     key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', box: 'BOTndD2j2kYRzidLjRZxqkCfLuhtcTBgLxwaHFcrxrw8EJ5lTqk7MWuy9YWVSq3RTJT_jvSiluRG0dj79HLZqc4' }; // the mailbox address is pool.json alerts_box
   const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
