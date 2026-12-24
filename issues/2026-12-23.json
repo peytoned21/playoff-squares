@@ -1,0 +1,87 @@
+{
+ "subject": "The kick Peyton waited six game days for",
+ "preheader": "Plus: Keith's five payouts and a kicker who doesn't miss.",
+ "headline": "Peyton's First Dollar Comes Off the Crossbar",
+ "dek": "Peyton's first dollar of the bowl season came off the crossbar at the end of the Frisco Bowl half. His dad won the Poinsettia Bowl final and took over first place.",
+ "tiles": [
+  [
+   "4",
+   "GAMES"
+  ],
+  [
+   "+$32",
+   "KEITH'S DAY"
+  ],
+  [
+   "$6",
+   "PEYTON, AT LAST"
+  ]
+ ],
+ "intro": "Four bowls, from 2 p.m. until after midnight, and in the middle of them the man who runs the pool finally got paid. The short version:",
+ "bullets": [
+  "**Keith** had a $32 day. That's the first quarter of each of the last three games, plus the Frisco Bowl third quarter and final, both on {0-4!}.",
+  "**Larry E.** took the Poinsettia Bowl final on {0-5!} for $19. That moved Larry E. into first with $80. **Austin** won the Armed Forces Bowl final on {7-1!} and is second: Peyton's dad and Peyton's brother, one and two.",
+  "**Kevin** took the New Orleans Bowl final on {1-5!} off a trick-play touchdown with 1:54 left. Tenth place to fifth."
+ ],
+ "lead": {
+  "slot": "B14",
+  "title": "Frisco Bowl: Liberty 20, New Mexico 34",
+  "paragraphs": [
+   "Yesterday's email left Peyton 33% for a first dollar, a chance that lasted 2:50 of game clock. Wednesday started the same way. In Fort Worth, Air Force recovered an Owen McCown fumble at the UTSA 11 with 1:21 left in the first quarter, up 10-0, and a field goal meant 0-13, Peyton's {0-3}. Peyton was 70%. Air Force ran out the quarter instead, as Air Force does, and scored on the first snap of the second. Keith's {0-0!} kept the first quarter.",
+   "Then Frisco. Chase Reeves's 48-yard field goal early in the second quarter made it 3-6, Peyton's square, until Luke Moga found Zhaiel Smith for a 16-yard touchdown at 3:22. 3-13 was Christopher's {3-3}, and with 35 seconds left Christopher was 62% to win $6. Then Grant Glasgow tried a 52-yarder as time ran out in the half. The kick clanged off the crossbar and over. 3-16, {3-6!}. Peyton went from 32% to $6; Christopher went from 57% to nothing. (On Monday a crossbar kept $6 away from Casey. The crossbars are now even.)",
+   "Keith took everything else in Frisco. Glasgow's 42-yard kick with 2:24 left in the first made it 0-6, Keith's third first quarter of the night. In the third, Cameron Mathews ran 24 yards for a touchdown and New Mexico made the two-point try, which moved the quarter from one Keith square to the other: 10-24, {0-4!}.",
+   "The final went around the table. Nick Romero's 35-yarder at 8:33 made it 10-27, John Th.'s square. Makai Jackson's 21-yard touchdown catch at 3:44 made it 17-27, and Kellianne's {7-7} was 68% to win $19. New Mexico recovered the onside kick, and on the next snap Kiefer Sibley ran 43 yards for a touchdown. 17-34, Mike's {7-4}, 12 seconds of game clock after Kellianne got it. With 2:57 left Mike was 73%. Then Reeves made a 47-yarder at 1:14: 20-34, {0-4!}, Keith, $19. Reeves finished 19 for 19 this season. Mike, who won the Poinsettia Bowl third quarter on a 47-yard field goal earlier in the night, has mixed feelings about the distance.",
+   "Two days ago Keith had no payouts at all. Keith now has eight, the most in the pool."
+  ],
+  "chart": {
+   "people": [
+    "Keith",
+    "Mike",
+    "Kellianne",
+    "John Th."
+   ],
+   "caption": "Chances at the Frisco Bowl final: John Th. from 8:33, Kellianne at 3:44, Mike 12 seconds later, and Keith on the 47-yarder at 1:14."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "B14",
+  "moment": "HALF",
+  "swing": 2,
+  "person": "Peyton",
+  "card_text": "Grant Glasgow from 52 yards as the half ends, off the crossbar and through. Liberty 3, New Mexico 16.",
+  "style": "navy",
+  "placement": "lead",
+  "label": "PLAY OF THE DAY"
+ },
+ "games": {
+  "B11": "Louisiana won 31-25. Christopher took the first quarter; Nathan took the half and the third on {1-0!}, both at Kellianne's expense. Jonavan Carr's 88-yard interception return, plus two, put it at 31-18, Gray M.'s {1-8}, and Gray M. was 63% with 4:22 left. Then Caleb Nix threw 8 yards to Deondre Johnson on a trick play at 1:54. 31-25, {1-5!}, Kevin, $19.",
+  "B12": "Air Force led 31-0 at the half, and UTSA finished the first quarter with minus-10 yards. Late in the half UTSA reached the Air Force 4, where a touchdown meant 7-31, Austin's square; with 17 seconds left Austin was 56%. Dallas Daley picked off Owen McCown at 0:09, and Christopher's {0-1!} kept the half and then the scoreless third. UTSA's 92-yard drive started late in the third, and McCown hit Jamel Hardy Jr. from 3 yards at 11:27. 7-31, {7-1!}, Austin, $19.",
+  "B13": "Stanford won 50-35, and Emmet Kenney kicked five field goals, a bowl record. The 37-yarder at the gun ending the half moved it from Shannon to Casey's {0-1!}, and the 47-yarder in the third gave Mike {3-1!}. The first quarter was Trey's to lose: 95% at 2:10, until Micah Ford's 53-yard touchdown catch at 1:00. 17-7, {7-7!}, Keith."
+ },
+ "heartbreak": {
+  "label": "Miguel, two minutes from $19",
+  "text": "Michael Mitchell Jr.'s 11-yard touchdown run with 2:45 left made it 50-28, Miguel's square, and Miguel was 72% to win $19. Oregon State, down 22, drove 75 yards in eight plays, and Kourdey Glass ran it in from the 3 with 45 seconds left. 50-35, {0-5!}, Larry E., who was under 1% before the snap. That $19 is what put Larry E. in first place.",
+  "chart": true,
+  "slot": "B13",
+  "moment": "FINAL",
+  "person": "Miguel",
+  "style": "gold"
+ },
+ "race_note": "Larry E. leads with $80, $11 ahead of Austin. Trey started Wednesday in first, was 95% for the Poinsettia Bowl first quarter and 55% for its final, collected nothing, and is third at $65. The race model's pick is Austin at 8%, a hair ahead of Larry I. $1,736 is still in play.",
+ "storylines": [
+  {
+   "label": "Kellianne, still waiting",
+   "text": "Kellianne was better than 55% three separate times yesterday. New Orleans Bowl half: 66% on {4-0} with a minute left at 14-10, until Lunch Winfield's 30-yard pass to Trenton Chaney at 0:27. Third quarter: 57% on that square again at 24-10, until Ke'Rynn Smith's 9-yard run at 0:58. Then the Frisco final and its 12 seconds. Kellianne and Adam are the last two at $0. Miguel, see above, can relate."
+  }
+ ],
+ "next_up": [
+  "**Today, 2:30 p.m., ESPN:** New Mexico Bowl, Wyoming at Tulane. Wyoming by 1.5, total 46.5, which works out to about 24-23: {4-3}, John Ta.'s. Adam, still at $0, has the best shot at this final of anyone, about 7% across four squares.",
+  "**Tonight, 7 p.m., ESPN:** Hawaiʻi Bowl, San Diego State at UNLV. UNLV by 3, total 50.5, about 24-27: {4-7}, Mike's. Austin has the most riding on Christmas Eve, about $5, with {7-4} in this one as the best number."
+ ],
+ "signoff": "That's all. The next issue lands on Christmas morning, somewhere between the stockings and the cinnamon rolls. Merry Christmas Eve.",
+ "chat_included": true,
+ "chat_line_count": 2,
+ "sent": true,
+ "sent_at": "2026-12-24T11:38:58+00:00"
+}
