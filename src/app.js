@@ -355,6 +355,7 @@
   /*FX*/
   /*COLORS*/
   /*CHART*/
+  /*SWEAT*/
 
   // ---------- odds (display only) ----------
   async function ensureTables() {
@@ -755,9 +756,9 @@
           } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
-      if (hue) return `<a class="rn live hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}" href="#/game/${g.slot.id}">${stripHtml(g, 'big')}<div class="rn-b">${staleNote(g)}${tryHtml(g)}${lead}${me}${gi === live.length - 1 ? lastLine : ''}</div></a>`;
+      if (hue) return `<a class="rn live hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}" href="#/game/${g.slot.id}">${stripHtml(g, 'big')}<div class="rn-b">${staleNote(g)}${tryHtml(g)}${lead}${me}${gi === live.length - 1 ? lastLine : ''}</div></a>${sweatBtn(g)}`;
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
-        <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${tryHtml(g)}${lead}${me}${lastLine}</a>`;
+        <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${tryHtml(g)}${lead}${me}${lastLine}</a>${sweatBtn(g)}`;
     }).join('');
     const nx = byKick.find(g => !g.final && !g.cancelled && kick(g.slot) > now() - 5 * 3600e3) || byKick.find(g => !g.final && !g.cancelled);
     if (!nx) {
@@ -1191,7 +1192,7 @@
       <h1 class="gtitle">${title}</h1>
       ${pre ? '' : hue ? `<div class="board hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}">${stripHtml(g, 'big')}${gold ? `<span class="board-y">Your square is winning ${money(prizeOf(g))}</span>` : ''}</div>` : `<div class="board"><span class="mono big">${sc ? ah(g, `<span class="bs"><small>${esc(tab2(g.rowsName))}</small> ${sc[0]}</span>`, `<span class="bs"><small>${esc(tab2(g.colsName))}</small> ${sc[1]}</span>`).join(' ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div>`}</div>
       ${hue ? `<div class="sbar hue${gold ? ' yours' : ''}" aria-hidden="true">${stripHtml(g, 'sm')}</div>` : g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
-      ${staleNote(g)}${pre ? `<p class="mrow mono">${C.MOMENTS.map((m, i) => `<span><b>${esc(SHORT[m])}</b> ${money(g.pts[i])}</span>`).join('')}</p>` : `<div class="moments">${strip}</div>`}${warn}
+      ${g.live ? sweatBtn(g) : ''}${staleNote(g)}${pre ? `<p class="mrow mono">${C.MOMENTS.map((m, i) => `<span><b>${esc(SHORT[m])}</b> ${money(g.pts[i])}</span>`).join('')}</p>` : `<div class="moments">${strip}</div>`}${warn}
       <div class="gcols"><div class="gleft">${ob.t}${S.me ? youStrip(g, S.me) : ''}${ob.chart}${chartOnly ? '' : `<button class="skip" data-act="skip-grid">Skip the grid</button>` + grid(g, d, owners, wins, lead) + `<div class="ci-narrow" id="after-grid" tabindex="-1">${cellInfo(g, d, owners, wins)}</div>`}</div>
       <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners ? tryHtml(g) : ''}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
   }
@@ -1346,15 +1347,19 @@
   function render() {
     if (!S.pool || !S.bracket || !Object.keys(S.games).length) return; // e.g. the install prompt firing before the first data load
     const r = (location.hash || '#/').slice(2).split('/');
-    let body;
-    if (r[0] === 'game') body = viewGame(r[1]);
+    let body, sweat = null;
+    if (r[0] === 'game' && r[2] === 'sweat') sweat = viewSweat(r[1]);
+    if (sweat == null) SW.watch = null;
+    document.documentElement.classList.toggle('sw-on', sweat != null);
+    if (sweat != null) body = sweat;
+    else if (r[0] === 'game') body = viewGame(r[1]);
     else if (r[0] === 'standings') { body = viewStandings(); setTimeout(runOutlook, 0); }
     else if (r[0] === 'me') body = viewPlayer(decodeURIComponent(r[1] || S.me || ''));
     else if (r[0] === 'rules') body = viewRules();
     else if (r[0] === 'model') body = viewModel();
     else body = viewHome();
     const routeKey = r.join('/');
-    const html = header() + `<main>${body}</main><footer class="mono">Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
+    const html = sweat != null ? `<main class="swm">${body}</main>` : header() + `<main>${body}</main><footer class="mono">Scores from ESPN. Draw from drand. <a href="welcome.html">How it works</a> · <a href="#/rules">Rules</a></footer>`;
     // Nothing on screen changed (most polls): leave the page alone, so a tap never lands on a button that's being
     // replaced, open details stay open, and text selection survives. Only the "Updated 12s ago" counter moves.
     const sameKey = html.replace(/<span class="ago">[^<]*<\/span>/g, '');
@@ -1493,6 +1498,6 @@
     if (REPLAY.on) { if (S.byId[Q.get('me')]) S.me = Q.get('me'); await REPLAY.start(); } else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
-  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed, TeamColors, stripOf, goldOf, orderLive, ALT };
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed, TeamColors, stripOf, goldOf, orderLive, ALT, SW, viewSweat, swOn, swLeft, render };
 })();
 // ==END APP==
