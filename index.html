@@ -3160,7 +3160,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (!id || id !== S.me || !S.remaining || !alertsFor(id)) return '';
     const box = (h, b) => `<section class="alerts" aria-live="polite"><h2>Know when to tune in</h2><p>${h}</p>${b || ''}${AL.st ? `<p class="hint">${esc(AL.st)}</p>` : ''}</section>`;
     const pitch = 'Get an alert when you have a real shot at a payout: your chance, what to root for and where to watch. Then whether you won.';
-    if (canPush() && !AL.looked) { AL.looked = true; alertsLook(); }
+    alertsLook();
     if (AL.on) return box(`<b>Alerts are on for ${esc(nameOf(id))}.</b> You'll hear from us when you reach a 25% chance at a payout.`, '<button class="btn ghost" data-act="al-off">Turn off</button>');
     if (isIOS() && !isApp()) return box(pitch, '<p><b>On an iPhone, add Squares to your Home Screen first:</b></p><ol><li>In Safari, tap <b>Share</b> (it may be behind the <b>•••</b> button), then <b>Add to Home Screen</b>.</li><li>Open Squares from the new icon, pick your name and come back to <b>Me</b>.</li></ol>');
     if (!canPush()) return box('This browser can\'t show alerts. Try Chrome, or the Home Screen app on an iPhone.');
@@ -3178,12 +3178,13 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (!r.ok) throw new Error('mailbox ' + r.status);
   }
   async function alertsJoin(sub) { await alertsPost({ player: S.me, sub }); store.set('sq-al', JSON.stringify([S.me, Date.now()])); }
-  async function alertsLook() {  // already on? Check in every 6 hours, or right away if this phone's name changed.
+  async function alertsLook() {  // already on? Check in every 6 hours, or right away if this phone's name changed. Runs once per opening.
+    if (AL.looked || !S.me || !canPush() || !alertsFor(S.me)) return; AL.looked = true;
     try {
       const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (!sub || Notification.permission !== 'granted') return;
       AL.on = true; render(); let l = []; try { l = JSON.parse(store.get('sq-al')) || []; } catch (e) { /* first check-in */ }
       if (S.me && (l[0] !== S.me || Date.now() - l[1] > 6 * 3600e3)) await alertsJoin(sub);
-    } catch (e) { /* tries again next visit */ }
+    } catch (e) { AL.st = 'Couldn\'t confirm your sign-up just now. Reopen Squares to try again.'; render(); }
   }
   async function alertsOn() {
     if (AL.busy) return; AL.busy = true; AL.st = '';
@@ -3700,7 +3701,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     await ensureDraw();
     if (S.pool.slush_cup.randomness && S.players.length) { compute(); S.slushWinner = await C.drawSlush(S.pool.slush_cup.randomness, C.slushTickets(S.standings.rows, S.pool.slush_cup.weighting)); }
     if (REC.on) { try { await REC.open(); } catch (e) { REC.on = false; } }
-    compute(); render(); ensureOdds();
+    compute(); render(); ensureOdds(); alertsLook();
     const firstKick = Math.min(...S.bracket.slots.map(kick));
     const deepLink = /^#\/(game|me|model|standings)/.test(location.hash) && now() >= firstKick;
     // Once the season has kicked off the draw is old news: it only plays from the Rules page.
