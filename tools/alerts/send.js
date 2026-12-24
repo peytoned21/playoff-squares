@@ -39,7 +39,7 @@ async function push(x, msg, ttl = 300) {
 const phones = id => st.subs.filter(x => x.player === id && (!ALLOW || ALLOW.includes(id)));
 async function toPlayer(id, msg, ttl) { let ok = false; for (const x of phones(id)) ok = await push(x, msg, ttl) || ok; return ok; }
 
-// New sign-ups wait in the mailbox (kept about 12 hours). The site re-sends a phone's sign-up when it's opened, so a missed one heals.
+// New sign-ups wait in the mailbox (kept 7 days). The site re-sends a phone's sign-up when it's opened, so a missed one heals.
 const PUSH_HOST = /(^|\.)(push\.apple\.com|googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 async function signup(d) {
   const u = new URL(d.sub.endpoint), old = st.subs.find(x => x.sub.endpoint === d.sub.endpoint);
@@ -83,7 +83,7 @@ const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal',
 (async () => {
   await mailbox(); for (const x of st.subs.filter(x => x.hello)) if (await hello(x)) { delete x.hello; dirty = true; } // added by hand
   save();
-  const et = new Date(Date.now() - 11 * 36e5), DATE = arg('date', et.toISOString().slice(0, 10)); // ET minus 6 hours: a day runs 6 a.m. to 6 a.m.
+  const et = new Date(Date.now() - 10 * 36e5), DATE = arg('date', et.toISOString().slice(0, 10)); // ET minus 5 hours: a day runs 5 a.m. to 5 a.m., so the 5:28 a.m. start watches today
   const B = J(ROOT + '/bracket.json'), res = J(ROOT + '/results.json'), ovr = J(ROOT + '/overrides.json'), T = J(ROOT + '/data/odds-tables.json');
   const slots = B.slots.filter(s => s.date === DATE && !C.isCancelled(s.id, ovr)); if (!slots.length) { log('no games today;', st.subs.length, 'phones signed up'); return; }
   const ow = OW = (await C.assignSquares(pool.draw.randomness, pool.players.map(p => p.id))).owners, dig = {}; for (const s of slots) dig[s.id] = await C.drawDigits(pool.draw.randomness, s.id);

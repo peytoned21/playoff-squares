@@ -108,5 +108,12 @@ function sandbox(poolChange = {}) {
     const off = sandbox({ alerts: 'off' }), offStore = newStore(off, players); eq(run(off, offStore, s.date, steps[steps.length - 2].sb, steps[steps.length - 2].sum).length, 0, 'alerts "off" sends nothing');
     console.log(`  ${slotId}: ${steps.length} moments, ${close.length} close calls, ${won.length} wins, ${miss.length} misses, plus the special cases`);
   }
+  // Which day a start watches, with the clock faked: Dec 24 and 26 have games, Dec 25 has none.
+  const root = sandbox(), st = newStore(root, []), empty = path.join(tmp, 'empty'); fs.mkdirSync(empty); fs.writeFileSync(empty + '/sb-0.json', '{"events":[]}');
+  for (const [now, games] of [['2026-12-24T05:28', true], ['2026-12-25T02:00', true], ['2026-12-25T05:28', false], ['2026-12-26T04:30', false], ['2026-12-26T05:28', true], ['2026-12-30T05:28', true]]) {
+    fs.writeFileSync(tmp + '/clock.js', `Date.now = () => ${Date.parse(now + ':00-05:00')};`);
+    const r = spawnSync('node', ['-r', tmp + '/clock.js', root + '/tools/alerts/send.js', '--dry', '--replay', empty, '--store', st], { env: { ...process.env, ALERTS_KEY: KEY, GITHUB_OUTPUT: '' }, encoding: 'utf8' });
+    eq([r.status, !/no games today/.test(r.stdout)], [0, games], `a start at ${now} ET ${games ? 'watches a game day' : 'finds no games'}: ${r.stdout}${r.stderr}`);
+  }
   console.log(`ok - ${n} phone alert checks`);
 })().catch(e => { console.error(e); process.exit(1); });
