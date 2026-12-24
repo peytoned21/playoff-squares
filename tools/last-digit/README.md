@@ -48,6 +48,10 @@ ESPN ──(GitHub Action; the task also dispatches it)──▶ feed branch ─
    Peyton, everyone else in BCC, `htmlBody` = email.html, each image an inline attachment in `attachments.json` order
    (`cid:att0`, `cid:att1`, …), attachment `content` = `sha256:<hash>:<absolute path>`. `send_message` is called once,
    never retried. See "Send, hold and archive".
+   **Then put Peyton's copy in his inbox (Dec 24, Peyton: "have it get sent to me too"):** a filter in his Gmail
+   files mail he sends to himself under labels and skips the inbox, so right after a successful send call
+   `label_message` on the sent message id with `["INBOX", "UNREAD", "CATEGORY_PERSONAL"]`. It only changes Peyton's own copy;
+   it sends nothing. If it fails, note "inbox copy not labeled" in the finish line and carry on.
 
 ## Background reading (before the story hunt)
 
