@@ -5,7 +5,7 @@
   // per-play points for the line. Payouts, locks and results are never touched.
   // pool.json "sweat": "open" shows it to everyone; "off" hides it; anything else shows it to TESTERS in the Home Screen
   // app, or to anyone with ?sweat=1 on the link.
-  const SW = { watch: null, timer: null, flag: Q.get('sweat') === '1' };
+  const SW = { watch: null, timer: null, tries: {}, flag: Q.get('sweat') === '1' };
   const SW_LEFT = 180, SW_EARLY = 0.25, SW_LONG = 0.15, SW_VIEW = 480;
   // Only the ordinary scores count as "one score away" in the headline; a safety or a missed extra point is shown in the ladder.
   const SW_HOW = { 3: 'to kick a field goal', 7: 'to score a touchdown and make the kick', 8: 'to score a touchdown and get the two-point try' };
@@ -117,6 +117,25 @@
     return `<div class="sw-sec"><div class="sw-h">What has to happen</div>${steps.map(([a, b], i) => `<div class="sw-step${i ? '' : ' now'}"><span class="sw-n mono">${i + 1}</span><div><div class="sw-st">${esc(a)}</div>${b || !i ? `<div class="sw-ss">${i ? esc(b) : `now${b ? ' · ' + esc(b) : ''}`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
 
+  // Redraw while the chart's points are still being worked out, but not forever: if ESPN's play-by-play never arrives
+  // (it is a separate request from the score), the screen simply goes without its line.
+  function swWait(key) {
+    const n = SW.tries[key] = (SW.tries[key] || 0) + 1;
+    if (n > 40) return false;
+    if (!SW.timer) SW.timer = setTimeout(() => { SW.timer = null; render(); }, 800);
+    return true;
+  }
+  // Other live games where sweat mode is on right now, biggest stake first: one tap moves you there.
+  function swAlso(id) {
+    const me = S.me, ab = n => (team(n) || {}).abbr || n;
+    const rows = Object.values(S.games).filter(g => g.slot.id !== id && g.live && g.parsed && g.next && swOn(g, me)).map(g => {
+      const od = S.odds.tables ? gameOdds(g) : null, by = od && od.by[g.next], p = by && me ? swSum(by, me) : null, pts = g.pts[C.MOMENTS.indexOf(g.next)];
+      return { g, p, pts, w: (p == null ? 0.01 : p) * pts };
+    }).sort((a, b) => b.w - a.w);
+    if (!rows.length) return '';
+    return `<div class="sw-sec"><div class="sw-h">Also on</div>${rows.map(x => `<a class="sw-also" href="#/game/${x.g.slot.id}/sweat"><span class="sw-dot" aria-hidden="true"></span><span><b>${esc(matchup(x.g, ab))}</b> · ${esc(C.MOMENT_LABEL[x.g.next])} · ${money(x.pts)}</span><span class="mono sw-rv">${x.p == null ? '' : 'you ' + pct(x.p)} ›</span></a>`).join('')}</div>`;
+  }
+
   function viewSweat(id) {
     const g = S.games[id];
     if (!g || !g.ready || !S.sq || !sweatFor(S.me)) return null; // not for this person: the caller shows the game page
@@ -129,7 +148,7 @@
       const p = g.payouts.find(x => x.moment === W.m), mm = g.moments[W.m], k = C.MOMENTS.indexOf(W.m) + 1;
       const sc = ah(g, `${esc(ab(g.rowsName))} ${mm.score[0]}`, `${esc(ab(g.colsName))} ${mm.score[1]}`).join(', ');
       const won = p && me && p.owner === me, ser = me ? swSeries(g, W.m, [me]) : { pts: [], pending: 0 };
-      if (me && ser.pending && !SW.timer) SW.timer = setTimeout(() => { SW.timer = null; render(); }, 800);
+      if (me && ser.pending && !swWait(id + W.m + 'end')) ser.pending = 0;
       const chart = me && (won || W.peak >= 0.1) ? swChart(ser, k, k * 900, ['You'], false) : ''; // a flat line near zero says nothing
       const peak = W.peak >= 0.1 && !won ? `<p class="sw-note">You got as high as <b class="mono">${pct(W.peak)}</b>.</p>` : '';
       const low = won && W.low < 0.25 ? `<p class="sw-note">You were down to <b class="mono">${pct(W.low)}</b>.</p>` : '';
@@ -137,10 +156,10 @@
         ${won ? `<div class="sw-hero"><div class="sw-won-k">You won</div><div class="sw-won">${money(p.points)}</div><div class="mono sw-sub">square ${dg(id, p.cell)} · ${esc(lc1(C.MOMENT_LABEL[W.m]))}</div></div>`
           : `<div class="sw-hero"><div class="sw-lost-k">${esc(C.MOMENT_LABEL[W.m])}</div><div class="sw-need">${p && p.owner ? `${esc(nameOf(p.owner))} took it.` : 'Settled.'}</div><div class="mono sw-sub">${p ? `square ${dg(id, p.cell)} · ${money(p.points)} · ` : ''}${sc}</div></div>`}
         ${low}${peak}${chart}
-        <div class="sw-foot">${won ? `<button class="sw-btn" data-act="share-pay" data-slot="${esc(id)}" data-m="${W.m}">Share</button>` : ''}${back}</div></div>`;
+        ${swAlso(id)}<div class="sw-foot">${won ? `<button class="sw-btn" data-act="share-pay" data-slot="${esc(id)}" data-m="${W.m}">Share</button>` : ''}${back}</div></div>`;
     }
     const on = swOn(g, me);
-    if (!on) { SW.watch = null; return `<div class="swv">${swHead(g, g.live ? g.next : null)}<p class="sw-msg">Sweat mode opens in the last 3:00 of each quarter, and in overtime.</p><div class="sw-foot">${back}</div></div>`; }
+    if (!on) { SW.watch = null; return `<div class="swv">${swHead(g, g.live ? g.next : null)}<p class="sw-msg">Sweat mode opens in the last 3:00 of each quarter, and in overtime.</p>${swAlso(id)}<div class="sw-foot">${back}</div></div>`; }
     const m = g.next, k = C.MOMENTS.indexOf(m) + 1, [r, c] = g.parsed.live, pts = g.pts[k - 1];
     if (CH.tab[id]) delete CH.tab[id]; // the line below needs this period's chart points; a tab picked on the game page would work out another period
     chLoad(g);
@@ -150,7 +169,7 @@
       // Overtime with one team ahead: the forecast is paused (the other team still gets the ball).
       SW.watch = { id, m, peak: W ? W.peak : 0, low: W ? W.low : 1 };
       return `<div class="swv">${swHead(g, m)}<div class="sw-hero"><div class="sw-need">${otPaused(g) ? 'Overtime. The other team still gets the ball.' : 'Working out the odds…'}</div></div>
-        <div class="sw-box"><div class="sw-h">Leading now</div><div class="sw-st">${leader === me && me ? 'You' : esc(nameOf(leader))} <span class="mono">${dg(id, lead)}</span></div><div class="sw-ss">Odds are paused until this possession ends.</div></div>${foot}</div>`;
+        <div class="sw-box"><div class="sw-h">Leading now</div><div class="sw-st">${leader === me && me ? 'You' : esc(nameOf(leader))} <span class="mono">${dg(id, lead)}</span></div><div class="sw-ss">Odds are paused until this possession ends.</div></div>${swAlso(id)}${foot}</div>`;
     }
     const tot = {}; by.forEach((v, i) => { if (owners[i]) tot[owners[i]] = (tot[owners[i]] || 0) + v; });
     const pMe = me ? tot[me] || 0 : 0, bestOf = pid => owners.map((o, i) => o === pid ? i : -1).filter(i => i >= 0).sort((a, b) => by[b] - by[a])[0];
@@ -175,7 +194,7 @@
         <div class="sw-big">${soon ? 'The kick decides it.' : 'The kick sets the lead.'}</div>
         ${me ? `<p class="sw-note">${mine.length ? `Your <span class="mono">${mine.map(x => dg(id, x.cell)).join(', ')}</span> is alive.` : 'None of these is yours.'} Your chance right now: <b class="mono">${pct(pMe)}</b>.</p>` : ''}
         <div class="sw-tries">${card(t.list[1])}${card(t.list[0])}</div><div class="sw-try2">${card(t.list[2])}</div>
-        ${ladder(false)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
+        ${ladder(false)}${swAlso(id)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
     }
     const mode = !me || !tot[me] ? 'pool' : leader === me ? 'ahead' : pMe < SW_LONG ? 'long' : 'chase';
     const myChip = me ? chips.filter(x => x.owner === me && SW_HOW[x.delta]).sort((a, b) => by[b.cell] - by[a.cell])[0] : null;
@@ -184,7 +203,7 @@
       : myChip ? `You need ${esc(myChip.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW[myChip.delta]}.` : 'You need more than one score.';
     // Change since the last play, and the line, from the chart's points.
     const rival = order.find(pid => pid !== me), ids = me ? [me, rival] : [order[0], order[1]], ser = swSeries(g, m, ids);
-    if (ser.pending && !SW.timer) SW.timer = setTimeout(() => { SW.timer = null; render(); }, 800);
+    if (ser.pending && !swWait(id + m)) ser.pending = 0;
     let chip = '';
     if (me && ser.pts.length >= 2 && !ser.pending) {
       const prev = ser.pts[ser.pts.length - 2].v[0], dlt = pMe - prev, pl = ser.pts[ser.pts.length - 1].play;
@@ -206,5 +225,5 @@
       ${mode === 'pool' ? '' : `<div class="sw-num">${pct(pMe)}</div><div class="sw-under">${mode === 'long' ? '<span class="sw-chip tag">Long shot</span>' : chip}<span class="sw-sub">your chance · square <span class="mono">${dg(id, mode === 'ahead' ? lead : best)}</span></span></div>`}
       ${mode === 'long' ? '' : chart}
       <div class="sw-need">${need}</div>
-      ${box}${mode === 'long' && myChip && !ot ? swChain(g, st, myChip) : ''}${way}${ladder(true)}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see your own chance.</p>' : ''}${foot}</div>`;
+      ${box}${mode === 'long' && myChip && !ot ? swChain(g, st, myChip) : ''}${way}${ladder(true)}${swAlso(id)}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see your own chance.</p>' : ''}${foot}</div>`;
   }

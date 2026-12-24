@@ -107,8 +107,35 @@ with sync_playwright() as pw:
     cx.close()
 
     # 6. Not a tester and no link flag: nothing changes.
-    cx, pg = page(live(at(2, 170), flag='', tail='#/game/B08/sweat'))
-    ok(pg.locator('.swv').count() == 0 and pg.locator('.sw-go').count() == 0 and pg.locator('.ghead').count() == 1, 'flag off: no button, and the address shows the game page')
+    pool = json.load(open('pool.json'))
+    def with_pool(v, flag):
+        q = dict(pool); q.pop('sweat', None)
+        if v: q['sweat'] = v
+        cx = br.new_context(viewport={'width': 390, 'height': 844}, timezone_id='America/New_York', service_workers='block'); pg = cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        def rt(r):
+            u = r.request.url; m = re.search(r'event=(\d+)', u)
+            if '/pool.json' in u: return r.fulfill(status=200, content_type='application/json', body=json.dumps(q))
+            x = feed(f'raw/{m[1]}.json.gz') if m and 'espn.com' in u else None
+            if u.startswith('https://') and not x: return r.fulfill(status=404, body='{}')
+            if x: return r.fulfill(status=200, content_type='application/json', body=gzip.decompress(x))
+            r.continue_()
+        pg.route('**/*', rt); pg.add_init_script(f'window.SLOT = {json.dumps(SLOT)}')
+        pg.goto(URL + live(at(2, 170), flag=flag, tail='#/game/B08/sweat')); pg.wait_for_timeout(3500); return cx, pg
+    cx, pg = with_pool(None, '')
+    ok(pg.locator('.swv').count() == 0 and pg.locator('.sw-go').count() == 0 and pg.locator('.ghead').count() == 1, 'testers only (no pool.json setting, no link flag): no button, and the address shows the game page'); cx.close()
+    cx, pg = with_pool('off', '&sweat=1'); ok(pg.locator('.swv').count() == 0 and pg.locator('.ghead').count() == 1, 'pool.json "sweat": "off" hides it for everyone, link flag included'); cx.close()
+    cx, pg = with_pool('open', ''); ok(pg.locator('.swv').count() == 1, 'pool.json "sweat": "open": on for everyone, no link flag needed'); cx.close()
+    # Several games at once (the made-up three-game Saturday): one button per live game that is on, and a way across.
+    cx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg = cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route(re.compile('^https://'), lambda r: r.fulfill(status=404, body='{}'))
+    pg.goto(URL + '?hooks=1&sweat=1&replay=demo/colors.json&speed=100&me=peyton'); on = []
+    for _ in range(14):
+        pg.wait_for_timeout(1000); on = pg.evaluate("(() => { const {S, swOn} = __sq; return Object.values(S.games).filter(g => g.live && swOn(g, S.me)).map(g => g.slot.id); })()")
+        if len(on) >= 2: pg.locator('[data-act=rp-toggle]').click(); break
+    ok(len(on) >= 2 and pg.locator('.sw-go').count() == len(on), f'two games on at once: a button under each ({on})')
+    pg.locator('.sw-go').first.click(); pg.wait_for_selector('.swv'); pg.wait_for_timeout(1500); first = pg.evaluate('location.hash'); shot(pg, 'multi')
+    ok(pg.locator('.sw-also').count() == len(on) - 1, '"Also on" lists the other game'); pg.locator('.sw-also').first.click(); pg.wait_for_timeout(800)
+    ok(pg.evaluate('location.hash') != first and pg.locator('.swv').count() == 1 and pg.locator('.sw-also').count() == len(on) - 1, 'one tap moves to the other game, which links back')
     cx.close()
     cx, pg = page(live(at(2, 170), tail='#/')); ok(pg.locator('.sw-go').count() == 1, 'Home: the button sits under the live card'); shot(pg, 'home'); cx.close()
     ok(not errs, f'no page errors {errs[:3]}')
