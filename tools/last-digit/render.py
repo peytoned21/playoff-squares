@@ -433,6 +433,14 @@ def main():
             + f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><th style="{th}">NAME</th><th style="{th}">BEST SQUARE</th><th style="{th};text-align:right">FINAL</th><th style="{th};text-align:right">EXPECTED</th></tr>'
             + ''.join(erow(e) for e in ev) + '</table>', '20px 24px 8px 24px'))
 
+    # A one-off notice from Peyton for this day's issue (announcements.json), right after the opening section.
+    try: an = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'announcements.json'))).get(F['day'])
+    except (OSError, ValueError): an = None
+    if an:
+        link = f'<a href="{SITE}" style="color:{NAVY};font-weight:bold;text-decoration:underline">squares site</a>'
+        ps = ''.join(f'<div style="{SANS}font-size:15px;line-height:22px;color:{INK};padding-top:8px">{rich(t).replace("[squares site]", link)}</div>' for t in an['text'])
+        rows.insert(2, block(f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-left:4px solid {GOLD};padding:2px 0 4px 14px"><div style="{SANS}font-size:11px;letter-spacing:1.8px;font-weight:bold;color:{GOLDD}">{html.escape(an["label"])}</div>{ps}</td></tr></table>', '20px 24px 8px 24px'))
+
     rows.append(button(SITE))
     rows.append(footer(rich(Cp.get('signoff') or "That's it for today. Reply with complaints; they go straight to Peyton.")))
     out = wrap(''.join(rows), html.escape(Cp.get('preheader', Cp.get('dek', ''))))

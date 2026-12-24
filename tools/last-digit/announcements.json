@@ -1,0 +1,11 @@
+{
+ "_note": "One-off notices from Peyton, by game day (the day an issue covers; it is sent the next morning). render.py prints them near the top. Each was approved by Peyton: not the writer's to change, and not something the final check should hold for.",
+ "2026-12-23": {
+  "label": "NEW: PHONE ALERTS",
+  "approved": "Peyton, Dec 23, 11:09 PM",
+  "text": [
+   "When you've got a real shot at a payout, your phone will tell you your chance to win, what to root for and what channel it's on. Then whether you won. Thank Casey for the idea.",
+   "**To turn it on:** open the [squares site] in Safari or Chrome, tap Share, then Add to Home Screen. Open Squares from that icon, pick your name, go to Me, and tap Turn on alerts. On Android, you can skip the Home Screen part."
+  ]
+ }
+}

@@ -288,6 +288,10 @@ under it. Tests: `python3 tests/test-chat.py --feed feed` (synthetic chat only).
 In any text: `{7-3}` is a square chip, `{7-3!}` an orange (winning) chip, `**bold**`. `tiles` is optional (default:
 games, the day's top gain, points left). `banner` (optional) puts a strip above the header, e.g. for a correction.
 
+**Notices:** `announcements.json` holds one-off notices Peyton approved, by game day. `render.py` prints the day's notice under the
+opening section by itself. Don't repeat it in copy.json, edit it, or hold an issue over it. If the plain-text body is written by hand,
+include it there too.
+
 ## Day types
 
 - **Several games:** everything above. THE LEAD is the best one or two games (most money moved, a sweep, a late
