@@ -634,6 +634,26 @@ button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visib
 .tries { border: 1px dashed var(--orange); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: .85rem; }
 .tries-h { font-weight: 700; margin-bottom: 2px; }
 .try { padding: 1px 0; } .try.mine { font-weight: 700; } .try-l { display: inline-block; min-width: 8.8em; color: var(--muted); }
+/* Leader colors + "you're winning" gold (src/colors.js) */
+.tst { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow: hidden; font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tst.big { min-height: 48px; padding: 0 14px; font-size: 1.25rem; } .tst .tst-t { font-size: .85rem; font-weight: 600; }
+.tst.sm { flex: 1; align-self: stretch; padding: 0 14px; font-size: .95rem; }
+.tst.tied { padding: 0; gap: 0; align-items: stretch; } .tst-h { flex: 1; display: flex; align-items: center; padding: 0 14px; } .tst-h.r { justify-content: flex-end; }
+.tst-c { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; background: var(--ivory); color: var(--navy); border-radius: 99px; padding: 2px 10px; font-size: .8rem; }
+.tst-old { position: absolute; inset: 0; z-index: 2; display: flex; pointer-events: none; } .tst-old i { flex: 1; }
+.rn.hue { padding: 0; overflow: hidden; border-color: #4a5a73; } .rn.hue .tst { border-bottom: 1px solid rgba(255,255,255,.28); }
+.rn.hue .rn-b { padding: 10px 14px 12px; }
+.rn-me.win { font-weight: 700; font-size: 1.1rem; }
+.rn.hue.yours, .board.hue.yours { border: 4px solid #d9ad3c; }
+.rn.hue.likely { background: #f3dfa8; color: #0f1b2d; }
+.rn.hue.likely :is(.muted, .rn-me, .rn-odds, .rn-odds b, .rn-swing, .rn-swing b, .rn-spark, .try-l, .stale) { color: #0f1b2d; }
+.rn.hue.likely :is(.rn-swing, .rn-last) { border-top-color: rgba(15,27,45,.25); }
+.board.hue { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 6px 0; }
+.board.hue .tst.big { display: flex; gap: 10px; min-height: 56px; font-size: 1.5rem; } .board.hue .tst.tied { gap: 0; }
+.rn.hue:not(.likely) .try-l { color: #b9c1cf; }
+.board-y { display: block; padding: 7px 14px; font-weight: 700; } .board.hue.likely .board-y { background: #f3dfa8; color: #0f1b2d; }
+.sbar.hue { padding: 0; } .sbar.hue.yours { border-bottom: 4px solid #d9ad3c; }
+.lsum { margin: 14px 0 -4px; font-weight: 600; } .lsum.on { color: var(--goldtxt); }
 </style>
 </head>
 <body>
@@ -1980,6 +2000,116 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') FX.closeReveal(); });
   // ==END FX==
 
+  // ==COLORS== Display only: who's leading (the strip on a live card) and whether your square is winning (the gold frame).
+  // Never read by scoring, payouts, the bot or the email. Preview: ?colors=1 (this browser remembers; ?colors=0 turns it
+  // off). Everyone: pool.json "colors": "open".
+  const TeamColors = (() => {
+    const WHITE = 'ffffff', NAVY = '0f1b2d', GOLD = 'b8963e';
+    const lin = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+    const lum = h => { const r = lin(h); return .2126 * r[0] + .7152 * r[1] + .0722 * r[2]; };
+    const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const lab = h => {
+      const r = lin(h), f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+      const X = f((.4124 * r[0] + .3576 * r[1] + .1805 * r[2]) / .95047), Y = f(lum(h)), Z = f((.0193 * r[0] + .1192 * r[1] + .9505 * r[2]) / 1.08883);
+      return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+    };
+    // CIEDE2000: how different two colors look (0 = same). Plain distance calls navy and black different, and they aren't.
+    const diff = (p, q) => {
+      const [L1, A1, b1] = lab(p), [L2, A2, b2] = lab(q), rad = Math.PI / 180, cos = d => Math.cos(d * rad);
+      const Cb = (Math.hypot(A1, b1) + Math.hypot(A2, b2)) / 2, G = .5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + 25 ** 7)));
+      const a1 = A1 * (1 + G), a2 = A2 * (1 + G), c1 = Math.hypot(a1, b1), c2 = Math.hypot(a2, b2);
+      const hue = (a, b) => a || b ? (Math.atan2(b, a) / rad + 360) % 360 : 0, h1 = hue(a1, b1), h2 = hue(a2, b2), z = c1 * c2 < 1e-9;
+      const dh = z ? 0 : (h2 - h1 + 540) % 360 - 180, dH = 2 * Math.sqrt(c1 * c2) * Math.sin(dh / 2 * rad), Lm = (L1 + L2) / 2, Cm = (c1 + c2) / 2;
+      const hm = z ? h1 + h2 : Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : ((h1 + h2 + 360) / 2) % 360;
+      const T = 1 - .17 * cos(hm - 30) + .24 * cos(2 * hm) + .32 * cos(3 * hm + 6) - .2 * cos(4 * hm - 63);
+      const Sl = 1 + .015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + .045 * Cm, Sh = 1 + .015 * Cm * T;
+      const Rt = -2 * Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad);
+      const l = (L2 - L1) / Sl, c = (c2 - c1) / Sc, h = dH / Sh;
+      return Math.sqrt(Math.max(0, l * l + c * c + h * h + Rt * c * h));
+    };
+    const CLASH = 20;
+    // A second color works unless it's white, a gray, or close to the gold that means "your square".
+    const usable = h => { const [L, a, b] = lab(h); return L < 88 && !(L > 25 && Math.hypot(a, b) < 12) && diff(h, GOLD) >= CLASH; };
+    const paint = bg => ({ bg, fg: contrast(bg, WHITE) >= 4.5 || contrast(bg, WHITE) >= contrast(bg, NAVY) ? WHITE : NAVY });
+    // The home team always keeps its color. If the road team's is too close: its second color, else road whites with a
+    // stripe in its own color. Built from fixed team data, so a game's colors never change once it starts.
+    function pair(home, away) {
+      const h = home.color || NAVY, a = away.color || '5d6676', A = away.alt;
+      if (diff(h, a) >= CLASH) return { home: paint(h), away: paint(a) };
+      if (A && usable(A) && diff(h, A) >= CLASH) return { home: paint(h), away: paint(A) };
+      return { home: paint(h), away: { bg: WHITE, fg: contrast(a, WHITE) >= 4.5 ? a : NAVY, stripe: a } };
+    }
+    return { pair, diff, contrast };
+  })();
+  // Second colors, from ESPN's own team data (saved scoreboards, Dec 24).
+  const ALT = {'Tulsa': 'd0b787', 'Kennesaw State': '0b1315', 'North Texas': 'ffffff', 'Buffalo': 'ffffff', 'Fresno State': '13284c', 'South Alabama': 'bf0d3e', 'BYU': '002e5d', 'Indiana': 'ffffff', 'Alabama': 'ffffff', 'Cincinnati': 'e00122', 'Florida Atlantic': 'cc0000', 'UConn': 'a2aaad', 'Texas': 'ffffff', 'Boise State': 'd64309', 'Tennessee': 'ffffff', 'Iowa': 'fcd116', 'Miami': '035131', 'Texas Tech': '000000', 'Middle Tennessee': 'ffffff', 'App State': 'ffcd00', 'Texas State': '6a5638', 'Western Michigan': 'f1c500', 'Washington': 'e8d3a2', 'Arizona State': '8c1d40', 'Miami (OH)': 'ffffff', 'Delaware': 'ffd200', 'Georgia Southern': 'a3aaae', 'Toledo': 'ffcd00', 'Jacksonville State': '000000', 'Louisiana': '000000', 'Air Force': 'ffffff', 'UTSA': 'f15a22', 'Oregon State': '000000', 'Stanford': 'ffffff', 'New Mexico': 'a7a8aa', 'Liberty': 'b72025', 'Tulane': '418fde', 'Wyoming': 'ffc425', 'UNLV': 'cac8c8', 'San Diego State': '000000', 'Northwestern': 'ffffff', 'Virginia': 'f84c1e', 'Pittsburgh': 'ffb81c', 'James Madison': 'cbb677', 'North Carolina': '13294b', 'Illinois': '13294b', 'Central Michigan': 'fbab18', 'Marshall': '000000', 'UCF': 'b4a169', 'Minnesota': 'fab41c', 'Virginia Tech': 'cf4520', 'Army': 'd3bc8d', 'Arizona': '003366', 'Duke': 'ffffff', 'South Carolina': '000000', 'East Carolina': 'ffc72c', 'Clemson': 'ffffff', 'Oklahoma State': '000000', 'Oregon': 'fff41b', 'Houston': 'ffffff', 'Auburn': 'f26522', 'Louisville': 'ffffff', 'Kentucky': 'ffffff', 'Penn State': 'ffffff', 'Utah': 'ffffff', 'Nebraska': 'ffffff', 'Florida': 'fa4616', 'UCLA': 'f2a900', 'SMU': '0033a1', 'Ole Miss': 'cf142b', 'USC': 'ffc72c', 'Missouri': '000000', 'Baylor': 'ffb81c', 'Notre Dame': 'c99700', 'Georgia': '2c2a29', 'Wake Forest': '2c2a29', 'Wisconsin': 'ffffff', 'Oklahoma': 'ffffff', 'Louisiana Tech': 'cb333b', 'Memphis': '8e908f', 'North Dakota State': 'ffffff', 'Ohio': 'ffffff', 'LSU': 'fdd023', 'Iowa State': 'ffc72a'};
+  if (Q.get('colors')) store.set('sq-colors', Q.get('colors') === '0' ? '' : '1');
+  const colorsOn = () => S.pool.colors === 'open' || store.get('sq-colors') === '1';
+
+  // The strip: the leader's color; tied = each team's half. Away team first, like every score on the site.
+  function stripOf(g) {
+    const t = n => team(n) || {}, ab = n => t(n).abbr || n;
+    const [an, hn] = ah(g, g.rowsName, g.colsName), [as, hs] = ah(g, g.parsed.live[0], g.parsed.live[1]).map(Number);
+    const tc = n => ({ color: (t(n).color || '').toLowerCase(), alt: ALT[n] }), c = TeamColors.pair(tc(hn), tc(an));
+    const tied = as === hs, L = as > hs ? c.away : c.home;
+    const side = x => `background:#${x.bg};color:#${x.fg}${x.stripe ? `;box-shadow:inset 0 -5px #${x.stripe}` : ''}`;
+    return { tied, css: tied ? '' : side(L), half: [side(c.away), side(c.home)], away: `${esc(ab(an))} ${as}`, home: `${esc(ab(hn))} ${hs}`, clock: esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, '')) };
+  }
+  // cls: "big" on a card or game page, "sm" in the sticky bar. data-strip lets paintStrips() wipe from the old color.
+  function stripHtml(g, cls) {
+    const s = stripOf(g), who = cls + '|' + g.slot.id;
+    if (s.tied) return `<span class="tst tied ${cls}" data-strip="${esc(who)}"><span class="tst-h" style="${s.half[0]}">${s.away}</span><span class="tst-c">${s.clock}</span><span class="tst-h r" style="${s.half[1]}">${s.home}</span></span>`;
+    return `<span class="tst ${cls}" data-strip="${esc(who)}" style="${s.css}"><span class="tst-s">${s.away} · ${s.home}</span><span class="tst-t">${s.clock}</span></span>`;
+  }
+  // '' = not your square, 'hold' = it wins if the period ends now, 'likely' = and you're over 50% to win it.
+  // Off while a touchdown's extra point is pending, so gold never flashes on at 6 and off at 7.
+  function goldOf(g) {
+    if (!S.me || !g.live || !g.parsed || !g.next || !S.sq || !S.digits[g.slot.id]) return '';
+    if (S.sq.owners[C.cellFor(S.digits[g.slot.id], g.parsed.live[0], g.parsed.live[1])] !== S.me) return '';
+    const sit = g.ev && ((g.ev.competitions || [])[0] || {}).situation;
+    if (g.parsed.pat || C.patPending(sit && sit.lastPlay)) return '';
+    const p = myChance(g, g.next);
+    return p != null && p > .5 ? 'likely' : 'hold';
+  }
+  function myChance(g, m) {
+    const od = S.odds.tables ? gameOdds(g) : null;
+    return od && od.by[m] ? S.sq.owners.reduce((a, o, i) => a + (o === S.me ? od.by[m][i] : 0), 0) : null;
+  }
+  const prizeOf = g => g.pts[C.MOMENTS.indexOf(g.next)];
+  // Several live games: most of your money realistically at stake (prize x your chance, open payouts) first. The order
+  // is only worked out again when a game starts, ends or changes quarter, so cards don't move under a thumb.
+  const LIVE_ORDER = { key: '', ids: [] };
+  function orderLive(live) {
+    if (live.length < 2 || !S.me) return live;
+    const key = [S.me, !!S.odds.tables, ...live.map(g => `${g.slot.id}:${g.parsed.period}`)].join('|');
+    if (key !== LIVE_ORDER.key) {
+      const at = Object.fromEntries(live.map(g => [g.slot.id, C.MOMENTS.reduce((a, m, i) => a + (g.moments[m] ? 0 : g.pts[i] * (myChance(g, m) || 0)), 0)]));
+      LIVE_ORDER.key = key; LIVE_ORDER.ids = live.map(g => g.slot.id).sort((a, b) => at[b] - at[a]);
+    }
+    return live.slice().sort((a, b) => LIVE_ORDER.ids.indexOf(a.slot.id) - LIVE_ORDER.ids.indexOf(b.slot.id));
+  }
+  function liveSummary(live) {
+    if (live.length < 2 || !S.me) return '';
+    const w = live.filter(g => goldOf(g));
+    return `<p class="lsum${w.length ? ' on' : ''}">${w.length ? `You're winning <b>${w.length} of ${live.length}</b> · ${money(w.reduce((a, g) => a + prizeOf(g), 0))}` : `${live.length} games on. You're not winning one yet.`}</p>`;
+  }
+  // After each redraw: if a strip changed color, the old one wipes off to the right.
+  const STRIP_WAS = {};
+  function paintStrips() {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-strip]').forEach(el => {
+      const k = el.dataset.strip, now = el.getAttribute('style') || [...el.querySelectorAll('.tst-h')].map(x => x.getAttribute('style')).join('|'), was = STRIP_WAS[k];
+      STRIP_WAS[k] = now;
+      if (!was || was === now || still || !el.animate) return;
+      const old = document.createElement('span'); old.className = 'tst-old'; old.setAttribute('aria-hidden', 'true');
+      if (was.includes('|')) was.split('|').forEach(x => { const h = document.createElement('i'); h.setAttribute('style', x); old.appendChild(h); }); else old.setAttribute('style', was);
+      el.appendChild(old);
+      const an = old.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 700, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+      an.onfinish = () => old.remove();
+    });
+  }
+  // ==END COLORS==
+
   // ---------- chance chart: how each square's chance moved through a quarter (display only) ----------
   // Rebuilt from ESPN's play-by-play, so it is complete whenever you open the page. Every play is one point; each
   // point is the same model the Odds view uses, run from the situation right after that play (seeded, so every phone matches).
@@ -2963,9 +3093,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const AT = { Q1: 50, HALF: 95, Q3: 140, FINAL: 200 }, at = (g, p) => kick(g.slot) + AT[p.moment] * 60e3;
     for (const g of byKick) for (const p of g.payouts) if (!last || at(g, p) >= at(last.g, last.p)) last = { p, g };
     const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${usd(last.p.points)}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${ah(last.g, `${esc(abbr(last.g.rowsName))} ${last.p.rows}`, `${esc(abbr(last.g.colsName))} ${last.p.cols}`).join(', ')}</span></div>` : '';
-    const live = byKick.filter(g => g.live);
+    const hue = colorsOn(), live = hue ? orderLive(byKick.filter(g => g.live && g.parsed)) : byKick.filter(g => g.live);
     if (live.length && S.me && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
-    if (live.length) return live.map(g => {
+    if (live.length) return (hue ? liveSummary(live) : '') + live.map((g, gi) => {
+      const gold = hue ? goldOf(g) : '';
       const [r, c] = g.parsed.live, d = S.digits[g.slot.id];
       let lead = '', me = '';
       if (owners && d && g.next) {
@@ -2973,7 +3104,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         const pts = g.pts[C.MOMENTS.indexOf(g.next)];
         lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${money(pts)}. Leading: <span class="mono">${dg(g.slot.id, cell)}</span> ${pTag(o)}</div>`;
         if (S.me) {
-          if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
+          if (gold) me = `<div class="rn-me win">Your square is winning ${money(pts)}</div>`;
+          else if (o === S.me) me = `<div class="rn-me">${hue ? 'That\'s you, once the extra point is settled.' : 'That\'s you. Hold on.'}</div>`;
           else {
             const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} scores ${x.delta}${SCORE_HOW[x.delta] ? ` (${SCORE_HOW[x.delta]})` : ''}`);
             me = `<div class="rn-me">${mine.length ? `You take the lead if <b>${mine.join('</b> or <b>')}</b>` : 'None of your squares is one score away.'}</div>`;
@@ -2988,6 +3120,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
           } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
+      if (hue) return `<a class="rn live hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}" href="#/game/${g.slot.id}">${stripHtml(g, 'big')}<div class="rn-b">${staleNote(g)}${tryHtml(g)}${lead}${me}${gi === live.length - 1 ? lastLine : ''}</div></a>`;
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
         <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${tryHtml(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
@@ -3414,14 +3547,15 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
     const tab2 = n => (team(n) || {}).abbr || n;
     const ob = owners && g.ready ? oddsBar(g) : { t: '', chart: '', box: '' };
+    const hue = colorsOn() && g.live && g.parsed, gold = hue ? goldOf(g) : '';
     // Before kickoff there's no score: the kickoff time is already in the line above, so the "— Not started" row goes (4.2).
     const pre = !sc && !g.live && !g.final && kick(s) > now();
     if (S.me && g.ready && !g.final && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0); // the "you" strip's best shot
     return `<p class="back gback"><a href="#/">← Bracket</a></p>
       <div class="ghead${pre ? ' pre' : ''}"><div class="gsub mono"><span class="gs-r">${esc(ROUND_NAME[s.round])} · </span>${esc(s.bowl || 'at ' + s.host)} · <span class="gs-l">${esc(when(s))}</span><span class="gs-s">${esc(fmtET(kick(s), { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span> · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
-      ${pre ? '' : `<div class="board"><span class="mono big">${sc ? ah(g, `<span class="bs"><small>${esc(tab2(g.rowsName))}</small> ${sc[0]}</span>`, `<span class="bs"><small>${esc(tab2(g.colsName))}</small> ${sc[1]}</span>`).join(' ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div>`}</div>
-      ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
+      ${pre ? '' : hue ? `<div class="board hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}">${stripHtml(g, 'big')}${gold ? `<span class="board-y">Your square is winning ${money(prizeOf(g))}</span>` : ''}</div>` : `<div class="board"><span class="mono big">${sc ? ah(g, `<span class="bs"><small>${esc(tab2(g.rowsName))}</small> ${sc[0]}</span>`, `<span class="bs"><small>${esc(tab2(g.colsName))}</small> ${sc[1]}</span>`).join(' ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div>`}</div>
+      ${hue ? `<div class="sbar hue${gold ? ' yours' : ''}" aria-hidden="true">${stripHtml(g, 'sm')}</div>` : g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
       ${staleNote(g)}${pre ? `<p class="mrow mono">${C.MOMENTS.map((m, i) => `<span><b>${esc(SHORT[m])}</b> ${money(g.pts[i])}</span>`).join('')}</p>` : `<div class="moments">${strip}</div>`}${warn}
       <div class="gcols"><div class="gleft">${ob.t}${S.me ? youStrip(g, S.me) : ''}${ob.chart}${chartOnly ? '' : `<button class="skip" data-act="skip-grid">Skip the grid</button>` + grid(g, d, owners, wins, lead) + `<div class="ci-narrow" id="after-grid" tabindex="-1">${cellInfo(g, d, owners, wins)}</div>`}</div>
       <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners ? tryHtml(g) : ''}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
@@ -3598,6 +3732,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     $('#app').innerHTML = html;
     window.scrollTo(0, keepY);
     slideRows(before);
+    paintStrips();
     chMount();
     sbarWatch();
   }
@@ -3720,10 +3855,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const deepLink = /^#\/(game|me|model|standings)/.test(location.hash) && now() >= firstKick;
     // Once the season has kicked off the draw is old news: it only plays from the Rules page.
     if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink && now() < firstKick) FX.reveal();
-    if (REPLAY.on) await REPLAY.start(); else tick(true);
+    if (REPLAY.on) { if (S.byId[Q.get('me')]) S.me = Q.get('me'); await REPLAY.start(); } else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
-  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed };
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed, TeamColors, stripOf, goldOf, orderLive, ALT };
 })();
 // ==END APP==
 

@@ -353,6 +353,7 @@
   };
 
   /*FX*/
+  /*COLORS*/
   /*CHART*/
 
   // ---------- odds (display only) ----------
@@ -727,9 +728,10 @@
     const AT = { Q1: 50, HALF: 95, Q3: 140, FINAL: 200 }, at = (g, p) => kick(g.slot) + AT[p.moment] * 60e3;
     for (const g of byKick) for (const p of g.payouts) if (!last || at(g, p) >= at(last.g, last.p)) last = { p, g };
     const lastLine = last ? `<div class="rn-last">Last payout: ${pTag(last.p.owner)} <b class="mono">+${usd(last.p.points)}</b> <span class="muted">· ${esc(SHORT[last.p.moment])}, ${ah(last.g, `${esc(abbr(last.g.rowsName))} ${last.p.rows}`, `${esc(abbr(last.g.colsName))} ${last.p.cols}`).join(', ')}</span></div>` : '';
-    const live = byKick.filter(g => g.live);
+    const hue = colorsOn(), live = hue ? orderLive(byKick.filter(g => g.live && g.parsed)) : byKick.filter(g => g.live);
     if (live.length && S.me && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
-    if (live.length) return live.map(g => {
+    if (live.length) return (hue ? liveSummary(live) : '') + live.map((g, gi) => {
+      const gold = hue ? goldOf(g) : '';
       const [r, c] = g.parsed.live, d = S.digits[g.slot.id];
       let lead = '', me = '';
       if (owners && d && g.next) {
@@ -737,7 +739,8 @@
         const pts = g.pts[C.MOMENTS.indexOf(g.next)];
         lead = `<div>Up next: <b>${esc(C.MOMENT_LABEL[g.next])}</b>, ${money(pts)}. Leading: <span class="mono">${dg(g.slot.id, cell)}</span> ${pTag(o)}</div>`;
         if (S.me) {
-          if (o === S.me) me = '<div class="rn-me">That\'s you. Hold on.</div>';
+          if (gold) me = `<div class="rn-me win">Your square is winning ${money(pts)}</div>`;
+          else if (o === S.me) me = `<div class="rn-me">${hue ? 'That\'s you, once the extra point is settled.' : 'That\'s you. Hold on.'}</div>`;
           else {
             const mine = C.nextScoreChips(d, owners, r, c).filter(x => x.owner === S.me).map(x => `${esc(abbr(x.side === 'rows' ? g.rowsName : g.colsName))} scores ${x.delta}${SCORE_HOW[x.delta] ? ` (${SCORE_HOW[x.delta]})` : ''}`);
             me = `<div class="rn-me">${mine.length ? `You take the lead if <b>${mine.join('</b> or <b>')}</b>` : 'None of your squares is one score away.'}</div>`;
@@ -752,6 +755,7 @@
           } else me += '<div class="rn-odds muted">Working out your chances…</div><div class="rn-spark" aria-hidden="true"></div>'; // same height as the real lines, so nothing jumps when they arrive
         }
       }
+      if (hue) return `<a class="rn live hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}" href="#/game/${g.slot.id}">${stripHtml(g, 'big')}<div class="rn-b">${staleNote(g)}${tryHtml(g)}${lead}${me}${gi === live.length - 1 ? lastLine : ''}</div></a>`;
       return `<a class="rn live" href="#/game/${g.slot.id}"><div class="rn-k"><span class="dot"></span>Right now</div>
         <div class="rn-score mono">${ah(g, `${esc(abbr(g.rowsName))} ${r}`, `${esc(abbr(g.colsName))} ${c}`).join(' · ')} <span class="livetxt">${esc(C.liveLabel(g.parsed))}</span></div>${staleNote(g)}${tryHtml(g)}${lead}${me}${lastLine}</a>`;
     }).join('');
@@ -1178,14 +1182,15 @@
     const chartOnly = S.odds.view === 'chart' && !!S.odds.tables && !!owners && g.ready;
     const tab2 = n => (team(n) || {}).abbr || n;
     const ob = owners && g.ready ? oddsBar(g) : { t: '', chart: '', box: '' };
+    const hue = colorsOn() && g.live && g.parsed, gold = hue ? goldOf(g) : '';
     // Before kickoff there's no score: the kickoff time is already in the line above, so the "— Not started" row goes (4.2).
     const pre = !sc && !g.live && !g.final && kick(s) > now();
     if (S.me && g.ready && !g.final && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0); // the "you" strip's best shot
     return `<p class="back gback"><a href="#/">← Bracket</a></p>
       <div class="ghead${pre ? ' pre' : ''}"><div class="gsub mono"><span class="gs-r">${esc(ROUND_NAME[s.round])} · </span>${esc(s.bowl || 'at ' + s.host)} · <span class="gs-l">${esc(when(s))}</span><span class="gs-s">${esc(fmtET(kick(s), { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span> · ${esc(s.tv)}</div>
       <h1 class="gtitle">${title}</h1>
-      ${pre ? '' : `<div class="board"><span class="mono big">${sc ? ah(g, `<span class="bs"><small>${esc(tab2(g.rowsName))}</small> ${sc[0]}</span>`, `<span class="bs"><small>${esc(tab2(g.colsName))}</small> ${sc[1]}</span>`).join(' ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div>`}</div>
-      ${g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
+      ${pre ? '' : hue ? `<div class="board hue${gold ? ' yours' : ''}${gold === 'likely' ? ' likely' : ''}">${stripHtml(g, 'big')}${gold ? `<span class="board-y">Your square is winning ${money(prizeOf(g))}</span>` : ''}</div>` : `<div class="board"><span class="mono big">${sc ? ah(g, `<span class="bs"><small>${esc(tab2(g.rowsName))}</small> ${sc[0]}</span>`, `<span class="bs"><small>${esc(tab2(g.colsName))}</small> ${sc[1]}</span>`).join(' ') : '—'}</span><span class="glabel mono${g.live ? ' livetxt' : ''}">${esc(lbl)}</span></div>`}</div>
+      ${hue ? `<div class="sbar hue${gold ? ' yours' : ''}" aria-hidden="true">${stripHtml(g, 'sm')}</div>` : g.live && g.parsed ? `<div class="sbar" aria-hidden="true"><span class="mono">${ah(g, `${esc(tab2(g.rowsName))} ${g.parsed.live[0]}`, `${esc(tab2(g.colsName))} ${g.parsed.live[1]}`).join(' · ')}</span><span class="mono livetxt">${esc(C.liveLabel(g.parsed).replace(/^Live\s*-\s*/i, ''))}</span>${lead !== null && g.next ? `<span class="sb-l">${esc(SHORT[g.next])}: ${pTag(owners[lead])}</span>` : ''}</div>` : ''}
       ${staleNote(g)}${pre ? `<p class="mrow mono">${C.MOMENTS.map((m, i) => `<span><b>${esc(SHORT[m])}</b> ${money(g.pts[i])}</span>`).join('')}</p>` : `<div class="moments">${strip}</div>`}${warn}
       <div class="gcols"><div class="gleft">${ob.t}${S.me ? youStrip(g, S.me) : ''}${ob.chart}${chartOnly ? '' : `<button class="skip" data-act="skip-grid">Skip the grid</button>` + grid(g, d, owners, wins, lead) + `<div class="ci-narrow" id="after-grid" tabindex="-1">${cellInfo(g, d, owners, wins)}</div>`}</div>
       <div class="gright">${chartOnly ? '' : `<div class="ci-wide">${cellInfo(g, d, owners, wins)}</div>`}${ob.box}${g.live && d && owners ? tryHtml(g) : ''}${g.live && d && owners && g.next ? chips(g, d, owners) : ''}${chartOnly ? '' : whoKey(owners)}${foot}${kick(s) <= now() ? '' : calLinks(s.id)}</div></div>`;
@@ -1362,6 +1367,7 @@
     $('#app').innerHTML = html;
     window.scrollTo(0, keepY);
     slideRows(before);
+    paintStrips();
     chMount();
     sbarWatch();
   }
@@ -1484,9 +1490,9 @@
     const deepLink = /^#\/(game|me|model|standings)/.test(location.hash) && now() >= firstKick;
     // Once the season has kicked off the draw is old news: it only plays from the Rules page.
     if (S.sq && !/^#\/rules/.test(location.hash) && !deepLink && now() < firstKick) FX.reveal();
-    if (REPLAY.on) await REPLAY.start(); else tick(true);
+    if (REPLAY.on) { if (S.byId[Q.get('me')]) S.me = Q.get('me'); await REPLAY.start(); } else tick(true);
   })();
   // Read-only hooks for tests (tests/browser-pregame.py): only with ?hooks=1.
-  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed };
+  if (Q.get('hooks') === '1') window.__sq = { S, gameOdds, pregameCells, pregameSb, PROJ, ensureTables, FX, C, tryOutcomes, nearMisses, robbed, TeamColors, stripOf, goldOf, orderLive, ALT };
 })();
 // ==END APP==
