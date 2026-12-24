@@ -909,6 +909,35 @@
     return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
   }
 
+  // ---- Close-call alerts (PREVIEW: only with ?alerts=1; nothing shows without it) ----
+  // Opt-in web push. iPhone only allows it from the Home Screen app, so other iPhone visitors get the two steps instead.
+  // The page can't tell a server who signed up (there is none): it hands the player a sign-up code to send to Peyton.
+  const AL = { on: Q.get('alerts') === '1', key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', st: '', code: '' };
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function alertsCard(id) {
+    if (!AL.on || !id || id !== S.me || !S.remaining) return '';
+    const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const box = (h, b) => `<section class="alerts" aria-live="polite"><h2>Close-call alerts</h2><p>${h}</p>${b || ''}</section>`;
+    if (AL.code) return box('<b>One step left.</b> Send your sign-up code to Peyton and he\'ll switch you on.', '<button class="btn" data-act="al-send">Send my code</button>');
+    if (can && Notification.permission === 'denied') return box('Notifications are blocked for this site. Turn them on in your phone\'s settings, then come back here.');
+    if (isIOS() && !isApp()) return box('Get a heads-up on your phone when you\'re close to winning a payout. On an iPhone, it takes two steps first:', '<ol><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Squares from the new icon and come back to this page.</li></ol>');
+    if (!can) return box('This browser can\'t show alerts. Try Chrome on Android, or the Home Screen app on an iPhone.');
+    return box('Get a heads-up on your phone when you reach a <b>25% chance</b> at a payout, while there\'s still time to tune in. One alert per payout, at most.', `<button class="btn" data-act="al-on">Turn on alerts</button>${AL.st ? `<p class="hint">${esc(AL.st)}</p>` : ''}`);
+  }
+  async function alertsOn() {
+    try {
+      if (await Notification.requestPermission() !== 'granted') { AL.st = 'Alerts are still off.'; return render(); }
+      const reg = await navigator.serviceWorker.ready, raw = atob(AL.key.replace(/-/g, '+').replace(/_/g, '/'));
+      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+      AL.code = btoa(JSON.stringify({ player: S.me, sub }));
+    } catch (e) { AL.st = 'That didn\'t work. Check your connection and try again.'; }
+    render();
+  }
+  async function alertsSend(b) {
+    try { if (navigator.share) await navigator.share({ title: 'My squares alert code', text: AL.code }); else { await navigator.clipboard.writeText(AL.code); b.textContent = 'Code copied'; } } catch (e) { /* cancelled */ }
+  }
+
   // My Tournament: one page per player, shareable as #/me/<id>.
   function viewPlayer(id) {
     const p = player(id);
@@ -962,7 +991,7 @@
     const nxg = nextGameFor(), wl = winlessCard(id, st);
     if (nxg && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0);
     const ys = !wl && nxg ? youStrip(nxg, id, { title: nextTitle(nxg) }) : '';
-    return `${head}<p class="sub">${esc(status)}</p>${wl}${wl ? '' : tiles}${bar}${ys}
+    return `${head}<p class="sub">${esc(status)}</p>${wl}${wl ? '' : tiles}${bar}${ys}${alertsCard(id)}
       <h2>${id === S.me ? 'Your' : esc(p.name) + "'s"} ${mine.length} squares</h2>${mini}
       ${S.remaining ? outlookHtml(id) : ''}${share}
       ${wl && !wins.length ? '' : `<h2>Wins</h2>${winRows}`}${closestCalls(id)}
@@ -1342,6 +1371,8 @@
       else { try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (err) { prompt('Copy this link', url); } }
     }
     else if (a === 'share-pay') sharePayout(b);
+    else if (a === 'al-on') alertsOn();
+    else if (a === 'al-send') alertsSend(b);
     else if (a === 'skip-grid') { const t = document.querySelector(matchMedia('(min-width: 900px)').matches ? '.gright' : '#after-grid'); if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } }
     else if (a === 'row-more') { S.ui.more[b.dataset.id] = !S.ui.more[b.dataset.id]; b.closest('tr').classList.toggle('more', S.ui.more[b.dataset.id]); b.setAttribute('aria-expanded', !!S.ui.more[b.dataset.id]); }
     else if (a === 'mr-all') { S.ui.mrAll = !S.ui.mrAll; render(); const x = document.querySelector('[data-act="mr-all"]'); if (x) x.focus({ preventScroll: true }); }

@@ -20,3 +20,13 @@ self.addEventListener('fetch', e => {
     return r;
   }).catch(() => caches.match(new Request(url.origin + url.pathname)).then(hit => hit || caches.match('index.html'))));
 });
+
+// Close-call alerts: show the message, and open that game when it is tapped.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) { /* show the plain fallback below */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'Playoff Squares', { body: d.body || 'You have a close call. Tap to see it.', tag: d.tag || 'squares', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { slot: d.slot || '' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = new URL('./', self.registration.scope); if (/^[A-Z0-9-]+$/.test(e.notification.data.slot)) u.hash = '#/game/' + e.notification.data.slot;
+  e.waitUntil(self.clients.openWindow(u.href));
+});
