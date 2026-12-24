@@ -3686,6 +3686,20 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  // Tapped alert: go to its game. sw.js leaves it in a cache (read on start and whenever the app comes forward) and sends a message.
+  const goTapped = slot => { if (/^[A-Z0-9-]+$/.test(slot || '') && (!S.bracket || S.bracket.slots.some(s => s.id === slot))) location.hash = '#/game/' + slot; };
+  async function checkTapped() {
+    try {
+      const c = await caches.open('tapped-alert'), r = await c.match('tapped'); if (!r) return;
+      const d = await r.json(); await c.delete('tapped'); if (Date.now() - d.at < 60e3) goTapped(d.slot);
+    } catch (e) { /* no cache here */ }
+  }
+  if ('serviceWorker' in navigator && 'caches' in window) {
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tapped) { goTapped(e.data.tapped); caches.open('tapped-alert').then(c => c.delete('tapped')).catch(() => {}); } });
+    const look = () => { if (!document.hidden) [0, 600, 1800].forEach(ms => setTimeout(checkTapped, ms)); }; // the tap can land a moment after the app shows
+    document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look);
+  }
+
   // ---------- start ----------
   (async () => {
     try {

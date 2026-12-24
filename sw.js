@@ -26,10 +26,15 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) { /* show the plain fallback below */ }
   e.waitUntil(self.registration.showNotification(d.title || 'Playoff Squares', { body: d.body || 'You have a close call. Tap to see it.', tag: d.tag || 'squares', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { slot: d.slot || '' } }));
 });
+// iPhones bring the open app forward but ignore navigate() and the new address (seen Dec 23). So the tapped game is left in a
+// small cache and also sent as a message; the page (src/app.js, "tapped alert") goes there itself, whichever reaches it first.
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); const u = new URL('./', self.registration.scope); if (/^[A-Z0-9-]+$/.test(e.notification.data.slot)) u.hash = '#/game/' + e.notification.data.slot;
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async cs => {  // already open: bring it forward on that game
-    for (const c of cs) try { await c.focus(); if (c.url !== u.href) await c.navigate(u.href); return; } catch (x) { /* open a new one below */ }
+  e.notification.close(); const slot = String((e.notification.data || {}).slot || ''), u = new URL('./', self.registration.scope);
+  const ok = /^[A-Z0-9-]+$/.test(slot); if (ok) u.hash = '#/game/' + slot;
+  e.waitUntil((async () => {
+    if (ok) try { await (await caches.open('tapped-alert')).put('tapped', new Response(JSON.stringify({ slot, at: Date.now() }))); } catch (x) { /* the message below still works */ }
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of cs) { if (ok) c.postMessage({ tapped: slot }); try { await c.focus(); return; } catch (x) { /* open a window below */ } }
     await self.clients.openWindow(u.href);
-  }));
+  })());
 });
