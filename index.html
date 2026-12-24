@@ -3151,7 +3151,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // our sender can read it, to a mailbox the sender empties. It's re-sent now and then when the site is opened, so none is lost.
   const TESTERS = ['peyton'];
   const AL = { flag: Q.get('alerts') === '1', looked: false, on: false, st: '', busy: false,
-    key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', box: 'BOTndD2j2kYRzidLjRZxqkCfLuhtcTBgLxwaHFcrxrw8EJ5lTqk7MWuy9YWVSq3RTJT_jvSiluRG0dj79HLZqc4', url: 'https://ntfy.sh/sq-PEUjCjCP4QUQFqsjQMWwGALY' };
+    key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', box: 'BOTndD2j2kYRzidLjRZxqkCfLuhtcTBgLxwaHFcrxrw8EJ5lTqk7MWuy9YWVSq3RTJT_jvSiluRG0dj79HLZqc4' }; // the mailbox address is pool.json alerts_box
   const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -3174,10 +3174,10 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const bits = await su.deriveBits({ name: 'ECDH', public: await su.importKey('raw', unb64u(AL.box), EC, false, []) }, me.privateKey, 256);
     const k = await su.importKey('raw', await su.digest('SHA-256', bits), 'AES-GCM', false, ['encrypt']);
     const c = await su.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify({ ...d, at: Date.now() })));
-    const r = await fetch(AL.url, { method: 'POST', body: JSON.stringify({ e: b64u(await su.exportKey('raw', me.publicKey)), i: b64u(iv), c: b64u(c) }) });
-    if (!r.ok) throw new Error('mailbox ' + r.status);
+    const r = await fetch(S.pool.alerts_box, { method: 'POST', body: JSON.stringify({ e: b64u(await su.exportKey('raw', me.publicKey)), i: b64u(iv), c: b64u(c) }) });
+    if (!r.ok || (await r.text()).trim() !== 'ok') throw new Error('mailbox');
   }
-  async function alertsJoin(sub) { await alertsPost({ player: S.me, sub }); store.set('sq-al', JSON.stringify([S.me, Date.now()])); }
+  async function alertsJoin(sub) { if (!S.pool.alerts_box) return; await alertsPost({ player: S.me, sub }); store.set('sq-al', JSON.stringify([S.me, Date.now()])); }
   async function alertsLook() {  // already on? Check in every 6 hours, or right away if this phone's name changed. Runs once per opening.
     if (AL.looked || !S.me || !canPush() || !alertsFor(S.me)) return; AL.looked = true;
     try {

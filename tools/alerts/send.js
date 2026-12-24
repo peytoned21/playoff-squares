@@ -48,15 +48,17 @@ async function signup(d) {
   if (!pool.players.some(p => p.id === d.player) || !d.sub.keys || !d.sub.keys.p256dh || !d.sub.keys.auth || st.subs.length >= 200) return;
   const x = { player: d.player, at: d.at, sub: { endpoint: d.sub.endpoint, keys: { p256dh: d.sub.keys.p256dh, auth: d.sub.keys.auth } } };
   st.subs = st.subs.filter(s => s !== old).concat(x); dirty = true; log(old ? 'a phone checked in' : 'new phone signed up');
-  if (!old && (!ALLOW || ALLOW.includes(x.player))) await push(x, { title: "You're all set", body: "When you're close to winning a payout, you'll get your chance, what to root for and where to watch. Then whether you won.", tag: 'welcome' }, 3600);
+  if (!old) await hello(x);
+}
+async function hello(x) {
+  if (!ALLOW || ALLOW.includes(x.player)) return push(x, { title: "You're all set", body: "When you're close to winning a payout, you'll get your chance, what to root for and where to watch. Then whether you won.", tag: 'welcome' }, 3600);
 }
 async function mailbox() {
-  if (RE) return;
-  let t; try { t = await get(`https://ntfy.sh/${K.topic}/json?poll=1&since=${st.since || 'all'}`, false); } catch (e) { return log('mailbox not reachable:', e.message); }
-  for (const l of t.split('\n').filter(Boolean)) {
-    let m; try { m = JSON.parse(l); } catch (e) { continue; } if (m.event !== 'message') continue;
-    if (m.time > st.since) { st.since = m.time; dirty = true; }
-    try { await signup(await box.open(K.box, m.message)); } catch (e) { log('skipped an unreadable sign-up'); }
+  if (RE || !pool.alerts_box) return;
+  let l; try { l = await get(`${pool.alerts_box}?since=${st.since || 0}`); if (!Array.isArray(l)) throw new Error('odd answer'); } catch (e) { return log('mailbox not reachable:', e.message); }
+  for (const m of l) {
+    if (m.t > st.since) { st.since = m.t; dirty = true; }
+    try { await signup(await box.open(K.box, m.m)); } catch (e) { log('skipped an unreadable sign-up'); }
   }
 }
 
@@ -79,7 +81,8 @@ const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
 const WHEN = { Q1: 'at the end of Q1', HALF: 'at halftime', Q3: 'at the end of Q3', FINAL: 'at the final whistle' };
 const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal', 4: 'National Championship' };
 (async () => {
-  await mailbox(); save();
+  await mailbox(); for (const x of st.subs.filter(x => x.hello)) if (await hello(x)) { delete x.hello; dirty = true; } // added by hand
+  save();
   const et = new Date(Date.now() - 11 * 36e5), DATE = arg('date', et.toISOString().slice(0, 10)); // ET minus 6 hours: a day runs 6 a.m. to 6 a.m.
   const B = J(ROOT + '/bracket.json'), res = J(ROOT + '/results.json'), ovr = J(ROOT + '/overrides.json'), T = J(ROOT + '/data/odds-tables.json');
   const slots = B.slots.filter(s => s.date === DATE && !C.isCancelled(s.id, ovr)); if (!slots.length) { log('no games today;', st.subs.length, 'phones signed up'); return; }
