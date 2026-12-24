@@ -909,47 +909,65 @@
     return `<h2>${me ? 'Your closest calls' : 'Closest calls'}</h2><ul class="ccalls">${calls.slice(0, 3).map(li).join('')}</ul>`;
   }
 
-  // ---- Close-call alerts (PREVIEW, Dec 23: shows only with ?alerts=1, or to TESTERS in the Home Screen app) ----
-  // Opt-in web push. iPhone only allows it from the Home Screen app, so other iPhone visitors get the two steps instead.
-  // An iPhone's Home Screen app opens at the manifest's start_url, so it never sees ?alerts=1: hence the TESTERS list.
-  // The page can't tell a server who signed up (there is none): it hands the player a sign-up code to send to Peyton.
+  // ---- Phone alerts (tools/alerts/README.md) ----
+  // pool.json "alerts": "open" shows this to everyone; anything else shows it only to TESTERS (in the Home Screen app, which
+  // never sees link flags) or with ?alerts=1; "off" hides it. Signing up sends the phone's push address, encrypted so only
+  // our sender can read it, to a mailbox the sender empties. It's re-sent now and then when the site is opened, so none is lost.
   const TESTERS = ['peyton'];
-  const AL = { flag: Q.get('alerts') === '1', looked: false, signed: false, key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', st: '', code: '' };
+  const AL = { flag: Q.get('alerts') === '1', looked: false, on: false, st: '', busy: false,
+    key: 'BFFAkJRuqWHk-Y72xTTvLa_BR-lZUrrUcjAp4owSd7AD1u7hrQoC3C5axfQAyt9Nyqyx9RKq4QiH9i44p1IAo2s', box: 'BOTndD2j2kYRzidLjRZxqkCfLuhtcTBgLxwaHFcrxrw8EJ5lTqk7MWuy9YWVSq3RTJT_jvSiluRG0dj79HLZqc4', url: 'https://ntfy.sh/sq-PEUjCjCP4QUQFqsjQMWwGALY' };
   const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const alertsFor = id => !TEST && S.pool.alerts !== 'off' && (S.pool.alerts === 'open' || AL.flag || (isApp() && TESTERS.includes(id)));
   function alertsCard(id) {
-    if (!id || id !== S.me || !S.remaining || !(AL.flag || (isApp() && TESTERS.includes(id)))) return '';
-    const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    const box = (h, b) => `<section class="alerts" aria-live="polite"><h2>Close-call alerts</h2><p>${h}</p>${b || ''}</section>`;
-    if (can && !AL.looked) { AL.looked = true; alertsLook(); }
-    if (AL.signed) return box('<b>This phone is signed up.</b> Alerts start once Peyton has your code. If you switch phones or players, send a new one.', '<button class="btn" data-act="al-send">Send my code</button> <button class="btn ghost" data-act="al-off">Turn off</button>');
-    if (AL.code) return box('<b>One step left.</b> Send your sign-up code to Peyton and he\'ll switch you on.', '<button class="btn" data-act="al-send">Send my code</button>');
-    if (can && Notification.permission === 'denied') return box('Notifications are blocked for this site. Turn them on in your phone\'s settings, then come back here.');
-    if (isIOS() && !isApp()) return box('Get a heads-up on your phone when you\'re close to winning a payout. On an iPhone, it takes two steps first:', '<ol><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Squares from the new icon and come back to this page.</li></ol>');
-    if (!can) return box('This browser can\'t show alerts. Try Chrome on Android, or the Home Screen app on an iPhone.');
-    return box('Get a heads-up on your phone when you reach a <b>25% chance</b> at a payout, while there\'s still time to tune in. One alert per payout, at most.', `<button class="btn" data-act="al-on">Turn on alerts</button>${AL.st ? `<p class="hint">${esc(AL.st)}</p>` : ''}`);
+    if (!id || id !== S.me || !S.remaining || !alertsFor(id)) return '';
+    const box = (h, b) => `<section class="alerts" aria-live="polite"><h2>Know when to tune in</h2><p>${h}</p>${b || ''}${AL.st ? `<p class="hint">${esc(AL.st)}</p>` : ''}</section>`;
+    const pitch = 'Get an alert when you have a real shot at a payout: your chance, what to root for and where to watch. Then whether you won.';
+    if (canPush() && !AL.looked) { AL.looked = true; alertsLook(); }
+    if (AL.on) return box(`<b>Alerts are on for ${esc(nameOf(id))}.</b> You'll hear from us when you reach a 25% chance at a payout.`, '<button class="btn ghost" data-act="al-off">Turn off</button>');
+    if (isIOS() && !isApp()) return box(pitch, '<p><b>On an iPhone, add Squares to your Home Screen first:</b></p><ol><li>In Safari, tap <b>Share</b> (it may be behind the <b>•••</b> button), then <b>Add to Home Screen</b>.</li><li>Open Squares from the new icon, pick your name and come back to <b>Me</b>.</li></ol>');
+    if (!canPush()) return box('This browser can\'t show alerts. Try Chrome, or the Home Screen app on an iPhone.');
+    if (Notification.permission === 'denied') return box('Notifications are blocked for Squares. Turn them on in your phone\'s settings, then come back here.');
+    return box(pitch, `<button class="btn" data-act="al-on"${AL.busy ? ' disabled' : ''}>${AL.busy ? 'Turning on…' : 'Turn on alerts'}</button>`);
   }
-  const alertCode = sub => btoa(JSON.stringify({ player: S.me, sub }));
-  async function alertsLook() {  // already signed up on this phone?
-    try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub && Notification.permission === 'granted') { AL.signed = true; render(); } } catch (e) { /* stays off */ }
+  const b64u = u8 => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  async function alertsPost(d) {  // seal it (one-time key + ours, AES-GCM), then drop it in the mailbox
+    const su = crypto.subtle, EC = { name: 'ECDH', namedCurve: 'P-256' }, me = await su.generateKey(EC, true, ['deriveBits']), iv = crypto.getRandomValues(new Uint8Array(12));
+    const bits = await su.deriveBits({ name: 'ECDH', public: await su.importKey('raw', unb64u(AL.box), EC, false, []) }, me.privateKey, 256);
+    const k = await su.importKey('raw', await su.digest('SHA-256', bits), 'AES-GCM', false, ['encrypt']);
+    const c = await su.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify({ ...d, at: Date.now() })));
+    const r = await fetch(AL.url, { method: 'POST', body: JSON.stringify({ e: b64u(await su.exportKey('raw', me.publicKey)), i: b64u(iv), c: b64u(c) }) });
+    if (!r.ok) throw new Error('mailbox ' + r.status);
   }
-  async function alertsOff() {
-    try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); AL.signed = false; AL.code = ''; AL.st = 'Alerts are off on this phone.'; } catch (e) { AL.st = 'That didn\'t work. Try again.'; }
-    render();
+  async function alertsJoin(sub) { await alertsPost({ player: S.me, sub }); store.set('sq-al', JSON.stringify([S.me, Date.now()])); }
+  async function alertsLook() {  // already on? Check in every 6 hours, or right away if this phone's name changed.
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (!sub || Notification.permission !== 'granted') return;
+      AL.on = true; render(); let l = []; try { l = JSON.parse(store.get('sq-al')) || []; } catch (e) { /* first check-in */ }
+      if (S.me && (l[0] !== S.me || Date.now() - l[1] > 6 * 3600e3)) await alertsJoin(sub);
+    } catch (e) { /* tries again next visit */ }
   }
   async function alertsOn() {
+    if (AL.busy) return; AL.busy = true; AL.st = '';
     try {
-      if (await Notification.requestPermission() !== 'granted') { AL.st = 'Alerts are still off.'; return render(); }
-      const reg = await navigator.serviceWorker.ready, raw = atob(AL.key.replace(/-/g, '+').replace(/_/g, '/'));
-      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
-      AL.code = alertCode(sub);
+      const ask = Notification.requestPermission(); render();
+      if (await ask !== 'granted') AL.st = 'Alerts are still off.';
+      else {
+        const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(AL.key) });
+        await alertsJoin(sub); AL.on = true; AL.st = 'You\'ll get a "You\'re all set" notification: within a few minutes during games, later if nothing is on.';
+      }
     } catch (e) { AL.st = 'That didn\'t work. Check your connection and try again.'; }
-    render();
+    AL.busy = false; render();
   }
-  async function alertsSend(b) {
-    if (AL.signed) try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) AL.code = alertCode(sub); } catch (e) { /* keep the last code */ }
-    if (!AL.code) return;
-    try { if (navigator.share) await navigator.share({ text: AL.code }); else { await navigator.clipboard.writeText(AL.code); b.textContent = 'Code copied'; } } catch (e) { /* cancelled */ }
+  async function alertsOff() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { const j = sub.toJSON ? sub.toJSON() : sub; await sub.unsubscribe(); alertsPost({ off: true, sub: j }).catch(() => {}); }
+      store.set('sq-al', ''); AL.on = false; AL.st = 'Alerts are off on this phone.';
+    } catch (e) { AL.st = 'That didn\'t work. Try again.'; }
+    render();
   }
 
   // My Tournament: one page per player, shareable as #/me/<id>.
@@ -1387,14 +1405,13 @@
     else if (a === 'share-pay') sharePayout(b);
     else if (a === 'al-on') alertsOn();
     else if (a === 'al-off') alertsOff();
-    else if (a === 'al-send') alertsSend(b);
     else if (a === 'skip-grid') { const t = document.querySelector(matchMedia('(min-width: 900px)').matches ? '.gright' : '#after-grid'); if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } }
     else if (a === 'row-more') { S.ui.more[b.dataset.id] = !S.ui.more[b.dataset.id]; b.closest('tr').classList.toggle('more', S.ui.more[b.dataset.id]); b.setAttribute('aria-expanded', !!S.ui.more[b.dataset.id]); }
     else if (a === 'mr-all') { S.ui.mrAll = !S.ui.mrAll; render(); const x = document.querySelector('[data-act="mr-all"]'); if (x) x.focus({ preventScroll: true }); }
     else if (a === 'ol-all') { S.ui.olAll = true; renderOutlook(); const x = document.querySelector('table.ol tr.rest a'); if (x) x.focus({ preventScroll: true }); }
     else if (a === 'jump-me') { const r = document.querySelector('table.st tr.me'); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1600); const l = r.querySelector('a'); if (l) l.focus({ preventScroll: true }); } }
     else if (a === 'me-change') { S.ui.pick = true; render(); const sel = document.querySelector('select[data-act="me"]'); if (sel) sel.focus(); }
-    else if (a === 'set-me') { S.me = b.dataset.id; store.set('sq-me' + (TEST ? '-test' : ''), S.me); S.hl = ''; render(); }
+    else if (a === 'set-me') { S.me = b.dataset.id; store.set('sq-me' + (TEST ? '-test' : ''), S.me); AL.looked = false; S.hl = ''; render(); }
     else if (a === 'odds-view') { S.odds.view = b.dataset.v; store.set('sq-view', S.odds.view); render(); ensureOdds(); }
     else if (a === 'ch-tab') { const box = b.closest('.pchart'); CH.tab[box.dataset.slot] = b.dataset.m; render(); }
     else if (a === 'rv-close') { FX.closeReveal(); location.hash = '#/'; }
@@ -1425,7 +1442,7 @@
   document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.pg) pgInput(e.target); });
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.pg && e.target.tagName === 'SELECT') return pgInput(e.target);
-    if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; store.set('sq-me' + (TEST ? '-test' : ''), S.me); render(); }
+    if (e.target.dataset.act === 'me') { S.ui.pick = false; S.me = e.target.value; store.set('sq-me' + (TEST ? '-test' : ''), S.me); AL.looked = false; render(); }
   });
   window.addEventListener('hashchange', () => { S.ui.sel = null; window.scrollTo(0, 0); render(); if (onHome()) noteSeen(); });
   setInterval(() => { const st = document.querySelector('.status'); if (st && !REPLAY.on) st.innerHTML = statusLine(); }, 5000);

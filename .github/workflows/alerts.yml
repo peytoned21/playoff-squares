@@ -4,7 +4,7 @@ name: Phone alerts
 # start just waits its turn and takes over if the current run stops. Never touches the bot, the results or the site.
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '11 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

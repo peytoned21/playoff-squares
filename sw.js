@@ -28,5 +28,8 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const u = new URL('./', self.registration.scope); if (/^[A-Z0-9-]+$/.test(e.notification.data.slot)) u.hash = '#/game/' + e.notification.data.slot;
-  e.waitUntil(self.clients.openWindow(u.href));
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async cs => {  // already open: bring it forward on that game
+    for (const c of cs) try { await c.focus(); if (c.url !== u.href) await c.navigate(u.href); return; } catch (x) { /* open a new one below */ }
+    await self.clients.openWindow(u.href);
+  }));
 });

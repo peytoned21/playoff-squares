@@ -92,3 +92,13 @@ jobs:
           IN_TARGET: ${{ inputs.target }}
           RESTARTS: ${{ inputs.restarts }}
         run: node main/tools/bot/watch.js
+  # Starts the phone alerts (alerts.yml), which run on their own. Separate job: nothing here can hold up a payout post.
+  alerts:
+    if: inputs.text == '' && inputs.target != 'practice' && inputs.target != 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run alerts.yml -R "${{ github.repository }}" || true

@@ -48,27 +48,42 @@ async function signup(d) {
   if (!pool.players.some(p => p.id === d.player) || !d.sub.keys || !d.sub.keys.p256dh || !d.sub.keys.auth || st.subs.length >= 200) return;
   const x = { player: d.player, at: d.at, sub: { endpoint: d.sub.endpoint, keys: { p256dh: d.sub.keys.p256dh, auth: d.sub.keys.auth } } };
   st.subs = st.subs.filter(s => s !== old).concat(x); dirty = true; log(old ? 'a phone checked in' : 'new phone signed up');
-  if (!old && (!ALLOW || ALLOW.includes(x.player))) await push(x, { title: "You're all set", body: "You'll hear from me when you're close to a payout, and when you win one.", tag: 'welcome' }, 3600);
+  if (!old && (!ALLOW || ALLOW.includes(x.player))) await push(x, { title: "You're all set", body: "When you're close to winning a payout, you'll get your chance, what to root for and where to watch. Then whether you won.", tag: 'welcome' }, 3600);
 }
 async function mailbox() {
   if (RE) return;
   let t; try { t = await get(`https://ntfy.sh/${K.topic}/json?poll=1&since=${st.since || 'all'}`, false); } catch (e) { return log('mailbox not reachable:', e.message); }
   for (const l of t.split('\n').filter(Boolean)) {
     let m; try { m = JSON.parse(l); } catch (e) { continue; } if (m.event !== 'message') continue;
-    if (m.id !== st.since) { st.since = m.id; dirty = true; }
+    if (m.time > st.since) { st.since = m.time; dirty = true; }
     try { await signup(await box.open(K.box, m.message)); } catch (e) { log('skipped an unreadable sign-up'); }
   }
 }
 
 const strip = n => String(n || '').replace(/^\d+\s+/, ''), kick = s => Date.parse(`${s.date}T${s.kickoff_et}:00-05:00`);
-const WHEN = { Q1: 'at the end of Q1', HALF: 'at halftime', Q3: 'at the end of Q3', FINAL: 'at the final whistle' }, FOR = { Q1: 'Q1', HALF: 'halftime', Q3: 'Q3', FINAL: 'the final' };
-const ROUND = { 1: 'the CFP first round', 2: 'the CFP quarterfinal', 3: 'the CFP semifinal', 4: 'the title game' };
+// What to root for: hold on if they lead now; else the single scores that land on one of their squares; else their likeliest square.
+function rootFor({ P, a, h, rh, d, id, lead, best, nx, cells }) {
+  const until = { Q1: 'before the quarter ends', HALF: 'before halftime', Q3: 'before the quarter ends', FINAL: 'the rest of the way' }[nx];
+  if (lead === id) return `no more scoring ${until}.`;
+  const hits = [];
+  for (const [n, what] of [[3, 'field goal'], [7, 'touchdown and extra point'], [8, 'touchdown and 2-point try'], [6, 'touchdown with no extra point'], [2, 'safety']]) for (const t of [a, h]) {
+    const [r, c] = P.live, isRow = t === P.rows, cell = C.cellFor(d, isRow ? r + n : r, isRow ? c : c + n); if (OW[cell] === id && cells[cell] >= cells[best] * 0.4) hits.push(`${/^[AEIOU]/.test(t.name) ? 'an' : 'a'} ${t.name} ${what}`);
+  }
+  const real = hits.filter(x => /field goal|extra point$/.test(x) && !/no extra/.test(x)), use = (real.length ? real : hits).slice(0, 2);
+  if (use.length) return `${use.join(', or ')}.`;
+  const rd = d.rows[Math.floor(best / 10)], cd = d.cols[best % 10], [x, y] = rh ? [cd, rd] : [rd, cd];
+  return `${a.name}'s score to end in ${x} and ${h.name}'s in ${y} ${WHEN[nx]}.`;
+}
+let OW = [];
+const NAME = Object.fromEntries(pool.players.map(p => [p.id, p.name]));
+const WHEN = { Q1: 'at the end of Q1', HALF: 'at halftime', Q3: 'at the end of Q3', FINAL: 'at the final whistle' };
+const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal', 4: 'National Championship' };
 (async () => {
   await mailbox(); save();
   const et = new Date(Date.now() - 11 * 36e5), DATE = arg('date', et.toISOString().slice(0, 10)); // ET minus 6 hours: a day runs 6 a.m. to 6 a.m.
   const B = J(ROOT + '/bracket.json'), res = J(ROOT + '/results.json'), ovr = J(ROOT + '/overrides.json'), T = J(ROOT + '/data/odds-tables.json');
   const slots = B.slots.filter(s => s.date === DATE && !C.isCancelled(s.id, ovr)); if (!slots.length) { log('no games today;', st.subs.length, 'phones signed up'); return; }
-  const ow = (await C.assignSquares(pool.draw.randomness, pool.players.map(p => p.id))).owners, dig = {}; for (const s of slots) dig[s.id] = await C.drawDigits(pool.draw.randomness, s.id);
+  const ow = OW = (await C.assignSquares(pool.draw.randomness, pool.players.map(p => p.id))).owners, dig = {}; for (const s of slots) dig[s.id] = await C.drawDigits(pool.draw.randomness, s.id);
   const total = C.settlePoints(B.slots, pool.points, Object.fromEntries(B.slots.map(s => [s.id, C.resolveMoments(s.id, { results: res, overrides: ovr })])), ovr).total, usd = p => '$' + Math.round(p * pool.pot / total);
   const by = Object.fromEntries(B.slots.map(s => [s.id, s])), tm = n => B.teams[n] || {}, seed = n => tm(n).seed;
   // Teams of a later playoff round come from locked winners, else from that day's ESPN finals.
@@ -78,24 +93,27 @@ const ROUND = { 1: 'the CFP first round', 2: 'the CFP quarterfinal', 3: 'the CFP
   const winner = async id => { if (win[id]) return win[id]; const s = by[id], n = await names(s); if (!n) return null; let mo = C.resolveMoments(id, { results: res, overrides: ovr }); if (!mo.FINAL && !RE) { const m = match((await board(s.date)).events || [], s, n); if (m) mo = C.resolveMoments(id, { results: res, overrides: ovr, parsed: C.parseEvent(m.ev, m.rowsId) }); } const f = mo.FINAL && mo.FINAL.score; return win[id] = f ? (f[0] > f[1] ? n[0] : n[1]) : null; };
 
   const files = RE ? fs.readdirSync(RE).filter(f => /^sb-/.test(f)).sort() : null, keep = {}, held = {}, t0 = Date.now(), MAX = Number(arg('minutes', 330)) * 6e4;
-  const prime = !st.primed[DATE]; let n = 0, fails = 0;
+  let n = 0, fails = 0;
   while (true) {
-    let live = false, open = false, ok = false;
+    const prime = !st.primed[DATE]; let live = false, open = false, ok = false;
     try {
       const ev = (RE ? J(path.join(RE, files[n])) : await board(DATE)).events || []; ok = true;
       for (const s of slots) try {
         const nm = await names(s), m = nm && match(ev, s, nm); if (!m) { open = true; continue; }
         const P = C.parseEvent(m.ev, m.rowsId), mo = C.resolveMoments(s.id, { results: res, overrides: ovr, parsed: P }); if (!mo.FINAL) open = true; if (P.state === 'in') live = true;
-        const rh = C.rowsIsHome(s, m.ev, m.rowsId), [a, h] = rh ? [P.cols, P.rows] : [P.rows, P.cols], away = (r, c) => rh ? [c, r] : [r, c], game = s.bowl ? `the ${s.bowl}` : ROUND[s.round];
+        const rh = C.rowsIsHome(s, m.ev, m.rowsId), [a, h] = rh ? [P.cols, P.rows] : [P.rows, P.cols], away = (r, c) => rh ? [c, r] : [r, c], game = s.bowl || ROUND[s.round];
         // Wins: once a payout shows the same winner and score on two checks in a row. Anything decided before today's first check stays quiet.
+        let settling = false; // the last payout is still being double-checked: its result goes out before the next close call
         for (const p of C.payoutsForGame({ slotId: s.id, round: s.round, digits: dig[s.id], owners: ow, moments: mo, points: pool.points[s.round] })) {
           const k = `${s.id}|${p.moment}`, v = `${p.owner}|${p.rows}-${p.cols}`; if (st.paid[k]) continue;
-          if (prime && n === 0) { st.paid[k] = DATE; dirty = true; continue; }
-          if (held[k] !== v) { held[k] = v; open = true; continue; }
+          if (prime) { st.paid[k] = DATE; dirty = true; continue; }
+          if (held[k] !== v) { held[k] = v; open = settling = true; continue; }
           st.paid[k] = DATE; dirty = true; const [x, y] = away(p.rows, p.cols);
-          if (p.owner) await toPlayer(p.owner, { title: `You won ${usd(p.points)}!`, body: `${p.moment === 'FINAL' ? 'Final' : p.moment === 'HALF' ? 'Halftime' : p.moment} of ${game}: ${a.name} ${x}, ${h.name} ${y}.`, slot: s.id, tag: k }, 7200);
+          const at = `${game}, ${p.moment === 'FINAL' ? 'final' : p.moment === 'HALF' ? 'halftime' : `end of ${p.moment}`}: ${a.name} ${x}, ${h.name} ${y}.`;
+          if (p.owner) await toPlayer(p.owner, { title: `You won ${usd(p.points)}!`, body: at, slot: s.id, tag: k }, 7200);
+          for (const q in st.sent) if (q.startsWith(k + '|') && q.slice(k.length + 1) !== p.owner) await toPlayer(q.slice(k.length + 1), { title: "Didn't hit this time", body: `${at} ${p.owner ? `${NAME[p.owner]} won it.` : ''}`.trim(), slot: s.id, tag: k }, 3600);
         }
-        const nx = C.nextMoment(mo); if (P.state !== 'in' || !nx) continue;
+        const nx = C.nextMoment(mo); if (P.state !== 'in' || !nx || settling) continue;
         const want = [...new Set(st.subs.map(x => x.player))].filter(id => phones(id).length && !st.sent[`${s.id}|${nx}|${id}`]); if (!want.length) continue;
         // The same steps as the site's gameOdds(): scoreboard, then strength, timeouts and the newest play from the play-by-play.
         let S = O.stateFromScoreboard(m.ev, m.rowsId, { line: s.line ? { line: s.line, ou: s.ou } : null }); if (!S) continue; let tl = null;
@@ -104,12 +122,13 @@ const ROUND = { 1: 'the CFP first round', 2: 'the CFP quarterfinal', 3: 'the CFP
         if (lp && lp.st.to && (lp.st.T < 1800) === (S.T < 1800) && Math.abs(S.T - lp.st.T) <= 120) S.to = lp.st.to;
         if (tl) S = O.catchUp(S, tl); if (O.otAhead(S)) continue;
         const cells = O.cellOdds(O.predict(T, S, nx, 3000), dig[s.id]), lead = ow[C.cellFor(dig[s.id], P.live[0], P.live[1])], pts = pool.points[s.round][C.MOMENTS.indexOf(nx)];
+        if (C.patPending((m.ev.competitions[0].situation || {}).lastPlay)) continue; // a touchdown still waiting on its try: say nothing until the score settles
         const when = P.statusName === 'STATUS_HALFTIME' ? 'halftime' : P.period > 4 ? 'overtime' : P.statusName === 'STATUS_END_PERIOD' ? `end of Q${P.period}` : `${P.clock} left in Q${P.period}`;
         for (const id of want) {
           let p = 0, best = -1; cells.forEach((v, i) => { if (ow[i] === id) { p += v; if (best < 0 || v > cells[best]) best = i; } }); if (p < MIN) continue;
-          const pc = Math.min(99, Math.round(p * 100)), now = `${a.name} ${a.score}, ${h.name} ${h.score}, ${when}${s.tv ? ` (${s.tv})` : ''}.`, [x, y] = away(dig[s.id].rows[Math.floor(best / 10)], dig[s.id].cols[best % 10]);
-          const msg = lead === id ? { title: `You're winning ${game}`, body: `${now} ${pc}% chance it holds up for ${FOR[nx]}, worth ${usd(pts)}.` }
-            : { title: `${pc}% shot at ${usd(pts)} in ${game}`, body: `${now} You need ${a.name} ending in ${x} and ${h.name} ending in ${y} ${WHEN[nx]}.` };
+          const chance = `${Math.min(99, Math.round(p * 100))}% chance`, score = `${a.name} ${a.score}, ${h.name} ${h.score}, ${when}.`;
+          const msg = { title: lead === id ? `You're ahead for ${usd(pts)}: ${chance}` : `${chance} to win ${usd(pts)}`,
+            body: `${s.tv ? `Turn on ${s.tv.replace('/', ' or ')}: ` : ''}${score}\nRoot for ${rootFor({ P, a, h, rh, d: dig[s.id], id, lead, best, nx, cells })}` };
           if (await toPlayer(id, { ...msg, slot: s.id, tag: `${s.id}|${nx}` })) { st.sent[`${s.id}|${nx}|${id}`] = DATE; dirty = true; }
         }
       } catch (e) { open = true; log(s.id, 'skipped this pass:', e.message); }
