@@ -5,7 +5,7 @@
   // per-play points for the line. Payouts, locks and results are never touched.
   // pool.json "sweat": "open" shows it to everyone; "off" hides it; anything else shows it to TESTERS in the Home Screen
   // app, or to anyone with ?sweat=1 on the link.
-  const SW = { watch: null, timer: null, tries: {}, flag: Q.get('sweat') === '1' };
+  const SW = { watch: null, timer: null, tries: {}, routes: {}, flag: Q.get('sweat') === '1' };
   const SW_LEFT = 180, SW_EARLY = 0.25, SW_LONG = 0.15, SW_VIEW = 480;
   // Only the ordinary scores count as "one score away" in the headline; a safety or a missed extra point is shown in the ladder.
   const SW_HOW = { 3: 'to kick a field goal', 7: 'to score a touchdown and make the kick', 8: 'to score a touchdown and get the two-point try' };
@@ -44,6 +44,15 @@
     return `<a class="sw-go" href="#/game/${g.slot.id}/sweat"><span class="sw-dot" aria-hidden="true"></span><span class="sw-go-t">Sweat is on</span><span class="mono sw-go-s">${tail}</span></a>`;
   }
 
+  // The forecast split by what scores next (SquaresOdds.predictRoutes: the same runs as gameOdds, so it can't disagree).
+  // Graded Dec 24 on all 932 games of 2025 (tools/odds/grade_next.js): see tools/odds/README.md.
+  function swRoutes(g, od, m) {
+    const key = g.slot.id + m + JSON.stringify(od.state), c = SW.routes[g.slot.id];
+    if (c && c.key === key) return c.val;
+    const val = SquaresOdds.predictRoutes(S.odds.tables, od.state, m, 3000);
+    SW.routes[g.slot.id] = { key, val };
+    return val;
+  }
   function swHead(g, m) {
     const ab = n => (team(n) || {}).abbr || n, sc = g.parsed && g.parsed.state !== 'pre' ? g.parsed.live : g.final || [0, 0];
     const score = ah(g, `${esc(ab(g.rowsName))} ${sc[0]}`, `${esc(ab(g.colsName))} ${sc[1]}`).join(' · ');
@@ -102,19 +111,20 @@
     </svg>`;
   }
   // The steps a long shot needs, in order; the first one is what is happening now.
-  function swChain(g, st, chip) {
-    const need = chip.side === 'rows' ? g.rowsName : g.colsName, has = st.off < 0 ? null : st.off === 1 ? 'rows' : 'cols';
-    const steps = [];
-    if (has && has !== chip.side) steps.push([`${need} gets the ball back`, `${chip.side === 'rows' ? g.colsName : g.rowsName} has it`]);
-    else if (has && st.down > 0) steps.push([`${need} keeps the drive going`, swSit(g, st).split(', ')[1] || '']);
-    if (chip.delta === 3) steps.push(['A field goal, not a touchdown', '']);
-    else if (chip.delta === 2) steps.push(['A safety', 'rare, but it counts']);
+  // Each step's chance is read from the same runs: how often that side scores next, how often that score is the kind
+  // you need, and how often the payout then stays on your square. Multiplied together they give this path's chance.
+  function swChain(g, st, chip, R, d) {
+    const need = chip.side === 'rows' ? g.rowsName : g.colsName, has = st.off < 0 ? null : st.off === 1 ? 'rows' : 'cols', sd = chip.side === 'rows' ? 'r' : 'c';
+    const P = k => (R.routes[sd + k] || { p: 0 }).p, any = Object.entries(R.routes).filter(([k]) => k[0] === sd).reduce((a, [, r]) => a + r.p, 0), td = P(6) + P(7) + P(8);
+    const rt = R.routes[sd + chip.delta], holds = rt && rt.p > 0 ? SquaresOdds.cellOdds(rt.cells, d)[chip.cell] / rt.p : 0, v = x => Number.isFinite(x) ? pct(x) : '';
+    const steps = [[`${need} scores next`, has && has !== chip.side ? `${chip.side === 'rows' ? g.colsName : g.rowsName} has the ball` : has && st.down > 0 ? swSit(g, st).split(', ')[1] || '' : '', any]];
+    if (chip.delta === 3) steps.push(['A field goal, not a touchdown', '', any > 0 ? P(3) / any : 0]);
     else {
-      steps.push(['A touchdown, not a field goal', '']);
-      steps.push(chip.delta === 7 ? ['The extra point is good', ''] : chip.delta === 6 ? ['The extra point is missed', ''] : ['A two-point conversion', '']);
+      steps.push(['A touchdown, not a field goal', '', any > 0 ? td / any : 0]);
+      steps.push([chip.delta === 7 ? 'The extra point is good' : 'A two-point conversion', '', td > 0 ? P(chip.delta) / td : 0]);
     }
-    steps.push(['Nobody scores after that', 'the less time left, the better']);
-    return `<div class="sw-sec"><div class="sw-h">What has to happen</div>${steps.map(([a, b], i) => `<div class="sw-step${i ? '' : ' now'}"><span class="sw-n mono">${i + 1}</span><div><div class="sw-st">${esc(a)}</div>${b || !i ? `<div class="sw-ss">${i ? esc(b) : `now${b ? ' · ' + esc(b) : ''}`}</div>` : ''}</div></div>`).join('')}</div>`;
+    steps.push(['Nobody scores after that', 'the less time left, the better', holds]);
+    return `<div class="sw-sec"><div class="sw-h">What has to happen</div>${steps.map(([a, b, p], i) => `<div class="sw-step${i ? '' : ' now'}"><span class="sw-n mono">${i + 1}</span><div><div class="sw-st">${esc(a)}</div>${b ? `<div class="sw-ss">${esc(b)}</div>` : ''}</div><span class="mono sw-rv">${v(p)}</span></div>`).join('')}</div>`;
   }
 
   // Redraw while the chart's points are still being worked out, but not forever: if ESPN's play-by-play never arrives
@@ -175,7 +185,8 @@
     const pMe = me ? tot[me] || 0 : 0, bestOf = pid => owners.map((o, i) => o === pid ? i : -1).filter(i => i >= 0).sort((a, b) => by[b] - by[a])[0];
     SW.watch = { id, m, peak: Math.max(W && W.m === m ? W.peak : 0, pMe), low: Math.min(W && W.m === m ? W.low : 1, pMe) };
     const chips = C.nextScoreChips(d, owners, r, c), st = od.state, ot = (g.parsed.period || 1) > 4;
-    const pathOf = cell => { if (cell === lead) return ot ? 'leads now' : 'if nobody scores'; const x = chips.find(y => y.cell === cell); return x ? `${ab(x.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW_S[x.delta]}` : 'more than one score'; };
+    const tied = m === 'FINAL' && r === c && !ot; // a tied game can't end there: "nobody scores" means overtime, not a winner
+    const pathOf = cell => { if (cell === lead) return ot ? 'leads now' : tied ? 'tied now' : 'if nobody scores'; const x = chips.find(y => y.cell === cell); return x ? `${ab(x.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW_S[x.delta]}` : 'more than one score'; };
     const scoreOfCell = cell => { if (cell === lead) return ah(g, r, c).join('-'); const x = chips.find(y => y.cell === cell); return x ? ah(g, x.score[0], x.score[1]).join('-') : ''; };
     // The ladder: the people most likely to take it, each with the simplest way their best square gets there.
     const order = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
@@ -185,6 +196,19 @@
     const ladder = paths => `<div class="sw-sec"><div class="sw-h">Who takes it</div>${top.map(pid => { const cell = bestOf(pid), s2 = paths ? scoreOfCell(cell) : '';
       return `<div class="sw-row${pid === me ? ' me' : ''}"><div><div class="sw-rn">${pid === me ? 'You' : esc(nameOf(pid))} ${paths ? `<span class="sw-rp">· ${esc(pathOf(cell))}</span>` : ''}</div><div class="mono sw-rs">${s2 ? s2 + ' · ' : ''}square ${dg(id, cell)}</div></div><div class="mono sw-rv">${pct(tot[pid])}</div></div>`; }).join('')}
       ${others > 0 && rest > 0.005 ? `<div class="sw-row"><div><div class="sw-rn">Everyone else</div><div class="mono sw-rs">${others} more ${others === 1 ? 'person' : 'people'}</div></div><div class="mono sw-rv">${pct(rest)}</div></div>` : ''}</div>`;
+    // In the clock window the question is "what scores next": one row per next score, who would lead after it, and the
+    // chance that it is the next score before the payout. Earlier than that (you got in at 25%) and in overtime, the
+    // "who takes it" ladder above is the better answer.
+    const R = !ot && on.why === 'clock' ? swRoutes(g, od, m) : null;
+    const nextLadder = () => {
+      const rows = [{ t: 'Nothing', cell: lead, p: (R.routes.none || { p: 0 }).p, sub: `stays ${ah(g, r, c).join('-')}`, ot: tied }];
+      for (const x of chips) { const rt = R.routes[(x.side === 'rows' ? 'r' : 'c') + x.delta]; if (rt) rows.push({ t: `${ab(x.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW_S[x.delta]}`, cell: x.cell, p: rt.p, sub: `makes it ${ah(g, x.score[0], x.score[1]).join('-')}` }); }
+      rows.sort((a, b) => b.p - a.p);
+      const show = rows.filter((x, i) => i < 5 && (x.p >= 0.015 || (owners[x.cell] === me && !x.ot))), rest2 = 1 - show.reduce((a, x) => a + x.p, 0);
+      return `<div class="sw-sec"><div class="sw-h">If the next score is…</div>${show.map(x => { const o = x.ot ? null : owners[x.cell];
+        return `<div class="sw-row${o === me && me ? ' me' : ''}"><div><div class="sw-rn">${esc(x.t)} <span class="sw-rp">· ${x.ot ? 'overtime' : o === me && me ? 'You' : esc(nameOf(o))}</span></div><div class="mono sw-rs">${esc(x.sub)}${x.ot ? '' : ` · square ${dg(id, x.cell)}`}</div></div><div class="mono sw-rv">${pct(x.p)}</div></div>`; }).join('')}
+        ${rest2 > 0.005 ? `<div class="sw-row"><div><div class="sw-rn">Anything else</div></div><div class="mono sw-rv">${pct(rest2)}</div></div>` : ''}</div>`;
+    };
     // A touchdown whose try hasn't happened yet.
     const t = tryOutcomes(g);
     if (t) {
@@ -196,10 +220,11 @@
         <div class="sw-tries">${card(t.list[1])}${card(t.list[0])}</div><div class="sw-try2">${card(t.list[2])}</div>
         ${ladder(false)}${swAlso(id)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
     }
-    const mode = !me || !tot[me] ? 'pool' : leader === me ? 'ahead' : pMe < SW_LONG ? 'long' : 'chase';
+    const mode = !me || !tot[me] ? 'pool' : leader === me && !tied ? 'ahead' : pMe < SW_LONG ? 'long' : 'chase';
     const myChip = me ? chips.filter(x => x.owner === me && SW_HOW[x.delta]).sort((a, b) => by[b.cell] - by[a.cell])[0] : null;
     const need = mode === 'pool' ? 'Who takes it?' : ot ? 'Overtime. Every score moves it.'
       : mode === 'ahead' ? (on.left > 0 ? `You win if nobody scores in the last ${swClock(on.left)}.` : 'You win if nobody scores again.')
+      : tied && leader === me ? 'Tied. A tie goes to overtime, so you need a score that lands back on you.'
       : myChip ? `You need ${esc(myChip.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW[myChip.delta]}.` : 'You need more than one score.';
     // Change since the last play, and the line, from the chart's points.
     const rival = order.find(pid => pid !== me), ids = me ? [me, rival] : [order[0], order[1]], ser = swSeries(g, m, ids);
@@ -219,11 +244,11 @@
       const fg = chips.find(x => x.side === (st.off === 1 ? 'rows' : 'cols') && x.delta === 3);
       box = `<div class="sw-box danger"><div class="sw-h">Danger · ${st.ytg <= 20 ? 'red zone' : 'field goal range'}</div><div class="sw-st">${esc(sit)}</div><div class="sw-ss">${fg.owner === me ? 'A field goal keeps it yours.' : `A field goal hands it to ${esc(nameOf(fg.owner))}.`}</div></div>`;
     } else if (sit) box = `<div class="sw-sit">${esc(sit)}</div>`;
-    const way = (mode === 'long' || mode === 'chase') && leader ? `<div class="sw-box way"><div><div class="sw-h">In your way</div><div class="sw-st">${esc(nameOf(leader))} ${ot ? 'leads now' : 'wins if nobody scores'}.</div></div><div class="sw-wv">${pct(tot[leader] || 0)}</div></div>` : '';
+    const way = (mode === 'long' || mode === 'chase') && leader && !tied ? `<div class="sw-box way"><div><div class="sw-h">In your way</div><div class="sw-st">${esc(nameOf(leader))} ${ot ? 'leads now' : 'wins if nobody scores'}.</div></div><div class="sw-wv">${pct(tot[leader] || 0)}</div></div>` : '';
     const best = me && tot[me] ? bestOf(me) : null;
     return `<div class="swv sw-${mode}">${swHead(g, m)}
       ${mode === 'pool' ? '' : `<div class="sw-num">${pct(pMe)}</div><div class="sw-under">${mode === 'long' ? '<span class="sw-chip tag">Long shot</span>' : chip}<span class="sw-sub">your chance · square <span class="mono">${dg(id, mode === 'ahead' ? lead : best)}</span></span></div>`}
       ${mode === 'long' ? '' : chart}
       <div class="sw-need">${need}</div>
-      ${box}${mode === 'long' && myChip && !ot ? swChain(g, st, myChip) : ''}${way}${ladder(true)}${swAlso(id)}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see your own chance.</p>' : ''}${foot}</div>`;
+      ${box}${mode === 'long' && myChip && !ot ? swChain(g, st, myChip, R || swRoutes(g, od, m), d) : ''}${way}${R ? nextLadder() : ladder(true)}${swAlso(id)}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see your own chance.</p>' : ''}${foot}</div>`;
   }

@@ -89,7 +89,9 @@ with sync_playwright() as pw:
     cx.close()
     if long_id:
         cx, pg = page(live(at(4, 170), me=long_id, tail='#/game/B08/sweat')); settle(pg); shot(pg, 'q4-long')
-        ok(pg.locator('.sw-long .sw-step').count() >= 2 and pg.locator('.sw-box.way').count() == 1, f'long shot ({long_id}): the chain and who is in the way'); ok(noscroll(pg), 'long shot fits')
+        tied = pg.evaluate("(() => { const g = __sq.S.games[SLOT]; return g.next === 'FINAL' && g.parsed.live[0] === g.parsed.live[1]; })()")
+        ok(pg.locator('.sw-long .sw-step').count() >= 2 and pg.locator('.sw-long .sw-step .sw-rv').first.inner_text().endswith('%'), f'long shot ({long_id}): the steps, each with its chance')
+        ok((pg.locator('.sw-box.way').count() == 1) != tied and (pg.locator('.sw-row .sw-rp', has_text='overtime').count() == 1) == tied, f'tied final ({tied}): "nothing" means overtime, and nobody is named as winning on it'); ok(noscroll(pg), 'long shot fits')
         cx.close()
     else: ok(False, 'no long shot with a one-score path found late in Q4')
 

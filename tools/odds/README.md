@@ -191,3 +191,29 @@ v2 calibration on the same test:
 The top bin runs a little hot: a square shown at 67% wins about 62% of the time.
 
 `grade.js` (v1) and `grade2.js` (v2 variants) are the harnesses used; they run in a browser tab holding the pulled games.
+
+## What scores next (Dec 24, sweat mode)
+
+`SquaresOdds.predictRoutes(tables, state, moment, n)` is `predict()` with each run also filed under the first score before the
+payout (`none`, `r3`, `r7`, `c3`, ...: side that got the points + how many). Recording draws no random numbers, so the chances
+are the same numbers `predict()` gives (test-odds checks this). Sweat mode uses it for "If the next score is…" and for the
+steps on a long shot's screen.
+
+Graded with `tools/odds/grade_next.js` + `grade_next_report.js` (trained 2017–2024, tested on all 932 games of 2025; every 5th
+snap, plus every snap in the last 3:00 of a quarter). Six outcomes: nothing, field goal or touchdown by either side, other.
+
+| | snaps | log loss, model | no-model baseline | top pick right, model / baseline |
+|---|---|---|---|---|
+| every 5th snap | 32,747 | 1.263 | 1.471 | 53% / 43% |
+| last 3:00 of a quarter | 43,064 | 0.983 | 1.224 | 67% / 61% |
+| last 1:00 | 17,292 | 0.852 | 1.039 | 75% / 71% |
+
+Calibration in the last 3:00 (model said → happened): 3%→4%, 7%→7%, 14%→14%, 25%→24%, 37%→35%, 52%→51%, 70%→71%, 92%→89%.
+So it is honest through the middle and a few points too sure at the very top (says 92%, happens 89%; in the last 1:00, 95% → 91%).
+Safeties and other odd scores are under-counted (0.6% said, 1.5% happened; some of that is feed noise).
+After a touchdown: model 6 / 7 / 8 points = 6% / 92% / 2%; real 6% / 91% / 4%.
+The baseline is measured on the test games themselves, which flatters it.
+
+Run: `git fetch --depth=1 origin labdata:labdata`, copy its files to a folder, then
+`node tools/odds/grade_next.js DIR '{"nTest":2000,"raw":true,"part":[0,2]}' > p0.json` (and part `[1,2]`), then
+`node tools/odds/grade_next_report.js p0.json p1.json`. About 3 minutes on two cores.

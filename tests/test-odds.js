@@ -263,4 +263,15 @@ t('a real score ESPN forgot on later plays is kept when the official quarter sco
   assert.deepStrictEqual(mk(0).plays.map(p => p.st.hs), [0, 0, 0, 0, 0], 'official score without it: still not real');
   const no = mk(3, { scoringPlay: false }); assert.deepStrictEqual(no.plays.map(p => p.st.hs), [0, 0, 0, 0, 3]); assert.ok(no.mismatch[1], 'nothing explains the gap: still flagged');
 });
+t('the forecast split by what scores next adds up to the forecast itself (Dec 24)', () => {
+  const T2 = require('../data/odds-tables.json');
+  for (const st of [{ T: 3600 - 134, hs: 24, as: 14, off: 0, down: 3, dist: 8, ytg: 34, recv2: 1 }, { T: 1800 - 100, hs: 7, as: 3, off: 1, down: 1, dist: 10, ytg: 60, recv2: 0, sb: [3, 2] }, { T: 900 - 20, hs: 0, as: 0, off: 1, down: 4, dist: 2, ytg: 20, recv2: 0 }]) {
+    const m = st.T < 900 ? 'Q1' : st.T < 1800 ? 'HALF' : 'FINAL', a = O.predict(T2, st, m, 3000), b = O.predictRoutes(T2, st, m, 3000);
+    assert.ok(a.every((v, i) => Math.abs(v - b.cells[i]) < 1e-12), 'same chances as predict()');
+    const sum = Object.values(b.routes).reduce((x, r) => x + r.p, 0); assert.ok(Math.abs(sum - 1) < 1e-9, 'routes cover every run');
+    const back = new Array(100).fill(0); for (const r of Object.values(b.routes)) r.cells.forEach((v, i) => { back[i] += v; });
+    assert.ok(back.every((v, i) => Math.abs(v - a[i]) < 1e-9), 'each cell is the sum of its routes');
+    assert.ok(b.routes.none && b.routes.none.cells[(st.hs % 10) * 10 + st.as % 10] === b.routes.none.p, 'no score: the square stays where it is');
+  }
+});
 console.log(`\n${n} odds tests passed`);

@@ -159,18 +159,50 @@ self.BaseOdds = (() => {
   // at 2:00, which made the odds jump there; now it fades out between 3:00 and 1:00 left in the half (a blend of the two
   // simulations). 2025, never used for tuning: last 2 min 1.151 -> 1.145, every other score a little better too.
   const FADE = [60, 180];
-  function predict(tables, state, moment, n = 3000) {
+  // seedKey (optional): seeds the simulation from [state, moment, seedKey] instead of [state, moment, n], so the same
+  // state gives the same numbers whatever n is (used by pregame()).
+  function predict(tables, state, moment, n = 3000, seedKey) {
     const left = (state.T < HALF ? HALF : GAME) - state.T;
-    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n);
-    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n);
-    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n), b = predictSim(tables, { ...state, sb: null }, moment, n);
+    if (!state.sb || left >= FADE[1]) return predictSim(tables, state, moment, n, seedKey);
+    if (left <= FADE[0]) return predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
+    const w = (left - FADE[0]) / (FADE[1] - FADE[0]), a = predictSim(tables, state, moment, n, seedKey), b = predictSim(tables, { ...state, sb: null }, moment, n, seedKey);
     return a.map((v, i) => w * v + (1 - w) * b[i]);
   }
-  function predictSim(tables, state, moment, n) {
+
+  // ---------- the one pregame number (Release 3.1, Dec 17) ----------
+  // Every pregame chance on the site and in The Last Digit comes from here: the game page before kickoff, the Me page,
+  // the outlook and facts.js (EVERYONE'S SHOT, luck, longshots). Fixed n, a seed that doesn't depend on n, and one
+  // cache keyed by model version, team-strength bins and moment. Digits are applied afterwards with cellOdds, so the
+  // cache is shared by every game with the same line bins. sb = [rows bin, cols bin] from pregameSb, or null (no line,
+  // or the matchup isn't set yet: the model with no team strength).
+  const PRE_N = 6000, PRE_V = 'pre1';
+  const PRE_STATE = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 };
+  const preCache = new Map();
+  const tablesVersion = tables => (tables && tables.built && tables.built.at) || 'v';
+  function pregame(tables, sb, moment) {
+    const key = `${PRE_V}|${tablesVersion(tables)}|${sb ? sb.join() : '-'}|${moment}`;
+    if (!preCache.has(key)) preCache.set(key, predict(tables, sb ? { ...PRE_STATE, sb } : { ...PRE_STATE }, moment, PRE_N, PRE_V));
+    return preCache.get(key);
+  }
+  // Team-strength bins [rows, cols] for a game before kickoff, the same way everywhere: ESPN's spread + total, else its
+  // line text (or the bracket's fallback line), else a pickcenter entry from the game summary (facts.js only).
+  function pregameSb(ev, rowsId, fallback, pickcenter) {
+    const comp = ev && ev.competitions && ev.competitions[0]; if (!comp || rowsId == null) return null;
+    const rows = (comp.competitors || []).find(c => String(c.team.id) === String(rowsId)), cols = (comp.competitors || []).find(c => c !== rows);
+    if (!rows || !cols) return null;
+    const od = (comp.odds && comp.odds[0]) || {}, fb = fallback || {};
+    let imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation);
+    if (!imp && pickcenter) imp = impliedOdds(pickcenter, rows.homeAway === 'home');
+    return imp ? { sb: [sbBin(imp[1]), sbBin(imp[0])], imp, line: od.details || fb.line || (pickcenter && pickcenter.details) || null, ou: Number(od.overUnder) || Number(fb.ou) || (pickcenter && Number(pickcenter.overUnder)) || null } : null;
+  }
+  // rec (optional): an object that collects the route of each run, { key: [runs that ended on each cell] }, keyed by the
+  // first score before the payout: 'none', or the side that got the points + how many ('r7' = rows touchdown and kick,
+  // 'c3' = cols field goal, 'r2' = rows safety). Recording draws no random numbers, so the chances are unchanged.
+  function predictSim(tables, state, moment, n, seedKey, rec) {
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
-    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, n])));
+    const rnd = mulberry(hashSeed(JSON.stringify([state, moment, seedKey != null ? seedKey : n])));
     for (let s = 0; s < n; s++) {
       let { T, hs, as, off, down, dist, ytg } = state;
       let recv2 = state.recv2 >= 0 ? state.recv2 : (rnd() < .5 ? 1 : 0);
@@ -187,7 +219,7 @@ self.BaseOdds = (() => {
         else { const pr = patRates(tables, ctxBin(T, sd)), r = rnd(); add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; }
         if (state.pat === 1) hs += add; else as += add;
       }
-      let guard = 0, lastCat = null;
+      let guard = 0, lastCat = null, route = 'none';
       while (T < Te && guard++ < 60) {
         const halfEnd = T < HALF ? HALF : GAME;
         // A new possession with only a few seconds left in a half: almost always the half just ends (a kickoff or one snap).
@@ -198,7 +230,14 @@ self.BaseOdds = (() => {
         const diff = off ? hs - as : as - hs;
         // Victory formation: a team ahead with the ball in the last 30 seconds of the game kneels it out (seen: B01, Tulsa
         // recovered a fumble at the KSU 6 up 29-23 with the clock running out; the play table had them scoring again 65%).
-        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) break; // not on a kickoff: that team must kick first
+        // Release 3.3: only when kneeling can actually run the clock out. Kneels left before 4th down = 4 - down (3 on a
+        // new possession); each takes ~2 s, and the clock runs ~38 s before the next snap unless the defense calls a
+        // timeout; the 4th-down snap itself takes ~5 s. Defense timeouts unknown: assume none (the old rule). Still only
+        // in the last 30 s, the window graded in v3.x (a wider window would need regrading with the lab data).
+        if (!kick && halfEnd === GAME && diff > 0 && GAME - T <= 30) {
+          const dn = first && down >= 1 && down <= 4 ? down : 1, k = 4 - dn, oto = state.to && state.to[1 - off] >= 0 ? state.to[1 - off] : 0;
+          if (GAME - T <= 2 * k + 38 * Math.max(0, k - oto) + 5) break; // not on a kickoff: that team must kick first
+        }
         const hb = hbBin(halfEnd - T), yb = ytgBin(ytg);
         let list;
         const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
@@ -216,6 +255,7 @@ self.BaseOdds = (() => {
         const tEnd = T + dur;
         if (tEnd > Te) break;                     // the period ends before this drive finishes
         if (off) { hs += op; as += dp; } else { as += op; hs += dp; }
+        if (rec && route === 'none' && (op > 0 || dp > 0)) route = op > 0 ? (off ? 'r' : 'c') + op : (off ? 'c' : 'r') + dp;
         T = tEnd;
         const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P'; lastCat = cat;
         if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; continue; }
@@ -229,8 +269,25 @@ self.BaseOdds = (() => {
         if (rnd() < .5) { hs += x; as += y; } else { hs += y; as += x; }
       }
       out[(hs % 10) * 10 + (as % 10)]++;
+      if (rec) (rec[route] || (rec[route] = new Array(100).fill(0)))[(hs % 10) * 10 + (as % 10)]++;
     }
     return out.map(v => v / n);
+  }
+  // The same forecast as predict(), split by what scores first: { cells: predict()'s answer, routes: { key: { p, cells } } }
+  // where p is the chance that route happens and cells[i] the chance it happens AND the payout lands on cell i (so the
+  // routes' cells add up to `cells`). Same runs, same seed, same blend as predict(): nothing here can disagree with it.
+  function predictRoutes(tables, state, moment, n = 3000, seedKey) {
+    const left = (state.T < HALF ? HALF : GAME) - state.T, run = st => { const rec = {}; return { cells: predictSim(tables, st, moment, n, seedKey, rec), rec }; };
+    let parts;
+    if (!state.sb || left >= FADE[1]) parts = [[1, run(state)]];
+    else if (left <= FADE[0]) parts = [[1, run({ ...state, sb: null })]];
+    else { const w = (left - FADE[0]) / (FADE[1] - FADE[0]); parts = [[w, run(state)], [1 - w, run({ ...state, sb: null })]]; }
+    const cells = new Array(100).fill(0), routes = {};
+    for (const [w, r] of parts) {
+      r.cells.forEach((v, i) => { cells[i] += w * v; });
+      for (const [k, arr] of Object.entries(r.rec)) { const o = routes[k] || (routes[k] = { p: 0, cells: new Array(100).fill(0) }); arr.forEach((c, i) => { o.cells[i] += w * c / n; o.p += w * c / n; }); }
+    }
+    return { cells, routes };
   }
 
   // State from a live ESPN summary (play-by-play): last play's end situation.
@@ -255,7 +312,7 @@ self.BaseOdds = (() => {
     const comp = ev.competitions[0], st = ev.status || comp.status, t = st.type || {};
     const rows = comp.competitors.find(c => String(c.team.id) === String(rowsId)), cols = comp.competitors.find(c => c !== rows);
     if (!rows || !cols) return null;
-    if (t.state === 'pre') { const o = { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1 }; const od = (comp.odds && comp.odds[0]) || {}, fb = opts.line || {}; const imp = impliedOdds(od, rows.homeAway === 'home') || implied(od.details || fb.line, Number(od.overUnder) || Number(fb.ou), rows.team.abbreviation, cols.team.abbreviation); if (imp) o.sb = [sbBin(imp[1]), sbBin(imp[0])]; return o; }
+    if (t.state === 'pre') { const o = { ...PRE_STATE }, L = pregameSb(ev, rowsId, opts.line); if (L) o.sb = L.sb; return o; }
     const per = st.period || 1, dc = String(st.displayClock || '0:00'), m = dc.match(/(\d+):(\d+)/), ss = dc.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
     // Prefer ESPN's numeric clock (seconds); displayClock can read "40.0" instead of "0:40" late in a quarter.
     const clk = Number.isFinite(Number(st.clock)) && st.clock !== null && st.clock !== '' ? Math.max(0, Math.min(QTR, Number(st.clock))) : m ? +m[1] * 60 + +m[2] : ss ? Math.floor(+ss[1]) : 0;
@@ -394,6 +451,18 @@ self.BaseOdds = (() => {
       for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1]);                              // a score a later play takes back
       return v; };
     const HS = clean('homeScore'), AS = clean('awayScore');
+    // The other way round: a real score wiped because ESPN never updated the plays listed after it (B11, Dec 23: a field goal
+    // at 7-3, then five plays still at 7-0). ESPN's official quarter score settles it: when it is higher than the cleaned
+    // play-by-play and scoring plays in that quarter reach exactly that score, they count from there on. Otherwise nothing changes.
+    const restore = (v, key, c) => { let off = 0;
+      (c.linescores || []).slice(0, 4).forEach((l, q) => {
+        off += Number(l.value ?? l.displayValue) || 0;
+        const idx = plays.map((p, i) => i).filter(i => plays[i].period.number === q + 1); if (!idx.length || v[idx[idx.length - 1]] >= off) return;
+        const hits = idx.filter(i => plays[i].scoringPlay === true && Number(plays[i][key]) > v[i] && Number(plays[i][key]) <= off);
+        if (!hits.length || Number(plays[hits[hits.length - 1]][key]) !== off) return;
+        for (const i of hits) for (let j = i; j < v.length; j++) v[j] = Math.max(v[j], Number(plays[i][key]));
+      }); };
+    restore(HS, 'homeScore', H); restore(AS, 'awayScore', A);
     const TT = playTimes(plays);
     const used = { 1: [0, 0], 2: [0, 0] }; // [home, away] timeouts used per half
     let ph = 0, pa = 0;
@@ -431,13 +500,18 @@ self.BaseOdds = (() => {
       if (score && score.pts === 6 && patPending({ text: p.text, scoreValue: p.scoreValue })) { st.pat = score.side === 'rows' ? 1 : 0; st.off = 1 - st.pat; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       if (score && !(e.down >= 1 && e.down <= 4)) { const scorer = score.side === 'rows' ? 1 : 0; const safety = score.pts === 2 && prevSt && prevSt.off === 1 - scorer; st.off = safety ? scorer : 1 - scorer; st.down = 0; st.dist = 10; st.ytg = 75; st.kick = true; }
       if (TT[ix] && TT[ix].end > st.T) st.T = Math.min(GAME, TT[ix].end);
-      out.push({ id: String(p.id), per, clock: TT[ix] && TT[ix].est ? clockOf(T, per) : p.clock.displayValue, est: !!(TT[ix] && TT[ix].est), T, st, score, text: String(p.text || ''), wall: p.wallclock || null });
+      const pt = { id: String(p.id), per, clock: TT[ix] && TT[ix].est ? clockOf(T, per) : p.clock.displayValue, est: !!(TT[ix] && TT[ix].est), T, st, score, text: String(p.text || ''), wall: p.wallclock || null };
+      if (/timeout/i.test(tt)) pt.stop = true;
+      out.push(pt);
     });
-    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
+    // After each play, the state's clock is the next play's snap. Not after a timeout: the clock is stopped, and ESPN can
+    // stamp the next play with its END (B03: timeout at 0:03, then a field goal stamped 0:00 as time expired, which made
+    // the half look over at 14-0 and gave Brett 100% for it). Release 3.3, Dec 17.
+    for (let i = 0; i < out.length - 1; i++) { const a = out[i], b = out[i + 1]; if (!a.stop && b.per === a.per && b.T > a.st.T) a.st.T = b.T; }
     const t = (comp.status || {}).type || {};
     // Official quarter scores (cumulative, rows/cols) from the same feed. The scoreboard decides payouts; the chart's
     // end point uses these too, and flags a quarter where the play-by-play disagrees (e.g. a score ESPN dropped).
-    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => cst.period > k || (cst.period === k && (ctn === 'STATUS_END_PERIOD' || ctn === 'STATUS_HALFTIME'));
+    const cst = comp.status || {}, ctn = (cst.type || {}).name, perDone = k => ctn === 'STATUS_HALFTIME' ? k <= 2 : cst.period > k || (cst.period === k && ctn === 'STATUS_END_PERIOD');
     const lsOf = c => { let a = 0; return (c.linescores || []).map(l => a += Number(l.value ?? l.displayValue) || 0); };
     const ls = { rows: lsOf(R ? H : A), cols: lsOf(R ? A : H) }, mismatch = {};
     for (let k = 1; k <= 4; k++) {
@@ -450,9 +524,27 @@ self.BaseOdds = (() => {
   }
   // The points to draw for one payout moment: its quarter, from the state when the quarter began to its end.
   // Each point: { T, st, play }. Once the quarter is over a last point sits at its end (the score is then certain).
+  // The scoreboard's down and distance can trail the play-by-play around a change of possession (WMU-TXST, Dec 21: "4th & 13
+  // at WMU 35" for a minute after the punt, then the old down with the new spot). When it still shows a situation the
+  // play-by-play has already moved past, at the same score and clock, take the newest play's situation instead.
+  function catchUp(state, tl) {
+    const ps = tl && tl.plays, n = ps ? ps.length : 0;
+    if (!state || state.off < 0 || state.pat != null || state.kick || n < 2) return state;
+    const lp = ps[n - 1], a = lp.st;
+    if (lp.per > 4 || a.off < 0 || a.pat != null || a.hs !== state.hs || a.as !== state.as || Math.abs(state.T - a.T) > 10) return state;
+    const same = (x, y) => x.off === y.off && x.down === y.down && Math.abs(x.ytg - y.ytg) <= 1 && (x.dist === y.dist || !x.down);
+    if (same(state, a)) return state;
+    const older = ps.slice(Math.max(0, n - 4), n - 1).filter(p => p.per === lp.per && p.st.down >= 1).map(p => p.st);
+    const past = older.some(o => same(state, o));
+    const pv = older[older.length - 1], half = !!pv && state.down === 4 && pv.down === 4 && pv.off === state.off && a.off !== state.off; // the ball changed hands on 4th down
+    return past || half ? { ...state, off: a.off, down: a.down, dist: a.dist, ytg: a.ytg, ...(a.kick ? { kick: true } : {}) } : state;
+  }
+  const otAhead = st => !!st && st.T >= GAME && st.hs !== st.as;
   function windowPoints(tl, moment, final) {
     const k = { Q1: 1, HALF: 2, Q3: 3, FINAL: 4 }[moment], start = (k - 1) * QTR, end = k * QTR;
-    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per >= 4 : p.per === k);
+    // Overtime with one team ahead isn't modeled (the sim would call the current score final at 100% while the other
+    // team still gets its possession), so those plays are left out; tied OT moments use the OT table. Dec 17 audit.
+    const before = tl.plays.filter(p => p.per < k), inside = tl.plays.filter(p => k === 4 ? p.per === 4 || (p.per > 4 && !otAhead(p.st)) : p.per === k);
     if (!inside.length && !before.length && k > 1) return [];
     if (!inside.length && k > 1 && !tl.plays.some(p => p.per >= k)) return [];
     const pts = [];
@@ -460,14 +552,15 @@ self.BaseOdds = (() => {
     pts.push({ T: start, st: b ? { ...b.st, T: start } : { T: 0, hs: 0, as: 0, off: -1, down: 0, dist: 10, ytg: 75, recv2: -1, ...(tl.sb ? { sb: tl.sb } : {}) }, play: b ? null : { kickoff: true } });
     for (const p of inside) pts.push({ T: Math.max(start, Math.min(end, p.T)), st: p.st, play: p });
     const over = k === 4 ? (final ?? tl.final) : tl.plays.some(p => p.per > k) || (tl.doneThrough || 0) >= k;
-    if (over) { const last = inside[inside.length - 1] || b; if (last) {
+    // The closing point carries the real final score: in OT that is the last play overall, even if it was left out above.
+    if (over) { const last = (k === 4 && tl.plays.length ? tl.plays[tl.plays.length - 1] : null) || inside[inside.length - 1] || b; if (last) {
       const st = { ...last.st, T: k === 4 ? GAME : end, off: -1 };
       if (k < 4 && tl.ls && tl.ls.rows[k - 1] != null && tl.ls.cols[k - 1] != null) { st.hs = tl.ls.rows[k - 1]; st.as = tl.ls.cols[k - 1]; }
       pts.push({ T: end, st, play: { end: true }, done: true }); } }
     return pts;
   }
 
-  return { build, predict, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, catchUp, build, predict, predictRoutes, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = self.BaseOdds;
 // ==END ODDS==

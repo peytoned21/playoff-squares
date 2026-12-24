@@ -195,7 +195,10 @@ const SquaresOdds = (() => {
     if (!imp && pickcenter) imp = impliedOdds(pickcenter, rows.homeAway === 'home');
     return imp ? { sb: [sbBin(imp[1]), sbBin(imp[0])], imp, line: od.details || fb.line || (pickcenter && pickcenter.details) || null, ou: Number(od.overUnder) || Number(fb.ou) || (pickcenter && Number(pickcenter.overUnder)) || null } : null;
   }
-  function predictSim(tables, state, moment, n, seedKey) {
+  // rec (optional): an object that collects the route of each run, { key: [runs that ended on each cell] }, keyed by the
+  // first score before the payout: 'none', or the side that got the points + how many ('r7' = rows touchdown and kick,
+  // 'c3' = cols field goal, 'r2' = rows safety). Recording draws no random numbers, so the chances are unchanged.
+  function predictSim(tables, state, moment, n, seedKey, rec) {
     const Te = { Q1: QTR, HALF: HALF, Q3: HALF + QTR, FINAL: GAME }[moment];
     const MIN = tables.min || 1; // smallest sample a situation needs before it is used on its own
     const out = new Array(100).fill(0);
@@ -216,7 +219,7 @@ const SquaresOdds = (() => {
         else { const pr = patRates(tables, ctxBin(T, sd)), r = rnd(); add = r < pr[1] ? 1 : r < pr[1] + pr[2] ? 2 : 0; }
         if (state.pat === 1) hs += add; else as += add;
       }
-      let guard = 0, lastCat = null;
+      let guard = 0, lastCat = null, route = 'none';
       while (T < Te && guard++ < 60) {
         const halfEnd = T < HALF ? HALF : GAME;
         // A new possession with only a few seconds left in a half: almost always the half just ends (a kickoff or one snap).
@@ -252,6 +255,7 @@ const SquaresOdds = (() => {
         const tEnd = T + dur;
         if (tEnd > Te) break;                     // the period ends before this drive finishes
         if (off) { hs += op; as += dp; } else { as += op; hs += dp; }
+        if (rec && route === 'none' && (op > 0 || dp > 0)) route = op > 0 ? (off ? 'r' : 'c') + op : (off ? 'c' : 'r') + dp;
         T = tEnd;
         const cat = op >= 3 ? 'S' : dp > 0 ? 'S' : 'P'; lastCat = cat;
         if (T >= halfEnd - 1e-6 && halfEnd === HALF) { T = HALF; off = recv2; ytg = 75; continue; }
@@ -265,8 +269,25 @@ const SquaresOdds = (() => {
         if (rnd() < .5) { hs += x; as += y; } else { hs += y; as += x; }
       }
       out[(hs % 10) * 10 + (as % 10)]++;
+      if (rec) (rec[route] || (rec[route] = new Array(100).fill(0)))[(hs % 10) * 10 + (as % 10)]++;
     }
     return out.map(v => v / n);
+  }
+  // The same forecast as predict(), split by what scores first: { cells: predict()'s answer, routes: { key: { p, cells } } }
+  // where p is the chance that route happens and cells[i] the chance it happens AND the payout lands on cell i (so the
+  // routes' cells add up to `cells`). Same runs, same seed, same blend as predict(): nothing here can disagree with it.
+  function predictRoutes(tables, state, moment, n = 3000, seedKey) {
+    const left = (state.T < HALF ? HALF : GAME) - state.T, run = st => { const rec = {}; return { cells: predictSim(tables, st, moment, n, seedKey, rec), rec }; };
+    let parts;
+    if (!state.sb || left >= FADE[1]) parts = [[1, run(state)]];
+    else if (left <= FADE[0]) parts = [[1, run({ ...state, sb: null })]];
+    else { const w = (left - FADE[0]) / (FADE[1] - FADE[0]); parts = [[w, run(state)], [1 - w, run({ ...state, sb: null })]]; }
+    const cells = new Array(100).fill(0), routes = {};
+    for (const [w, r] of parts) {
+      r.cells.forEach((v, i) => { cells[i] += w * v; });
+      for (const [k, arr] of Object.entries(r.rec)) { const o = routes[k] || (routes[k] = { p: 0, cells: new Array(100).fill(0) }); arr.forEach((c, i) => { o.cells[i] += w * c / n; o.p += w * c / n; }); }
+    }
+    return { cells, routes };
   }
 
   // State from a live ESPN summary (play-by-play): last play's end situation.
@@ -539,7 +560,7 @@ const SquaresOdds = (() => {
     return pts;
   }
 
-  return { otAhead, catchUp, build, predict, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
+  return { otAhead, catchUp, build, predict, predictRoutes, pregame, pregameSb, PRE_N, PRE_V, stateFromSummary, stateFromScoreboard, cellOdds, gameT, ytgBin, hbBin, implied, impliedOdds, sbBin, timelineFromSummary, windowPoints };
 })();
 if (typeof module !== 'undefined') module.exports = SquaresOdds;
 // ==END ODDS==
