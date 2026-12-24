@@ -3,19 +3,20 @@
  "date": "2026-12-24T02:00Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "4:57 - 2nd",
+ "detail": "12:19 - 3rd",
  "home": {
   "id": "167",
   "name": "New Mexico",
   "nick": "Lobos",
   "abbr": "UNM",
   "color": "ba0c2f",
-  "score": 6,
+  "score": 16,
   "winner": false,
   "record": "11-2",
   "rank": null,
   "ls": [
    6,
+   10,
    0
   ]
  },
@@ -25,13 +26,14 @@
   "nick": "Flames",
   "abbr": "LIB",
   "color": "0a254e",
-  "score": 3,
+  "score": 10,
   "winner": false,
   "record": "11-2",
   "rank": null,
   "ls": [
    0,
-   3
+   3,
+   7
   ]
  },
  "venue": "Ford Center At The Star",
@@ -70,6 +72,33 @@
    "text": "C. Reeves 48 yd FG GOOD",
    "home": 6,
    "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "3:22",
+   "team": "UNM",
+   "type": "Touchdown",
+   "text": "L. Moga pass to Z. Smith for 16 yds, for a TD (N. Romero KICK)",
+   "home": 13,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "0:01",
+   "team": "UNM",
+   "type": "Field Goal",
+   "text": "G. Glasgow 52 yd FG GOOD",
+   "home": 16,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "12:20",
+   "team": "LIB",
+   "type": "Touchdown",
+   "text": "D. Purdie pass to J. Person for 8 yds, for a TD (C. Reeves KICK)",
+   "home": 16,
+   "away": 10
   }
  ],
  "drives": [
@@ -125,9 +154,37 @@
   {
    "team": "LIB",
    "q": 2,
-   "start": null,
-   "desc": "3 plays, 6 yards, 1:22",
-   "result": null
+   "start": "6:19",
+   "desc": "3 plays, 6 yards, 1:29",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 2,
+   "start": "4:41",
+   "desc": "3 plays, 66 yards, 1:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LIB",
+   "q": 2,
+   "start": "3:18",
+   "desc": "5 plays, 23 yards, 2:12",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 2,
+   "start": "1:02",
+   "desc": "8 plays, 17 yards, 1:06",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LIB",
+   "q": 3,
+   "start": "15:00",
+   "desc": "8 plays, 75 yards, 2:40",
+   "result": "Touchdown"
   }
  ],
  "leaders": [
@@ -135,19 +192,19 @@
    "team": "UNM",
    "cat": "Passing Yards",
    "who": "Luke Moga",
-   "line": "6/10, 57 YDS"
+   "line": "11/18, 125 YDS, 1 TD"
   },
   {
    "team": "UNM",
    "cat": "Rushing Yards",
-   "who": "Luke Moga",
-   "line": "2 CAR, 31 YDS"
+   "who": "Kiefer Sibley",
+   "line": "9 CAR, 33 YDS"
   },
   {
    "team": "UNM",
    "cat": "Receiving Yards",
-   "who": "DJ Darling",
-   "line": "1 REC, 19 YDS"
+   "who": "Miles Williams",
+   "line": "1 REC, 41 YDS"
   },
   {
    "team": "UNM",
@@ -159,25 +216,25 @@
    "team": "UNM",
    "cat": "Tackles",
    "who": "Mercury Swaim",
-   "line": "5"
+   "line": "7"
   },
   {
    "team": "LIB",
    "cat": "Passing Yards",
    "who": "Deshawn Purdie",
-   "line": "8/14, 62 YDS"
+   "line": "10/20, 78 YDS, 1 TD"
   },
   {
    "team": "LIB",
    "cat": "Rushing Yards",
    "who": "Jaylon Coleman",
-   "line": "4 CAR, 23 YDS"
+   "line": "5 CAR, 44 YDS"
   },
   {
    "team": "LIB",
    "cat": "Receiving Yards",
    "who": "Makai Jackson",
-   "line": "4 REC, 33 YDS"
+   "line": "5 REC, 41 YDS"
   },
   {
    "team": "LIB",
@@ -194,38 +251,38 @@
  ],
  "stats": {
   "LIB": {
-   "1st Downs": "7",
-   "3rd down efficiency": "3-7",
+   "1st Downs": "11",
+   "3rd down efficiency": "5-10",
    "4th down efficiency": "0-0",
-   "Total Yards": "103",
-   "Passing": "62",
-   "Comp/Att": "8/14",
-   "Yards per pass": "4.4",
-   "Rushing": "41",
-   "Rushing Attempts": "13",
-   "Yards per rush": "3.2",
-   "Penalties": "4-20",
+   "Total Yards": "181",
+   "Passing": "78",
+   "Comp/Att": "10/20",
+   "Yards per pass": "3.9",
+   "Rushing": "103",
+   "Rushing Attempts": "20",
+   "Yards per rush": "5.2",
+   "Penalties": "5-25",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "13:38"
+   "Possession": "18:34"
   },
   "UNM": {
-   "1st Downs": "5",
-   "3rd down efficiency": "0-4",
+   "1st Downs": "9",
+   "3rd down efficiency": "1-5",
    "4th down efficiency": "0-0",
-   "Total Yards": "110",
-   "Passing": "57",
-   "Comp/Att": "6/10",
-   "Yards per pass": "5.7",
-   "Rushing": "53",
-   "Rushing Attempts": "11",
-   "Yards per rush": "4.8",
-   "Penalties": "2-25",
+   "Total Yards": "198",
+   "Passing": "125",
+   "Comp/Att": "11/18",
+   "Yards per pass": "6.9",
+   "Rushing": "73",
+   "Rushing Attempts": "13",
+   "Yards per rush": "5.6",
+   "Penalties": "5-55",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "11:25"
+   "Possession": "14:06"
   }
  },
  "espn_headline": null,

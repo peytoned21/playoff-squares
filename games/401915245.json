@@ -3,21 +3,22 @@
  "date": "2026-12-24T00:30Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "End of 3rd",
+ "detail": "0:44 - 4th",
  "home": {
   "id": "204",
   "name": "Oregon State",
   "nick": "Beavers",
   "abbr": "ORST",
   "color": "dc4405",
-  "score": 21,
+  "score": 35,
   "winner": false,
   "record": "7-5",
   "rank": null,
   "ls": [
    7,
    14,
-   0
+   0,
+   14
   ]
  },
  "away": {
@@ -26,14 +27,15 @@
   "nick": "Cardinal",
   "abbr": "STAN",
   "color": "8c1515",
-  "score": 33,
+  "score": 50,
   "winner": false,
   "record": "7-5",
   "rank": null,
   "ls": [
    17,
    13,
-   3
+   3,
+   17
   ]
  },
  "venue": "Snapdragon Stadium",
@@ -135,6 +137,51 @@
    "text": "E. Kenney 47 yd FG GOOD",
    "home": 21,
    "away": 33
+  },
+  {
+   "q": 4,
+   "clock": "14:57",
+   "team": "STAN",
+   "type": "Touchdown",
+   "text": "M. Ford run for 4 yds, for a TD (E. Kenney KICK)",
+   "home": 21,
+   "away": 40
+  },
+  {
+   "q": 4,
+   "clock": "8:48",
+   "team": "STAN",
+   "type": "Field Goal",
+   "text": "E. Kenney 34 yd FG GOOD",
+   "home": 21,
+   "away": 43
+  },
+  {
+   "q": 4,
+   "clock": "5:58",
+   "team": "ORST",
+   "type": "Touchdown",
+   "text": "M. Murphy pass to A. Butler for 45 yds, for a TD (C. Ojeda KICK)",
+   "home": 28,
+   "away": 43
+  },
+  {
+   "q": 4,
+   "clock": "2:45",
+   "team": "STAN",
+   "type": "Touchdown",
+   "text": "M. Mitchell Jr. run for 11 yds, for a TD (E. Kenney KICK)",
+   "home": 28,
+   "away": 50
+  },
+  {
+   "q": 4,
+   "clock": "0:45",
+   "team": "ORST",
+   "type": "Touchdown",
+   "text": "K. Glass run for 3 yds, for a TD (C. Ojeda KICK)",
+   "home": 35,
+   "away": 50
   }
  ],
  "drives": [
@@ -267,9 +314,51 @@
   {
    "team": "STAN",
    "q": 3,
-   "start": null,
-   "desc": "7 plays, 33 yards, 3:57",
-   "result": null
+   "start": "3:45",
+   "desc": "8 plays, 37 yards, 4:00",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORST",
+   "q": 4,
+   "start": "14:57",
+   "desc": "3 plays, 2 yards, 1:35",
+   "result": "Punt"
+  },
+  {
+   "team": "STAN",
+   "q": 4,
+   "start": "13:16",
+   "desc": "10 plays, 48 yards, 4:34",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORST",
+   "q": 4,
+   "start": "8:48",
+   "desc": "7 plays, 75 yards, 2:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "STAN",
+   "q": 4,
+   "start": "5:56",
+   "desc": "6 plays, 14 yards, 2:44",
+   "result": "Punt"
+  },
+  {
+   "team": "STAN",
+   "q": 4,
+   "start": "3:03",
+   "desc": "2 plays, 10 yards, 0:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORST",
+   "q": 4,
+   "start": "2:45",
+   "desc": "8 plays, 75 yards, 2:00",
+   "result": "Touchdown"
   }
  ],
  "leaders": [
@@ -277,19 +366,19 @@
    "team": "ORST",
    "cat": "Passing Yards",
    "who": "Maalik Murphy",
-   "line": "15/23, 127 YDS, 2 TD, 3 INT"
+   "line": "29/39, 285 YDS, 3 TD, 3 INT"
   },
   {
    "team": "ORST",
    "cat": "Rushing Yards",
    "who": "Jake Reichle",
-   "line": "11 CAR, 61 YDS, 1 TD"
+   "line": "12 CAR, 64 YDS, 1 TD"
   },
   {
    "team": "ORST",
    "cat": "Receiving Yards",
-   "who": "Jesse Legree",
-   "line": "2 REC, 32 YDS, 1 TD"
+   "who": "Cynai Thomas",
+   "line": "4 REC, 60 YDS"
   },
   {
    "team": "ORST",
@@ -301,19 +390,19 @@
    "team": "ORST",
    "cat": "Tackles",
    "who": "Aiden Sullivan",
-   "line": "8"
+   "line": "10"
   },
   {
    "team": "STAN",
    "cat": "Passing Yards",
    "who": "Davis Warren",
-   "line": "18/27, 316 YDS, 2 TD, 1 INT"
+   "line": "21/32, 349 YDS, 2 TD, 1 INT"
   },
   {
    "team": "STAN",
    "cat": "Rushing Yards",
    "who": "Micah Ford",
-   "line": "19 CAR, 70 YDS, 1 TD"
+   "line": "23 CAR, 89 YDS, 2 TD"
   },
   {
    "team": "STAN",
@@ -324,44 +413,44 @@
   {
    "team": "STAN",
    "cat": "Tackles",
-   "who": "Jahsiah Galvan",
-   "line": "7"
+   "who": "Sam Mattingly",
+   "line": "9"
   }
  ],
  "stats": {
   "STAN": {
-   "1st Downs": "14",
-   "3rd down efficiency": "4-10",
-   "4th down efficiency": "0-0",
-   "Total Yards": "393",
-   "Passing": "316",
-   "Comp/Att": "18/27",
-   "Yards per pass": "11.7",
-   "Rushing": "77",
-   "Rushing Attempts": "23",
+   "1st Downs": "20",
+   "3rd down efficiency": "6-14",
+   "4th down efficiency": "1-1",
+   "Total Yards": "465",
+   "Passing": "349",
+   "Comp/Att": "21/33",
+   "Yards per pass": "10.6",
+   "Rushing": "116",
+   "Rushing Attempts": "35",
    "Yards per rush": "3.3",
    "Penalties": "2-15",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": "23:56"
+   "Possession": "31:46"
   },
   "ORST": {
-   "1st Downs": "12",
-   "3rd down efficiency": "3-9",
+   "1st Downs": "19",
+   "3rd down efficiency": "5-12",
    "4th down efficiency": "2-3",
-   "Total Yards": "237",
-   "Passing": "127",
-   "Comp/Att": "15/23",
-   "Yards per pass": "5.5",
-   "Rushing": "110",
-   "Rushing Attempts": "24",
-   "Yards per rush": "4.6",
-   "Penalties": "5-30",
-   "Turnovers": "3",
-   "Fumbles lost": "0",
+   "Total Yards": "401",
+   "Passing": "285",
+   "Comp/Att": "29/39",
+   "Yards per pass": "7.3",
+   "Rushing": "116",
+   "Rushing Attempts": "26",
+   "Yards per rush": "4.5",
+   "Penalties": "6-42",
+   "Turnovers": "4",
+   "Fumbles lost": "1",
    "Interceptions thrown": "3",
-   "Possession": "21:04"
+   "Possession": "27:29"
   }
  },
  "espn_headline": null,
