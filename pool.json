@@ -3,6 +3,7 @@
   "title": "Playoff Squares",
   "subtitle": "36 bowls and the playoff, all the way to Las Vegas",
   "pot": 2500,
+  "alerts": "open",
   "alerts_box": "https://script.google.com/macros/s/AKfycbws1jvSTDZsnSHzSbvrcW0GerAX1NMAn-ejVi7h8vFNiArKAtv9Bb3HV8asfZh5SLRX3A/exec",
   "site_url": "https://peytoned21.github.io/playoff-squares/",
   "headcount_deadline": "2026-12-15T15:30:00-05:00",
