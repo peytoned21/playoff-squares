@@ -1,23 +1,24 @@
 {
  "id": "401874414",
  "date": "2026-12-24T02:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "12:19 - 3rd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "167",
   "name": "New Mexico",
   "nick": "Lobos",
   "abbr": "UNM",
   "color": "ba0c2f",
-  "score": 16,
-  "winner": false,
-  "record": "11-2",
+  "score": 34,
+  "winner": true,
+  "record": "12-2",
   "rank": null,
   "ls": [
    6,
    10,
-   0
+   8,
+   10
   ]
  },
  "away": {
@@ -26,19 +27,20 @@
   "nick": "Flames",
   "abbr": "LIB",
   "color": "0a254e",
-  "score": 10,
+  "score": 20,
   "winner": false,
-  "record": "11-2",
+  "record": "11-3",
   "rank": null,
   "ls": [
    0,
    3,
-   7
+   7,
+   10
   ]
  },
  "venue": "Ford Center At The Star",
  "city": "Frisco",
- "attendance": null,
+ "attendance": 10126,
  "weather": null,
  "line": {
   "details": "LIB -1.5",
@@ -51,7 +53,7 @@
    "clock": "10:34",
    "team": "UNM",
    "type": "Field Goal",
-   "text": "N. Romero 24 yd FG GOOD",
+   "text": "Nick Romero 24 Yd Field Goal  ",
    "home": 3,
    "away": 0
   },
@@ -60,7 +62,7 @@
    "clock": "2:24",
    "team": "UNM",
    "type": "Field Goal",
-   "text": "G. Glasgow 42 yd FG GOOD",
+   "text": "Grant Glasgow 42 Yd Field Goal  ",
    "home": 6,
    "away": 0
   },
@@ -69,7 +71,7 @@
    "clock": "11:26",
    "team": "LIB",
    "type": "Field Goal",
-   "text": "C. Reeves 48 yd FG GOOD",
+   "text": "Chase Reeves 48 Yd Field Goal  ",
    "home": 6,
    "away": 3
   },
@@ -78,16 +80,16 @@
    "clock": "3:22",
    "team": "UNM",
    "type": "Touchdown",
-   "text": "L. Moga pass to Z. Smith for 16 yds, for a TD (N. Romero KICK)",
+   "text": "Zhaiel Smith 16 Yd pass from Luke Moga (Nick Romero Kick)",
    "home": 13,
    "away": 3
   },
   {
    "q": 2,
-   "clock": "0:01",
+   "clock": "0:00",
    "team": "UNM",
    "type": "Field Goal",
-   "text": "G. Glasgow 52 yd FG GOOD",
+   "text": "Grant Glasgow 52 Yd Field Goal ",
    "home": 16,
    "away": 3
   },
@@ -96,9 +98,54 @@
    "clock": "12:20",
    "team": "LIB",
    "type": "Touchdown",
-   "text": "D. Purdie pass to J. Person for 8 yds, for a TD (C. Reeves KICK)",
+   "text": "Jamari Person 8 Yd pass from Deshawn Purdie (Chase Reeves Kick)",
    "home": 16,
    "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "3:13",
+   "team": "UNM",
+   "type": "Touchdown",
+   "text": "Cameron Mathews 24 Yd Run (Luke Moga Pass to Cade Keith for Two-Point Conversion)",
+   "home": 24,
+   "away": 10
+  },
+  {
+   "q": 4,
+   "clock": "8:33",
+   "team": "UNM",
+   "type": "Field Goal",
+   "text": "Nick Romero 35 Yd Field Goal  ",
+   "home": 27,
+   "away": 10
+  },
+  {
+   "q": 4,
+   "clock": "3:44",
+   "team": "LIB",
+   "type": "Touchdown",
+   "text": "Makai Jackson 21 Yd pass from Deshawn Purdie (Chase Reeves Kick)",
+   "home": 27,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "3:32",
+   "team": "UNM",
+   "type": "Touchdown",
+   "text": "Kiefer Sibley 43 Yd Run (Nick Romero Kick)",
+   "home": 34,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "1:14",
+   "team": "LIB",
+   "type": "Field Goal",
+   "text": "Chase Reeves 47 Yd Field Goal  ",
+   "home": 34,
+   "away": 20
   }
  ],
  "drives": [
@@ -119,7 +166,7 @@
   {
    "team": "UNM",
    "q": 1,
-   "start": "5:52",
+   "start": "6:02",
    "desc": "8 plays, 55 yards, 3:38",
    "result": "Field Goal"
   },
@@ -140,28 +187,28 @@
   {
    "team": "LIB",
    "q": 2,
-   "start": "9:51",
+   "start": "9:59",
    "desc": "4 plays, 14 yards, 1:39",
    "result": "Punt"
   },
   {
    "team": "UNM",
    "q": 2,
-   "start": "8:15",
+   "start": "8:20",
    "desc": "3 plays, -7 yards, 1:54",
    "result": "Punt"
   },
   {
    "team": "LIB",
    "q": 2,
-   "start": "6:19",
+   "start": "6:26",
    "desc": "3 plays, 6 yards, 1:29",
    "result": "Punt"
   },
   {
    "team": "UNM",
    "q": 2,
-   "start": "4:41",
+   "start": "4:57",
    "desc": "3 plays, 66 yards, 1:35",
    "result": "Touchdown"
   },
@@ -175,7 +222,7 @@
   {
    "team": "UNM",
    "q": 2,
-   "start": "1:02",
+   "start": "1:06",
    "desc": "8 plays, 17 yards, 1:06",
    "result": "Field Goal"
   },
@@ -183,8 +230,85 @@
    "team": "LIB",
    "q": 3,
    "start": "15:00",
-   "desc": "8 plays, 75 yards, 2:40",
+   "desc": "8 plays, 60 yards, 2:40",
    "result": "Touchdown"
+  },
+  {
+   "team": "UNM",
+   "q": 3,
+   "start": "12:14",
+   "desc": "7 plays, 57 yards, 3:19",
+   "result": "Missed FG"
+  },
+  {
+   "team": "LIB",
+   "q": 3,
+   "start": "8:55",
+   "desc": "5 plays, 15 yards, 2:55",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 3,
+   "start": "6:00",
+   "desc": "5 plays, 82 yards, 2:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LIB",
+   "q": 3,
+   "start": "3:13",
+   "desc": "10 plays, 56 yards, 5:04",
+   "result": "Interception"
+  },
+  {
+   "team": "UNM",
+   "q": 4,
+   "start": "13:09",
+   "desc": "10 plays, 50 yards, 4:36",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LIB",
+   "q": 4,
+   "start": "8:33",
+   "desc": "13 plays, 75 yards, 4:49",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNM",
+   "q": 4,
+   "start": "3:42",
+   "desc": "1 play, 43 yards, 0:10",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LIB",
+   "q": 4,
+   "start": "3:32",
+   "desc": "3 plays, 5 yards, 0:35",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 4,
+   "start": "2:52",
+   "desc": "3 plays, 3 yards, 0:25",
+   "result": "Punt"
+  },
+  {
+   "team": "LIB",
+   "q": 4,
+   "start": "2:32",
+   "desc": "8 plays, 41 yards, 1:18",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNM",
+   "q": 4,
+   "start": "1:12",
+   "desc": "2 plays, -3 yards, 1:12",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -192,49 +316,49 @@
    "team": "UNM",
    "cat": "Passing Yards",
    "who": "Luke Moga",
-   "line": "11/18, 125 YDS, 1 TD"
+   "line": "18/29, 187 YDS, 1 TD"
   },
   {
    "team": "UNM",
    "cat": "Rushing Yards",
    "who": "Kiefer Sibley",
-   "line": "9 CAR, 33 YDS"
+   "line": "15 CAR, 162 YDS, 1 TD"
   },
   {
    "team": "UNM",
    "cat": "Receiving Yards",
-   "who": "Miles Williams",
-   "line": "1 REC, 41 YDS"
+   "who": "DJ Darling",
+   "line": "3 REC, 43 YDS"
   },
   {
    "team": "UNM",
    "cat": "Sacks",
-   "who": "Mercury Swaim",
-   "line": "0.5"
+   "who": "Darren Agu",
+   "line": "1"
   },
   {
    "team": "UNM",
    "cat": "Tackles",
    "who": "Mercury Swaim",
-   "line": "7"
+   "line": "13"
   },
   {
    "team": "LIB",
    "cat": "Passing Yards",
    "who": "Deshawn Purdie",
-   "line": "10/20, 78 YDS, 1 TD"
+   "line": "17/38, 149 YDS, 2 TD, 1 INT"
   },
   {
    "team": "LIB",
    "cat": "Rushing Yards",
-   "who": "Jaylon Coleman",
-   "line": "5 CAR, 44 YDS"
+   "who": "Deshawn Purdie",
+   "line": "12 CAR, 76 YDS"
   },
   {
    "team": "LIB",
    "cat": "Receiving Yards",
    "who": "Makai Jackson",
-   "line": "5 REC, 41 YDS"
+   "line": "9 REC, 95 YDS, 1 TD"
   },
   {
    "team": "LIB",
@@ -245,46 +369,53 @@
   {
    "team": "LIB",
    "cat": "Tackles",
-   "who": "Micah Pollard",
-   "line": "3"
+   "who": "Myke Gunn",
+   "line": "6"
   }
  ],
  "stats": {
   "LIB": {
-   "1st Downs": "11",
-   "3rd down efficiency": "5-10",
-   "4th down efficiency": "0-0",
-   "Total Yards": "181",
-   "Passing": "78",
-   "Comp/Att": "10/20",
-   "Yards per pass": "3.9",
-   "Rushing": "103",
-   "Rushing Attempts": "20",
-   "Yards per rush": "5.2",
-   "Penalties": "5-25",
-   "Turnovers": "0",
+   "1st Downs": "24",
+   "3rd down efficiency": "8-18",
+   "4th down efficiency": "2-2",
+   "Total Yards": "373",
+   "Passing": "178",
+   "Comp/Att": "19/43",
+   "Yards per pass": "4.1",
+   "Rushing": "195",
+   "Rushing Attempts": "35",
+   "Yards per rush": "5.6",
+   "Penalties": "8-55",
+   "Turnovers": "1",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": "18:34"
+   "Interceptions thrown": "1",
+   "Possession": "33:15"
   },
   "UNM": {
-   "1st Downs": "9",
-   "3rd down efficiency": "1-5",
+   "1st Downs": "19",
+   "3rd down efficiency": "2-9",
    "4th down efficiency": "0-0",
-   "Total Yards": "198",
-   "Passing": "125",
-   "Comp/Att": "11/18",
-   "Yards per pass": "6.9",
-   "Rushing": "73",
-   "Rushing Attempts": "13",
-   "Yards per rush": "5.6",
-   "Penalties": "5-55",
+   "Total Yards": "430",
+   "Passing": "187",
+   "Comp/Att": "18/29",
+   "Yards per pass": "6.4",
+   "Rushing": "243",
+   "Rushing Attempts": "28",
+   "Yards per rush": "8.7",
+   "Penalties": "7-85",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "14:06"
+   "Possession": "26:45"
   }
  },
- "espn_headline": null,
+ "espn_headline": "No. 25 New Mexico beats Liberty 34-20 in Frisco Bowl for school-record 12th victory",
+ "recap": {
+  "headline": "No. 25 New Mexico beats Liberty 34-20 in Frisco Bowl for school-record 12th victory",
+  "source": "AP",
+  "published": "2026-12-24T05:48:31Z",
+  "type": "Recap",
+  "text": "FRISCO, Texas -- \u2014 Kiefer Sibley ran for a career-high 162 yards, highlighted by a 43-yard touchdown run, and No. 25 New Mexico reached a school-record 12 victories, beating Liberty 34-20 in the Frisco Bowl on Wednesday night. \r Defensive coordinator Spence Nowinsky led the Lobos to victory in his lone game as interim coach. Jason Eck resigned Dec. 1 to take over TCU, and Sonny Cumbie will be New Mexico\u2019s next coach. \r Luke Moga ran his record to 4-0 as the starting quarterback, Zhaiel Smith caught a 16-yard touchdown pass, and Cameron Mathews had a 16-yard TD run for the Lobos (12-2). They won the Mountain West for the program\u2019s first conference title since 1964 and finished with a bowl victory for the first time since 2016. \r \u201cCoaches come and go. They do. It\u2019s the business. Players come and go. It\u2019s the business. But this group of guys were so focused and just had this opportunity to win 12 games. And they poured themselves into it,\u201d Nowinsky said. \u201cThey\u2019re goning to be the Paul Bunyans of New Mexico football. They\u2019re going to be somebody that\u2019s always remembered.\u201d \r New Mexico got field goals of 52 and 42 yards from Grant Glasgow \u2014 the 52-yarder banging off the crossbar on the final play of the first half \u2014 and 35 and 24 yards from Nicholas Romero. \r Sibley, who played his previous two seasons about 25 miles from Frisco at North Texas, ran for 129 yards in the second half. After Liberty pulled to 27-17 with 3:44 left, New Mexico recovered an onside kick at Liberty\u2019s 43 and Sibley raced down the right sideline on the next play to restore the Lobos\u2019 17-point lead. \r Moga completed 18 of 29 passes for 187 yards and a touchdown and had a 38-yard run. \r The Flames gave up season highs in points and yards (430), going in ranked No. 17 in the FBS in total defense (297.5) and 20th in scoring defense (16.0). \r \u201cThey\u2019re Top 25 for a reason,\u201d Flames coach Jamey Chadwell said about New Mexico. \u201cThey were obviously the best football team we\u2019ve played this season. I\u2019m sad for our guys. We had a really good season, but we had an opportunity to make it a really great season.\u201d \r Deshawn Purdie was 17 of 38 for 149 passing yards, two touchdowns and an interception for Liberty (11-3), Conference USA\u2019s regular-season winner. Purdie passed 8 yards to Jamari Person for a touchdown on the opening possession of the second half and 21 yards to Makai Jackson in the final four minutes. \r Liberty\u2019s Chase Reeves kicked field goals of 48 and 47 yards, making him 19 for 19 this season. \r Liberty\u2019s running attack, ranking ninth in the FBS averaging 223.8 yards per game, lacked primary running back Kam Davis, who led the team with 1,014 rushing yards. Davis has an undisclosed injury and didn\u2019t make the trip. Purdie led the Flames with 76 rushing yards. \r The Lobos led 6-3 with five minutes left in the half when their three-play, 66-yard TD drive began with a 41-yard gain on a flea flicker. Running back Deshawn Buchanan shoveled the ball back to Moga, who threw to Milton Williams to Liberty\u2019s 25. Two plays later, Smith stood alone at the 1, making the catch and backing into the end zone for the sophomore\u2019s first collegiate touchdown catch. \r The takeaway\r New Mexico: The Lobos should finish a season ranked by The Associated Press for the first time. They reached double-digit wins for the first time since going 10-1 in 1982. \r Liberty: The Flames earned a bowl bid after going 4-8 in 2025. They sought the program\u2019s first win over a Top 25 opponent since beating No. 9 Coastal Carolina in the 2020 Cure Bowl. They,"
+ },
  "slot": "B14"
 }

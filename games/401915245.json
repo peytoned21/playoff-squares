@@ -1,9 +1,9 @@
 {
  "id": "401915245",
  "date": "2026-12-24T00:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "0:44 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "204",
   "name": "Oregon State",
@@ -12,7 +12,7 @@
   "color": "dc4405",
   "score": 35,
   "winner": false,
-  "record": "7-5",
+  "record": "7-6",
   "rank": null,
   "ls": [
    7,
@@ -28,8 +28,8 @@
   "abbr": "STAN",
   "color": "8c1515",
   "score": 50,
-  "winner": false,
-  "record": "7-5",
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    17,
@@ -40,7 +40,7 @@
  },
  "venue": "Snapdragon Stadium",
  "city": "San Diego",
- "attendance": null,
+ "attendance": 23202,
  "weather": null,
  "line": {
   "details": "ORST -1.5",
@@ -53,7 +53,7 @@
    "clock": "14:08",
    "team": "STAN",
    "type": "Touchdown",
-   "text": "D. Warren pass to J. Hall for 69 yds, for a TD (E. Kenney KICK)",
+   "text": "JonAnthony Hall 69 Yd pass from Davis Warren (Emmet Kenney Kick)",
    "home": 0,
    "away": 7
   },
@@ -62,7 +62,7 @@
    "clock": "8:42",
    "team": "STAN",
    "type": "Field Goal",
-   "text": "E. Kenney 44 yd FG GOOD",
+   "text": "Emmet Kenney 44 Yd Field Goal  ",
    "home": 0,
    "away": 10
   },
@@ -71,7 +71,7 @@
    "clock": "5:43",
    "team": "ORST",
    "type": "Touchdown",
-   "text": "J. Reichle run for 2 yds, for a TD (C. Ojeda KICK)",
+   "text": "Jake Reichle 2 Yd Run (Caleb Ojeda Kick)",
    "home": 7,
    "away": 10
   },
@@ -80,7 +80,7 @@
    "clock": "1:00",
    "team": "STAN",
    "type": "Touchdown",
-   "text": "D. Warren pass to M. Ford for 53 yds, for a TD (E. Kenney KICK)",
+   "text": "Micah Ford 53 Yd pass from Davis Warren (Emmet Kenney Kick)",
    "home": 7,
    "away": 17
   },
@@ -89,7 +89,7 @@
    "clock": "12:43",
    "team": "ORST",
    "type": "Touchdown",
-   "text": "M. Murphy pass to K. Glass for 4 yds, for a TD (C. Ojeda KICK)",
+   "text": "Kourdey Glass 4 Yd pass from Maalik Murphy (Caleb Ojeda Kick)",
    "home": 14,
    "away": 17
   },
@@ -98,7 +98,7 @@
    "clock": "9:25",
    "team": "STAN",
    "type": "Touchdown",
-   "text": "M. Ford run for 1 yd, for a TD (E. Kenney KICK)",
+   "text": "Micah Ford 1 Yd Run (Emmet Kenney Kick)",
    "home": 14,
    "away": 24
   },
@@ -107,7 +107,7 @@
    "clock": "5:59",
    "team": "ORST",
    "type": "Touchdown",
-   "text": "M. Murphy pass to J. Legree for 27 yds, for a TD (C. Ojeda KICK)",
+   "text": "Jesse Legree 27 Yd pass from Maalik Murphy (Caleb Ojeda Kick)",
    "home": 21,
    "away": 24
   },
@@ -116,16 +116,16 @@
    "clock": "1:39",
    "team": "STAN",
    "type": "Field Goal",
-   "text": "E. Kenney 35 yd FG GOOD",
+   "text": "Emmet Kenney 35 Yd Field Goal  ",
    "home": 21,
    "away": 27
   },
   {
    "q": 2,
-   "clock": "0:02",
+   "clock": "0:00",
    "team": "STAN",
    "type": "Field Goal",
-   "text": "E. Kenney 37 yd FG GOOD",
+   "text": "Emmet Kenney 37 Yd Field Goal ",
    "home": 21,
    "away": 30
   },
@@ -134,7 +134,7 @@
    "clock": "6:18",
    "team": "STAN",
    "type": "Field Goal",
-   "text": "E. Kenney 47 yd FG GOOD",
+   "text": "Emmet Kenney 47 Yd Field Goal  ",
    "home": 21,
    "away": 33
   },
@@ -143,7 +143,7 @@
    "clock": "14:57",
    "team": "STAN",
    "type": "Touchdown",
-   "text": "M. Ford run for 4 yds, for a TD (E. Kenney KICK)",
+   "text": "Micah Ford 4 Yd Run (Emmet Kenney Kick)",
    "home": 21,
    "away": 40
   },
@@ -152,7 +152,7 @@
    "clock": "8:48",
    "team": "STAN",
    "type": "Field Goal",
-   "text": "E. Kenney 34 yd FG GOOD",
+   "text": "Emmet Kenney 34 Yd Field Goal  ",
    "home": 21,
    "away": 43
   },
@@ -161,7 +161,7 @@
    "clock": "5:58",
    "team": "ORST",
    "type": "Touchdown",
-   "text": "M. Murphy pass to A. Butler for 45 yds, for a TD (C. Ojeda KICK)",
+   "text": "Aaron Butler 45 Yd pass from Maalik Murphy (Caleb Ojeda Kick)",
    "home": 28,
    "away": 43
   },
@@ -170,7 +170,7 @@
    "clock": "2:45",
    "team": "STAN",
    "type": "Touchdown",
-   "text": "M. Mitchell Jr. run for 11 yds, for a TD (E. Kenney KICK)",
+   "text": "Michael Mitchell Jr. 11 Yd Run (Emmet Kenney Kick)",
    "home": 28,
    "away": 50
   },
@@ -179,7 +179,7 @@
    "clock": "0:45",
    "team": "ORST",
    "type": "Touchdown",
-   "text": "K. Glass run for 3 yds, for a TD (C. Ojeda KICK)",
+   "text": "Kourdey Glass 3 Yd Run (Caleb Ojeda Kick)",
    "home": 35,
    "away": 50
   }
@@ -202,7 +202,7 @@
   {
    "team": "STAN",
    "q": 1,
-   "start": "11:47",
+   "start": "11:53",
    "desc": "8 plays, 37 yards, 3:11",
    "result": "Field Goal"
   },
@@ -216,14 +216,14 @@
   {
    "team": "STAN",
    "q": 1,
-   "start": "7:53",
+   "start": "8:00",
    "desc": "3 plays, 0 yards, 0:57",
    "result": "Interception"
   },
   {
    "team": "ORST",
    "q": 1,
-   "start": "6:54",
+   "start": "7:03",
    "desc": "4 plays, 11 yards, 1:20",
    "result": "Touchdown"
   },
@@ -237,14 +237,14 @@
   {
    "team": "ORST",
    "q": 1,
-   "start": "5:12",
+   "start": "5:21",
    "desc": "4 plays, 6 yards, 2:05",
    "result": "Interception"
   },
   {
    "team": "STAN",
    "q": 1,
-   "start": "3:06",
+   "start": "3:16",
    "desc": "6 plays, 75 yards, 2:16",
    "result": "Touchdown"
   },
@@ -286,8 +286,8 @@
   {
    "team": "STAN",
    "q": 2,
-   "start": "1:02",
-   "desc": "5 plays, -9 yards, 1:08",
+   "start": "1:08",
+   "desc": "4 plays, 2 yards, 1:08",
    "result": "Field Goal"
   },
   {
@@ -300,7 +300,7 @@
   {
    "team": "STAN",
    "q": 3,
-   "start": "9:47",
+   "start": "9:53",
    "desc": "6 plays, 19 yards, 3:35",
    "result": "Field Goal"
   },
@@ -314,7 +314,7 @@
   {
    "team": "STAN",
    "q": 3,
-   "start": "3:45",
+   "start": "3:57",
    "desc": "8 plays, 37 yards, 4:00",
    "result": "Touchdown"
   },
@@ -328,7 +328,7 @@
   {
    "team": "STAN",
    "q": 4,
-   "start": "13:16",
+   "start": "13:22",
    "desc": "10 plays, 48 yards, 4:34",
    "result": "Field Goal"
   },
@@ -343,13 +343,13 @@
    "team": "STAN",
    "q": 4,
    "start": "5:56",
-   "desc": "6 plays, 14 yards, 2:44",
+   "desc": "6 plays, 10 yards, 2:44",
    "result": "Punt"
   },
   {
    "team": "STAN",
    "q": 4,
-   "start": "3:03",
+   "start": "3:12",
    "desc": "2 plays, 10 yards, 0:27",
    "result": "Touchdown"
   },
@@ -359,6 +359,13 @@
    "start": "2:45",
    "desc": "8 plays, 75 yards, 2:00",
    "result": "Touchdown"
+  },
+  {
+   "team": "STAN",
+   "q": 4,
+   "start": "0:44",
+   "desc": "2 plays, -2 yards, 0:44",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -422,18 +429,18 @@
    "1st Downs": "20",
    "3rd down efficiency": "6-14",
    "4th down efficiency": "1-1",
-   "Total Yards": "465",
+   "Total Yards": "463",
    "Passing": "349",
    "Comp/Att": "21/33",
    "Yards per pass": "10.6",
-   "Rushing": "116",
-   "Rushing Attempts": "35",
-   "Yards per rush": "3.3",
+   "Rushing": "114",
+   "Rushing Attempts": "37",
+   "Yards per rush": "3.1",
    "Penalties": "2-15",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": "31:46"
+   "Possession": "32:31"
   },
   "ORST": {
    "1st Downs": "19",
@@ -453,6 +460,13 @@
    "Possession": "27:29"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Micah Ford scores 3 TDs, Stanford routs Oregon State 50-35 in revived Poinsettia Bowl",
+ "recap": {
+  "headline": "Micah Ford scores 3 TDs, Stanford routs Oregon State 50-35 in revived Poinsettia Bowl",
+  "source": "AP",
+  "published": "2026-12-24T04:19:31Z",
+  "type": "Recap",
+  "text": "SAN DIEGO -- \u2014 Micah Ford rushed for two touchdowns and caught a 53-yard scoring pass, Davis Warren passed for 349 yards and two TDs, and Stanford capped its resurgent season with a 50-35 victory over Oregon State in the revived Poinsettia Bowl on Wednesday night. \r Emmet Kenney kicked a bowl-record five field goals as the Cardinal (8-5) finished their first winning season since 2020 with a 463-yard offensive performance in their school\u2019s first bowl appearance since 2018. Stanford has won four straight and six of seven under first-year coach Tavita Pritchard after the first 50-point bowl performance in school history and its highest-scoring game since September 2017. \r \u201cFor a game that had a lot of back-and-forth, I was really proud of the way our team finished and showed the resilience they've shown all year,\u201d Pritchard said. \r After JonAnthony Hall caught a 69-yard touchdown pass on the Cardinal's second snap, Stanford overcame two subsequent turnovers and scored on seven consecutive drives to roll away from the Beavers in this San Diego bowl game's lively return from a decade-long hiatus. Michigan transfer Warren went 22 of 33 while breaking Andrew Luck's school record for yards passing in a bowl game. \r \u201cI couldn't think of a more poetic ending for the season and for us,\u201d Stanford linebacker Jahsiah Galvan said. \u201cJust a complete team effort, top-down, all three phases. An unbelievable showing.\u201d \r Maalik Murphy passed for 285 yards with three touchdowns and three interceptions for the Beavers (7-6), who wrapped up coach JaMarcus Shephard's turnaround debut season in their first bowl appearance since 2023. \r All-American receiver Jesse Legree didn\u2019t return for Oregon State after taking a hit to his groin while blocking in the opening minute of the second half. He finished his spectacular freshman season with two receptions against Stanford, including a 27-yard touchdown catch. \r Top Beavers running back AJ Newberry was seriously injured on a helmet-to-helmet collision near the goal line in the first quarter, eventually leaving the field on a stretcher. Shephard said the running back is likely to stay overnight at a hospital for testing, but Newberry had movement in his upper and lower body on the field. \r \u201cThey fought all the way to the end of the game, and I couldn\u2019t be more proud of them,\u201d Shephard said. \u201cThere\u2019s guys across the country who are opting out of games. There\u2019s guys who are trying to get in the portal early, and our guys stayed around and they played their tails off. Going forward into the future, we\u2019ve shown what Oregon State football is going to be about, how our guys are going to approach this game.\u201d \r Murphy was inconsistent in his fourth start since Oregon State lost Pac-12 passing leader Braden Atkinson to injury last month. Now healthy, Atkinson announced his intention to explore a transfer last week \u2014 but he still traveled to San Diego and took the field for a trick play on the Beavers\u2019 opening snap before watching the rest from the sideline. \r \u201cWe really felt like it was important to give Maalik the best opportunity to help this team win,\u201d Shephard said of his quarterback decision. \r The Poinsettia Bowl was initially played from 2005 to 2016 before being revived this season at Snapdragon Stadium by the organizers of next week's venerable Holiday Bowl. This matchup of former Pac-12 foes delivered a lively crowd of 23,202 to the 4-year-old arena that replaced the former Jack Murphy Stadium. \r Takeaways\r Stanford: Finishing strong is another positive sign around the Cardinal, who have regained much of the program momentum they lost late in coach David Shaw's lengthy tenure \u2014 and Warren is returning in the fall. \r Oregon State: Offensive coordinator Mitch Dahlen is expected to leave for the same job at Miami, but he left behind a strong foundation under Shephard, whose first year showed ample promise."
+ },
  "slot": "B13"
 }
