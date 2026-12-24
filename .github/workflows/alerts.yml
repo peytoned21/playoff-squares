@@ -1,0 +1,38 @@
+name: Phone alerts
+# Close-call and win alerts (tools/alerts/README.md). Every run does the same thing: pick up new sign-ups, then watch today's
+# games until they end. Started by the clock below AND by each run of the GroupMe bot, whichever comes first; an extra
+# start just waits its turn and takes over if the current run stops. Never touches the bot, the results or the site.
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  issues: write
+concurrency:
+  group: phone-alerts
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: main }
+      - name: State branch
+        env: { URL: 'https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git' }
+        run: |
+          git clone -q --depth 1 --branch alerts "$URL" alertstate || { git ls-remote --exit-code "$URL" refs/heads/alerts && exit 1; mkdir alertstate; git -C alertstate init -q -b alerts; git -C alertstate remote add origin "$URL"; }
+          git -C alertstate config user.name last-digit-alerts; git -C alertstate config user.email last-digit-alerts@users.noreply.github.com
+      - run: cd main && for i in 1 2 3; do npm i --no-save --no-package-lock --silent web-push@4.0.0 && exit 0; sleep 10; done; exit 1
+      - id: go
+        env: { ALERTS_KEY: '${{ secrets.ALERTS_KEY }}' }
+        run: for i in 1 2 3 4; do node main/tools/alerts/send.js --store alertstate/alerts.enc && exit 0; sleep $((i * 20)); done; exit 1
+      - if: steps.go.outputs.continue == 'true'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run alerts.yml -R "$GITHUB_REPOSITORY"
+      - if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Phone alerts stopped in:title" --json number --jq '.[0].number' | grep -q . || gh issue create -R "$GITHUB_REPOSITORY" --title "Phone alerts stopped" --body "@peytoned21 The phone alerts job failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Payout posts and the site are separate and not affected. The next scheduled run will try again."
