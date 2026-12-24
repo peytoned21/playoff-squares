@@ -1,0 +1,225 @@
+{
+ "id": "401874415",
+ "date": "2026-12-24T19:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "2:40 - 2nd",
+ "home": {
+  "id": "2655",
+  "name": "Tulane",
+  "nick": "Green Wave",
+  "abbr": "TULN",
+  "color": "006747",
+  "score": 10,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   3
+  ]
+ },
+ "away": {
+  "id": "2751",
+  "name": "Wyoming",
+  "nick": "Cowboys",
+  "abbr": "WYO",
+  "color": "492f24",
+  "score": 17,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   10,
+   7
+  ]
+ },
+ "venue": "University Stadium (NM)",
+ "city": "Albuquerque",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "WYO -1.5",
+  "ou": 46.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:32",
+   "team": "WYO",
+   "type": "Touchdown",
+   "text": "L. Sims pass to I. Schoenfeld for 3 yds, for a TD (E. Sandvik KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "6:37",
+   "team": "TULN",
+   "type": "Touchdown",
+   "text": "D. Bruno run for 33 yds, for a TD (C. Helmke KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "2:36",
+   "team": "WYO",
+   "type": "Field Goal",
+   "text": "E. Sandvik 38 yd FG GOOD",
+   "home": 7,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "12:16",
+   "team": "WYO",
+   "type": "Touchdown",
+   "text": "L. Sims pass to K. Frendt for 21 yds, for a TD (E. Sandvik KICK)",
+   "home": 7,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "6:41",
+   "team": "TULN",
+   "type": "Field Goal",
+   "text": "C. Helmke 40 yd FG GOOD",
+   "home": 10,
+   "away": 17
+  }
+ ],
+ "drives": [
+  {
+   "team": "WYO",
+   "q": 1,
+   "start": "15:00",
+   "desc": "8 plays, 75 yards, 4:28",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TULN",
+   "q": 1,
+   "start": "10:23",
+   "desc": "8 plays, 67 yards, 3:46",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WYO",
+   "q": 1,
+   "start": "6:37",
+   "desc": "8 plays, 55 yards, 4:01",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TULN",
+   "q": 1,
+   "start": "2:30",
+   "desc": "7 plays, 26 yards, 3:13",
+   "result": "Downs"
+  },
+  {
+   "team": "WYO",
+   "q": 2,
+   "start": "13:58",
+   "desc": "4 plays, 46 yards, 2:01",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TULN",
+   "q": 2,
+   "start": "12:09",
+   "desc": "11 plays, 56 yards, 5:28",
+   "result": "Field Goal"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "TULN",
+   "cat": "Passing Yards",
+   "who": "Trace Johnson",
+   "line": "11/13, 71 YDS"
+  },
+  {
+   "team": "TULN",
+   "cat": "Rushing Yards",
+   "who": "Dagan Bruno",
+   "line": "1 CAR, 33 YDS, 1 TD"
+  },
+  {
+   "team": "TULN",
+   "cat": "Receiving Yards",
+   "who": "Oliver Mitchell Jr.",
+   "line": "3 REC, 14 YDS"
+  },
+  {
+   "team": "TULN",
+   "cat": "Tackles",
+   "who": "Makai Williams",
+   "line": "3"
+  },
+  {
+   "team": "WYO",
+   "cat": "Passing Yards",
+   "who": "Landon Sims",
+   "line": "8/9, 113 YDS, 2 TD"
+  },
+  {
+   "team": "WYO",
+   "cat": "Rushing Yards",
+   "who": "Eric Richardson",
+   "line": "2 CAR, 11 YDS"
+  },
+  {
+   "team": "WYO",
+   "cat": "Receiving Yards",
+   "who": "Kyle Frendt",
+   "line": "2 REC, 56 YDS, 1 TD"
+  },
+  {
+   "team": "WYO",
+   "cat": "Tackles",
+   "who": "Ethan Stuhlsatz",
+   "line": "6"
+  }
+ ],
+ "stats": {
+  "WYO": {
+   "1st Downs": "9",
+   "3rd down efficiency": "0-1",
+   "4th down efficiency": "0-0",
+   "Total Yards": "146",
+   "Passing": "113",
+   "Comp/Att": "8/9",
+   "Yards per pass": "12.6",
+   "Rushing": "33",
+   "Rushing Attempts": "10",
+   "Yards per rush": "3.3",
+   "Penalties": "2-20",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "10:30"
+  },
+  "TULN": {
+   "1st Downs": "8",
+   "3rd down efficiency": "5-7",
+   "4th down efficiency": "0-1",
+   "Total Yards": "134",
+   "Passing": "71",
+   "Comp/Att": "11/13",
+   "Yards per pass": "5.5",
+   "Rushing": "63",
+   "Rushing Attempts": "12",
+   "Yards per rush": "5.3",
+   "Penalties": "4-45",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "12:49"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B15"
+}
