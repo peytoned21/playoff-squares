@@ -1,9 +1,9 @@
 {
  "id": "401874413",
  "date": "2026-12-23T22:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "11:29 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2005",
   "name": "Air Force",
@@ -11,8 +11,8 @@
   "abbr": "AFA",
   "color": "003594",
   "score": 31,
-  "winner": false,
-  "record": "9-3",
+  "winner": true,
+  "record": "10-3",
   "rank": null,
   "ls": [
    10,
@@ -27,20 +27,20 @@
   "nick": "Roadrunners",
   "abbr": "UTSA",
   "color": "0c2340",
-  "score": 0,
+  "score": 7,
   "winner": false,
-  "record": "11-2",
+  "record": "11-3",
   "rank": null,
   "ls": [
    0,
    0,
    0,
-   0
+   7
   ]
  },
  "venue": "Amon G. Carter Stadium",
  "city": "Fort Worth",
- "attendance": null,
+ "attendance": 28275,
  "weather": null,
  "line": {
   "details": "AF -9.5",
@@ -53,7 +53,7 @@
    "clock": "10:48",
    "team": "AFA",
    "type": "Touchdown",
-   "text": "E. Medders run for 39 yds, for a TD (C. Cremascoli KICK)",
+   "text": "Evan Medders 39 Yd Run (Carter Cremascoli Kick)",
    "home": 7,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "2:04",
    "team": "AFA",
    "type": "Field Goal",
-   "text": "C. Cremascoli 26 yd FG GOOD",
+   "text": "Carter Cremascoli 26 Yd Field Goal  ",
    "home": 10,
    "away": 0
   },
@@ -71,7 +71,7 @@
    "clock": "14:54",
    "team": "AFA",
    "type": "Touchdown",
-   "text": "E. Medders run for 3 yds, for a TD (C. Cremascoli KICK)",
+   "text": "Evan Medders 3 Yd Run (Carter Cremascoli Kick)",
    "home": 17,
    "away": 0
   },
@@ -80,7 +80,7 @@
    "clock": "6:52",
    "team": "AFA",
    "type": "Touchdown",
-   "text": "K. Sack run for 1 yd, for a TD (C. Cremascoli KICK)",
+   "text": "Keegan Sack 1 Yd Run (Carter Cremascoli Kick)",
    "home": 24,
    "away": 0
   },
@@ -89,9 +89,18 @@
    "clock": "3:12",
    "team": "AFA",
    "type": "Touchdown",
-   "text": "G. LaDue run for 28 yds, for a TD (C. Cremascoli KICK)",
+   "text": "Gage LaDue 28 Yd Run (Carter Cremascoli Kick)",
    "home": 31,
    "away": 0
+  },
+  {
+   "q": 4,
+   "clock": "11:27",
+   "team": "UTSA",
+   "type": "Touchdown",
+   "text": "Jamel Hardy Jr. 3 Yd pass from Owen McCown (Michael Petro Kick)",
+   "home": 31,
+   "away": 7
   }
  ],
  "drives": [
@@ -112,7 +121,7 @@
   {
    "team": "AFA",
    "q": 1,
-   "start": "9:35",
+   "start": "9:41",
    "desc": "12 plays, 63 yards, 7:37",
    "result": "Field Goal"
   },
@@ -126,7 +135,7 @@
   {
    "team": "AFA",
    "q": 1,
-   "start": "1:17",
+   "start": "1:21",
    "desc": "4 plays, 11 yards, 1:27",
    "result": "Touchdown"
   },
@@ -140,22 +149,22 @@
   {
    "team": "AFA",
    "q": 2,
-   "start": "13:14",
+   "start": "13:28",
    "desc": "11 plays, 77 yards, 6:36",
    "result": "Touchdown"
   },
   {
    "team": "UTSA",
    "q": 2,
-   "start": "6:52",
-   "desc": "5 plays, -32 yards, 1:20",
+   "start": "6:44",
+   "desc": "5 plays, 15 yards, 1:20",
    "result": "Punt"
   },
   {
    "team": "AFA",
    "q": 2,
-   "start": null,
-   "desc": "5 plays, 83 yards, 2:12",
+   "start": "5:24",
+   "desc": "4 plays, 73 yards, 2:12",
    "result": "Touchdown"
   },
   {
@@ -168,9 +177,9 @@
   {
    "team": "AFA",
    "q": 2,
-   "start": "0:15",
+   "start": "0:10",
    "desc": "1 play, -2 yards, 0:10",
-   "result": "End Of Half"
+   "result": "End of Half"
   },
   {
    "team": "UTSA",
@@ -182,16 +191,37 @@
   {
    "team": "AFA",
    "q": 3,
-   "start": "10:37",
+   "start": "10:52",
    "desc": "10 plays, 57 yards, 7:21",
    "result": "Punt"
   },
   {
    "team": "UTSA",
    "q": 3,
-   "start": null,
-   "desc": "13 plays, 89 yards, 7:00",
-   "result": null
+   "start": "3:31",
+   "desc": "14 plays, 92 yards, 7:04",
+   "result": "Touchdown"
+  },
+  {
+   "team": "AFA",
+   "q": 4,
+   "start": "11:27",
+   "desc": "6 plays, 32 yards, 3:30",
+   "result": "Downs"
+  },
+  {
+   "team": "UTSA",
+   "q": 4,
+   "start": "7:57",
+   "desc": "3 plays, 0 yards, 1:53",
+   "result": "Punt"
+  },
+  {
+   "team": "AFA",
+   "q": 4,
+   "start": "6:04",
+   "desc": "9 plays, 19 yards, 6:04",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -205,7 +235,7 @@
    "team": "AFA",
    "cat": "Rushing Yards",
    "who": "Evan Medders",
-   "line": "10 CAR, 83 YDS, 2 TD"
+   "line": "13 CAR, 88 YDS, 2 TD"
   },
   {
    "team": "AFA",
@@ -223,7 +253,7 @@
    "team": "UTSA",
    "cat": "Passing Yards",
    "who": "Owen McCown",
-   "line": "16/28, 186 YDS, 1 INT"
+   "line": "17/29, 189 YDS, 1 TD, 1 INT"
   },
   {
    "team": "UTSA",
@@ -241,45 +271,52 @@
    "team": "UTSA",
    "cat": "Tackles",
    "who": "Darion White",
-   "line": "7"
+   "line": "8"
   }
  ],
  "stats": {
   "UTSA": {
    "1st Downs": "14",
-   "3rd down efficiency": "2-9",
+   "3rd down efficiency": "3-11",
    "4th down efficiency": "1-2",
-   "Total Yards": "238",
-   "Passing": "186",
-   "Comp/Att": "16/28",
-   "Yards per pass": "6.6",
-   "Rushing": "52",
-   "Rushing Attempts": "19",
-   "Yards per rush": "2.7",
-   "Penalties": "4-39",
+   "Total Yards": "251",
+   "Passing": "192",
+   "Comp/Att": "18/31",
+   "Yards per pass": "6.2",
+   "Rushing": "59",
+   "Rushing Attempts": "20",
+   "Yards per rush": "3.0",
+   "Penalties": "7-64",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": "18:54"
+   "Possession": "20:51"
   },
   "AFA": {
-   "1st Downs": "16",
-   "3rd down efficiency": "6-11",
-   "4th down efficiency": "2-2",
-   "Total Yards": "345",
+   "1st Downs": "19",
+   "3rd down efficiency": "7-14",
+   "4th down efficiency": "3-4",
+   "Total Yards": "381",
    "Passing": "75",
    "Comp/Att": "4/4",
    "Yards per pass": "18.8",
-   "Rushing": "270",
-   "Rushing Attempts": "44",
-   "Yards per rush": "6.1",
+   "Rushing": "306",
+   "Rushing Attempts": "59",
+   "Yards per rush": "5.2",
    "Penalties": "2-10",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "29:35"
+   "Possession": "39:09"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Evan Medders directs Air Force to 31-7 win over UTSA in Armed Forces Bowl",
+ "recap": {
+  "headline": "Evan Medders directs Air Force to 31-7 win over UTSA in Armed Forces Bowl",
+  "source": "AP",
+  "published": "2026-12-24T02:06:31Z",
+  "type": "Recap",
+  "text": "FORT WORTH, Texas -- \u2014 Evan Medders had 163 total yards and two rushing touchdowns, leading Air Force to a 31-7 victory over UTSA on Wednesday night at the Armed Forces Bowl. \r Air Force dominated the first half from the start, outgaining UTSA 152 yards to minus-10 in the first quarter while building a 10-0 lead. The Falcons cashed in on a fumble by UTSA quarterback Owen McCown and it was 17-0 one play into the second quarter. \r A 1-yard touchdown run by Keegan Sack made it 24-0 and Gage LaDue's 28-yard touchdown run made it 31-0. \r The Roadrunners picked up their initial first down with about 6 1/2 minutes remaining before halftime. They had been outgained 232-10 at that point. \r Total yardage was 303-81 in the first half. \r The only points of the second half came on McCown's 3-yard pass to Jamel Hardy Jr. at the end of a 92-yard drive in the fourth quarter. It marked UTSA's only score in three goal-to-go situations. \r Air Force finished with 381 total yards, 78 in the second half. UTSA had 251 total yards. \r Medders ran for 88 yards, passed for 53 and caught a pass from Mason Hayes for 22 yards for the Falcons (10-3), who finished fifth in the Mountain West. \r McCown passed for 189 yards with one touchdown and he was intercepted once. Brandon Young Jr. caught six passes for 96 yards for the American Conference champion Roadrunners (11-3). \r The Falcons, 17-13-1 overall in bowl games, have won their last six bowls. This was the 14th bowl game in coach Troy Calhoun's 20 seasons. \r The Roadrunners were playing in their seventh consecutive bowl and are 3-5 in their bowl history. \r UTSA defensive coordinator Jess Loepp served as interim coach for the game after head coach Jeff Traylor left to lead Baylor. Going forward, Zach Kittley has been named head coach at UTSA."
+ },
  "slot": "B12"
 }

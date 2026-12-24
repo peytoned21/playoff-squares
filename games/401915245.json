@@ -3,18 +3,20 @@
  "date": "2026-12-24T00:30Z",
  "state": "in",
  "status": "STATUS_IN_PROGRESS",
- "detail": "9:24 - 1st",
+ "detail": "End of 3rd",
  "home": {
   "id": "204",
   "name": "Oregon State",
   "nick": "Beavers",
   "abbr": "ORST",
   "color": "dc4405",
-  "score": 0,
+  "score": 21,
   "winner": false,
   "record": "7-5",
   "rank": null,
   "ls": [
+   7,
+   14,
    0
   ]
  },
@@ -24,12 +26,14 @@
   "nick": "Cardinal",
   "abbr": "STAN",
   "color": "8c1515",
-  "score": 7,
+  "score": 33,
   "winner": false,
   "record": "7-5",
   "rank": null,
   "ls": [
-   7
+   17,
+   13,
+   3
   ]
  },
  "venue": "Snapdragon Stadium",
@@ -50,6 +54,87 @@
    "text": "D. Warren pass to J. Hall for 69 yds, for a TD (E. Kenney KICK)",
    "home": 0,
    "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "8:42",
+   "team": "STAN",
+   "type": "Field Goal",
+   "text": "E. Kenney 44 yd FG GOOD",
+   "home": 0,
+   "away": 10
+  },
+  {
+   "q": 1,
+   "clock": "5:43",
+   "team": "ORST",
+   "type": "Touchdown",
+   "text": "J. Reichle run for 2 yds, for a TD (C. Ojeda KICK)",
+   "home": 7,
+   "away": 10
+  },
+  {
+   "q": 1,
+   "clock": "1:00",
+   "team": "STAN",
+   "type": "Touchdown",
+   "text": "D. Warren pass to M. Ford for 53 yds, for a TD (E. Kenney KICK)",
+   "home": 7,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "12:43",
+   "team": "ORST",
+   "type": "Touchdown",
+   "text": "M. Murphy pass to K. Glass for 4 yds, for a TD (C. Ojeda KICK)",
+   "home": 14,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "9:25",
+   "team": "STAN",
+   "type": "Touchdown",
+   "text": "M. Ford run for 1 yd, for a TD (E. Kenney KICK)",
+   "home": 14,
+   "away": 24
+  },
+  {
+   "q": 2,
+   "clock": "5:59",
+   "team": "ORST",
+   "type": "Touchdown",
+   "text": "M. Murphy pass to J. Legree for 27 yds, for a TD (C. Ojeda KICK)",
+   "home": 21,
+   "away": 24
+  },
+  {
+   "q": 2,
+   "clock": "1:39",
+   "team": "STAN",
+   "type": "Field Goal",
+   "text": "E. Kenney 35 yd FG GOOD",
+   "home": 21,
+   "away": 27
+  },
+  {
+   "q": 2,
+   "clock": "0:02",
+   "team": "STAN",
+   "type": "Field Goal",
+   "text": "E. Kenney 37 yd FG GOOD",
+   "home": 21,
+   "away": 30
+  },
+  {
+   "q": 3,
+   "clock": "6:18",
+   "team": "STAN",
+   "type": "Field Goal",
+   "text": "E. Kenney 47 yd FG GOOD",
+   "home": 21,
+   "away": 33
   }
  ],
  "drives": [
@@ -70,8 +155,120 @@
   {
    "team": "STAN",
    "q": 1,
+   "start": "11:47",
+   "desc": "8 plays, 37 yards, 3:11",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORST",
+   "q": 1,
+   "start": "8:42",
+   "desc": "3 plays, 1 yard, 0:42",
+   "result": "Punt"
+  },
+  {
+   "team": "STAN",
+   "q": 1,
+   "start": "7:53",
+   "desc": "3 plays, 0 yards, 0:57",
+   "result": "Interception"
+  },
+  {
+   "team": "ORST",
+   "q": 1,
+   "start": "6:54",
+   "desc": "4 plays, 11 yards, 1:20",
+   "result": "Touchdown"
+  },
+  {
+   "team": "STAN",
+   "q": 1,
+   "start": "5:43",
+   "desc": "1 play, 15 yards, 0:22",
+   "result": "Fumble"
+  },
+  {
+   "team": "ORST",
+   "q": 1,
+   "start": "5:12",
+   "desc": "4 plays, 6 yards, 2:05",
+   "result": "Interception"
+  },
+  {
+   "team": "STAN",
+   "q": 1,
+   "start": "3:06",
+   "desc": "6 plays, 75 yards, 2:16",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORST",
+   "q": 1,
+   "start": "1:00",
+   "desc": "8 plays, 75 yards, 3:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "STAN",
+   "q": 2,
+   "start": "12:34",
+   "desc": "7 plays, 71 yards, 3:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORST",
+   "q": 2,
+   "start": "9:25",
+   "desc": "7 plays, 75 yards, 3:26",
+   "result": "Touchdown"
+  },
+  {
+   "team": "STAN",
+   "q": 2,
+   "start": "5:54",
+   "desc": "10 plays, 56 yards, 4:15",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORST",
+   "q": 2,
+   "start": "1:39",
+   "desc": "2 plays, -5 yards, 0:31",
+   "result": "Interception"
+  },
+  {
+   "team": "STAN",
+   "q": 2,
+   "start": "1:02",
+   "desc": "5 plays, -9 yards, 1:08",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORST",
+   "q": 3,
+   "start": "14:53",
+   "desc": "10 plays, 32 yards, 5:00",
+   "result": "Interception"
+  },
+  {
+   "team": "STAN",
+   "q": 3,
+   "start": "9:47",
+   "desc": "6 plays, 19 yards, 3:35",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORST",
+   "q": 3,
+   "start": "6:12",
+   "desc": "6 plays, 18 yards, 2:15",
+   "result": "Downs"
+  },
+  {
+   "team": "STAN",
+   "q": 3,
    "start": null,
-   "desc": "7 plays, 37 yards, 2:29",
+   "desc": "7 plays, 33 yards, 3:57",
    "result": null
   }
  ],
@@ -80,85 +277,91 @@
    "team": "ORST",
    "cat": "Passing Yards",
    "who": "Maalik Murphy",
-   "line": "2/2, 6 YDS"
+   "line": "15/23, 127 YDS, 2 TD, 3 INT"
   },
   {
    "team": "ORST",
    "cat": "Rushing Yards",
-   "who": "AJ Newberry",
-   "line": "1 CAR, 3 YDS"
+   "who": "Jake Reichle",
+   "line": "11 CAR, 61 YDS, 1 TD"
   },
   {
    "team": "ORST",
    "cat": "Receiving Yards",
-   "who": "AJ Newberry",
-   "line": "2 REC, 6 YDS"
+   "who": "Jesse Legree",
+   "line": "2 REC, 32 YDS, 1 TD"
+  },
+  {
+   "team": "ORST",
+   "cat": "Sacks",
+   "who": "Logan Knapp",
+   "line": "1"
   },
   {
    "team": "ORST",
    "cat": "Tackles",
-   "who": "Jabari Odoemenem",
-   "line": "1"
+   "who": "Aiden Sullivan",
+   "line": "8"
   },
   {
    "team": "STAN",
    "cat": "Passing Yards",
    "who": "Davis Warren",
-   "line": "3/5, 92 YDS, 1 TD"
+   "line": "18/27, 316 YDS, 2 TD, 1 INT"
   },
   {
    "team": "STAN",
    "cat": "Rushing Yards",
    "who": "Micah Ford",
-   "line": "4 CAR, 20 YDS"
+   "line": "19 CAR, 70 YDS, 1 TD"
   },
   {
    "team": "STAN",
    "cat": "Receiving Yards",
    "who": "JonAnthony Hall",
-   "line": "2 REC, 81 YDS, 1 TD"
+   "line": "3 REC, 99 YDS, 1 TD"
   },
   {
    "team": "STAN",
    "cat": "Tackles",
-   "who": "Leroy Bryant",
-   "line": "1"
+   "who": "Jahsiah Galvan",
+   "line": "7"
   }
  ],
  "stats": {
   "STAN": {
-   "1st Downs": "3",
-   "3rd down efficiency": "0-1",
+   "1st Downs": "14",
+   "3rd down efficiency": "4-10",
    "4th down efficiency": "0-0",
-   "Total Yards": "112",
-   "Passing": "92",
-   "Comp/Att": "3/5",
-   "Yards per pass": "18.4",
-   "Rushing": "20",
-   "Rushing Attempts": "4",
-   "Yards per rush": "5.0",
-   "Penalties": "0-0",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 3:21"
+   "Total Yards": "393",
+   "Passing": "316",
+   "Comp/Att": "18/27",
+   "Yards per pass": "11.7",
+   "Rushing": "77",
+   "Rushing Attempts": "23",
+   "Yards per rush": "3.3",
+   "Penalties": "2-15",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "23:56"
   },
   "ORST": {
-   "1st Downs": "0",
-   "3rd down efficiency": "0-1",
-   "4th down efficiency": "0-0",
-   "Total Yards": "9",
-   "Passing": "6",
-   "Comp/Att": "2/2",
-   "Yards per pass": "3.0",
-   "Rushing": "3",
-   "Rushing Attempts": "1",
-   "Yards per rush": "3.0",
-   "Penalties": "2-10",
-   "Turnovers": "0",
+   "1st Downs": "12",
+   "3rd down efficiency": "3-9",
+   "4th down efficiency": "2-3",
+   "Total Yards": "237",
+   "Passing": "127",
+   "Comp/Att": "15/23",
+   "Yards per pass": "5.5",
+   "Rushing": "110",
+   "Rushing Attempts": "24",
+   "Yards per rush": "4.6",
+   "Penalties": "5-30",
+   "Turnovers": "3",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 2:15"
+   "Interceptions thrown": "3",
+   "Possession": "21:04"
   }
  },
  "espn_headline": null,

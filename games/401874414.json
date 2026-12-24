@@ -1,0 +1,233 @@
+{
+ "id": "401874414",
+ "date": "2026-12-24T02:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "4:57 - 2nd",
+ "home": {
+  "id": "167",
+  "name": "New Mexico",
+  "nick": "Lobos",
+  "abbr": "UNM",
+  "color": "ba0c2f",
+  "score": 6,
+  "winner": false,
+  "record": "11-2",
+  "rank": null,
+  "ls": [
+   6,
+   0
+  ]
+ },
+ "away": {
+  "id": "2335",
+  "name": "Liberty",
+  "nick": "Flames",
+  "abbr": "LIB",
+  "color": "0a254e",
+  "score": 3,
+  "winner": false,
+  "record": "11-2",
+  "rank": null,
+  "ls": [
+   0,
+   3
+  ]
+ },
+ "venue": "Ford Center At The Star",
+ "city": "Frisco",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "LIB -1.5",
+  "ou": 45.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:34",
+   "team": "UNM",
+   "type": "Field Goal",
+   "text": "N. Romero 24 yd FG GOOD",
+   "home": 3,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "2:24",
+   "team": "UNM",
+   "type": "Field Goal",
+   "text": "G. Glasgow 42 yd FG GOOD",
+   "home": 6,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "11:26",
+   "team": "LIB",
+   "type": "Field Goal",
+   "text": "C. Reeves 48 yd FG GOOD",
+   "home": 6,
+   "away": 3
+  }
+ ],
+ "drives": [
+  {
+   "team": "UNM",
+   "q": 1,
+   "start": "14:51",
+   "desc": "9 plays, 48 yards, 4:17",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LIB",
+   "q": 1,
+   "start": "10:31",
+   "desc": "9 plays, 33 yards, 4:29",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 1,
+   "start": "5:52",
+   "desc": "8 plays, 55 yards, 3:38",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LIB",
+   "q": 1,
+   "start": "2:24",
+   "desc": "12 plays, 45 yards, 5:58",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNM",
+   "q": 2,
+   "start": "11:26",
+   "desc": "3 plays, 4 yards, 1:27",
+   "result": "Punt"
+  },
+  {
+   "team": "LIB",
+   "q": 2,
+   "start": "9:51",
+   "desc": "4 plays, 14 yards, 1:39",
+   "result": "Punt"
+  },
+  {
+   "team": "UNM",
+   "q": 2,
+   "start": "8:15",
+   "desc": "3 plays, -7 yards, 1:54",
+   "result": "Punt"
+  },
+  {
+   "team": "LIB",
+   "q": 2,
+   "start": null,
+   "desc": "3 plays, 6 yards, 1:22",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UNM",
+   "cat": "Passing Yards",
+   "who": "Luke Moga",
+   "line": "6/10, 57 YDS"
+  },
+  {
+   "team": "UNM",
+   "cat": "Rushing Yards",
+   "who": "Luke Moga",
+   "line": "2 CAR, 31 YDS"
+  },
+  {
+   "team": "UNM",
+   "cat": "Receiving Yards",
+   "who": "DJ Darling",
+   "line": "1 REC, 19 YDS"
+  },
+  {
+   "team": "UNM",
+   "cat": "Sacks",
+   "who": "Mercury Swaim",
+   "line": "0.5"
+  },
+  {
+   "team": "UNM",
+   "cat": "Tackles",
+   "who": "Mercury Swaim",
+   "line": "5"
+  },
+  {
+   "team": "LIB",
+   "cat": "Passing Yards",
+   "who": "Deshawn Purdie",
+   "line": "8/14, 62 YDS"
+  },
+  {
+   "team": "LIB",
+   "cat": "Rushing Yards",
+   "who": "Jaylon Coleman",
+   "line": "4 CAR, 23 YDS"
+  },
+  {
+   "team": "LIB",
+   "cat": "Receiving Yards",
+   "who": "Makai Jackson",
+   "line": "4 REC, 33 YDS"
+  },
+  {
+   "team": "LIB",
+   "cat": "Sacks",
+   "who": "Ethan Crisp",
+   "line": "1"
+  },
+  {
+   "team": "LIB",
+   "cat": "Tackles",
+   "who": "Micah Pollard",
+   "line": "3"
+  }
+ ],
+ "stats": {
+  "LIB": {
+   "1st Downs": "7",
+   "3rd down efficiency": "3-7",
+   "4th down efficiency": "0-0",
+   "Total Yards": "103",
+   "Passing": "62",
+   "Comp/Att": "8/14",
+   "Yards per pass": "4.4",
+   "Rushing": "41",
+   "Rushing Attempts": "13",
+   "Yards per rush": "3.2",
+   "Penalties": "4-20",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "13:38"
+  },
+  "UNM": {
+   "1st Downs": "5",
+   "3rd down efficiency": "0-4",
+   "4th down efficiency": "0-0",
+   "Total Yards": "110",
+   "Passing": "57",
+   "Comp/Att": "6/10",
+   "Yards per pass": "5.7",
+   "Rushing": "53",
+   "Rushing Attempts": "11",
+   "Yards per rush": "4.8",
+   "Penalties": "2-25",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "11:25"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B14"
+}
