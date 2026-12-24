@@ -1,6 +1,6 @@
 # The Last Digit
 
-The pool's morning email. One issue the morning after every game day. A scheduled task starts at 5:28 a.m. ET and,
+The pool's morning email. One issue the morning after every game day. A scheduled task starts at 6:07 a.m. ET (after 6, so the alerts it starts watch today) and,
 since Dec 16, **sends it straight to the pool** from Peyton's Gmail (To Peyton, everyone else BCC) when every gate
 passes; when a gate fails it **holds**: a Gmail draft for Peyton plus a saved copy on the feed branch (see "Send, hold
 and archive"). This folder holds everything that makes it; the private parts (recipients, house rules about people)
