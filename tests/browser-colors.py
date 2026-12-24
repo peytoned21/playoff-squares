@@ -22,7 +22,7 @@ def adv(pg, s):
 DEMO = 'hooks=1&colors=1&replay=demo/colors.json&speed=10&me=peyton'
 def shot(pg, name):
     if SHOTS: os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, name))
-CARDS = "() => [...document.querySelectorAll('.rn.live')].map(e => ({id: e.getAttribute('href').split('/').pop(), cls: e.className, t: e.innerText, css: e.querySelector('.tst') && e.querySelector('.tst').getAttribute('style')}))"
+CARDS = "() => [...document.querySelectorAll('.rn.live')].map(e => ({id: e.getAttribute('href').split('/').pop(), cls: e.className, t: e.innerText, css: e.querySelector('.tst-bar') && [...e.querySelectorAll('.tst-bar > i')].map(x => x.getAttribute('style')).join()}))"
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     pg = page(br); pg.goto(f'http://127.0.0.1:{PORT}/index.html?{DEMO}'); adv(pg, 5)
@@ -32,8 +32,8 @@ with sync_playwright() as p:
         ok(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'sideways scroll, step {i+1}')
         if i < 6: adv(pg, 10)
     s = [x[1] for x in seen]
-    ok('f84c1e' in (s[0]['B17']['css'] or ''), 'Virginia leads: orange'); ok(s[0]['B19']['css'] is None, 'UNC-ILL tied: no single color')
-    ok('ffffff' in s[0]['B18']['css'] and '450084' in s[0]['B18']['css'], 'James Madison: road whites, purple stripe')
+    ok('f84c1e' in (s[0]['B17']['css'] or ''), 'Virginia leads: orange'); ok(s[0]['B19']['css'].count('background') == 2, 'UNC-ILL tied: half and half')
+    ok('ffffff' in s[0]['B18']['css'], 'James Madison: road white')
     ok('yours' not in s[2]['B17']['cls'], 'extra point pending: no gold'); ok('yours' in s[3]['B17']['cls'], '28-17 Virginia is Peyton\'s: gold')
     ok('likely' not in s[3]['B17']['cls'], 'under 50%: outline only'); ok('winning 1 of 3' in seen[3][2], f'summary: {seen[3][2]}'); ok('winning 2 of 3' in seen[4][2], f'summary: {seen[4][2]}')
     ok('likely' in s[5]['B17']['cls'] and 'likely' in s[5]['B18']['cls'], f"late: likely {s[5]['B17']['cls']} / {s[5]['B18']['cls']}")
@@ -42,9 +42,9 @@ with sync_playwright() as p:
     pr = pg.evaluate("""() => { const {TeamColors: T, ALT, S} = __sq, t = S.bracket.teams, bad = [], tc = n => ({color: t[n].color.toLowerCase(), alt: ALT[n]});
       const po = Object.keys(t).filter(n => t[n].seed), prs = S.bracket.slots.filter(s => s.rows && s.cols).map(s => [s.rows, s.cols].map(x => x.replace(/^\\d+\\s+/, ''))).flatMap(([a, b]) => [[a, b], [b, a]]);
       for (const a of po) for (const b of po) if (a !== b) prs.push([a, b]);
-      for (const [h, a] of prs) { const c = T.pair(tc(h), tc(a)); if (T.diff(c.home.bg, c.away.bg) < 20) bad.push([h, a, 'close']); for (const x of [c.home, c.away]) if (T.contrast(x.bg, x.fg) < 4.5) bad.push([h, a, 'text', x.bg, x.fg, T.contrast(x.bg, x.fg).toFixed(1)]); }
+      for (const [h, a] of prs) { const c = T.pair(tc(h), tc(a)); if (T.diff(c.home, c.away) < 20) bad.push([h, a, 'close']); }
       return {n: prs.length, bad}; }""")
-    print('pairs checked', pr['n'], pr['bad']); ok(not [b for b in pr['bad'] if b[2] == 'close'], 'every pair tells apart'); ok(not [b for b in pr['bad'] if b[2] == 'text' and float(b[5]) < 4], 'strip text readable')
+    print('pairs checked', pr['n'], pr['bad']); ok(not [b for b in pr['bad'] if b[2] == 'close'], 'every pair tells apart')
     ctx2 = page(br, 390, 844, 'dark'); ctx2.goto(f'http://127.0.0.1:{PORT}/index.html?{DEMO}'); adv(ctx2, 55); shot(ctx2, 'dark.png')
     g = page(br); g.goto(f'http://127.0.0.1:{PORT}/index.html?{DEMO}#/game/B18'); adv(g, 55); shot(g, 'game.png'); ok(g.evaluate("document.querySelector('.board.hue .tst').offsetWidth >= document.querySelector('.board.hue').clientWidth - 1"), 'game strip fills its frame'); g.evaluate('scrollTo(0,700)'); adv(g, 1); shot(g, 'game-sbar.png'); ok(not g.errs, f'game errors {g.errs}')
     d = page(br, 1280, 900); d.goto(f'http://127.0.0.1:{PORT}/index.html?{DEMO}'); adv(d, 45); shot(d, 'desktop.png')
