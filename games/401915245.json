@@ -1,0 +1,166 @@
+{
+ "id": "401915245",
+ "date": "2026-12-24T00:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "9:24 - 1st",
+ "home": {
+  "id": "204",
+  "name": "Oregon State",
+  "nick": "Beavers",
+  "abbr": "ORST",
+  "color": "dc4405",
+  "score": 0,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   0
+  ]
+ },
+ "away": {
+  "id": "24",
+  "name": "Stanford",
+  "nick": "Cardinal",
+  "abbr": "STAN",
+  "color": "8c1515",
+  "score": 7,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   7
+  ]
+ },
+ "venue": "Snapdragon Stadium",
+ "city": "San Diego",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "ORST -1.5",
+  "ou": 65.5,
+  "spread": -1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "14:08",
+   "team": "STAN",
+   "type": "Touchdown",
+   "text": "D. Warren pass to J. Hall for 69 yds, for a TD (E. Kenney KICK)",
+   "home": 0,
+   "away": 7
+  }
+ ],
+ "drives": [
+  {
+   "team": "STAN",
+   "q": 1,
+   "start": "14:54",
+   "desc": "2 plays, 75 yards, 0:46",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORST",
+   "q": 1,
+   "start": "14:08",
+   "desc": "3 plays, -1 yard, 2:15",
+   "result": "Punt"
+  },
+  {
+   "team": "STAN",
+   "q": 1,
+   "start": null,
+   "desc": "7 plays, 37 yards, 2:29",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "ORST",
+   "cat": "Passing Yards",
+   "who": "Maalik Murphy",
+   "line": "2/2, 6 YDS"
+  },
+  {
+   "team": "ORST",
+   "cat": "Rushing Yards",
+   "who": "AJ Newberry",
+   "line": "1 CAR, 3 YDS"
+  },
+  {
+   "team": "ORST",
+   "cat": "Receiving Yards",
+   "who": "AJ Newberry",
+   "line": "2 REC, 6 YDS"
+  },
+  {
+   "team": "ORST",
+   "cat": "Tackles",
+   "who": "Jabari Odoemenem",
+   "line": "1"
+  },
+  {
+   "team": "STAN",
+   "cat": "Passing Yards",
+   "who": "Davis Warren",
+   "line": "3/5, 92 YDS, 1 TD"
+  },
+  {
+   "team": "STAN",
+   "cat": "Rushing Yards",
+   "who": "Micah Ford",
+   "line": "4 CAR, 20 YDS"
+  },
+  {
+   "team": "STAN",
+   "cat": "Receiving Yards",
+   "who": "JonAnthony Hall",
+   "line": "2 REC, 81 YDS, 1 TD"
+  },
+  {
+   "team": "STAN",
+   "cat": "Tackles",
+   "who": "Leroy Bryant",
+   "line": "1"
+  }
+ ],
+ "stats": {
+  "STAN": {
+   "1st Downs": "3",
+   "3rd down efficiency": "0-1",
+   "4th down efficiency": "0-0",
+   "Total Yards": "112",
+   "Passing": "92",
+   "Comp/Att": "3/5",
+   "Yards per pass": "18.4",
+   "Rushing": "20",
+   "Rushing Attempts": "4",
+   "Yards per rush": "5.0",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 3:21"
+  },
+  "ORST": {
+   "1st Downs": "0",
+   "3rd down efficiency": "0-1",
+   "4th down efficiency": "0-0",
+   "Total Yards": "9",
+   "Passing": "6",
+   "Comp/Att": "2/2",
+   "Yards per pass": "3.0",
+   "Rushing": "3",
+   "Rushing Attempts": "1",
+   "Yards per rush": "3.0",
+   "Penalties": "2-10",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 2:15"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B13"
+}

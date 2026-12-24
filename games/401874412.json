@@ -1,22 +1,24 @@
 {
  "id": "401874412",
  "date": "2026-12-23T19:00Z",
- "state": "in",
- "status": "STATUS_HALFTIME",
- "detail": "Halftime",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "55",
   "name": "Jacksonville State",
   "nick": "Gamecocks",
   "abbr": "JXST",
   "color": "cc0000",
-  "score": 10,
+  "score": 25,
   "winner": false,
-  "record": "10-3",
+  "record": "10-4",
   "rank": null,
   "ls": [
    3,
-   7
+   7,
+   0,
+   15
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Ragin' Cajuns",
   "abbr": "UL",
   "color": "ce181e",
-  "score": 21,
-  "winner": false,
-  "record": "9-3",
+  "score": 31,
+  "winner": true,
+  "record": "10-3",
   "rank": null,
   "ls": [
    7,
-   14
+   14,
+   10,
+   0
   ]
  },
  "venue": "Caesars Superdome",
  "city": "New Orleans",
- "attendance": null,
+ "attendance": 13396,
  "weather": null,
  "line": {
   "details": "UL -6.5",
@@ -49,7 +53,7 @@
    "clock": "8:36",
    "team": "UL",
    "type": "Touchdown",
-   "text": "L. Winfield run for 5 yds, for a TD (T. Sterner KICK)",
+   "text": "Lunch Winfield 5 Yd Run (Tony Sterner Kick)",
    "home": 0,
    "away": 7
   },
@@ -58,7 +62,7 @@
    "clock": "1:52",
    "team": "JXST",
    "type": "Field Goal",
-   "text": "G. Rippa 25 yd FG GOOD",
+   "text": "Garrison Rippa 25 Yd Field Goal  ",
    "home": 3,
    "away": 7
   },
@@ -67,7 +71,7 @@
    "clock": "11:21",
    "team": "UL",
    "type": "Touchdown",
-   "text": "L. Winfield run for 1 yd, for a TD (T. Sterner KICK)",
+   "text": "Lunch Winfield 1 Yd Run (Tony Sterner Kick)",
    "home": 3,
    "away": 14
   },
@@ -76,7 +80,7 @@
    "clock": "8:55",
    "team": "JXST",
    "type": "Touchdown",
-   "text": "J. Moran run for 5 yds, for a TD (G. Rippa KICK)",
+   "text": "Jack Moran 5 Yd Run (Garrison Rippa Kick)",
    "home": 10,
    "away": 14
   },
@@ -85,9 +89,45 @@
    "clock": "0:27",
    "team": "UL",
    "type": "Touchdown",
-   "text": "L. Winfield pass to T. Chaney for 30 yds, for a TD (T. Sterner KICK)",
+   "text": "Trenton Chaney 30 Yd pass from Lunch Winfield (Tony Sterner Kick)",
    "home": 10,
    "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "10:17",
+   "team": "UL",
+   "type": "Field Goal",
+   "text": "Tony Sterner 23 Yd Field Goal  ",
+   "home": 10,
+   "away": 24
+  },
+  {
+   "q": 3,
+   "clock": "0:58",
+   "team": "UL",
+   "type": "Touchdown",
+   "text": "Ke'Rynn Smith 9 Yd Run (Tony Sterner Kick)",
+   "home": 10,
+   "away": 31
+  },
+  {
+   "q": 4,
+   "clock": "10:14",
+   "team": "JXST",
+   "type": "Touchdown",
+   "text": "Jonavan Carr 88 Yd Interception Return (Jack Moran Pass to Luke Gilbert for Two-Point Conversion)",
+   "home": 18,
+   "away": 31
+  },
+  {
+   "q": 4,
+   "clock": "1:54",
+   "team": "JXST",
+   "type": "Touchdown",
+   "text": "Deondre Johnson 8 Yd pass from Caleb Nix (Garrison Rippa Kick)",
+   "home": 25,
+   "away": 31
   }
  ],
  "drives": [
@@ -122,7 +162,7 @@
   {
    "team": "JXST",
    "q": 1,
-   "start": "4:56",
+   "start": "4:48",
    "desc": "8 plays, 37 yards, 2:56",
    "result": "Field Goal"
   },
@@ -181,6 +221,90 @@
    "start": "0:27",
    "desc": "1 play, 5 yards, 0:27",
    "result": "End Of Half"
+  },
+  {
+   "team": "UL",
+   "q": 3,
+   "start": "15:00",
+   "desc": "10 plays, 69 yards, 4:43",
+   "result": "Field Goal"
+  },
+  {
+   "team": "JXST",
+   "q": 3,
+   "start": "10:12",
+   "desc": "3 plays, 4 yards, 2:00",
+   "result": "Punt"
+  },
+  {
+   "team": "UL",
+   "q": 3,
+   "start": "8:07",
+   "desc": "11 plays, 73 yards, 7:14",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JXST",
+   "q": 3,
+   "start": "0:51",
+   "desc": "3 plays, -1 yard, 0:59",
+   "result": "Punt"
+  },
+  {
+   "team": "UL",
+   "q": 4,
+   "start": "14:46",
+   "desc": "3 plays, 3 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "JXST",
+   "q": 4,
+   "start": "13:06",
+   "desc": "1 play, 0 yards, 0:12",
+   "result": "Interception"
+  },
+  {
+   "team": "UL",
+   "q": 4,
+   "start": "13:01",
+   "desc": "5 plays, 18 yards, 2:52",
+   "result": "Interception Touchdown"
+  },
+  {
+   "team": "UL",
+   "q": 4,
+   "start": "10:14",
+   "desc": "10 plays, 23 yards, 5:40",
+   "result": "Punt"
+  },
+  {
+   "team": "JXST",
+   "q": 4,
+   "start": "4:22",
+   "desc": "8 plays, 81 yards, 2:40",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UL",
+   "q": 4,
+   "start": "1:52",
+   "desc": "4 plays, 9 yards, 1:36",
+   "result": "Downs"
+  },
+  {
+   "team": "JXST",
+   "q": 4,
+   "start": "0:13",
+   "desc": "2 plays, 2 yards, 0:09",
+   "result": "Interception"
+  },
+  {
+   "team": "UL",
+   "q": 4,
+   "start": "0:07",
+   "desc": "1 play, -2 yards, 0:07",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -188,87 +312,106 @@
    "team": "JXST",
    "cat": "Passing Yards",
    "who": "Jack Moran",
-   "line": "12/19, 138 YDS, 1 INT"
+   "line": "18/29, 211 YDS, 3 INT"
   },
   {
    "team": "JXST",
    "cat": "Rushing Yards",
    "who": "Khristian Lando",
-   "line": "3 CAR, 15 YDS"
+   "line": "5 CAR, 14 YDS"
   },
   {
    "team": "JXST",
    "cat": "Receiving Yards",
    "who": "Deondre Johnson",
-   "line": "2 REC, 58 YDS"
+   "line": "5 REC, 81 YDS, 1 TD"
+  },
+  {
+   "team": "JXST",
+   "cat": "Sacks",
+   "who": "Jacob Cruz",
+   "line": "1"
   },
   {
    "team": "JXST",
    "cat": "Tackles",
-   "who": "Jacob Cruz",
-   "line": "4"
+   "who": "Mac Sanders",
+   "line": "14"
   },
   {
    "team": "UL",
    "cat": "Passing Yards",
    "who": "Lunch Winfield",
-   "line": "9/11, 111 YDS, 1 TD, 1 INT"
+   "line": "15/19, 182 YDS, 1 TD, 2 INT"
   },
   {
    "team": "UL",
    "cat": "Rushing Yards",
    "who": "Steven Blanco",
-   "line": "12 CAR, 56 YDS"
+   "line": "23 CAR, 104 YDS"
   },
   {
    "team": "UL",
    "cat": "Receiving Yards",
-   "who": "Trenton Chaney",
-   "line": "2 REC, 39 YDS, 1 TD"
+   "who": "Shelton Sampson Jr.",
+   "line": "5 REC, 59 YDS"
+  },
+  {
+   "team": "UL",
+   "cat": "Sacks",
+   "who": "Micah Johnson",
+   "line": "1"
   },
   {
    "team": "UL",
    "cat": "Tackles",
    "who": "Jake St. Andre",
-   "line": "4"
+   "line": "8"
   }
  ],
  "stats": {
   "UL": {
-   "1st Downs": "12",
-   "3rd down efficiency": "4-7",
-   "4th down efficiency": "0-0",
-   "Total Yards": "232",
-   "Passing": "111",
-   "Comp/Att": "9/11",
-   "Yards per pass": "10.1",
-   "Rushing": "121",
-   "Rushing Attempts": "24",
-   "Yards per rush": "5.0",
+   "1st Downs": "22",
+   "3rd down efficiency": "7-16",
+   "4th down efficiency": "1-2",
+   "Total Yards": "425",
+   "Passing": "182",
+   "Comp/Att": "15/19",
+   "Yards per pass": "9.6",
+   "Rushing": "243",
+   "Rushing Attempts": "59",
+   "Yards per rush": "4.1",
    "Penalties": "3-25",
-   "Turnovers": "1",
+   "Turnovers": "2",
    "Fumbles lost": "0",
-   "Interceptions thrown": "1",
-   "Possession": "17:06"
+   "Interceptions thrown": "2",
+   "Possession": "40:54"
   },
   "JXST": {
-   "1st Downs": "8",
-   "3rd down efficiency": "1-5",
+   "1st Downs": "11",
+   "3rd down efficiency": "2-8",
    "4th down efficiency": "0-0",
-   "Total Yards": "185",
-   "Passing": "155",
-   "Comp/Att": "13/20",
-   "Yards per pass": "7.8",
-   "Rushing": "30",
-   "Rushing Attempts": "9",
-   "Yards per rush": "3.3",
-   "Penalties": "4-42",
-   "Turnovers": "1",
+   "Total Yards": "271",
+   "Passing": "236",
+   "Comp/Att": "20/31",
+   "Yards per pass": "7.6",
+   "Rushing": "35",
+   "Rushing Attempts": "15",
+   "Yards per rush": "2.3",
+   "Penalties": "5-51",
+   "Turnovers": "3",
    "Fumbles lost": "0",
-   "Interceptions thrown": "1",
-   "Possession": "12:54"
+   "Interceptions thrown": "3",
+   "Possession": "19:06"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Lunch Winfield accounts for 3 TDs, Louisiana-Lafayette tops Jacksonville State in New Orleans Bowl",
+ "recap": {
+  "headline": "Lunch Winfield accounts for 3 TDs, Louisiana-Lafayette tops Jacksonville State in New Orleans Bowl",
+  "source": "AP",
+  "published": "2026-12-23T22:46:31Z",
+  "type": "Recap",
+  "text": "NEW ORLEANS -- \u2014 Lunch Winfield had two touchdown runs and a touchdown pass, Louisiana-Lafayette held off a late rally, and the Ragin' Cajuns defeated Jacksonville State 31-25 on Wednesday at the Superdome. \r Winfield had touchdown runs of 5 yards and 1 yard, leading to a 14-3 lead for the Ragin' Cajuns early in the second quarter. \r Jacksonville State quarterback Jack Moran closed the gap with a 5-yard touchdown run but Winfield's 30-yard touchdown pass to Trenton Chaney gave Louisiana-Lafayette a 21-10 halftime lead. \r The Ragin' Cajuns added Tony Sterner's 23-yard field goal and a 9-yard touchdown run by Ke'Rynn Smith in the third quarter. \r Jonavan Carr's 88-yard pick-6 plus a two-point conversion got the Gamecocks within 31-18 with about 10 minutes remaining. Later in the quarter, Moran led a drive deep into Ragin' Cajuns territory and Caleb Nix threw an 8-yard touchdown pass to Deondre Johnson on a wide receiver pitch and throw. \r Louisiana-Lafayette recovered the onside kick and the Gamecocks had only 16 seconds to work with after they forced a punt. Moran was intercepted on the second play. \r Winfield completed 15 of 19 passes for 182 yards and Steven Blanco had 104 yards rushing for the Ragin' Cajuns (10-3). \r Moran was 18-for-29 passing for 219 yards but was intercepted three times, \r Moran, a freshman who had attempted only four passes this season and completed them all, stepped in for Conference USA Offensive Player of the Year Caden Creel who opted out of the game after announcing he will be entering the transfer portal. \r The Ragin' Cajuns, in their ninth consecutive bowl appearance, improved their overall bowl record to 8-6. \r The Gamecocks (10-4) are 2-2 in bowls and have played in a bowl in each of their four seasons in FBS."
+ },
  "slot": "B11"
 }

@@ -1,0 +1,285 @@
+{
+ "id": "401874413",
+ "date": "2026-12-23T22:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "11:29 - 4th",
+ "home": {
+  "id": "2005",
+  "name": "Air Force",
+  "nick": "Falcons",
+  "abbr": "AFA",
+  "color": "003594",
+  "score": 31,
+  "winner": false,
+  "record": "9-3",
+  "rank": null,
+  "ls": [
+   10,
+   21,
+   0,
+   0
+  ]
+ },
+ "away": {
+  "id": "2636",
+  "name": "UTSA",
+  "nick": "Roadrunners",
+  "abbr": "UTSA",
+  "color": "0c2340",
+  "score": 0,
+  "winner": false,
+  "record": "11-2",
+  "rank": null,
+  "ls": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "venue": "Amon G. Carter Stadium",
+ "city": "Fort Worth",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "AF -9.5",
+  "ou": 52.5,
+  "spread": -9.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:48",
+   "team": "AFA",
+   "type": "Touchdown",
+   "text": "E. Medders run for 39 yds, for a TD (C. Cremascoli KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "2:04",
+   "team": "AFA",
+   "type": "Field Goal",
+   "text": "C. Cremascoli 26 yd FG GOOD",
+   "home": 10,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "14:54",
+   "team": "AFA",
+   "type": "Touchdown",
+   "text": "E. Medders run for 3 yds, for a TD (C. Cremascoli KICK)",
+   "home": 17,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "6:52",
+   "team": "AFA",
+   "type": "Touchdown",
+   "text": "K. Sack run for 1 yd, for a TD (C. Cremascoli KICK)",
+   "home": 24,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "3:12",
+   "team": "AFA",
+   "type": "Touchdown",
+   "text": "G. LaDue run for 28 yds, for a TD (C. Cremascoli KICK)",
+   "home": 31,
+   "away": 0
+  }
+ ],
+ "drives": [
+  {
+   "team": "AFA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "7 plays, 75 yards, 4:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTSA",
+   "q": 1,
+   "start": "10:48",
+   "desc": "3 plays, 1 yard, 1:07",
+   "result": "Punt"
+  },
+  {
+   "team": "AFA",
+   "q": 1,
+   "start": "9:35",
+   "desc": "12 plays, 63 yards, 7:37",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UTSA",
+   "q": 1,
+   "start": "1:59",
+   "desc": "3 plays, -11 yards, 0:38",
+   "result": "Fumble"
+  },
+  {
+   "team": "AFA",
+   "q": 1,
+   "start": "1:17",
+   "desc": "4 plays, 11 yards, 1:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTSA",
+   "q": 2,
+   "start": "14:54",
+   "desc": "3 plays, 0 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "AFA",
+   "q": 2,
+   "start": "13:14",
+   "desc": "11 plays, 77 yards, 6:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTSA",
+   "q": 2,
+   "start": "6:52",
+   "desc": "5 plays, -32 yards, 1:20",
+   "result": "Punt"
+  },
+  {
+   "team": "AFA",
+   "q": 2,
+   "start": null,
+   "desc": "5 plays, 83 yards, 2:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTSA",
+   "q": 2,
+   "start": "3:12",
+   "desc": "11 plays, 71 yards, 3:02",
+   "result": "Interception"
+  },
+  {
+   "team": "AFA",
+   "q": 2,
+   "start": "0:15",
+   "desc": "1 play, -2 yards, 0:10",
+   "result": "End Of Half"
+  },
+  {
+   "team": "UTSA",
+   "q": 3,
+   "start": "15:00",
+   "desc": "9 plays, 68 yards, 4:08",
+   "result": "Downs"
+  },
+  {
+   "team": "AFA",
+   "q": 3,
+   "start": "10:37",
+   "desc": "10 plays, 57 yards, 7:21",
+   "result": "Punt"
+  },
+  {
+   "team": "UTSA",
+   "q": 3,
+   "start": null,
+   "desc": "13 plays, 89 yards, 7:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "AFA",
+   "cat": "Passing Yards",
+   "who": "Evan Medders",
+   "line": "3/3, 53 YDS"
+  },
+  {
+   "team": "AFA",
+   "cat": "Rushing Yards",
+   "who": "Evan Medders",
+   "line": "10 CAR, 83 YDS, 2 TD"
+  },
+  {
+   "team": "AFA",
+   "cat": "Receiving Yards",
+   "who": "Matt Long",
+   "line": "1 REC, 25 YDS"
+  },
+  {
+   "team": "AFA",
+   "cat": "Tackles",
+   "who": "Brody Bujnoch",
+   "line": "8"
+  },
+  {
+   "team": "UTSA",
+   "cat": "Passing Yards",
+   "who": "Owen McCown",
+   "line": "16/28, 186 YDS, 1 INT"
+  },
+  {
+   "team": "UTSA",
+   "cat": "Rushing Yards",
+   "who": "JC Solitaire",
+   "line": "7 CAR, 33 YDS"
+  },
+  {
+   "team": "UTSA",
+   "cat": "Receiving Yards",
+   "who": "Brandon Young Jr.",
+   "line": "6 REC, 96 YDS"
+  },
+  {
+   "team": "UTSA",
+   "cat": "Tackles",
+   "who": "Darion White",
+   "line": "7"
+  }
+ ],
+ "stats": {
+  "UTSA": {
+   "1st Downs": "14",
+   "3rd down efficiency": "2-9",
+   "4th down efficiency": "1-2",
+   "Total Yards": "238",
+   "Passing": "186",
+   "Comp/Att": "16/28",
+   "Yards per pass": "6.6",
+   "Rushing": "52",
+   "Rushing Attempts": "19",
+   "Yards per rush": "2.7",
+   "Penalties": "4-39",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "18:54"
+  },
+  "AFA": {
+   "1st Downs": "16",
+   "3rd down efficiency": "6-11",
+   "4th down efficiency": "2-2",
+   "Total Yards": "345",
+   "Passing": "75",
+   "Comp/Att": "4/4",
+   "Yards per pass": "18.8",
+   "Rushing": "270",
+   "Rushing Attempts": "44",
+   "Yards per rush": "6.1",
+   "Penalties": "2-10",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "29:35"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B12"
+}
