@@ -149,7 +149,9 @@ function saveState(st) {
           if (p.moment === 'FINAL' && mine.length === 4) extras.push('A clean sweep: all four payouts.');
           else if (p.moment === 'FINAL' && mine.length > 1) extras.push(`${owner}'s game: ${usd(mine.reduce((t, x) => t + x.points, 0))}.`);
           const before = allPay.filter(x => x.owner === p.owner && (kick(G[x.slot].slot) < kick(s) || (x.slot === s.id && C.MOMENTS.indexOf(x.moment) < C.MOMENTS.indexOf(p.moment))));
-          if (p.owner && !before.length) extras.push(end(`First money of the season for ${owner}`));
+          // Only when every earlier game is known: yesterday's games aren't locked yet when a lock was held.
+          const allKnown = bracket.slots.every(x => x.date >= DATE || G[x.id].moments.FINAL || C.isCancelled(x.id, overrides));
+          if (p.owner && allKnown && !before.length) extras.push(end(`First money of the season for ${owner}`));
           const note = NOTES[key];  // one-off closing line Peyton asked for (tools/bot/notes.json)
           if (note && g.winner) extras.push(g.winner === note.team ? note.win : note.loss);
           text = `${line1}\n${owner} (${sq}) takes ${usd(p.points)}.${extras.length ? ' ' + extras.join(' ') : ''}`;

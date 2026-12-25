@@ -9,10 +9,11 @@ REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
 UID:SF-1-2026-27@playoff-squares
-DTSTAMP:20261207T022457Z
+DTSTAMP:20261225T022715Z
 DTSTART:20270115T003000Z
 DTEND:20270115T040000Z
-SUMMARY:🏈 Orange Bowl: Rose Bowl winner vs Peach Bowl winner
+SUMMARY:🏈 Orange Bowl: 4 Wake Forest/5 Texas winner vs 1 Georgia/8 BYU w
+ inner
 LOCATION:Orange Bowl (Capital One)
 DESCRIPTION:CFP Semifinal on TNT/HBO Max. Your squares and live payouts: ht
  tps://peytoned21.github.io/playoff-squares/#/game/SF-1
@@ -20,8 +21,8 @@ URL:https://peytoned21.github.io/playoff-squares/#/game/SF-1
 BEGIN:VALARM
 TRIGGER:-PT30M
 ACTION:DISPLAY
-DESCRIPTION:Orange Bowl: Rose Bowl winner vs Peach Bowl winner in 30 minute
- s
+DESCRIPTION:Orange Bowl: 4 Wake Forest/5 Texas winner vs 1 Georgia/8 BYU wi
+ nner in 30 minutes
 END:VALARM
 END:VEVENT
 END:VCALENDAR

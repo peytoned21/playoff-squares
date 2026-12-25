@@ -98,17 +98,23 @@ def main():
             continue
         sb = get(SB + d)
         evs = [e for e in sb.get('events') or [] if str(e['id']) in by_event]
+        sbf = f'{a.out}/scoreboard/{d}.json'
+        if not evs and os.path.exists(sbf) and json.load(open(sbf)).get('events'):
+            print(f'::warning::ESPN sent an empty scoreboard for {d}; keeping the saved one'); continue
         json.dump({'date': d, 'fetched': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'events': evs},
-                  open(f'{a.out}/scoreboard/{d}.json', 'w'), separators=(',', ':'))
+                  open(sbf, 'w'), separators=(',', ':'))
         for e in evs:
             eid = str(e['id']); st = e['competitions'][0]['status']['type']
             prev = index.get(eid) or {}
             if st['state'] == 'pre' or prev.get('done'):
                 continue
-            j = get(SUM + eid)
+            try:  # one game ESPN can't serve (e.g. cancelled) must not cost the others their data; the next run retries it
+                j = get(SUM + eid); g = readable(j)
+            except Exception as x:
+                print(f"::warning::{by_event[eid]['id']}: no usable game summary from ESPN ({type(x).__name__}: {x}); skipped this time"); continue
             with gzip.open(f'{a.out}/raw/{eid}.json.gz', 'wt') as f:
                 json.dump(j, f, separators=(',', ':'))
-            g = readable(j); g['slot'] = by_event[eid]['id']
+            g['slot'] = by_event[eid]['id']
             json.dump(g, open(f'{a.out}/games/{eid}.json', 'w'), indent=1)
             post_at = prev.get('post_at') or (time.time() if st['state'] == 'post' else None)
             # A final keeps being refetched for 3 hours, in case ESPN corrects the play-by-play.
