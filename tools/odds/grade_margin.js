@@ -42,6 +42,7 @@ function make(name) {
 function load(dir, years) {
   const read = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f))).toString()), L = JSON.parse(fs.readFileSync(path.join(dir, 'lines.json'))), games = {};
   for (const y of years.filter(y => y <= 2020)) for (const g of read(`compact-${y}.json.gz`)) games[g.id] = g;
+  for (const y of years.filter(y => y >= 2026)) for (const g of read(`compact-${y}.json.gz`)) games[g.id] = g; // 2026: tools/odds/convert_cfbfastr.py on the espn_cfb_pbp release
   for (const g of read('espn-2021-2025.json.gz')) if (years.includes(g.yr)) games[g.id] = g;
   const all = Object.values(games).filter(g => g.ls && g.ls[0].length >= 4 && g.ls[1].length >= 4 && g.plays.length > 50 && g.drives.length > 8).sort((a, b) => String(a.id).localeCompare(String(b.id)));
   for (const g of all) { const x = L[g.id]; if (x) { const [h, t] = x; g.line = h < 0 ? `${g.ha} ${h}` : h > 0 ? `${g.aa} -${h}` : 'EVEN'; g.ou = t; } else { g.line = null; g.ou = null; } }
@@ -50,8 +51,8 @@ function load(dir, years) {
 module.exports = { VAR, make, load };
 if (require.main === module) {
   const [dir, js] = process.argv.slice(2), cfg = JSON.parse(js), names = cfg.models, n = cfg.n || 1000;
-  if (cfg.train.some(y => y >= cfg.test)) throw new Error('training seasons must come before the test season');
-  const all = load(dir, [...cfg.train, cfg.test]), train = all.filter(g => cfg.train.includes(g.yr)).map(fixClocks), test = all.filter(g => g.yr === cfg.test).slice(0, cfg.nTest || 1e9);
+  if (cfg.train.some(y => y >= (cfg.test > 2100 ? cfg.test - 100 : cfg.test))) throw new Error('training seasons must come before the test season');
+  const all = load(dir, [...cfg.train, cfg.test]), train = all.filter(g => cfg.train.includes(g.yr)).map(fixClocks), test = all.filter(g => g.yr === cfg.test && (!cfg.st || g.st === cfg.st)).slice(0, cfg.nTest || 1e9);
   const M = names.map(k => { const O = make(k); const T = O.build(train, {}); const x = tab => { const e = Object.entries(tab).filter(([k]) => /x[a-e]$/.test(k)); return `${e.length} split keys`; }; process.stderr.write(`${k}: ${Object.keys(T.play).length} play keys (${x(T.play)}), ${Object.keys(T.drive).length} drive keys (${x(T.drive)}), ${JSON.stringify(T).length} bytes\n`); return { k, O, T }; });
   const O0 = M[0].O, END = { Q1: 900, HALF: 1800, Q3: 2700, FINAL: 3600 }, edges = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 1.01];
   const fd = fs.openSync(cfg.out, 'w'), t0 = Date.now();
@@ -72,7 +73,7 @@ if (require.main === module) {
         rows.push([s.set === 'snap' ? 1 : 0, m, far ? 1 : 0, s.st.T, s.st.hs, s.st.as, s.st.off, s.st.down, s.st.dist, s.st.ytg, ps]);
       }
     }
-    fs.writeSync(fd, JSON.stringify({ id: g.id, ha: g.ha, aa: g.aa, fin: g.fin, ls: g.ls, clean: sameRate(g) <= .2, models: names, rows, cal }) + '\n');
+    fs.writeSync(fd, JSON.stringify({ id: g.id, yr: g.yr, st: g.st, line: g.line, ha: g.ha, aa: g.aa, fin: g.fin, ls: g.ls, clean: sameRate(g) <= .2, models: names, rows, cal }) + '\n');
     if (gi % 25 === 24) process.stderr.write(`${gi + 1}/${test.length} ${Math.round((Date.now() - t0) / 1000)}s\n`);
   });
 }
