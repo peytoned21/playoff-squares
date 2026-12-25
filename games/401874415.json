@@ -1,22 +1,24 @@
 {
  "id": "401874415",
  "date": "2026-12-24T19:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "2:40 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2655",
   "name": "Tulane",
   "nick": "Green Wave",
   "abbr": "TULN",
   "color": "006747",
-  "score": 10,
+  "score": 26,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    7,
-   3
+   3,
+   0,
+   16
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Cowboys",
   "abbr": "WYO",
   "color": "492f24",
-  "score": 17,
-  "winner": false,
-  "record": "7-5",
+  "score": 34,
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    10,
+   17,
+   0,
    7
   ]
  },
  "venue": "University Stadium (NM)",
  "city": "Albuquerque",
- "attendance": null,
+ "attendance": 15373,
  "weather": null,
  "line": {
   "details": "WYO -1.5",
@@ -49,7 +53,7 @@
    "clock": "10:32",
    "team": "WYO",
    "type": "Touchdown",
-   "text": "L. Sims pass to I. Schoenfeld for 3 yds, for a TD (E. Sandvik KICK)",
+   "text": "Isaac Schoenfeld 3 Yd pass from Landon Sims (Erik Sandvik Kick)",
    "home": 0,
    "away": 7
   },
@@ -58,7 +62,7 @@
    "clock": "6:37",
    "team": "TULN",
    "type": "Touchdown",
-   "text": "D. Bruno run for 33 yds, for a TD (C. Helmke KICK)",
+   "text": "Dagan Bruno 33 Yd Run (Cooper Helmke Kick)",
    "home": 7,
    "away": 7
   },
@@ -67,7 +71,7 @@
    "clock": "2:36",
    "team": "WYO",
    "type": "Field Goal",
-   "text": "E. Sandvik 38 yd FG GOOD",
+   "text": "Erik Sandvik 38 Yd Field Goal  ",
    "home": 7,
    "away": 10
   },
@@ -76,7 +80,7 @@
    "clock": "12:16",
    "team": "WYO",
    "type": "Touchdown",
-   "text": "L. Sims pass to K. Frendt for 21 yds, for a TD (E. Sandvik KICK)",
+   "text": "Kyle Frendt 21 Yd pass from Landon Sims (Erik Sandvik Kick)",
    "home": 7,
    "away": 17
   },
@@ -85,9 +89,54 @@
    "clock": "6:41",
    "team": "TULN",
    "type": "Field Goal",
-   "text": "C. Helmke 40 yd FG GOOD",
+   "text": "Cooper Helmke 40 Yd Field Goal  ",
    "home": 10,
    "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "3:49",
+   "team": "WYO",
+   "type": "Field Goal",
+   "text": "Erik Sandvik 47 Yd Field Goal  ",
+   "home": 10,
+   "away": 20
+  },
+  {
+   "q": 2,
+   "clock": "0:08",
+   "team": "WYO",
+   "type": "Touchdown",
+   "text": "Landon Sims 3 Yd Run (Erik Sandvik Kick)",
+   "home": 10,
+   "away": 27
+  },
+  {
+   "q": 4,
+   "clock": "14:52",
+   "team": "WYO",
+   "type": "Touchdown",
+   "text": "Parker Moore 0 Yd Fumble Return (Erik Sandvik Kick)",
+   "home": 10,
+   "away": 34
+  },
+  {
+   "q": 4,
+   "clock": "13:19",
+   "team": "TULN",
+   "type": "Touchdown",
+   "text": "Zeon Chriss-Gremillion 1 Yd Run (Trace Johnson Pass to Oliver Mitchell Jr. for Two-Point Conversion)",
+   "home": 18,
+   "away": 34
+  },
+  {
+   "q": 4,
+   "clock": "6:01",
+   "team": "TULN",
+   "type": "Touchdown",
+   "text": "Oliver Mitchell Jr. 7 Yd pass from Trace Johnson (Trace Johnson Pass to Bredell Richardson for Two-Point Conversion)",
+   "home": 26,
+   "away": 34
   }
  ],
  "drives": [
@@ -132,6 +181,104 @@
    "start": "12:09",
    "desc": "11 plays, 56 yards, 5:28",
    "result": "Field Goal"
+  },
+  {
+   "team": "WYO",
+   "q": 2,
+   "start": "6:41",
+   "desc": "8 plays, 46 yards, 2:52",
+   "result": "Field Goal"
+  },
+  {
+   "team": "TULN",
+   "q": 2,
+   "start": "3:41",
+   "desc": "3 plays, 6 yards, 1:46",
+   "result": "Punt"
+  },
+  {
+   "team": "WYO",
+   "q": 2,
+   "start": "1:44",
+   "desc": "9 plays, 56 yards, 1:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "TULN",
+   "q": 2,
+   "start": "0:03",
+   "desc": "1 play, -1 yard, 0:03",
+   "result": "End Of Half"
+  },
+  {
+   "team": "TULN",
+   "q": 3,
+   "start": "14:54",
+   "desc": "8 plays, 26 yards, 4:09",
+   "result": "Punt"
+  },
+  {
+   "team": "WYO",
+   "q": 3,
+   "start": "10:38",
+   "desc": "6 plays, 17 yards, 4:29",
+   "result": "Punt"
+  },
+  {
+   "team": "TULN",
+   "q": 3,
+   "start": "6:06",
+   "desc": "8 plays, 36 yards, 3:18",
+   "result": "Downs"
+  },
+  {
+   "team": "WYO",
+   "q": 3,
+   "start": "2:51",
+   "desc": "3 plays, 4 yards, 0:46",
+   "result": "Punt"
+  },
+  {
+   "team": "TULN",
+   "q": 3,
+   "start": "1:55",
+   "desc": "6 plays, -2 yards, 2:20",
+   "result": "Fumble Touchdown"
+  },
+  {
+   "team": "TULN",
+   "q": 4,
+   "start": "14:47",
+   "desc": "4 plays, 72 yards, 1:28",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WYO",
+   "q": 4,
+   "start": "13:19",
+   "desc": "4 plays, 37 yards, 1:39",
+   "result": "Punt"
+  },
+  {
+   "team": "TULN",
+   "q": 4,
+   "start": "11:31",
+   "desc": "14 plays, 99 yards, 5:39",
+   "result": "Touchdown"
+  },
+  {
+   "team": "WYO",
+   "q": 4,
+   "start": "6:01",
+   "desc": "10 plays, 34 yards, 5:46",
+   "result": "Punt"
+  },
+  {
+   "team": "TULN",
+   "q": 4,
+   "start": "0:07",
+   "desc": "2 plays, 33 yards, 0:15",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -139,87 +286,106 @@
    "team": "TULN",
    "cat": "Passing Yards",
    "who": "Trace Johnson",
-   "line": "11/13, 71 YDS"
+   "line": "31/39, 268 YDS, 1 TD"
   },
   {
    "team": "TULN",
    "cat": "Rushing Yards",
-   "who": "Dagan Bruno",
-   "line": "1 CAR, 33 YDS, 1 TD"
+   "who": "Maurice Turner",
+   "line": "6 CAR, 66 YDS"
   },
   {
    "team": "TULN",
    "cat": "Receiving Yards",
-   "who": "Oliver Mitchell Jr.",
-   "line": "3 REC, 14 YDS"
+   "who": "Destyn Hill",
+   "line": "7 REC, 115 YDS"
+  },
+  {
+   "team": "TULN",
+   "cat": "Sacks",
+   "who": "Anthony Rogers",
+   "line": "1"
   },
   {
    "team": "TULN",
    "cat": "Tackles",
-   "who": "Makai Williams",
-   "line": "3"
+   "who": "Dickson Agu",
+   "line": "13"
   },
   {
    "team": "WYO",
    "cat": "Passing Yards",
    "who": "Landon Sims",
-   "line": "8/9, 113 YDS, 2 TD"
+   "line": "21/29, 258 YDS, 2 TD"
   },
   {
    "team": "WYO",
    "cat": "Rushing Yards",
-   "who": "Eric Richardson",
-   "line": "2 CAR, 11 YDS"
+   "who": "Jaden Lawrence",
+   "line": "10 CAR, 32 YDS"
   },
   {
    "team": "WYO",
    "cat": "Receiving Yards",
    "who": "Kyle Frendt",
-   "line": "2 REC, 56 YDS, 1 TD"
+   "line": "4 REC, 76 YDS, 1 TD"
+  },
+  {
+   "team": "WYO",
+   "cat": "Sacks",
+   "who": "Parker Moore",
+   "line": "2"
   },
   {
    "team": "WYO",
    "cat": "Tackles",
    "who": "Ethan Stuhlsatz",
-   "line": "6"
+   "line": "10"
   }
  ],
  "stats": {
   "WYO": {
-   "1st Downs": "9",
-   "3rd down efficiency": "0-1",
-   "4th down efficiency": "0-0",
-   "Total Yards": "146",
-   "Passing": "113",
-   "Comp/Att": "8/9",
-   "Yards per pass": "12.6",
-   "Rushing": "33",
-   "Rushing Attempts": "10",
-   "Yards per rush": "3.3",
-   "Penalties": "2-20",
+   "1st Downs": "20",
+   "3rd down efficiency": "3-10",
+   "4th down efficiency": "1-1",
+   "Total Yards": "350",
+   "Passing": "258",
+   "Comp/Att": "21/29",
+   "Yards per pass": "8.9",
+   "Rushing": "92",
+   "Rushing Attempts": "29",
+   "Yards per rush": "3.2",
+   "Penalties": "6-48",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "10:30"
+   "Possession": "27:49"
   },
   "TULN": {
-   "1st Downs": "8",
-   "3rd down efficiency": "5-7",
-   "4th down efficiency": "0-1",
-   "Total Yards": "134",
-   "Passing": "71",
-   "Comp/Att": "11/13",
-   "Yards per pass": "5.5",
-   "Rushing": "63",
-   "Rushing Attempts": "12",
-   "Yards per rush": "5.3",
-   "Penalties": "4-45",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "1st Downs": "24",
+   "3rd down efficiency": "7-15",
+   "4th down efficiency": "2-4",
+   "Total Yards": "390",
+   "Passing": "281",
+   "Comp/Att": "32/40",
+   "Yards per pass": "7.0",
+   "Rushing": "109",
+   "Rushing Attempts": "31",
+   "Yards per rush": "3.5",
+   "Penalties": "7-60",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "12:49"
+   "Possession": "32:11"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Landon Sims has 3 total TDs, Wyoming beats New Mexico 34-26, wins New Mexico Bowl",
+ "recap": {
+  "headline": "Landon Sims has 3 total TDs, Wyoming beats New Mexico 34-26, wins New Mexico Bowl",
+  "source": "AP",
+  "published": "2026-12-24T23:00:31Z",
+  "type": "Recap",
+  "text": "ALBUQUERQUE, N.M. -- \u2014 Landon Sims threw two touchdown passes and added a rushing touchdown, Parker Moore forced and fumble and recovered it in the end zone, and Wyoming beat Tulane 34-26 on Thursday to win the New Mexico Bowl. \r Sims was 21-of-29 passing for 258 yards. Tight end Eric Frendt had four receptions for 79 yards, which includes a 21-yard touchdown, for Wyoming (9-5). Erik Sandvik made field goals from 38 and 47 yards. \r On the first play of the fourth quarter Parker Moore strip-sacked Trace Johnson near the 5 and pounced on the ball in the end zone to give Winning a 34-10 lead. \r Back-up quarterback Dragan Bruno took a snap from under center on a third-and-1 play and ran untouched around the left end for a 33-yard touchdown in the first quarter for the Green Wave. Zeon Chriss-Gremillion had a 1-yard rushing TD and Johnson threw a 7-yard scoring pass to Oliver Mitchell Jr. in the fourth quarter. Cooper Helmke kicked a 40-yard field goal. \r The Cowboys are 11-9 in bowl games. \r Tulane (6-7), which is 7-11 all time in bowl games, won the American Conference title last season and lost 41-10 to Mississippi in the first round of the 2025 College Football Playoff."
+ },
  "slot": "B15"
 }

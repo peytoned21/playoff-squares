@@ -1,0 +1,209 @@
+{
+ "id": "401874416",
+ "date": "2026-12-25T00:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "14:56 - 2nd",
+ "home": {
+  "id": "2439",
+  "name": "UNLV",
+  "nick": "Rebels",
+  "abbr": "UNLV",
+  "color": "cf0a2c",
+  "score": 14,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   14,
+   0
+  ]
+ },
+ "away": {
+  "id": "21",
+  "name": "San Diego State",
+  "nick": "Aztecs",
+  "abbr": "SDSU",
+  "color": "a6192e",
+  "score": 7,
+  "winner": false,
+  "record": "6-7",
+  "rank": null,
+  "ls": [
+   7,
+   0
+  ]
+ },
+ "venue": "Clarence T.C. Ching Athletics Complex",
+ "city": "Honolulu",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UNLV -7",
+  "ou": 50.5,
+  "spread": -7.0
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "8:55",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "J. Arnold pass to K. McGee for 10 yds, for a TD (R. Villela KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "7:16",
+   "team": "SDSU",
+   "type": "Touchdown",
+   "text": "L. Sutton run for 47 yds, for a TD",
+   "home": 7,
+   "away": 6
+  },
+  {
+   "q": 1,
+   "clock": "7:16",
+   "team": "SDSU",
+   "type": "Touchdown",
+   "text": "L. Sutton run for 53 yds, for a TD (C. DiLeva KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "2:59",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "J. Arnold pass to T. Reddicks for 24 yds, for a TD (R. Villela KICK)",
+   "home": 14,
+   "away": 7
+  }
+ ],
+ "drives": [
+  {
+   "team": "SDSU",
+   "q": 1,
+   "start": "15:00",
+   "desc": "12 plays, 53 yards, 3:59",
+   "result": "Missed FG"
+  },
+  {
+   "team": "UNLV",
+   "q": 1,
+   "start": "10:46",
+   "desc": "4 plays, 78 yards, 2:06",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 1,
+   "start": "8:48",
+   "desc": "5 plays, 77 yards, 1:32",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNLV",
+   "q": 1,
+   "start": "7:11",
+   "desc": "9 plays, 82 yards, 4:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 1,
+   "start": "2:53",
+   "desc": "7 plays, 43 yards, 2:57",
+   "result": "End Of Quarter"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UNLV",
+   "cat": "Passing Yards",
+   "who": "Jackson Arnold",
+   "line": "7/8, 125 YDS, 2 TD"
+  },
+  {
+   "team": "UNLV",
+   "cat": "Rushing Yards",
+   "who": "Jackson Arnold",
+   "line": "3 CAR, 20 YDS"
+  },
+  {
+   "team": "UNLV",
+   "cat": "Receiving Yards",
+   "who": "Kayden McGee",
+   "line": "3 REC, 78 YDS, 1 TD"
+  },
+  {
+   "team": "UNLV",
+   "cat": "Tackles",
+   "who": "Justin Flowe",
+   "line": "4"
+  },
+  {
+   "team": "SDSU",
+   "cat": "Passing Yards",
+   "who": "Stone Saunders",
+   "line": "5/9, 76 YDS"
+  },
+  {
+   "team": "SDSU",
+   "cat": "Rushing Yards",
+   "who": "Lucky Sutton",
+   "line": "6 CAR, 68 YDS, 1 TD"
+  },
+  {
+   "team": "SDSU",
+   "cat": "Receiving Yards",
+   "who": "Elijah Muliufi",
+   "line": "1 REC, 30 YDS"
+  },
+  {
+   "team": "SDSU",
+   "cat": "Tackles",
+   "who": "Isaiah Green",
+   "line": "3"
+  }
+ ],
+ "stats": {
+  "SDSU": {
+   "1st Downs": "6",
+   "3rd down efficiency": "2-5",
+   "4th down efficiency": "1-2",
+   "Total Yards": "188",
+   "Passing": "76",
+   "Comp/Att": "5/9",
+   "Yards per pass": "8.4",
+   "Rushing": "112",
+   "Rushing Attempts": "13",
+   "Yards per rush": "8.6",
+   "Penalties": "2-15",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 8:41"
+  },
+  "UNLV": {
+   "1st Downs": "8",
+   "3rd down efficiency": "1-1",
+   "4th down efficiency": "0-0",
+   "Total Yards": "160",
+   "Passing": "125",
+   "Comp/Att": "7/8",
+   "Yards per pass": "15.6",
+   "Rushing": "35",
+   "Rushing Attempts": "5",
+   "Yards per rush": "7.0",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": " 6:23"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B16"
+}
