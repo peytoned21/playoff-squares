@@ -1,22 +1,24 @@
 {
  "id": "401874416",
  "date": "2026-12-25T00:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "14:56 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2439",
   "name": "UNLV",
   "nick": "Rebels",
   "abbr": "UNLV",
   "color": "cf0a2c",
-  "score": 14,
-  "winner": false,
-  "record": "8-4",
+  "score": 47,
+  "winner": true,
+  "record": "9-4",
   "rank": null,
   "ls": [
    14,
-   0
+   12,
+   14,
+   7
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Aztecs",
   "abbr": "SDSU",
   "color": "a6192e",
-  "score": 7,
+  "score": 25,
   "winner": false,
-  "record": "6-7",
+  "record": "6-8",
   "rank": null,
   "ls": [
    7,
+   18,
+   0,
    0
   ]
  },
  "venue": "Clarence T.C. Ching Athletics Complex",
  "city": "Honolulu",
- "attendance": null,
+ "attendance": 7390,
  "weather": null,
  "line": {
   "details": "UNLV -7",
@@ -49,7 +53,7 @@
    "clock": "8:55",
    "team": "UNLV",
    "type": "Touchdown",
-   "text": "J. Arnold pass to K. McGee for 10 yds, for a TD (R. Villela KICK)",
+   "text": "Kayden McGee 10 Yd pass from Jackson Arnold (Ramon Villela Kick)",
    "home": 7,
    "away": 0
   },
@@ -58,16 +62,7 @@
    "clock": "7:16",
    "team": "SDSU",
    "type": "Touchdown",
-   "text": "L. Sutton run for 47 yds, for a TD",
-   "home": 7,
-   "away": 6
-  },
-  {
-   "q": 1,
-   "clock": "7:16",
-   "team": "SDSU",
-   "type": "Touchdown",
-   "text": "L. Sutton run for 53 yds, for a TD (C. DiLeva KICK)",
+   "text": "Lucky Sutton 53 Yd Run (Cooper DiLeva Kick)",
    "home": 7,
    "away": 7
   },
@@ -76,9 +71,81 @@
    "clock": "2:59",
    "team": "UNLV",
    "type": "Touchdown",
-   "text": "J. Arnold pass to T. Reddicks for 24 yds, for a TD (R. Villela KICK)",
+   "text": "Taz Reddicks 24 Yd pass from Jackson Arnold (Ramon Villela Kick)",
    "home": 14,
    "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:44",
+   "team": "SDSU",
+   "type": "Touchdown",
+   "text": "Max Garrison 2 Yd Run (Cooper DiLeva Kick)",
+   "home": 14,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "8:49",
+   "team": "SDSU",
+   "type": "Touchdown",
+   "text": "Nathan Acevedo 33 Yd pass from Stone Saunders (Brady Nassar Run for Two-Point Conversion)",
+   "home": 14,
+   "away": 22
+  },
+  {
+   "q": 2,
+   "clock": "4:21",
+   "team": "SDSU",
+   "type": "Field Goal",
+   "text": "Cooper DiLeva 23 Yd Field Goal  ",
+   "home": 14,
+   "away": 25
+  },
+  {
+   "q": 2,
+   "clock": "3:05",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "Kayden McGee 62 Yd pass from Jackson Arnold (Two-Point Run Conversion Failed)",
+   "home": 20,
+   "away": 25
+  },
+  {
+   "q": 2,
+   "clock": "0:17",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "Jai'Den Thomas 22 Yd pass from Jackson Arnold (Two-Point Run Conversion Failed)",
+   "home": 26,
+   "away": 25
+  },
+  {
+   "q": 3,
+   "clock": "5:01",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "Alex Orji 1 Yd Run (Ramon Villela Kick)",
+   "home": 33,
+   "away": 25
+  },
+  {
+   "q": 3,
+   "clock": "0:44",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "Kayden McGee 14 Yd Run (Ramon Villela Kick)",
+   "home": 40,
+   "away": 25
+  },
+  {
+   "q": 4,
+   "clock": "3:44",
+   "team": "UNLV",
+   "type": "Touchdown",
+   "text": "Jaylon Glover 48 Yd Run (Ramon Villela Kick)",
+   "home": 47,
+   "away": 25
   }
  ],
  "drives": [
@@ -92,7 +159,7 @@
   {
    "team": "UNLV",
    "q": 1,
-   "start": "10:46",
+   "start": "11:01",
    "desc": "4 plays, 78 yards, 2:06",
    "result": "Touchdown"
   },
@@ -100,7 +167,7 @@
    "team": "SDSU",
    "q": 1,
    "start": "8:48",
-   "desc": "5 plays, 77 yards, 1:32",
+   "desc": "4 plays, 77 yards, 1:32",
    "result": "Touchdown"
   },
   {
@@ -115,7 +182,154 @@
    "q": 1,
    "start": "2:53",
    "desc": "7 plays, 43 yards, 2:57",
-   "result": "End Of Quarter"
+   "result": "Downs"
+  },
+  {
+   "team": "UNLV",
+   "q": 2,
+   "start": "14:56",
+   "desc": "3 plays, -7 yards, 1:46",
+   "result": "Punt"
+  },
+  {
+   "team": "SDSU",
+   "q": 2,
+   "start": "13:10",
+   "desc": "3 plays, 73 yards, 1:26",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNLV",
+   "q": 2,
+   "start": "11:37",
+   "desc": "3 plays, 0 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "SDSU",
+   "q": 2,
+   "start": "10:03",
+   "desc": "4 plays, 75 yards, 1:14",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNLV",
+   "q": 2,
+   "start": "8:49",
+   "desc": "5 plays, 20 yards, 1:43",
+   "result": "Punt"
+  },
+  {
+   "team": "SDSU",
+   "q": 2,
+   "start": "7:06",
+   "desc": "6 plays, 80 yards, 2:45",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UNLV",
+   "q": 2,
+   "start": "4:21",
+   "desc": "3 plays, 75 yards, 1:16",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 2,
+   "start": "3:01",
+   "desc": "3 plays, 7 yards, 1:08",
+   "result": "Punt"
+  },
+  {
+   "team": "UNLV",
+   "q": 2,
+   "start": "1:53",
+   "desc": "7 plays, 66 yards, 1:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 2,
+   "start": "0:10",
+   "desc": "1 play, 1 yard, 0:10",
+   "result": "End of Half"
+  },
+  {
+   "team": "UNLV",
+   "q": 3,
+   "start": "15:00",
+   "desc": "4 plays, 47 yards, 2:07",
+   "result": "Punt"
+  },
+  {
+   "team": "SDSU",
+   "q": 3,
+   "start": "12:53",
+   "desc": "3 plays, 6 yards, 2:08",
+   "result": "Punt"
+  },
+  {
+   "team": "UNLV",
+   "q": 3,
+   "start": "10:45",
+   "desc": "11 plays, 85 yards, 5:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 3,
+   "start": "4:57",
+   "desc": "3 plays, 2 yards, 1:23",
+   "result": "Interception"
+  },
+  {
+   "team": "UNLV",
+   "q": 3,
+   "start": "3:34",
+   "desc": "5 plays, 26 yards, 2:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 3,
+   "start": "0:44",
+   "desc": "9 plays, 20 yards, 4:15",
+   "result": "Punt"
+  },
+  {
+   "team": "UNLV",
+   "q": 4,
+   "start": "11:29",
+   "desc": "6 plays, 14 yards, 3:32",
+   "result": "Punt"
+  },
+  {
+   "team": "SDSU",
+   "q": 4,
+   "start": "7:57",
+   "desc": "5 plays, 21 yards, 1:00",
+   "result": "Downs"
+  },
+  {
+   "team": "UNLV",
+   "q": 4,
+   "start": "6:57",
+   "desc": "5 plays, 60 yards, 3:13",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SDSU",
+   "q": 4,
+   "start": "3:38",
+   "desc": "2 plays, 0 yards, 0:17",
+   "result": "Interception"
+  },
+  {
+   "team": "UNLV",
+   "q": 4,
+   "start": "3:21",
+   "desc": "6 plays, 17 yards, 3:21",
+   "result": "End of Half"
   }
  ],
  "leaders": [
@@ -123,85 +337,97 @@
    "team": "UNLV",
    "cat": "Passing Yards",
    "who": "Jackson Arnold",
-   "line": "7/8, 125 YDS, 2 TD"
+   "line": "18/28, 292 YDS, 4 TD"
   },
   {
    "team": "UNLV",
    "cat": "Rushing Yards",
    "who": "Jackson Arnold",
-   "line": "3 CAR, 20 YDS"
+   "line": "16 CAR, 119 YDS"
   },
   {
    "team": "UNLV",
    "cat": "Receiving Yards",
    "who": "Kayden McGee",
-   "line": "3 REC, 78 YDS, 1 TD"
+   "line": "4 REC, 140 YDS, 2 TD"
+  },
+  {
+   "team": "UNLV",
+   "cat": "Sacks",
+   "who": "Mo Abbasher",
+   "line": "1"
   },
   {
    "team": "UNLV",
    "cat": "Tackles",
    "who": "Justin Flowe",
-   "line": "4"
+   "line": "10"
   },
   {
    "team": "SDSU",
    "cat": "Passing Yards",
    "who": "Stone Saunders",
-   "line": "5/9, 76 YDS"
+   "line": "14/27, 188 YDS, 1 TD, 2 INT"
   },
   {
    "team": "SDSU",
    "cat": "Rushing Yards",
    "who": "Lucky Sutton",
-   "line": "6 CAR, 68 YDS, 1 TD"
+   "line": "11 CAR, 148 YDS, 1 TD"
   },
   {
    "team": "SDSU",
    "cat": "Receiving Yards",
-   "who": "Elijah Muliufi",
-   "line": "1 REC, 30 YDS"
+   "who": "Carson Diehl",
+   "line": "3 REC, 53 YDS"
+  },
+  {
+   "team": "SDSU",
+   "cat": "Sacks",
+   "who": "Kai Wallin",
+   "line": "1"
   },
   {
    "team": "SDSU",
    "cat": "Tackles",
    "who": "Isaiah Green",
-   "line": "3"
+   "line": "13"
   }
  ],
  "stats": {
   "SDSU": {
-   "1st Downs": "6",
-   "3rd down efficiency": "2-5",
-   "4th down efficiency": "1-2",
-   "Total Yards": "188",
-   "Passing": "76",
-   "Comp/Att": "5/9",
-   "Yards per pass": "8.4",
-   "Rushing": "112",
-   "Rushing Attempts": "13",
-   "Yards per rush": "8.6",
-   "Penalties": "2-15",
-   "Turnovers": "0",
+   "1st Downs": "14",
+   "3rd down efficiency": "4-14",
+   "4th down efficiency": "1-3",
+   "Total Yards": "463",
+   "Passing": "188",
+   "Comp/Att": "14/27",
+   "Yards per pass": "7.0",
+   "Rushing": "275",
+   "Rushing Attempts": "33",
+   "Yards per rush": "8.3",
+   "Penalties": "5-50",
+   "Turnovers": "2",
    "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": " 8:41"
+   "Interceptions thrown": "2",
+   "Possession": "24:48"
   },
   "UNLV": {
-   "1st Downs": "8",
-   "3rd down efficiency": "1-1",
-   "4th down efficiency": "0-0",
-   "Total Yards": "160",
-   "Passing": "125",
-   "Comp/Att": "7/8",
-   "Yards per pass": "15.6",
-   "Rushing": "35",
-   "Rushing Attempts": "5",
-   "Yards per rush": "7.0",
-   "Penalties": "0-0",
+   "1st Downs": "25",
+   "3rd down efficiency": "4-12",
+   "4th down efficiency": "3-3",
+   "Total Yards": "558",
+   "Passing": "292",
+   "Comp/Att": "18/29",
+   "Yards per pass": "10.1",
+   "Rushing": "266",
+   "Rushing Attempts": "42",
+   "Yards per rush": "6.3",
+   "Penalties": "4-30",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": " 6:23"
+   "Possession": "35:12"
   }
  },
  "espn_headline": null,
