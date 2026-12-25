@@ -51,6 +51,64 @@ overconfident (40–60% group 48.6 → 49.5 became 48.7 → 46.9); 2024 snap 2.3
 slide. Leaving the drive ends alone is better: a "zero-length" drive still trains the play table only through plays whose
 clocks are now repaired.
 
+## v3.4 candidate (Dec 25, 2026): 17+ leads in the second half - passed its tests, live only if Peyton says so
+
+`h2b` below: from halftime to 5:00 left, a 17+ lead (either way) reads its own play and drive tables (100 samples, else the unsplit ones).
+Every other situation reads exactly the old tables. Tested on 2026 too: 941 games no model had seen (835 fully clocked), converted from the
+`espn_cfb_pbp` release of sportsdataverse-data with `convert_cfbfastr.py` (its 2025 matches our data: 931 of 932 finals, lines the same).
+Rules were committed before each 2026 result (branch `odds-2026`, `tools/odds/RULE-2026.md`). n = 3,000, fully clocked games, 95% intervals by game.
+
+| h2b minus the site's model | 2024 | 2025 | 2026 (unseen) |
+| --- | --- | --- | --- |
+| Log loss before a snap | -0.008 [-0.012, -0.005] | -0.007 [-0.010, -0.004] | -0.008 [-0.011, -0.005] |
+| 2nd half, 17+ | -0.041 [-0.057, -0.026] | -0.033 [-0.048, -0.020] | -0.034 [-0.049, -0.019] |
+| 2nd half, within 8 | -0.003 | 0.000 | -0.001 |
+| Calibration gap, 17+ snaps | 0.050 -> 0.034 | 0.079 -> 0.053 | 0.071 -> 0.026 |
+| Calibration gap, all other snaps | 0.034 -> 0.035 | 0.031 -> 0.033 | 0.028 -> 0.029 |
+
+**Read this before trusting it:** `h2w` was tested on 2026 first and failed the original rule (overall gap, three seasons pooled). The measure was then split into
+17+ and everything else, because the site's model runs high in blowouts and low elsewhere and the two cancel in the overall number. h2b passes the split
+rule (pooled change outside blowouts +0.002 [-0.000, 0.003], close) but would also fail the original one (overall +0.008 [0.001, 0.011]).
+
+**Bowls:** 299 bowl and playoff games, 2019-2026, each graded with earlier seasons only, against 4,044 regular games with a line of 14 or less: log loss 2.380 vs
+2.403 (difference -0.023 [-0.094, 0.053]), calibration gap 0.057 vs 0.060. The model is as good in bowls. (n = 1,000, all games, clocks not filtered.)
+
+## Tried, not shipped: the score margin earlier in the game (Dec 24, 2026)
+
+Today the margin enters only in the last 5 minutes (`ctxBin`). Six ways of using it earlier, bins fixed before any grading:
+`q4`, `h2` move `ctxBin`'s start to the 4th quarter / 2nd half with its five bins; `q4w`, `h2w` add margin tables up to 5:00 left
+(17+ behind, 9-16 behind, within 8, 9-16 ahead, 17+ ahead; a table needs 100 samples, else the unsplit one); `q4b`, `h2b` add only
+the two 17+ bins. Paired with the site's model on the same snaps and seeds; 95% intervals resample whole games.
+Fully clocked games (795 in 2025, trained 2017-24; 704 in 2024, trained 2017-23), step 5.
+
+Change in log loss before a snap (negative = better); calibration gap = sum over the 9 buckets of |predicted - won| per snap.
+
+| First grading, n = 1,000 | 2025 | 2024 | 2025, 2nd half 17+ | 2024, 2nd half 17+ | Calibration gap 2025 / 2024 |
+| --- | --- | --- | --- | --- | --- |
+| site's model | 2.238 | 2.335 | 2.033 | 2.185 | 0.0195 / 0.0337 |
+| q4 | -0.009 | -0.000 | -0.022 | -0.007 | 0.0211 / 0.0354 |
+| h2 | -0.013 | -0.010 | -0.030 | -0.035 | 0.0193 / 0.0409 |
+| q4w | -0.007 | -0.004 | -0.018 | -0.016 | 0.0216 / 0.0373 |
+| **h2w** | -0.010 | -0.011 | -0.033 | -0.043 | 0.0212 / 0.0365 |
+| q4b | -0.004 | -0.003 | -0.020 | -0.013 | 0.0244 / 0.0367 |
+| h2b | -0.006 | -0.007 | -0.031 | -0.041 | 0.0241 / 0.0389 |
+
+| h2w again, new seeds, n = 3,000 (as on the site) | 2025 | 2024 |
+| --- | --- | --- |
+| Before a snap | -0.009 [-0.012, -0.005] | -0.011 [-0.015, -0.008] |
+| Last 2 min | -0.001 [-0.002, 0.001] | -0.001 [-0.004, 0.002] |
+| 2nd half, 17+ | -0.030 [-0.044, -0.017] | -0.044 [-0.060, -0.029] |
+| Calibration gap | 0.0139 -> 0.0268, +0.013 [0.003, 0.016] | 0.0240 -> 0.0292, +0.005 [-0.006, 0.014] |
+
+**Why not:** the rule set beforehand was better log loss in both years *and* no worse calibration. h2w is sharper, in blowouts most
+of all, but its overall gap was larger in all four gradings and clearly so in one. The biggest piece is the 2-5% group (2025: says
+3.24%, wins 3.48%; the site's model 3.27% and 3.39%). On all games instead of clean ones the gap moved +0.010 and -0.001. Tables would
+grow 3.2 -> 4.3 MB (510 -> 714 KB gzipped). Worth another look with new data (2026) rather than more tuning on these two seasons.
+
+**Reproducing v3.3's numbers:** it needs the old kneel rule and the old seeds. Today's model scores 2.238 / 1.135 / 2.149 (2025) and
+2.335 / 1.276 / 2.220 (2024) in the lab. New seeds alone move the overall score by about 0.003, so compare models on the same seeds.
+The code, tables and harness (`grade_margin.js`, `grade_margin_report.js`) are in local commit 3dc5411, reverted after grading.
+
 ## v3.2 patch (Dec. 15, 2026, night) — still on the site
 Two end-of-game fixes found on B01 (Kennesaw State at Tulsa); not re-graded on 2025.
 - **Clock after a play.** ESPN stamps a play with the clock at its snap. In play-by-play timelines (Chart view, The Last
