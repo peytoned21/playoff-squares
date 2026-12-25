@@ -61,17 +61,27 @@ with sync_playwright() as pw:
     ok(pg.locator('.sw-go').count() == 1 and 'sweat is on' in pg.locator('.sw-go').inner_text().lower(), 'last 3:00 of Q2: "Sweat is on" on the game page')
     pg.locator('.sw-go').click(); pg.wait_for_selector('.swv'); settle(pg); shot(pg, 'q2-390')
     ok(pg.locator('header.top').count() == 0 and pg.evaluate("document.documentElement.classList.contains('sw-on')"), 'full screen: no site header')
-    num = pg.locator('.sw-num').inner_text().strip(); want = pg.evaluate(f"({PCT})(__sq.S.games[SLOT], 'peyton')")
-    ok(num == want, f'big number {num} = game odds {want}')
     rows = pg.evaluate("[...document.querySelectorAll('.sw-row')].map(r => [r.querySelector('.sw-rn').innerText, r.querySelector('.sw-rv').innerText])")
     tot = sum(0.5 if v == '<1%' else int(v.rstrip('%')) for _, v in rows)
-    ok(len(rows) >= 3 and 90 <= tot <= 110, f'ladder adds up to about 100% ({tot}, {rows})')
+    ok(len(rows) >= 3 and 97 <= tot <= 103, f'the race adds up to about 100% ({tot}, {rows})')
     ok(noscroll(pg), 'no sideways scroll at 390')
     fits = pg.evaluate("[...document.querySelectorAll('.sw-chart text')].every(t => { const b = t.getBoundingClientRect(), s = t.ownerSVGElement.getBoundingClientRect(); return b.left >= s.left - 1 && b.right <= s.right + 1; })")
     ok(fits, 'chart labels stay inside the chart')
     # every player's screen builds, and the modes are all reachable
-    modes = pg.evaluate("""() => { const {S, viewSweat} = __sq, keep = S.me, out = {}; for (const p of S.players) { S.me = p.id; const h = viewSweat(SLOT); const m = (h.match(/class="swv sw-(\\w+)"/) || [])[1] || 'other'; out[m] = (out[m] || 0) + 1; } S.me = ''; const pool = viewSweat(SLOT); out.poolOk = /sw-pool/.test(pool); S.me = S.sq.owners[__sq.C.cellFor(S.digits[SLOT], ...S.games[SLOT].parsed.live)]; const lead = viewSweat(SLOT); S.me = keep; out.leadOk = /swv sw-ahead/.test(lead) && /<svg class="sw-chart"/.test(lead) && /You win if nobody scores/.test(lead); return out; }""")
-    ok(modes.get('ahead', 0) <= 1 and modes.get('long', 0) >= 10 and modes['poolOk'], f'all 25 screens build: {modes}'); ok(modes['leadOk'], 'the leader gets gold, the chart and "You win if nobody scores"')
+    CHECK = """() => { const {S, viewSweat, gameOdds, C} = __sq, keep = S.me, g = S.games[SLOT], by = gameOdds(g).by[g.next], out = { modes: {}, bad: [] };
+      const p = id => by.reduce((a, v, i) => a + (S.sq.owners[i] === id ? v : 0), 0), pc = v => v < 0.005 ? '<1%' : Math.round(v * 100) + '%', lead = S.sq.owners[C.cellFor(S.digits[SLOT], ...g.parsed.live)];
+      const cash = id => S.payouts.reduce((a, x) => a + (x.owner === id ? x.points : 0), 0), win = g.pts[C.MOMENTS.indexOf(g.next)], tied = g.next === 'FINAL' && g.parsed.live[0] === g.parsed.live[1];
+      for (const q of S.players) { S.me = q.id; const el = document.createElement('div'); el.innerHTML = viewSweat(SLOT); const m = el.firstElementChild.className.replace('swv sw-', ''), say = m + ' ' + q.id + ': '; out.modes[m] = (out.modes[m] || 0) + 1;
+        if (/undefined|NaN|null/.test(el.innerText || el.textContent)) out.bad.push(say + 'broken text');
+        if (/Pick your name/.test(el.textContent)) out.bad.push(say + 'asked to pick a name already picked');
+        if ((q.id === lead && !tied) !== (m === 'ahead')) out.bad.push(say + 'wrong screen for the leader');
+        for (const r of el.querySelectorAll('.sw-row')) { const n = r.querySelector('.sw-rn').childNodes[0].textContent.trim(), who = n === 'You' ? q : S.players.find(x => x.name === n); if (who && r.querySelector('.sw-rv').textContent !== pc(p(who.id))) out.bad.push(say + n + ' chance differs from the game odds'); }
+        const mine = [...el.querySelectorAll('.sw-row.me')]; if (Math.abs(p(q.id) - 0.005) > 1e-6 && (p(q.id) >= 0.005) !== (mine.length === 1)) out.bad.push(say + 'own row');
+        const foe = (el.querySelector('.sw-root-t') || {}).textContent || '', f = S.players.find(x => foe === 'Root against ' + x.name); // checked with plain sums, not the site's standings
+        if (f && !(cash(f.id) <= cash(q.id) && cash(f.id) + win >= cash(q.id))) out.bad.push(say + f.name + ' would not pass');
+        if (/Nobody in the race/.test(el.textContent)) for (const r of el.querySelectorAll('.sw-row')) { const x = S.players.find(x => x.name === r.querySelector('.sw-rn').childNodes[0].textContent.trim()); if (x && cash(x.id) < cash(q.id) && cash(x.id) + win > cash(q.id)) out.bad.push(say + x.name + ' would pass'); } }
+      S.me = ''; out.pool = /sw-pool/.test(viewSweat(SLOT)); S.me = keep; return out; }"""
+    res = pg.evaluate(CHECK); ok(not res['bad'] and res['pool'] and sum(res['modes'].values()) == 25, f"all 25 screens: right numbers, right screen, true standings claims ({res['modes']}, {res['bad'][:3]})")
     # a touchdown waiting for its try
     tri = pg.evaluate("""() => { const {S, viewSweat, tryOutcomes} = __sq, g = S.games[SLOT], c = g.ev.competitions[0]; c.situation = Object.assign({}, c.situation, { lastPlay: { text: 'K. Smith 4 Yd Run TOUCHDOWN', team: { id: g.rowsId } } });
       const t = tryOutcomes(g), h = viewSweat(SLOT); return { t: !!t, tries: (h.match(/class="sw-try( me)?"/g) || []).length, head: /The kick (decides it|sets the lead)\\./.test(h), names: t && t.list.map(x => x.owner) }; }""")
@@ -83,28 +93,36 @@ with sync_playwright() as pw:
     ok(pg.locator('.swv').count() == 1 and noscroll(pg), 'opens straight from its address; no sideways scroll at 320')
     ok(pg.evaluate("getComputedStyle(document.querySelector('.swm')).backgroundColor") == 'rgb(15, 27, 45)', 'always navy')
     cx.close()
-    long_id = None
     cx, pg = page(live(at(4, 170), tail='#/game/B08/sweat')); settle(pg); shot(pg, 'q4-390')
-    long_id = pg.evaluate("""() => { const {S, viewSweat} = __sq, keep = S.me; let id = null; for (const p of S.players) { S.me = p.id; if (/swv sw-long/.test(viewSweat(SLOT)) && /sw-step/.test(viewSweat(SLOT))) { id = p.id; break; } } S.me = keep; return id; }""")
-    cx.close()
-    if long_id:
-        cx, pg = page(live(at(4, 170), me=long_id, tail='#/game/B08/sweat')); settle(pg); shot(pg, 'q4-long')
-        tied = pg.evaluate("(() => { const g = __sq.S.games[SLOT]; return g.next === 'FINAL' && g.parsed.live[0] === g.parsed.live[1]; })()")
-        ok(pg.locator('.sw-long .sw-step').count() >= 2 and pg.locator('.sw-long .sw-step .sw-rv').first.inner_text().endswith('%'), f'long shot ({long_id}): the steps, each with its chance')
-        ok((pg.locator('.sw-box.way').count() == 1) != tied and (pg.locator('.sw-row .sw-rp', has_text='overtime').count() == 1) == tied, f'tied final ({tied}): "nothing" means overtime, and nobody is named as winning on it'); ok(noscroll(pg), 'long shot fits')
-        cx.close()
-    else: ok(False, 'no long shot with a one-score path found late in Q4')
+    res = pg.evaluate(CHECK); ok(not res['bad'], f"late Q4: all 25 screens ({res['modes']}, {res['bad'][:3]})")
+    tied = pg.evaluate("(() => { const g = __sq.S.games[SLOT]; return g.next === 'FINAL' && g.parsed.live[0] === g.parsed.live[1]; })()")
+    head = pg.locator('.sw-say').inner_text(); ok(('TIED' in head.upper()) == tied, f'tied final ({tied}): nobody is named as holding it ({head!r})'); cx.close()
+    # 0:00 on the clock, not final yet (Iowa-Tennessee): who is on it, and that it isn't official.
+    raw0, ID0, plays0 = raw, ID, plays; ID = '401874296'; raw = feed(f'raw/{ID}.json.gz')
+    plays = [p for d in json.loads(gzip.decompress(raw))['drives']['previous'] for p in d['plays'] if p.get('wallclock')]
+    cx, pg = page(live(at(4, 0), tail='#/game/B08/sweat')); pg.wait_for_timeout(1000); txt = pg.locator('.swv').inner_text(); shot(pg, 'zero')
+    ok('0:00' in txt and 'Waiting for the official final' in txt and 'Working out' not in txt, f'0:00 before the final: says it is waiting ({txt[:90]!r})'); cx.close(); raw, ID, plays = raw0, ID0, plays0
+    # The smallest payouts (a bowl's Q1 and Q3) open it only for people at 15% or better.
+    cx, pg = page(live(at(3, 100)))
+    q3 = pg.evaluate("""() => { const {S, swOn, gameOdds, SW} = __sq, g = S.games[SLOT], by = gameOdds(g).by.Q3; SW.watch = null; return g.next !== 'Q3' ? null : S.players.filter(q => { const p = by.reduce((a, v, i) => a + (S.sq.owners[i] === q.id ? v : 0), 0); return !!swOn(g, q.id) !== (p >= 0.15); }).map(q => q.id); }""")
+    on3 = pg.evaluate("(() => { const {S, swOn} = __sq, g = S.games[SLOT]; return [S.players.filter(q => swOn(g, q.id)).length, !!swOn(g, '')]; })()")
+    ok(q3 == [] and 1 <= on3[0] <= 6 and not on3[1], f'last 3:00 of Q3 in a bowl: on only for the {on3[0]} people in it'); cx.close()
 
     # 4. Overtime.
     ot = next((p['wallclock'] for p in plays if p['period']['number'] > 4), None)
     cx, pg = page(live(ot, tail='#/game/B08/sweat')); pg.wait_for_timeout(1500); shot(pg, 'ot')
     ok(pg.locator('.swv').count() == 1 and pg.locator('.sw-msg').count() == 0, 'overtime: on the whole time'); cx.close()
 
-    # 5. The ending: watch Q1 run out, then the settled payout.
-    cx, pg = page(live(at(1, 60), sp=20, tail='#/game/B08/sweat'))
-    pg.wait_for_selector('.sw-end', timeout=60000); pg.wait_for_timeout(1500); shot(pg, 'end-q1')
-    res = pg.evaluate("""() => { const {S} = __sq, g = S.games[SLOT], p = g.payouts.find(x => x.moment === 'Q1'); return { owner: p && p.owner, won: !!document.querySelector('.sw-end.won'), text: document.querySelector('.sw-hero').innerText, settled: !!g.moments.Q1 }; }""")
-    ok(res['settled'] and res['won'] == (res['owner'] == 'peyton'), f'ending shows only after Q1 is settled, and the right result ({res})')
+    # 5. The ending: watch the half run out, then the settled payout, as someone else and as the winner.
+    cx, pg = page(live(at(2, 40), sp=20, tail='#/game/B08/sweat'))
+    pg.wait_for_selector('.sw-end', timeout=90000); settle(pg); shot(pg, 'end-half')
+    END = """() => { const {S} = __sq, g = S.games[SLOT], p = g.payouts.find(x => x.moment === 'HALF'), rank = x => S.standings.rows.find(r => r.id === x).rank; return { owner: p && p.owner, rank: p && rank(p.owner), won: !!document.querySelector('.sw-end.won'), text: document.querySelector('.swv').innerText, settled: !!g.moments.HALF }; }"""
+    res = pg.evaluate(END); who = res['owner']
+    ok(res['settled'] and res['won'] == (who == 'peyton'), f'ending shows only after the half is settled, and the right result ({res})')
+    cw, pw2 = page(live(at(2, 40), sp=20, me=who, tail='#/game/B08/sweat'))
+    pw2.wait_for_selector('.sw-end', timeout=90000); settle(pw2); shot(pw2, 'end-won'); r2 = pw2.evaluate(END)
+    ok(r2['won'] and 'YOU WON' in r2['text'].upper(), f'the winner sees the win ({who})')
+    m = re.search(r'to (\d+)\w\w', r2['text']); ok(not m or int(m[1]) == r2['rank'], f"the new place is the standings' place ({m and m[0]}, {r2['rank']})"); cw.close()
     pg.locator('.sw-btn.ghost').click(); pg.wait_for_selector('.ghead'); ok(not pg.evaluate("document.documentElement.classList.contains('sw-on')"), 'closing returns to the game page')
     cx.close()
 

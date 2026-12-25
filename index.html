@@ -224,6 +224,7 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .sw-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); animation: blink 1.4s ease-in-out infinite; }
 html.sw-on, html.sw-on body { background: var(--navy); }
 html.sw-on body { padding-top: 0; } /* .swv leaves room for the notch itself; the Home Screen app's body padding would double it */
+html.sw-on #toasts { display: none; } /* the ending says it, and a toast would cover the buttons */
 html.sw-on #app { padding-left: 0; padding-right: 0; }
 .swm { --bg: var(--navy); --card: #16253b; --ink: var(--ivory); --muted: #a7b0bf; --line: #2c3d57; --accent: #f07a35; --goldtxt: #d8b866; --good: #6cc48a; --bad: #ff8a80;
   display: block; width: 100%; background: var(--navy); color: var(--ivory); min-height: 100vh; min-height: 100dvh; }
@@ -235,43 +236,39 @@ html.sw-on #app { padding-left: 0; padding-right: 0; }
 .sw-k { color: var(--goldtxt); } .sw-h { color: var(--muted); }
 .sw-sc { font-size: 1rem; font-weight: 600; white-space: nowrap; }
 .sw-clk { min-width: 44px; text-align: right; font-size: .82rem; font-weight: 600; line-height: 1.25; }
-.sw-num { font-family: var(--head); font-weight: 800; font-size: clamp(5.5rem, 30vw, 7.75rem); line-height: .86; color: var(--ivory); font-variant-numeric: tabular-nums; }
-.sw-ahead .sw-num { color: var(--goldtxt); }
-.sw-under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .sw-sub { font-size: .82rem; color: var(--muted); }
-.sw-chip { font-size: .8rem; font-weight: 600; border-radius: 6px; padding: 3px 8px; color: var(--navy); white-space: nowrap; }
-.sw-chip.up { background: var(--good); } .sw-chip.dn { background: var(--bad); }
-.sw-chip.tag, .sw-tag { font-family: var(--head); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .95rem; }
-.sw-chip.tag { background: var(--muted); }
+.sw-tag { font-family: var(--head); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .95rem; }
 .sw-tag { align-self: flex-start; background: var(--orange); color: var(--navy); border-radius: 6px; padding: 4px 10px; }
 .sw-need { font-family: var(--head); font-weight: 800; font-size: 1.7rem; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
 .sw-big { font-family: var(--head); font-weight: 800; font-size: clamp(3rem, 17vw, 4.25rem); line-height: .92; text-transform: uppercase; }
+.sw-say { margin: 0; font-size: clamp(2.6rem, 13.5vw, 3.75rem); line-height: .94; letter-spacing: .01em; text-wrap: balance; color: var(--ivory); }
+.sw-ahead .sw-say { color: var(--goldtxt); }
+.sw-root-t { font-size: 1.2rem; font-weight: 700; line-height: 1.25; } .sw-ahead .sw-root-t, .sw-chase .sw-root-t { color: var(--goldtxt); }
+.sw-root-s { font-size: .95rem; color: var(--muted); margin-top: 2px; }
+.sw-now { background: var(--orange); color: var(--navy); border-radius: 10px; padding: 9px 14px 10px; }
+.sw-now-t { font-family: var(--head); font-weight: 800; font-size: 1.7rem; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; } .sw-now-s { font-size: .95rem; font-weight: 600; }
+.sw-move { font-size: 1rem; } .sw-move b { font-weight: 700; } .sw-move.up .mono { color: var(--good); font-weight: 600; } .sw-move.dn .mono { color: var(--bad); font-weight: 600; }
+.sw-move.big { font-size: 1.2rem; } .sw-move.new { animation: swpop .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes swpop { from { transform: scale(1.12); opacity: .3; } to { transform: none; opacity: 1; } }
+.sw-race { display: flex; flex-direction: column; }
+.sw-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+.sw-rn { font-size: 1rem; font-weight: 600; } .sw-rp { font-weight: 400; color: var(--muted); } .sw-rs { font-size: .85rem; color: var(--muted); } .sw-rv { font-size: 1.15rem; font-weight: 600; }
+.sw-row.me .sw-rn, .sw-row.me .sw-rv { color: var(--goldtxt); }
+.sw-chart.plain .sw-c-me { stroke: var(--ivory); } .sw-chart.plain .sw-c-med, .sw-chart.plain .sw-c-halo, .sw-chart.plain .sw-c-met { fill: var(--ivory); }
 .sw-chart { display: block; width: 100%; height: auto; }
 .sw-chart.sw-wait { height: 60px; display: grid; place-items: center; }
 .sw-c-ax { stroke: var(--line); stroke-width: 1; } .sw-c-dash { stroke-dasharray: 3 4; }
 .sw-c-zone { fill: var(--ivory); opacity: .05; }
-.sw-c-t { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+.sw-c-t { font-family: var(--mono); font-size: 10px; fill: var(--muted); } .sw-c-met, .sw-c-rivt { paint-order: stroke; stroke: var(--navy); stroke-width: 5px; stroke-linejoin: round; }
 .sw-c-me { fill: none; stroke: var(--goldtxt); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
 .sw-c-riv { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; opacity: .85; }
 .sw-c-med { fill: var(--goldtxt); } .sw-c-halo { fill: var(--goldtxt); opacity: .25; } .sw-c-rivd { fill: var(--accent); }
 .sw-c-met { fill: var(--goldtxt); font-size: 11px; font-weight: 600; } .sw-c-rivt { fill: var(--accent); font-size: 11px; } .sw-c-now { fill: var(--ivory); }
 .sw-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.sw-box.danger { background: #2a1d26; border-color: var(--bad); } .sw-box.danger .sw-h { color: var(--bad); }
-.sw-box.way { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
-.sw-wv { font-family: var(--head); font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--goldtxt); }
 .sw-st { font-size: .95rem; font-weight: 600; } .sw-ss { font-size: .85rem; color: var(--muted); }
-.sw-box.danger .sw-ss { color: #d9cfbb; }
-.sw-sit { font-size: .9rem; color: var(--muted); }
 .sw-sec { display: flex; flex-direction: column; gap: 6px; }
-.sw-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; }
-.sw-row.me { border: 2px solid var(--gold); } .sw-row.me .sw-rn, .sw-row.me .sw-rv { color: var(--goldtxt); }
-.sw-rn { font-size: .95rem; font-weight: 600; } .sw-rp { font-weight: 400; color: var(--muted); } .sw-row.me .sw-rp { color: var(--goldtxt); }
-.sw-rs { font-size: .75rem; color: var(--muted); } .sw-rv { font-size: 1.05rem; font-weight: 600; }
 .sw-also { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 48px; background: var(--card); border: 1px solid var(--orange); border-radius: 10px; padding: 6px 12px; color: var(--ivory); text-decoration: none; font-size: .95rem; }
 .sw-also .sw-rv { color: var(--goldtxt); font-size: .9rem; }
-.sw-step { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-.sw-n { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); display: grid; place-items: center; font-size: .85rem; font-weight: 600; }
-.sw-step.now { border: 2px solid var(--orange); } .sw-step.now .sw-n { background: var(--orange); border-color: var(--orange); color: var(--navy); } .sw-step.now .sw-ss { color: var(--accent); } .sw-step .sw-rv { font-size: .95rem; color: var(--muted); } .sw-step.now .sw-rv { color: var(--ivory); }
 .sw-tries { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sw-try { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
 .sw-try.me { border: 2px solid var(--gold); } .sw-try.me .sw-h, .sw-try.me .sw-tn { color: var(--goldtxt); }
@@ -283,12 +280,12 @@ html.sw-on #app { padding-left: 0; padding-right: 0; }
 .sw-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding-top: 10px; }
 .sw-won-k, .sw-lost-k { font-family: var(--head); font-weight: 800; font-size: 1.35rem; letter-spacing: .08em; text-transform: uppercase; color: var(--goldtxt); }
 .sw-lost-k { color: var(--muted); }
-.sw-won { font-family: var(--head); font-weight: 800; font-size: clamp(7rem, 40vw, 10.5rem); line-height: .86; color: var(--goldtxt); }
+.sw-won { font-family: var(--head); font-weight: 800; font-size: clamp(7rem, 40vw, 10.5rem); line-height: 1.12; color: var(--goldtxt); }
 .sw-end .sw-note { text-align: center; }
 .sw-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
 .sw-btn { display: grid; place-items: center; min-height: 52px; border-radius: 10px; border: 0; background: var(--gold); color: var(--navy); font-family: var(--head); font-weight: 800; font-size: 1.25rem; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
 .sw-btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
-@media (prefers-reduced-motion: reduce) { .sw-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sw-dot, .sw-move.new { animation: none; } }
 
 /* team colors */
 .tm { border-left: 4px solid var(--tc, transparent); padding-left: 6px; margin-left: -10px; }
@@ -2562,11 +2559,13 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // per-play points for the line. Payouts, locks and results are never touched.
   // pool.json "sweat": "open" shows it to everyone; "off" hides it; anything else shows it to TESTERS in the Home Screen
   // app, or to anyone with ?sweat=1 on the link.
-  const SW = { watch: null, timer: null, tries: {}, routes: {}, flag: Q.get('sweat') === '1' };
-  const SW_LEFT = 180, SW_EARLY = 0.25, SW_LONG = 0.15, SW_VIEW = 480;
-  // Only the ordinary scores count as "one score away" in the headline; a safety or a missed extra point is shown in the ladder.
-  const SW_HOW = { 3: 'to kick a field goal', 7: 'to score a touchdown and make the kick', 8: 'to score a touchdown and get the two-point try' };
-  const SW_HOW_S = { 2: 'safety', 3: 'field goal', 6: 'TD, kick missed', 7: 'TD + kick', 8: 'TD + two' };
+  // Dec 24 redesign, "the race": in the last 3:00 about 2 of 25 people have a 15% chance and 18 are under 1%, so the
+  // screen is about who takes the payout, the same for everyone, with one line on what to root for and what it does to
+  // the standings. A bowl's Q1 and Q3 (the smallest payouts) open it only for people at 15% or better.
+  const SW = { watch: null, timer: null, tries: {}, flash: {}, flag: Q.get('sweat') === '1' };
+  const SW_LEFT = 180, SW_EARLY = 0.25, SW_IN = 0.15, SW_VIEW = 480;
+  const SW_HOW_S = { 2: 'safety', 3: 'field goal', 6: 'touchdown, kick missed', 7: 'touchdown and kick', 8: 'touchdown and two' };
+  const SW_ROOT = { 3: 'to kick a field goal', 7: 'to score a touchdown and make the kick', 8: 'to score a touchdown and get two' }; // the ordinary scores only
   const sweatFor = id => !TEST && !!S.pool && S.pool.sweat !== 'off' && (S.pool.sweat === 'open' || SW.flag || (isApp() && TESTERS.includes(id)));
   const swOrd = n => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : '4th';
   const swClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -2587,12 +2586,12 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   function swOn(g, id) {
     const left = swLeft(g); if (left == null) return null;
     if ((g.parsed.period || 1) > 4) return { why: 'ot', left: 0 };
-    if (left <= SW_LEFT) return { why: 'clock', left };
-    if (id && S.sq && S.odds.tables) {
-      const od = gameOdds(g), by = od && od.by[g.next];
-      if (by) { const p = swSum(by, id); if (p >= SW_EARLY) return { why: 'you', left, p }; }
-    }
-    return null;
+    const small = g.round === 0 && (g.next === 'Q1' || g.next === 'Q3'), clock = left <= SW_LEFT;
+    if (clock && !small) return { why: 'clock', left };
+    const od = id && S.sq && S.odds.tables ? gameOdds(g) : null, by = od && od.by[g.next], p = by ? swSum(by, id) : 0;
+    // Once it is open it stays open to the end of the payout, even if your chance drops below the bar.
+    if (clock && (p >= SW_IN || (SW.watch && SW.watch.id === g.slot.id && SW.watch.m === g.next))) return { why: 'clock', left };
+    return p >= SW_EARLY ? { why: 'you', left, p } : null;
   }
   function sweatBtn(g) {
     if (!S.pool || !sweatFor(S.me)) return '';
@@ -2601,15 +2600,6 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<a class="sw-go" href="#/game/${g.slot.id}/sweat"><span class="sw-dot" aria-hidden="true"></span><span class="sw-go-t">Sweat is on</span><span class="mono sw-go-s">${tail}</span></a>`;
   }
 
-  // The forecast split by what scores next (SquaresOdds.predictRoutes: the same runs as gameOdds, so it can't disagree).
-  // Graded Dec 24 on all 932 games of 2025 (tools/odds/grade_next.js): see tools/odds/README.md.
-  function swRoutes(g, od, m) {
-    const key = g.slot.id + m + JSON.stringify(od.state), c = SW.routes[g.slot.id];
-    if (c && c.key === key) return c.val;
-    const val = SquaresOdds.predictRoutes(S.odds.tables, od.state, m, 3000);
-    SW.routes[g.slot.id] = { key, val };
-    return val;
-  }
   function swHead(g, m) {
     const ab = n => (team(n) || {}).abbr || n, sc = g.parsed && g.parsed.state !== 'pre' ? g.parsed.live : g.final || [0, 0];
     const score = ah(g, `${esc(ab(g.rowsName))} ${sc[0]}`, `${esc(ab(g.colsName))} ${sc[1]}`).join(' · ');
@@ -2634,7 +2624,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return { pending: all.length - have.length, pts: have.map(x => ({ T: x.T, play: x.play, done: !!x.done, v: ids.map(id => swSum(cache[chKey(x)], id)) })) };
   }
   // The small chart: your line in gold, the biggest threat in orange, the 50% mark, and the time still to play shaded.
-  function swChart(ser, k, nowT, names, live) {
+  function swChart(ser, k, nowT, names, live, gold = true) {
     const P = ser.pts; if (P.length < 2) return ser.pending ? '<div class="sw-chart sw-wait muted small">Drawing the chart…</div>' : '';
     const start = (k - 1) * 900, end = k * 900, W = 350;
     const flat = nowT >= end && live; // overtime: no running clock, so space the last plays evenly
@@ -2654,10 +2644,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     let t0 = y0 - 8, t1 = y1 + 14; if (two && y1 < y0) { t0 = y0 + 14; t1 = y1 - 8; }
     if (t0 > 106) t0 = y0 - 8; if (t1 > 106) t1 = y1 - 8; // no room under a line near the floor: the label goes above it
     t0 = Math.max(10, t0); t1 = Math.max(10, t1);
+    if (two && Math.abs(t0 - t1) < 13) { if (t0 <= t1) t0 = t1 - 13; else t1 = t0 - 13; } // two close lines: stack the names
     const tx = left ? lx - 10 : lx + 9, anc = left ? 'end' : 'start', pc = v => Math.round(v * 100);
     const aria = `${names[0]}: ${pct(pts[0].v[0])} to ${pct(lastp.v[0])} this stretch.${two ? ` ${names[1]}: ${pct(lastp.v[1])}.` : ''}`;
     const lab = flat ? ['', 'now', ''] : [swClock(end - x0), live ? 'now' : '', live ? '0:00' : 'end'];
-    return `<svg class="sw-chart" viewBox="-2 0 354 124" role="img" aria-label="${esc(aria)}">
+    return `<svg class="sw-chart${gold ? '' : ' plain'}" viewBox="-2 0 364 124" role="img" aria-label="${esc(aria)}">
       ${toPlay > 2 ? `<rect x="${(W - toPlay).toFixed(1)}" y="6" width="${toPlay.toFixed(1)}" height="104" class="sw-c-zone"/>` : ''}
       <line x1="0" y1="110" x2="${W}" y2="110" class="sw-c-ax"/><line x1="0" y1="60" x2="${W}" y2="60" class="sw-c-ax sw-c-dash"/>
       <text x="0" y="55" class="sw-c-t">50%</text>
@@ -2667,21 +2658,36 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <text x="0" y="122" class="sw-c-t">${lab[0]}</text>${lab[1] ? `<text x="${Math.max(12, Math.min(W - 12, lx)).toFixed(1)}" y="122" text-anchor="middle" class="sw-c-t sw-c-now">${lab[1]}</text>` : ''}${toPlay > 40 || !live ? `<text x="${W}" y="122" text-anchor="end" class="sw-c-t">${lab[2]}</text>` : ''}
     </svg>`;
   }
-  // The steps a long shot needs, in order; the first one is what is happening now.
-  // Each step's chance is read from the same runs: how often that side scores next, how often that score is the kind
-  // you need, and how often the payout then stays on your square. Multiplied together they give this path's chance.
-  function swChain(g, st, chip, R, d) {
-    const need = chip.side === 'rows' ? g.rowsName : g.colsName, has = st.off < 0 ? null : st.off === 1 ? 'rows' : 'cols', sd = chip.side === 'rows' ? 'r' : 'c';
-    const P = k => (R.routes[sd + k] || { p: 0 }).p, any = Object.entries(R.routes).filter(([k]) => k[0] === sd).reduce((a, [, r]) => a + r.p, 0), td = P(6) + P(7) + P(8);
-    const rt = R.routes[sd + chip.delta], holds = rt && rt.p > 0 ? SquaresOdds.cellOdds(rt.cells, d)[chip.cell] / rt.p : 0, v = x => Number.isFinite(x) ? pct(x) : '';
-    const steps = [[`${need} scores next`, has && has !== chip.side ? `${chip.side === 'rows' ? g.colsName : g.rowsName} has the ball` : has && st.down > 0 ? swSit(g, st).split(', ')[1] || '' : '', any]];
-    if (chip.delta === 3) steps.push(['A field goal, not a touchdown', '', any > 0 ? P(3) / any : 0]);
-    else {
-      steps.push(['A touchdown, not a field goal', '', any > 0 ? td / any : 0]);
-      steps.push([chip.delta === 7 ? 'The extra point is good' : 'A two-point conversion', '', td > 0 ? P(chip.delta) / td : 0]);
+  // What this payout would do to the standings: each contender's place now and after winning it.
+  function swStakes(g, m, ids) {
+    const all = S.players.map(p => p.id), pts = g.pts[C.MOMENTS.indexOf(m)], now = Object.fromEntries(C.standings(all, S.payouts).rows.map(r => [r.id, r]));
+    const me = S.me && now[S.me] ? now[S.me].rank : null, any = S.payouts.length > 0, out = {};
+    for (const id of ids) {
+      const rows = C.standings(all, S.payouts.concat({ owner: id, points: pts, round: g.round, moment: m, slot: g.slot.id })).rows, r = rows.find(x => x.id === id), mine = rows.find(x => x.id === S.me);
+      out[id] = { from: now[id].rank, to: r.rank, up: any && r.rank < now[id].rank, passes: any && me != null && id !== S.me && now[id].rank >= me && r.rank < mine.rank };
     }
-    steps.push(['Nobody scores after that', 'the less time left, the better', holds]);
-    return `<div class="sw-sec"><div class="sw-h">What has to happen</div>${steps.map(([a, b, p], i) => `<div class="sw-step${i ? '' : ' now'}"><span class="sw-n mono">${i + 1}</span><div><div class="sw-st">${esc(a)}</div>${b ? `<div class="sw-ss">${esc(b)}</div>` : ''}</div><span class="mono sw-rv">${v(p)}</span></div>`).join('')}</div>`;
+    return out;
+  }
+  const swPlace = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  // The headline: where this payout stands, in the pool's terms. "One stop" only on a late fourth down, when it is true.
+  function swSay(g, m, x) {
+    const cash = money(g.pts[C.MOMENTS.indexOf(m)]), you = x.leader === S.me && !!S.me, who = you ? 'You' : esc(nameOf(x.leader)), fav = x.order[0], p = x.tot[x.leader] || 0;
+    if (x.ot) return `Overtime for ${cash}`;
+    if (x.tied) return `Tied, with ${cash} waiting`;
+    if (p >= 0.9) return you ? `You have one hand on ${cash}` : `${who} has one hand on ${cash}`;
+    if (p >= 0.5 && x.st.off >= 0 && x.st.down === 4 && x.left <= 75) return you ? `You're one stop from ${cash}` : `${who} is one stop from ${cash}`;
+    if (p >= 0.5) return you ? `The ${cash} is yours to lose` : `The ${cash} is ${who}'s to lose`;
+    if (fav !== x.leader && x.tot[fav] > p + 0.03) return `${who} ${you ? 'lead' : 'leads'}, but ${fav === S.me ? 'you\'re' : esc(nameOf(fav)) + ' is'} the favorite`;
+    return `${who} ${you ? 'lead' : 'leads'}, but it's wide open`;
+  }
+  // The next payout still ahead of you, for people who are out of this one.
+  function swNext(g) {
+    const rest = C.MOMENTS.slice(C.MOMENTS.indexOf(g.next) + 1).filter(m => !g.moments[m]);
+    if (rest.length) return `Still to come here: ${rest.map(m => `${lc1(C.MOMENT_LABEL[m])} ${money(g.pts[C.MOMENTS.indexOf(m)])}`).join(', ')}`;
+    const t = kick(g.slot), n = Object.values(S.games).filter(x => x.ready && !x.live && !x.final && !x.cancelled && kick(x.slot) > t).sort((a, b) => kick(a.slot) - kick(b.slot))[0];
+    if (!n) return '';
+    const d = new Date(kick(n.slot)), o = { timeZone: 'America/New_York' };
+    return `Next up: ${esc(matchup(n, x => x))}, ${d.toLocaleDateString('en-US', { ...o, weekday: 'short' })} ${d.toLocaleTimeString('en-US', { ...o, hour: 'numeric', minute: '2-digit' })}`;
   }
 
   // Redraw while the chart's points are still being worked out, but not forever: if ESPN's play-by-play never arrives
@@ -2703,6 +2709,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     return `<div class="sw-sec"><div class="sw-h">Also on</div>${rows.map(x => `<a class="sw-also" href="#/game/${x.g.slot.id}/sweat"><span class="sw-dot" aria-hidden="true"></span><span><b>${esc(matchup(x.g, ab))}</b> · ${esc(C.MOMENT_LABEL[x.g.next])} · ${money(x.pts)}</span><span class="mono sw-rv">${x.p == null ? '' : 'you ' + pct(x.p)} ›</span></a>`).join('')}</div>`;
   }
 
+  const swRanks = () => S.standings && S.payouts.length ? Object.fromEntries(S.standings.rows.map(r => [r.id, r.rank])) : null;
+
   function viewSweat(id) {
     const g = S.games[id];
     if (!g || !g.ready || !S.sq || !sweatFor(S.me)) return null; // not for this person: the caller shows the game page
@@ -2714,58 +2722,52 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (W && g.moments[W.m]) {
       const p = g.payouts.find(x => x.moment === W.m), mm = g.moments[W.m], k = C.MOMENTS.indexOf(W.m) + 1;
       const sc = ah(g, `${esc(ab(g.rowsName))} ${mm.score[0]}`, `${esc(ab(g.colsName))} ${mm.score[1]}`).join(', ');
-      const won = p && me && p.owner === me, ser = me ? swSeries(g, W.m, [me]) : { pts: [], pending: 0 };
-      if (me && ser.pending && !swWait(id + W.m + 'end')) ser.pending = 0;
-      const chart = me && (won || W.peak >= 0.1) ? swChart(ser, k, k * 900, ['You'], false) : ''; // a flat line near zero says nothing
+      const won = p && me && p.owner === me, star = p && p.owner, ser = star ? swSeries(g, W.m, [star]) : { pts: [], pending: 0 }; // the line of whoever took it
+      if (ser.pending && !swWait(id + W.m + 'end')) ser.pending = 0;
+const chart = star ? swChart(ser, k, k * 900, [won ? 'You' : nameOf(star)], false, !!won) : '';
+      const was = W.from && star && W.from[star], isNow = star && S.standings.rows.find(r => r.id === star).rank;
+      const jump = was && isNow < was ? `<p class="sw-note">${won ? 'You move' : esc(nameOf(star)) + ' moves'} from ${swPlace(was)} to <b>${swPlace(isNow)}</b>.</p>` : '';
       const peak = W.peak >= 0.1 && !won ? `<p class="sw-note">You got as high as <b class="mono">${pct(W.peak)}</b>.</p>` : '';
       const low = won && W.low < 0.25 ? `<p class="sw-note">You were down to <b class="mono">${pct(W.low)}</b>.</p>` : '';
       return `<div class="swv sw-end${won ? ' won' : ''}">${swHead(g, W.m)}
         ${won ? `<div class="sw-hero"><div class="sw-won-k">You won</div><div class="sw-won">${money(p.points)}</div><div class="mono sw-sub">square ${dg(id, p.cell)} · ${esc(lc1(C.MOMENT_LABEL[W.m]))}</div></div>`
           : `<div class="sw-hero"><div class="sw-lost-k">${esc(C.MOMENT_LABEL[W.m])}</div><div class="sw-need">${p && p.owner ? `${esc(nameOf(p.owner))} took it.` : 'Settled.'}</div><div class="mono sw-sub">${p ? `square ${dg(id, p.cell)} · ${money(p.points)} · ` : ''}${sc}</div></div>`}
-        ${low}${peak}${chart}
+        ${jump}${low}${peak}${chart}
         ${swAlso(id)}<div class="sw-foot">${won ? `<button class="sw-btn" data-act="share-pay" data-slot="${esc(id)}" data-m="${W.m}">Share</button>` : ''}${back}</div></div>`;
     }
     const on = swOn(g, me);
-    if (!on) { SW.watch = null; return `<div class="swv">${swHead(g, g.live ? g.next : null)}<p class="sw-msg">Sweat mode opens in the last 3:00 of each quarter, and in overtime.</p>${swAlso(id)}<div class="sw-foot">${back}</div></div>`; }
+    if (!on) { SW.watch = null; return `<div class="swv">${swHead(g, g.live ? g.next : null)}<p class="sw-msg">Sweat mode opens in the last 3:00 of each quarter and in overtime. For the smaller first- and third-quarter payouts in bowl games, it opens only if you're close.</p>${swAlso(id)}<div class="sw-foot">${back}</div></div>`; }
     const m = g.next, k = C.MOMENTS.indexOf(m) + 1, [r, c] = g.parsed.live, pts = g.pts[k - 1];
     if (CH.tab[id]) delete CH.tab[id]; // the line below needs this period's chart points; a tab picked on the game page would work out another period
     chLoad(g);
     const lead = C.cellFor(d, r, c), leader = owners[lead], od = gameOdds(g), by = od && od.by[m];
     const foot = '<p class="sw-fine">Updated after every play. Scores here run a little behind TV.</p>';
     if (!by) {
+      // The clock has run out but ESPN hasn't called it final yet: say so, and name nobody as the winner.
+      if ((g.parsed.period || 1) === 4 && m === 'FINAL' && !on.left && r !== c) {
+        SW.watch = { id, m, peak: W ? W.peak : 0, low: W ? W.low : 1, from: swRanks() };
+        return `<div class="swv${leader === me && me ? ' sw-ahead' : ''}">${swHead(g, m)}<h1 class="sw-say">${leader === me && me ? 'You\'re on it' : `${esc(nameOf(leader))} is on it`} at 0:00</h1>
+          <div class="sw-root"><div class="sw-root-t">Waiting for the official final</div><div class="sw-root-s">The score is ${ah(g, r, c).join('-')}. ${money(pts)} is paid when ESPN makes it final.</div></div>${swAlso(id)}${foot}</div>`;
+      }
       // Overtime with one team ahead: the forecast is paused (the other team still gets the ball).
-      SW.watch = { id, m, peak: W ? W.peak : 0, low: W ? W.low : 1 };
+      SW.watch = { id, m, peak: W ? W.peak : 0, low: W ? W.low : 1, from: swRanks() };
       return `<div class="swv">${swHead(g, m)}<div class="sw-hero"><div class="sw-need">${otPaused(g) ? 'Overtime. The other team still gets the ball.' : 'Working out the odds…'}</div></div>
         <div class="sw-box"><div class="sw-h">Leading now</div><div class="sw-st">${leader === me && me ? 'You' : esc(nameOf(leader))} <span class="mono">${dg(id, lead)}</span></div><div class="sw-ss">Odds are paused until this possession ends.</div></div>${swAlso(id)}${foot}</div>`;
     }
     const tot = {}; by.forEach((v, i) => { if (owners[i]) tot[owners[i]] = (tot[owners[i]] || 0) + v; });
     const pMe = me ? tot[me] || 0 : 0, bestOf = pid => owners.map((o, i) => o === pid ? i : -1).filter(i => i >= 0).sort((a, b) => by[b] - by[a])[0];
-    SW.watch = { id, m, peak: Math.max(W && W.m === m ? W.peak : 0, pMe), low: Math.min(W && W.m === m ? W.low : 1, pMe) };
+    SW.watch = { id, m, peak: Math.max(W && W.m === m ? W.peak : 0, pMe), low: Math.min(W && W.m === m ? W.low : 1, pMe), from: swRanks() };
     const chips = C.nextScoreChips(d, owners, r, c), st = od.state, ot = (g.parsed.period || 1) > 4;
     const tied = m === 'FINAL' && r === c && !ot; // a tied game can't end there: "nobody scores" means overtime, not a winner
-    const pathOf = cell => { if (cell === lead) return ot ? 'leads now' : tied ? 'tied now' : 'if nobody scores'; const x = chips.find(y => y.cell === cell); return x ? `${ab(x.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW_S[x.delta]}` : 'more than one score'; };
-    const scoreOfCell = cell => { if (cell === lead) return ah(g, r, c).join('-'); const x = chips.find(y => y.cell === cell); return x ? ah(g, x.score[0], x.score[1]).join('-') : ''; };
-    // The ladder: the people most likely to take it, each with the simplest way their best square gets there.
+    const pathOf = cell => { if (cell === lead) return ot ? 'leads now' : tied ? 'tied now' : 'nobody scores'; const x = chips.find(y => y.cell === cell); return x ? `${x.side === 'rows' ? g.rowsName : g.colsName} ${SW_HOW_S[x.delta]}` : 'two or more scores'; };
+    // The race: the people most likely to take it, what each needs, and where it would put them. One set of numbers.
     const order = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
-    let top = order.slice(0, 4); if (me && tot[me] && !top.includes(me)) top[3] = me;
-    const rest = 1 - top.reduce((a, pid) => a + tot[pid], 0), others = order.length - top.length;
+    let top = order.slice(0, 4).filter((pid, i) => i < 2 || tot[pid] >= 0.02); if (me && pMe >= 0.005 && !top.includes(me)) top = top.slice(0, 3).concat(me);
+    const rest = 1 - top.reduce((a, pid) => a + tot[pid], 0), others = order.length - top.length, stake = swStakes(g, m, top);
     // While a try is pending the score is about to change, so the paths (worked out from the score before the try) are left off.
-    const ladder = paths => `<div class="sw-sec"><div class="sw-h">Who takes it</div>${top.map(pid => { const cell = bestOf(pid), s2 = paths ? scoreOfCell(cell) : '';
-      return `<div class="sw-row${pid === me ? ' me' : ''}"><div><div class="sw-rn">${pid === me ? 'You' : esc(nameOf(pid))} ${paths ? `<span class="sw-rp">· ${esc(pathOf(cell))}</span>` : ''}</div><div class="mono sw-rs">${s2 ? s2 + ' · ' : ''}square ${dg(id, cell)}</div></div><div class="mono sw-rv">${pct(tot[pid])}</div></div>`; }).join('')}
-      ${others > 0 && rest > 0.005 ? `<div class="sw-row"><div><div class="sw-rn">Everyone else</div><div class="mono sw-rs">${others} more ${others === 1 ? 'person' : 'people'}</div></div><div class="mono sw-rv">${pct(rest)}</div></div>` : ''}</div>`;
-    // In the clock window the question is "what scores next": one row per next score, who would lead after it, and the
-    // chance that it is the next score before the payout. Earlier than that (you got in at 25%) and in overtime, the
-    // "who takes it" ladder above is the better answer.
-    const R = !ot && on.why === 'clock' ? swRoutes(g, od, m) : null;
-    const nextLadder = () => {
-      const rows = [{ t: 'Nothing', cell: lead, p: (R.routes.none || { p: 0 }).p, sub: `stays ${ah(g, r, c).join('-')}`, ot: tied }];
-      for (const x of chips) { const rt = R.routes[(x.side === 'rows' ? 'r' : 'c') + x.delta]; if (rt) rows.push({ t: `${ab(x.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW_S[x.delta]}`, cell: x.cell, p: rt.p, sub: `makes it ${ah(g, x.score[0], x.score[1]).join('-')}` }); }
-      rows.sort((a, b) => b.p - a.p);
-      const show = rows.filter((x, i) => i < 5 && (x.p >= 0.015 || (owners[x.cell] === me && !x.ot))), rest2 = 1 - show.reduce((a, x) => a + x.p, 0);
-      return `<div class="sw-sec"><div class="sw-h">If the next score is…</div>${show.map(x => { const o = x.ot ? null : owners[x.cell];
-        return `<div class="sw-row${o === me && me ? ' me' : ''}"><div><div class="sw-rn">${esc(x.t)} <span class="sw-rp">· ${x.ot ? 'overtime' : o === me && me ? 'You' : esc(nameOf(o))}</span></div><div class="mono sw-rs">${esc(x.sub)}${x.ot ? '' : ` · square ${dg(id, x.cell)}`}</div></div><div class="mono sw-rv">${pct(x.p)}</div></div>`; }).join('')}
-        ${rest2 > 0.005 ? `<div class="sw-row"><div><div class="sw-rn">Anything else</div></div><div class="mono sw-rv">${pct(rest2)}</div></div>` : ''}</div>`;
-    };
+    const ladder = paths => `<div class="sw-race">${top.map(pid => { const k2 = stake[pid], cell = bestOf(pid), path = paths ? pathOf(cell) : `square ${dg(id, cell)}`;
+      return `<div class="sw-row${pid === me ? ' me' : ''}"><div><div class="sw-rn">${pid === me ? 'You' : esc(nameOf(pid))} <span class="sw-rp">${esc(path)}</span></div>${k2.up ? `<div class="sw-rs">${swPlace(k2.from)} to ${swPlace(k2.to)} with a win</div>` : ''}</div><div class="mono sw-rv">${pct(tot[pid])}</div></div>`; }).join('')}
+      ${others > 0 && rest > 0.005 ? `<div class="sw-row"><div class="sw-rn"><span class="sw-rp">Everyone else</span></div><div class="mono sw-rv">${pct(rest)}</div></div>` : ''}</div>`;
     // A touchdown whose try hasn't happened yet.
     const t = tryOutcomes(g);
     if (t) {
@@ -2777,37 +2779,43 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
         <div class="sw-tries">${card(t.list[1])}${card(t.list[0])}</div><div class="sw-try2">${card(t.list[2])}</div>
         ${ladder(false)}${swAlso(id)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
     }
-    const mode = !me || !tot[me] ? 'pool' : leader === me && !tied ? 'ahead' : pMe < SW_LONG ? 'long' : 'chase';
-    const myChip = me ? chips.filter(x => x.owner === me && SW_HOW[x.delta]).sort((a, b) => by[b.cell] - by[a.cell])[0] : null;
-    const need = mode === 'pool' ? 'Who takes it?' : ot ? 'Overtime. Every score moves it.'
-      : mode === 'ahead' ? (on.left > 0 ? `You win if nobody scores in the last ${swClock(on.left)}.` : 'You win if nobody scores again.')
-      : tied && leader === me ? 'Tied. A tie goes to overtime, so you need a score that lands back on you.'
-      : myChip ? `You need ${esc(myChip.side === 'rows' ? g.rowsName : g.colsName)} ${SW_HOW[myChip.delta]}.` : 'You need more than one score.';
-    // Change since the last play, and the line, from the chart's points.
-    const rival = order.find(pid => pid !== me), ids = me ? [me, rival] : [order[0], order[1]], ser = swSeries(g, m, ids);
+    const myChip = me ? chips.filter(x => x.owner === me && SW_ROOT[x.delta]).sort((a, b) => by[b.cell] - by[a.cell])[0] : null;
+    const mode = !me ? 'pool' : leader === me && !tied ? 'ahead' : myChip || pMe >= 0.05 ? 'chase' : 'out';
+    const until = m === 'FINAL' ? '' : ` before ${m === 'HALF' ? 'halftime' : 'the quarter ends'}`;
+    // Root for: one instruction, and one line on why.
+    const offChip = st.off >= 0 && st.ytg <= 35 ? chips.find(x => x.side === (st.off === 1 ? 'rows' : 'cols') && x.delta === 3) : null;
+    const foes = top.filter(pid => stake[pid].passes), foe = foes[0];
+    let root = '', why = '';
+    if (mode === 'ahead') { root = ot ? 'Root for no more scoring' : `Root for no more scoring${until}`; why = offChip && !ot ? (offChip.owner === me ? 'Even a field goal here keeps it yours.' : `A ${esc(st.off === 1 ? g.rowsName : g.colsName)} field goal hands it to ${esc(nameOf(offChip.owner))}.`) : ''; }
+    else if (mode === 'chase') { const t2 = myChip && (myChip.side === 'rows' ? g.rowsName : g.colsName); root = myChip ? `Root for ${esc(t2)} ${SW_ROOT[myChip.delta]}` : 'Root for points: you need two scores'; why = myChip ? `That puts it on your ${dg(id, myChip.cell)}.` : ''; }
+    else if (mode === 'out') {
+      const far = pMe >= 0.005 ? 'You\'re a long shot here' : 'You\'re out of this one';
+      root = foe ? `Root against ${esc(nameOf(foe))}` : far;
+      why = foe ? `${far}, but a win moves ${esc(nameOf(foe))} past you.` : 'Nobody in the race would pass you with a win.';
+      if (!foe && !S.payouts.length) why = '';
+    }
+    // The biggest move on the last play, whoever it belongs to, and the lines, from the chart's points.
+    const inIt = mode === 'ahead' || mode === 'chase', rival = order.find(pid => pid !== me), ids = inIt ? [me, rival] : [order[0], order[1]].filter(Boolean);
+    const watch = top.filter(pid => !ids.includes(pid)).concat(leader).filter((pid, i, a) => pid && !ids.includes(pid) && a.indexOf(pid) === i), ser = swSeries(g, m, ids.concat(watch)), every = ids.concat(watch);
     if (ser.pending && !swWait(id + m)) ser.pending = 0;
     let chip = '';
-    if (me && ser.pts.length >= 2 && !ser.pending) {
-      const prev = ser.pts[ser.pts.length - 2].v[0], dlt = pMe - prev, pl = ser.pts[ser.pts.length - 1].play;
-      if (Math.abs(dlt) >= 0.03 && pl && !pl.kickoff) { const what = pl.score ? (pl.score.pts >= 6 ? 'the touchdown' : pl.score.pts === 3 ? 'the field goal' : 'the score') : playGist(pl.text).replace(/^one play$/, 'the last play');
-        chip = `<span class="mono sw-chip ${dlt > 0 ? 'up' : 'dn'}">${dlt > 0 ? '+' : '−'}${Math.abs(Math.round(dlt * 100))} on ${esc(what)}</span>`; }
+    if (ser.pts.length >= 2 && !ser.pending) {
+      const prev = ser.pts[ser.pts.length - 2].v, pl = ser.pts[ser.pts.length - 1].play;
+      const mv = every.map((pid, i) => ({ pid, from: prev[i], to: tot[pid] || 0, d: (tot[pid] || 0) - prev[i] })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+      if (mv && Math.abs(mv.d) >= 0.05 && pl && !pl.kickoff) {
+        const what = pl.score ? (pl.score.pts >= 6 ? 'the touchdown' : pl.score.pts === 3 ? 'the field goal' : 'the score') : playGist(pl.text).replace(/^one play$/, 'the last play');
+        const key = id + m + pl.id + mv.pid; if (SW.flash.key !== key) SW.flash = { key, until: Date.now() + 4000 };
+        chip = `<div class="sw-move${Date.now() < SW.flash.until ? ' new' : ''}${Math.abs(mv.d) >= 0.2 ? ' big' : ''} ${mv.d > 0 ? 'up' : 'dn'}"><b>${mv.pid === me ? 'You' : esc(nameOf(mv.pid))}</b> <span class="mono">${pct(mv.from)} → ${pct(mv.to)}</span> on ${esc(what)}</div>`;
+      }
     }
-    if (ser.pts.length) { const lp = ser.pts[ser.pts.length - 1]; ser.pts[ser.pts.length - 1] = { ...lp, T: ot ? lp.T : Math.max(lp.T, st.T), v: ids.map(pid => tot[pid] || 0) }; }
-    const chart = swChart(ser, k, ot ? k * 900 : st.T, [me ? 'You' : nameOf(ids[0]), ids[1] ? nameOf(ids[1]) : ''], true);
-    const sit = !ot ? swSit(g, st) : '';
-    // Danger: you are ahead and the team with the ball can already reach a score that moves it.
-    let box = '';
-    if (mode === 'ahead' && st.off >= 0 && st.ytg <= 35 && !ot) {
-      const fg = chips.find(x => x.side === (st.off === 1 ? 'rows' : 'cols') && x.delta === 3);
-      box = `<div class="sw-box danger"><div class="sw-h">Danger · ${st.ytg <= 20 ? 'red zone' : 'field goal range'}</div><div class="sw-st">${esc(sit)}</div><div class="sw-ss">${fg.owner === me ? 'A field goal keeps it yours.' : `A field goal hands it to ${esc(nameOf(fg.owner))}.`}</div></div>`;
-    } else if (sit) box = `<div class="sw-sit">${esc(sit)}</div>`;
-    const way = (mode === 'long' || mode === 'chase') && leader && !tied ? `<div class="sw-box way"><div><div class="sw-h">In your way</div><div class="sw-st">${esc(nameOf(leader))} ${ot ? 'leads now' : 'wins if nobody scores'}.</div></div><div class="sw-wv">${pct(tot[leader] || 0)}</div></div>` : '';
-    const best = me && tot[me] ? bestOf(me) : null;
+    if (ser.pts.length) { const lp = ser.pts[ser.pts.length - 1]; ser.pts[ser.pts.length - 1] = { ...lp, T: ot ? lp.T : Math.max(lp.T, st.T), v: every.map(pid => tot[pid] || 0) }; }
+    const chart = swChart(ser, k, ot ? k * 900 : st.T, ids.map(pid => pid === me ? 'You' : nameOf(pid)), true, inIt);
+    const sit = !ot && st.off >= 0 ? swSit(g, st).split(' at ') : null, parts = sit && sit[0].split(', ');
+    const now = sit ? `<div class="sw-now"><div class="sw-now-t">${parts[1] ? `${esc(parts[1])}, ` : ''}${esc(parts[0])}</div><div class="sw-now-s">At ${esc(sit.slice(1).join(' at '))}</div></div>` : '';
     return `<div class="swv sw-${mode}">${swHead(g, m)}
-      ${mode === 'pool' ? '' : `<div class="sw-num">${pct(pMe)}</div><div class="sw-under">${mode === 'long' ? '<span class="sw-chip tag">Long shot</span>' : chip}<span class="sw-sub">your chance · square <span class="mono">${dg(id, mode === 'ahead' ? lead : best)}</span></span></div>`}
-      ${mode === 'long' ? '' : chart}
-      <div class="sw-need">${need}</div>
-      ${box}${mode === 'long' && myChip && !ot ? swChain(g, st, myChip, R || swRoutes(g, od, m), d) : ''}${way}${R ? nextLadder() : ladder(true)}${swAlso(id)}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see your own chance.</p>' : ''}${foot}</div>`;
+      <h1 class="sw-say">${swSay(g, m, { leader, order, tot, st, tied, ot, left: on.left })}</h1>
+      ${root ? `<div class="sw-root"><div class="sw-root-t">${root}</div>${why ? `<div class="sw-root-s">${why}</div>` : ''}</div>` : ''}
+      ${now}${chip}${chart}${ladder(true)}${mode === 'out' ? `<p class="sw-note">${swNext(g)}</p>` : ''}${mode === 'pool' ? '<p class="sw-note">Pick your name under "This is me" to see what to root for.</p>' : ''}${swAlso(id)}${foot}</div>`;
   }
 
 
