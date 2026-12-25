@@ -223,6 +223,7 @@ footer { margin-top: 32px; font-size: .75rem; color: var(--muted); border-top: 1
 .sw-go-s { margin-left: auto; font-size: .85rem; font-weight: 600; color: #d8b866; }
 .sw-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); animation: blink 1.4s ease-in-out infinite; }
 html.sw-on, html.sw-on body { background: var(--navy); }
+html.sw-on body { padding-top: 0; } /* .swv leaves room for the notch itself; the Home Screen app's body padding would double it */
 html.sw-on #app { padding-left: 0; padding-right: 0; }
 .swm { --bg: var(--navy); --card: #16253b; --ink: var(--ivory); --muted: #a7b0bf; --line: #2c3d57; --accent: #f07a35; --goldtxt: #d8b866; --good: #6cc48a; --bad: #ff8a80;
   display: block; width: 100%; background: var(--navy); color: var(--ivory); min-height: 100vh; min-height: 100dvh; }
