@@ -2602,9 +2602,9 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
 
   function swHead(g, m) {
     const ab = n => (team(n) || {}).abbr || n, sc = g.parsed && g.parsed.state !== 'pre' ? g.parsed.live : g.final || [0, 0];
-    const score = ah(g, `${esc(ab(g.rowsName))} ${sc[0]}`, `${esc(ab(g.colsName))} ${sc[1]}`).join(' · ');
+    const score = !g.live && !g.final ? esc(matchup(g, ab)) : ah(g, `${esc(ab(g.rowsName))} ${sc[0]}`, `${esc(ab(g.colsName))} ${sc[1]}`).join(' · ');
     const p = g.parsed, per = p ? p.period || 1 : 4, q = per > 4 ? (per === 5 ? 'OT' : `${per - 4}OT`) : `Q${per}`;
-    const clk = !p || !g.live ? 'Final' : p.statusName === 'STATUS_HALFTIME' ? 'Half' : p.statusName === 'STATUS_END_PERIOD' ? `End<br>${q}` : per > 4 ? q : `${q}<br>${esc(p.clock)}`;
+    const clk = !g.live ? (g.final ? 'Final' : '') :  p.statusName === 'STATUS_HALFTIME' ? 'Half' : p.statusName === 'STATUS_END_PERIOD' ? `End<br>${q}` : per > 4 ? q : `${q}<br>${esc(p.clock)}`;
     return `<div class="sw-top"><a class="sw-x" href="#/game/${g.slot.id}" aria-label="Close sweat mode">✕</a>
       <div class="sw-mid"><div class="sw-k">${m ? `${esc(C.MOMENT_LABEL[m])} · ${money(g.pts[C.MOMENTS.indexOf(m)])}` : 'Sweat mode'}</div><div class="mono sw-sc">${score}</div></div>
       <div class="mono sw-clk">${clk}</div></div>`;

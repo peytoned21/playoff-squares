@@ -102,6 +102,8 @@ with sync_playwright() as pw:
     plays = [p for d in json.loads(gzip.decompress(raw))['drives']['previous'] for p in d['plays'] if p.get('wallclock')]
     cx, pg = page(live(at(4, 0), tail='#/game/B08/sweat')); pg.wait_for_timeout(1000); txt = pg.locator('.swv').inner_text(); shot(pg, 'zero')
     ok('0:00' in txt and 'Waiting for the official final' in txt and 'Working out' not in txt, f'0:00 before the final: says it is waiting ({txt[:90]!r})'); cx.close(); raw, ID, plays = raw0, ID0, plays0
+    cx, pg = page(f'?hooks=1&sweat=1&me=peyton&now=2026-12-24T09:00:00-05:00#/game/{SLOT}/sweat'); txt = pg.locator('.swv').inner_text()
+    ok('Final' not in txt and '0' not in txt.split('Sweat mode')[0], f'before kickoff: no score and no "Final" ({txt[:60]!r})'); cx.close()
     # The smallest payouts (a bowl's Q1 and Q3) open it only for people at 15% or better.
     cx, pg = page(live(at(3, 100)))
     q3 = pg.evaluate("""() => { const {S, swOn, gameOdds, SW} = __sq, g = S.games[SLOT], by = gameOdds(g).by.Q3; SW.watch = null; return g.next !== 'Q3' ? null : S.players.filter(q => { const p = by.reduce((a, v, i) => a + (S.sq.owners[i] === q.id ? v : 0), 0); return !!swOn(g, q.id) !== (p >= 0.15); }).map(q => q.id); }""")
