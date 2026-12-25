@@ -41,7 +41,7 @@ def season(cancel=None):
     shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns('.git', 'node_modules', 'archive', 'out'))
     br, res = json.load(open(os.path.join(repo, 'bracket.json'))), json.load(open(os.path.join(repo, 'results.json')))
     for i, s in enumerate(br['slots']):
-        if s['id'] in res: continue
+        if s['id'] in res and s['id'] != cancel: continue  # a real result stays, except for the game this case cancels
         mom = {'Q1': [7, i % 10], 'HALF': [14, 3 + i % 7], 'Q3': [21, 10 + i % 9], 'FINAL': [28 + i % 5, 17 + i % 11]}
         if s['id'] == cancel: mom = {'Q1': [7, 0], 'HALF': None, 'Q3': None, 'FINAL': None}
         res[s['id']] = {'rows': s.get('rows') or 'A', 'cols': s.get('cols') or 'B', 'moments': mom}
