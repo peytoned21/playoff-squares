@@ -1,0 +1,75 @@
+{
+ "subject": "Merry Christmas, Jessica",
+ "preheader": "Plus: John Ta.'s 99-yard drought buster, and Trey at 76%.",
+ "headline": "Jessica's Square Loses the Half on a Bad Snap, Then Wins $19",
+ "dek": "A low snap on an extra point with 17 seconds left in the Hawaiʻi Bowl half kept the money off Jessica's {5-7}. Jaylon Glover's 48-yard run in the fourth put the final there.",
+ "tiles": [
+  [
+   "2",
+   "GAMES"
+  ],
+  [
+   "+$19",
+   "JESSICA'S NIGHT"
+  ],
+  [
+   "$80",
+   "LARRY E., STILL FIRST"
+  ]
+ ],
+ "intro": "Good morning, and Merry Christmas. Two bowls on Christmas Eve, and the best of it started with a low snap. The short version:",
+ "bullets": [
+  "**Jessica** cashed the Hawaiʻi Bowl final on {5-7!}, $19, and climbed from fourth to third.",
+  "**John Ta.** won the New Mexico Bowl final on {4-6!}: $19 and a first payout since opening night, up seven places to 14th.",
+  "**Gray Z.** got the New Mexico Bowl half ($6) and the scoreless third ($3) on {7-0!}, both off one touchdown with 8 seconds left in the half."
+ ],
+ "lead": {
+  "slot": "B16",
+  "title": "Hawaiʻi Bowl: San Diego State 25, UNLV 47",
+  "paragraphs": [
+   "Thursday's email said nobody had more riding on Christmas Eve than Austin, and that Austin's best number was {7-4} in this game. It took 12 minutes. Jackson Arnold threw 24 yards to Taz Reddicks at 2:59 of the first quarter: 7-14, {7-4!}, $3.",
+   "The half changed hands five times in the second quarter alone. San Diego State led 25-20 late, Austin's {5-0}, and only because the snap on UNLV's extra point at 3:05 had been low (a kick makes it 25-21). With 2:16 left Austin was 56% to win $6. Arnold found Jai'Den Thomas from 22 yards with 17 seconds left. 25-26. An extra point would have made it 25-27, Jessica's {5-7}. The snap was low again, nobody kicked anything, and the half stayed on Keith's {5-6!}. (Jessica's Christmas card list is now one long snapper shorter.)",
+   "San Diego State was done scoring for the night. Austin took the third on {5-0!} (more below, from Trey's side), and 25-40 sat on that same square for most of the fourth. At 4:30 Austin was 58% to win $19. Then Jaylon Glover went 48 yards up the middle at 3:44. 25-47. Austin fell to 1%, and Jessica's {5-7!}, the square the bad snap skipped, jumped from 16% to 59%. Nobody scored again.",
+   "That email was right about Austin and {7-4}. It undersold the rest: 51% for the New Mexico Bowl half until Sims scored with 8 seconds left, 56% for this half, 58% for this final. Three coin flips, all lost, and still a $6 night. Austin is second, and Jessica is $2 behind."
+  ],
+  "chart": {
+   "people": [
+    "Jessica",
+    "Austin",
+    "Gray Z."
+   ],
+   "caption": "Chances at the Hawaiʻi Bowl final. Austin held 5-0 through most of the fourth until Glover's 48-yard run at 3:44."
+  },
+  "board": true
+ },
+ "games": {
+  "B15": "Wyoming won 34-26. Parker Moore's strip-sack of Trace Johnson became a touchdown on the opening play of the fourth for a 34-10 lead, and Tulane then scored twice, converting two each time. The first made it 34-18, Mike's {4-8}, and with 7:34 left Mike was 39% for $19, the second straight game day a late score took a final from Mike. The second was a 99-yard march that ended on fourth-and-goal, Johnson to Oliver Mitchell Jr. from 7 yards at 6:01, plus two. 34-26, {4-6!}, John Ta. (Thursday's email said the betting line pointed at {4-3}, also John Ta.'s. Wrong square, right John Ta.) Landon Sims's 3-yard run with 8 seconds left in the half moved the half from Austin's {0-0} to Gray Z. Peyton took the first quarter on {0-7!}, Erik Sandvik's 38-yard field goal at 2:36: a payout on two straight game days for the commissioner, which he will call a streak. Keith's streak, for comparison, is three game days, and the Hawaiʻi Bowl half moved Keith from 10th to sixth."
+ },
+ "heartbreak": {
+  "label": "Trey, 76% for a quarter",
+  "text": "Alex Orji's 1-yard touchdown at 5:01 of the third made it 25-33, Trey's {5-3}, and at 4:16 Trey was 76% to win it. At 3:34 Ka'aihue picked off Stone Saunders and returned it to the San Diego State 26. Kayden McGee ran the last 14 yards with 44 seconds left. 25-40, {5-0!}, Austin. Trey led the pool going into Wednesday. Two game days and $0 later, Trey is fourth, at $65.",
+  "chart": true,
+  "slot": "B16",
+  "moment": "Q3",
+  "person": "Trey",
+  "style": "line"
+ },
+ "race_note": "Larry E. still leads with $80, Austin has $75 and Jessica $73. The race model has flipped: Jessica is now its pick to finish first, just ahead of Austin, both around 8%. $1,672 is still in play.",
+ "storylines": [
+  {
+   "label": "THE BOARD",
+   "text": "Everyone keeps the same four spots on the board all season while the digits get redrawn each game. Four of the five hottest spots are in the second column: Jessica's (row 1) and Keith's (row 9) at four payouts each, then Keith's other one (row 3) and Austin's (row 5) at three. Last night Jessica's and Keith's split the Hawaiʻi Bowl half and final. It means nothing. Ask Keith if it means nothing."
+  }
+ ],
+ "next_up": [
+  "**Saturday, noon, ABC:** Pinstripe Bowl, Virginia at Northwestern. Northwestern by 1.5, 42.5 total, roughly 21-22: {1-2}, Austin's.",
+  "**Saturday, 2 p.m., ESPN:** Fenway Bowl, James Madison at Pittsburgh. James Madison by 3.5, roughly 28-24: {8-4}, Trey's. Trey is due.",
+  "**Saturday, 3:30 p.m., ABC:** Duke's Mayo Bowl, Illinois at North Carolina. North Carolina by 6.5, roughly 21-27: {1-7}, Larry E.'s. Gray Z. has more at stake Saturday than anyone, about $10, led by {0-7} here.",
+  "**Saturday, 5:30 p.m., ESPN:** 68 Ventures Bowl, Marshall at Central Michigan. Marshall by 3, roughly 26-23: {6-3}, the commissioner's.",
+  "**Saturday, 7:30 p.m., ABC:** Cactus Bowl, Minnesota at UCF. UCF by 3.5, roughly 19-23: {9-3}, Adam's. Adam and Kellianne are still looking for a first dollar."
+ ],
+ "signoff": "That's it. No football today, so go enjoy Christmas. Five bowls Saturday, kickoff at noon.",
+ "everyone_note": "Each person's best square for a Saturday final, its chance before kickoff, and the money you'd expect to win across all five of Saturday's bowls.",
+ "sent": true,
+ "sent_at": "2026-12-25T11:31:52+00:00"
+}
