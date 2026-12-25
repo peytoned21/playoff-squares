@@ -9,8 +9,10 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
 ID, n, fails = '401874298', 0, []
-# A slot that isn't locked yet, so the replay decides its payouts: the last bowl with both teams known.
-SLOT = [x['id'] for x in json.load(open('bracket.json'))['slots'] if x.get('rows') and x['id'] not in json.load(open('results.json'))][-1]
+# Results as of Dec 24, so later locks can't change this test. The replay needs a slot that isn't locked: the last such bowl.
+DATES = {x['id']: x['date'] for x in json.load(open('bracket.json'))['slots']}
+RESULTS = {k: v for k, v in json.load(open('results.json')).items() if k not in DATES or DATES[k] < '2026-12-24'}
+SLOT = [x['id'] for x in json.load(open('bracket.json'))['slots'] if x.get('rows') and x['id'].startswith('B') and x['id'] not in RESULTS][-1]
 def ok(c, msg):
     global n
     if c: n += 1; print('ok -', msg)
@@ -20,6 +22,9 @@ def feed(p):
     return r.stdout if r.returncode == 0 else None
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.split('?')[0] != '/results.json': return super().do_GET()
+        b = json.dumps(RESULTS).encode(); self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 class T(socketserver.ThreadingTCPServer): daemon_threads = True
 srv = T(('127.0.0.1', 0), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
