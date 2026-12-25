@@ -141,10 +141,10 @@ if feed:
         if ev and os.path.exists(os.path.join(feed, 'games', f'{ev}.json')):
             harvest(json.load(open(os.path.join(feed, 'games', f'{ev}.json'))))
 # School notes the morning task wrote (README "Background reading"): their facts count as data too.
-nd = os.path.join(d, 'notes')
-if os.path.isdir(nd):
-    for fn in sorted(os.listdir(nd)):
-        if fn.endswith('.json'): harvest(json.load(open(os.path.join(nd, fn))))
+notes_dir = os.path.join(d, 'notes')
+if os.path.isdir(notes_dir):
+    for fn in sorted(os.listdir(notes_dir)):
+        if fn.endswith('.json'): harvest(json.load(open(os.path.join(notes_dir, fn))))
 facts_text = json.dumps(F)
 for p, t in prose:
     for sq in re.findall(r'\{(\d-\d)!?\}', t):
@@ -309,9 +309,9 @@ if feed:
     for g in F.get('games', []):
         ev = g.get('event_id'); fp = ev and os.path.join(feed, 'games', f'{ev}.json')
         if fp and os.path.exists(fp): bg.append(((json.load(open(fp)).get('recap') or {}).get('text') or ''))
-if os.path.isdir(nd):
-    for fn in sorted(os.listdir(nd)):
-        if fn.endswith('.json'): bg.append(json.dumps(json.load(open(os.path.join(nd, fn)))))
+if os.path.isdir(notes_dir):  # (this shared a variable with the next game date, so it never ran, and crashed when no games were left)
+    for fn in sorted(os.listdir(notes_dir)):
+        if fn.endswith('.json'): bg.append(json.dumps(json.load(open(os.path.join(notes_dir, fn)))))
 W = lambda t: re.findall(r"[a-z0-9']+", t.lower())
 bgrams = set()
 for t in bg:

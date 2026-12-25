@@ -27,7 +27,21 @@ def lint(F, C):
     json.dump(F, open(os.path.join(d, 'facts.json'), 'w')); json.dump(C, open(os.path.join(d, 'copy.json'), 'w'))
     r = subprocess.run([sys.executable, LINT, d], capture_output=True, text=True)
     return r.returncode, [l for l in r.stdout.splitlines() if l.startswith('ERROR')]
+def lint_raw(F, C, notes=None):
+    d = tempfile.mkdtemp(); os.makedirs(os.path.join(d, 'notes'))
+    json.dump(F, open(os.path.join(d, 'facts.json'), 'w')); json.dump(C, open(os.path.join(d, 'copy.json'), 'w'))
+    if notes: json.dump(notes, open(os.path.join(d, 'notes', '1.json'), 'w'))
+    return subprocess.run([sys.executable, LINT, d], capture_output=True, text=True)
 def claims(errs): return [e for e in errs if 'claim' in e]
+
+# ---- the last issue of the season (no next game) lints, and wording copied from the school notes is an ERROR ----
+F = cp.deepcopy(facts['2026-12-15']); F['next'] = None
+r = lint_raw(F, copies['2026-12-15'])
+ok('lint: 0 error(s)' in r.stdout and not r.stderr, f'issue after the title game should lint, got {r.stdout[-200:]}{r.stderr[-300:]}')
+note = {'facts': ['The kicker had never made one from beyond forty yards before Tuesday.']}
+C = cp.deepcopy(copies['2026-12-15']); C['bullets'][2] += ' ' + note['facts'][0]
+r = lint_raw(facts['2026-12-15'], C, note)
+ok('copies wording from the recap or school notes' in r.stdout, f'wording copied from notes/ should be an ERROR, got {r.stdout[-300:]}')
 
 # ---- 2.7 claim-level lint ----
 for d in DAYS:
