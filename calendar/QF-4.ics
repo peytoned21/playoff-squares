@@ -9,10 +9,10 @@ REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
 UID:QF-4-2026-27@playoff-squares
-DTSTAMP:20261207T022457Z
+DTSTAMP:20261225T022715Z
 DTSTART:20270102T010000Z
 DTEND:20270102T043000Z
-SUMMARY:🏈 Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner
+SUMMARY:🏈 Rose Bowl: 4 Wake Forest vs 5 Texas
 LOCATION:Rose Bowl (Prudential)
 DESCRIPTION:CFP Quarterfinal on ESPN. Your squares and live payouts: https:
  //peytoned21.github.io/playoff-squares/#/game/QF-4
@@ -20,8 +20,7 @@ URL:https://peytoned21.github.io/playoff-squares/#/game/QF-4
 BEGIN:VALARM
 TRIGGER:-PT30M
 ACTION:DISPLAY
-DESCRIPTION:Rose Bowl: 4 Wake Forest vs 5 Texas/12 Boise State winner in 30
-  minutes
+DESCRIPTION:Rose Bowl: 4 Wake Forest vs 5 Texas in 30 minutes
 END:VALARM
 END:VEVENT
 END:VCALENDAR
