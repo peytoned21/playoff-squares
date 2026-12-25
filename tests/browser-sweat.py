@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         if (/Pick your name/.test(el.textContent)) out.bad.push(say + 'asked to pick a name already picked');
         if ((q.id === lead && !tied) !== (m === 'ahead')) out.bad.push(say + 'wrong screen for the leader');
         for (const r of el.querySelectorAll('.sw-row')) { const n = r.querySelector('.sw-rn').childNodes[0].textContent.trim(), who = n === 'You' ? q : S.players.find(x => x.name === n); if (who && r.querySelector('.sw-rv').textContent !== pc(p(who.id))) out.bad.push(say + n + ' chance differs from the game odds'); }
-        const mine = [...el.querySelectorAll('.sw-row.me')]; if (Math.abs(p(q.id) - 0.005) > 1e-6 && (p(q.id) >= 0.005) !== (mine.length === 1)) out.bad.push(say + 'own row');
+        const mine = [...el.querySelectorAll('.sw-row.me')]; if (mine.length > 1 || (p(q.id) > 0.005001 && !mine.length)) out.bad.push(say + 'own row');
         const foe = (el.querySelector('.sw-root-t') || {}).textContent || '', f = S.players.find(x => foe === 'Root against ' + x.name); // checked with plain sums, not the site's standings
         if (f && !(cash(f.id) <= cash(q.id) && cash(f.id) + win >= cash(q.id))) out.bad.push(say + f.name + ' would not pass');
         if (/Nobody in the race/.test(el.textContent)) for (const r of el.querySelectorAll('.sw-row')) { const x = S.players.find(x => x.name === r.querySelector('.sw-rn').childNodes[0].textContent.trim()); if (x && cash(x.id) < cash(q.id) && cash(x.id) + win > cash(q.id)) out.bad.push(say + x.name + ' would pass'); } }
@@ -114,6 +114,36 @@ with sync_playwright() as pw:
     q3 = pg.evaluate("""() => { const {S, swOn, gameOdds, SW} = __sq, g = S.games[SLOT], by = gameOdds(g).by.Q3; SW.watch = null; return g.next !== 'Q3' ? null : S.players.filter(q => { const p = by.reduce((a, v, i) => a + (S.sq.owners[i] === q.id ? v : 0), 0); return !!swOn(g, q.id) !== (p >= 0.15); }).map(q => q.id); }""")
     on3 = pg.evaluate("(() => { const {S, swOn} = __sq, g = S.games[SLOT]; return [S.players.filter(q => swOn(g, q.id)).length, !!swOn(g, '')]; })()")
     ok(q3 == [] and 1 <= on3[0] <= 6 and not on3[1], f'last 3:00 of Q3 in a bowl: on only for the {on3[0]} people in it'); cx.close()
+
+    # Made-up states on one paused game: what each person is told must be true (from the Dec 24 review).
+    SET = r"""
+window.setG = o => { const {S,C}=__sq, g=S.games[SLOT], ev=g.ev, c=ev.competitions[0], T=c.competitors, R=T.find(x=>String(x.team.id)===String(g.rowsId)), K=T.find(x=>x!==R);
+ R.score=String(o.r); K.score=String(o.c); if(o.lr) R.linescores=o.lr.map((v,i)=>({period:i+1,value:v})); if(o.lc) K.linescores=o.lc.map((v,i)=>({period:i+1,value:v}));
+ ev.status={period:o.per,displayClock:o.clock,type:{name:o.name||'STATUS_IN_PROGRESS',state:o.state||'in',completed:!!o.done}};
+ const sit={}; if(o.off){ const off=o.off==='r'?R:K; sit.possession=off.team.id; sit.down=o.down||1; sit.distance=o.dist||10; const ot=o.off==='r'?K:R; sit.possessionText=o.ytg===50?'50':o.ytg<50?ot.team.abbreviation+' '+o.ytg:off.team.abbreviation+' '+(100-o.ytg); sit.shortDownDistanceText='x'; }
+ if(o.last) sit.lastPlay=Object.assign({},o.last,o.lastTeam?{team:{id:(o.lastTeam==='r'?R:K).team.id}}:{}); c.situation=sit;
+ g.parsed=C.parseEvent(ev,g.rowsId); g.live=g.parsed.state==='in'; g.moments=C.resolveMoments(SLOT,{results:S.results,overrides:S.overrides,parsed:g.parsed}); g.final=g.moments.FINAL?g.moments.FINAL.score:null; g.next=C.nextMoment(g.moments); g.payouts=C.payoutsForGame({slotId:SLOT,round:g.round,digits:S.digits[SLOT],owners:S.sq.owners,moments:g.moments,points:g.pts}); return {next:g.next,live:g.live,mom:Object.fromEntries(Object.entries(g.moments).map(([k,v])=>[k,v&&v.score])),rows:g.rowsName,cols:g.colsName,lead:S.sq.owners[C.cellFor(S.digits[SLOT],o.r,o.c)]}; };
+window.see = me => { const {S,viewSweat}=__sq,k=S.me; S.me=me; const h=viewSweat(SLOT); S.me=k; if(h==null) return null; const e=document.createElement('div'); e.innerHTML=h.replace(/<svg[\s\S]*?<\/svg>/g,'[chart]').replace(/<\/(div|p|h1|span)>/g,'$& | '); return e.textContent.replace(/(\s*\|\s*)+/g,' | ').trim(); };
+"""
+    cx, pg = page(live(at(4, 100), sp=0.0001)); pg.evaluate(SET); TD = {'text': 'J Doe 5 Yd Run TOUCHDOWN'}
+    pg.evaluate("window.own = (r, c) => __sq.S.sq.owners[__sq.C.cellFor(__sq.S.digits[SLOT], r, c)]")
+    def told(o, who=None):
+        r, c = o['r'], o['c']; n = max(4, o.get('per', 4)); o = dict({'per': 4, 'clock': '1:00', 'lr': [7, 7, 7, r - 21] + [0] * (n - 4), 'lc': [7, 7, 3, c - 17] + [0] * (n - 4)}, **o)
+        x = pg.evaluate('o => setG(o)', o); return pg.evaluate('w => { __sq.SW.watch = null; return see(w); }', who or x['lead'])
+    fg = dict(r=24, c=21, off='c', ytg=20, down=2, dist=8); tie = pg.evaluate('own(24, 24)')
+    ok('ties it and forces overtime' in told(fg) and 'hands it to' not in told(fg), 'down 3 in field goal range: a field goal ties it, it does not hand it to anyone')
+    x = told(dict(r=24, c=17, off='c', ytg=20, down=2, dist=8, clock='0:40'), tie); ok('touchdown and make the kick' not in x, 'a touchdown that only ties the game is never a root-for')
+    x = told(dict(r=24, c=24, per=5, clock='0:00', off='c', ytg=25, down=1, dist=10)); ok('no more scoring' not in x and 'nobody scores' not in x, 'tied overtime: the leader is not told to root for no scoring')
+    ok('one stop' not in told(dict(r=24, c=21, off='r', ytg=70, down=4, dist=8)), 'a punt by the team ahead is not "one stop"')
+    for per, clk, r, c in ((4, '0:00', 24, 23), (5, '0:00', 31, 30)):
+        x = told(dict(r=r, c=c, per=per, clock=clk, last=TD, lastTeam='c')); ok('The kick ties it' in x and 'official final' not in x and 'still gets the ball' not in x, f'period {per}, try pending at 0:00: the try, and a kick that ties')
+    pg.evaluate("location.hash = '#/game/' + SLOT + '/sweat'"); pg.wait_for_timeout(1200); L = dict(per=4, r=24, c=21, lr=[7, 7, 7, 3], lc=[7, 7, 3, 4])
+    see = lambda **o: pg.evaluate("o => { setG(o); __sq.render(); return document.querySelector('.swv').innerText; }", {**L, **o})
+    pg.evaluate("__sq.S.me = own(24, 21)"); see(clock='0:05', off='c', ytg=60, down=3, dist=9)
+    x = see(clock='0:00', name='STATUS_FINAL', state='post', done=False); ok('waiting for the official final' in x.lower() and 'you won' not in x.lower(), 'final shown but not official: waits')
+    x = see(clock='0:00', name='STATUS_FINAL', state='post', done=True); ok('you won' in x.lower(), 'then the winner sees the win')
+    see(per=2, clock='0:05', r=14, c=14, lr=[7, 7], lc=[7, 7], off='c', ytg=60, down=3, dist=9); x = see(clock='0:50', off='c', ytg=60, down=3, dist=9); ok('took it' not in x and 'final' in x.lower(), 'an old ending gives way when the next payout is on')
+    cx.close()
 
     # 4. Overtime.
     ot = next((p['wallclock'] for p in plays if p['period']['number'] > 4), None)

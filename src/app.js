@@ -362,9 +362,10 @@
   // ---------- odds (display only) ----------
   async function ensureTables() {
     if (S.odds.tables) return;
+    if (S.odds.failAt && Date.now() - S.odds.failAt < 15000) return new Promise(() => {}); // the last try failed: wait, instead of asking again on every redraw
     if (S.odds.loading) { while (S.odds.loading) await new Promise(r => setTimeout(r, 100)); return; }
     S.odds.loading = true;
-    try { S.odds.tables = await getJSON('data/odds-tables.json'); } catch (e) { S.odds.error = 'Could not load the odds tables.'; }
+    try { S.odds.tables = await getJSON('data/odds-tables.json'); } catch (e) { S.odds.error = 'Could not load the odds tables.'; S.odds.failAt = Date.now(); }
     S.odds.loading = false;
   }
   async function ensureOdds() {
