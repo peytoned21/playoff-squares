@@ -1064,6 +1064,11 @@ const SquaresOdds = (() => {
   const distBin = d => d <= 3 ? 0 : d <= 7 ? 1 : 2;
   // Late-game context from the offense's view (last 5 minutes of regulation only).
   const ctxBin = (T, diff) => T < 3300 ? 5 : diff <= -9 ? 0 : diff < 0 ? 1 : diff === 0 ? 2 : diff <= 8 ? 3 : 4;
+  // The margin earlier in the second half (v3.4): 17+ either way, 9-16, or within 8. Kept in extra tables next to the
+  // unsplit ones, which take over when a split has fewer than XMIN past plays behind it. A 17+ lead that is thin at
+  // this betting line tries every line first. '' = not used (first half, and the last 5 minutes, which have ctxBin).
+  const XMIN = 100;
+  const xBin = (T, diff) => T < HALF || T >= 3300 ? '' : diff <= -17 ? 'xa' : diff <= -9 ? 'xb' : diff <= 8 ? 'xc' : diff < 17 ? 'xd' : 'xe';
   const DUR = 30; // seconds per duration bin
   // Team strength from the betting line: "IU -7.5" with total 47.5 -> IU 27.5, opponent 20 expected points.
   function implied(line, ou, homeAbbr, awayAbbr) {
@@ -1147,6 +1152,8 @@ const SquaresOdds = (() => {
         addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${ctxBin(x.startT, diff)}`, outcome);
         addCount(T.drive, `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}`, outcome);
         addCount(T.drive, `${ytgBin(x.ytg)}`, outcome);
+        const xd = xBin(x.startT, diff);
+        if (xd) { const k = `${hbBin(halfEnd - x.startT)}|${ytgBin(x.ytg)}|${xd}`; addCount(T.drive, k, outcome); if (useSB && imp) addCount(T.drive, `S${sbOf(x.off)}|${k}`, outcome); }
         if (k > 0) addCount(T.next, `${dr[k - 1].cat}|${hbBin(halfEnd - x.startT)}`, ytgBin(x.ytg));
         // every play inside the drive: what the rest of this drive produced
         let hs = x.h0, as = x.a0;
@@ -1172,6 +1179,8 @@ const SquaresOdds = (() => {
             addCount(T.play, `${hb}|${yb}|${p[3]}|${distBin(p[4])}`, o);
             addCount(T.play, `${hb}|${yb}|${p[3]}`, o);
             addCount(T.play, `${yb}|${p[3]}`, o);
+            const xp = xBin(t, df);
+            if (xp) { const k = `${hb}|${yb}|${p[3]}|${distBin(p[4])}|${xp}`; addCount(T.play, k, o); if (useSB && imp) addCount(T.play, `S${sbOf(x.off)}|${k}`, o); }
           }
           if (Number.isFinite(p[6])) hs = p[6]; if (Number.isFinite(p[7])) as = p[7];
         }
@@ -1182,7 +1191,7 @@ const SquaresOdds = (() => {
   const clampPts = v => (v >= 0 && v <= 9) ? v : v > 9 ? 9 : 0;
   // Keep only keys with enough data; turn counts into cumulative arrays for fast sampling.
   function compactTables(T, min = 25) {
-    const pack = tab => { const out = {}; for (const [k, m] of Object.entries(tab)) { const n = Object.values(m).reduce((a, b) => a + b, 0); if (n >= min || !k.includes('|') || k.split('|').length <= 1) out[k] = Object.entries(m).sort((a, b) => b[1] - a[1]); } return out; };
+    const pack = tab => { const out = {}; for (const [k, m] of Object.entries(tab)) { const n = Object.values(m).reduce((a, b) => a + b, 0); if (n >= (/\|x[a-e]$/.test(k) ? XMIN : min) || !k.includes('|') || k.split('|').length <= 1) out[k] = Object.entries(m).sort((a, b) => b[1] - a[1]); } return out; };
     return { v: 2, n: T.n, play: pack(T.play), drive: pack(T.drive), next: pack(T.next), ot: pack(T.ot), freq: T.freq };
   }
 
@@ -1298,12 +1307,15 @@ const SquaresOdds = (() => {
         let list;
         const sb = state.sb ? state.sb[off] : 'n', to = state.to ? state.to[off] : -1;
         const sk = sb !== 'n' && sb != null, tk = to >= 0 && hb >= 3;
+        // The second-half margin split first (see xBin); tables without it (an older cached copy) just skip these keys.
+        const xb = xBin(T, diff), xAny = xb && (!sk || xb === 'xa' || xb === 'xe');
         if (first) list = lookup(tables.play, [
+          xb && sk ? `S${sb}|${hb}|${yb}|${down}|${distBin(dist)}|${xb}` : '', xAny ? `${hb}|${yb}|${down}|${distBin(dist)}|${xb}` : '',
           sk && tk ? `S${sb}|T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
           sk ? `S${sb}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}|${down}` : '',
           !sk && tk ? `T${toBin(hb, to)}|${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}` : '',
           `${hb}|${yb}|${down}|${distBin(dist)}|${ctxBin(T, diff)}`, `${hb}|${yb}|${down}|${distBin(dist)}`, `${hb}|${yb}|${down}`, `${yb}|${down}`], MIN);
-        else list = lookup(tables.drive, [sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
+        else list = lookup(tables.drive, [xb && sk ? `S${sb}|${hb}|${yb}|${xb}` : '', xAny ? `${hb}|${yb}|${xb}` : '', sk ? `S${sb}|${hb}|${yb}|${ctxBin(T, diff)}` : '', sk ? `S${sb}|${hb}|${yb}` : '', `${hb}|${yb}|${ctxBin(T, diff)}`, `${hb}|${yb}`, `${yb}`], MIN);
         first = false; kick = false;
         let [op, dp, db] = parseO(pick(list, rnd));
         if (T >= LATE && op >= 6 && op <= 8) op = 6 + chartTry((off ? hs - as : as - hs) + 6, rnd);
