@@ -35,7 +35,10 @@ def pregame(B):  # a scoreboard reset to before kickoff (the feed now holds fina
         for c in e['competitions'][0]['competitors']: c['score'] = '0'; c.pop('linescores', None); c.pop('winner', None)
         e['competitions'][0]['status'] = e['status']
     return B
-RESULTS_THEN = {k: v for k, v in json.load(open(os.path.join(ROOT, 'results.json'))).items() if k not in ('B04', 'B05', 'R1-G4')}
+def results_before(day):  # results.json as it stood on the morning of `day` (ET, YYYY-MM-DD): only games of earlier days, so later locks can't change a test
+    date = {s['id']: s['date'] for s in json.load(open(os.path.join(ROOT, 'bracket.json')))['slots']}
+    return {k: v for k, v in json.load(open(os.path.join(ROOT, 'results.json'))).items() if k not in date or date[k] < day}
+RESULTS_THEN = results_before('2026-12-18')
 
 def board(state='in', name='STATUS_IN_PROGRESS', period=4, clock='2:00', completed=False, byu=(7, 7, 3, 7), iu=(3, 7, 7, 3)):
     b = copy.deepcopy(BASE)
