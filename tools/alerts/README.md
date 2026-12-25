@@ -1,8 +1,11 @@
 # Phone alerts
 
-Opt-in notifications from the squares site. Three kinds, at most two per person per payout:
+Opt-in notifications from the squares site. Three kinds, normally at most two per person per payout:
 - **Close call**: first time someone reaches 25% at the next payout. Chance, prize, channel, score, what to root for.
 - **You won** (everyone signed up), and **Didn't hit this time** (only if they got that payout's close call).
+- **Correction** (rare): ESPN changed a quarter's score after "You won" went out. The person who was told they won hears they didn't, and the
+  real winner gets "You won". The new score must hold for 3 checks in a row (about 2 minutes), then 6, then 12 if it keeps changing.
+  Quiet when the winner is the same. The job stays on 15 minutes after the last payout to catch a late change; anything later is not covered.
 
 How it fits together:
 - Site (`src/app.js` "Phone alerts", `sw.js`): the card on Me. iPhone needs the Home Screen app. The phone's push address is

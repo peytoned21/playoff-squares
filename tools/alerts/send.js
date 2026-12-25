@@ -6,14 +6,14 @@
 const fs = require('fs'), path = require('path'), { execFile, execSync } = require('child_process'), ROOT = path.join(__dirname, '..', '..');
 const av = process.argv.slice(2), arg = (k, d) => { const i = av.indexOf('--' + k); return i < 0 ? d : av[i + 1]; }, DRY = av.includes('--dry');
 const C = require(ROOT + '/src/core.js'), O = require(ROOT + '/src/odds.js'), box = require('./box.js'), J = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const MIN = 0.25, TESTERS = ['peyton', 'casey'], BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/', RE = arg('replay');
+const MIN = 0.25, FIX = 3, LINGER = 15 * 6e4, TESTERS = ['peyton', 'casey'], BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/', RE = arg('replay');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a), sleep = ms => new Promise(r => setTimeout(r, ms));
 if (!process.env.ALERTS_KEY) { console.log('::notice::ALERTS_KEY is not set yet, so phone alerts are off.'); process.exit(0); }
 const K = JSON.parse(Buffer.from(process.env.ALERTS_KEY.trim(), 'base64').toString()), pool = J(ROOT + '/pool.json');
 if (pool.alerts === 'off') { log('alerts are switched off in pool.json'); process.exit(0); }
 const ALLOW = arg('allow') ? arg('allow').split(',') : pool.alerts === 'open' ? null : TESTERS;
 const STORE = arg('store', 'alertstate/alerts.enc'), DIR = path.dirname(STORE);
-const st = Object.assign({ subs: [], sent: {}, paid: {}, primed: {}, since: 0 }, fs.existsSync(STORE) ? box.unlock(K.box, fs.readFileSync(STORE, 'utf8')) : {});
+const st = Object.assign({ subs: [], sent: {}, paid: {}, res: {}, primed: {}, since: 0 }, fs.existsSync(STORE) ? box.unlock(K.box, fs.readFileSync(STORE, 'utf8')) : {});
 let wp; if (!DRY) { wp = require('web-push'); wp.setVapidDetails('https://peytoned21.github.io/playoff-squares/', K.vapid.publicKey, K.vapid.privateKey); }
 let dirty = false;
 function save() {
@@ -108,12 +108,25 @@ const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal',
         // Wins: once a payout shows the same winner and score on two checks in a row. Anything decided before today's first check stays quiet.
         let settling = false; // the last payout is still being double-checked: its result goes out before the next close call
         for (const p of C.payoutsForGame({ slotId: s.id, round: s.round, digits: dig[s.id], owners: ow, moments: mo, points: pool.points[s.round] })) {
-          const k = `${s.id}|${p.moment}`, v = `${p.owner}|${p.rows}-${p.cols}`; if (st.paid[k]) continue;
-          if (prime) { st.paid[k] = DATE; dirty = true; continue; }
-          if (held[k] !== v) { held[k] = v; open = settling = true; continue; }
-          st.paid[k] = DATE; dirty = true; const [x, y] = away(p.rows, p.cols);
+          const k = `${s.id}|${p.moment}`, v = `${p.owner}|${p.rows}-${p.cols}`, [x, y] = away(p.rows, p.cols), was = st.res[k];
           const at = `${game}, ${p.moment === 'FINAL' ? 'final' : p.moment === 'HALF' ? 'halftime' : `end of ${p.moment}`}: ${a.name} ${x}, ${h.name} ${y}.`;
-          if (p.owner) await toPlayer(p.owner, { title: `You won ${usd(p.points)}!`, body: at, slot: s.id, tag: k }, 7200);
+          if (st.paid[k]) {
+            // Already decided. If ESPN now shows another winner, tell the person who was told they won, and the real winner. The new
+            // score has to hold for FIX checks in a row (about two minutes), twice as long each time the same payout changes again.
+            if (!was) { st.res[k] = { d: DATE, o: p.owner, quiet: 1, fixes: 0 }; dirty = true; continue; }
+            if (was.o === p.owner) { delete held[k]; continue; }
+            if (!held[k] || held[k].v !== v) held[k] = { v, n: 0 };
+            if (++held[k].n < FIX * 2 ** was.fixes) { open = true; continue; }
+            delete held[k]; const now = { d: DATE, o: p.owner, t: Date.now(), quiet: was.quiet, fixes: was.fixes + 1 }, tag = `${k}|fix${now.fixes}`; st.res[k] = now; dirty = true; log('a decided payout changed');
+            if (was.quiet) continue; // nobody was told anything about this one
+            if (was.told) await toPlayer(was.o, { title: `Correction: you didn't win that ${usd(p.points)}`, body: `ESPN had the wrong score. ${at}${p.owner ? ` ${NAME[p.owner]} won it.` : ''} Sorry about that.`, slot: s.id, tag }, 7200);
+            if (p.owner) now.told = await toPlayer(p.owner, { title: `You won ${usd(p.points)}!`, body: `ESPN corrected the score. ${at}`, slot: s.id, tag }, 7200);
+            continue;
+          }
+          if (prime) { st.paid[k] = DATE; st.res[k] = { d: DATE, o: p.owner, quiet: 1, fixes: 0 }; dirty = true; continue; }
+          if (held[k] !== v) { held[k] = v; open = settling = true; continue; }
+          delete held[k]; st.paid[k] = DATE; const done = st.res[k] = { d: DATE, o: p.owner, t: Date.now(), fixes: 0 }; dirty = true;
+          if (p.owner) done.told = await toPlayer(p.owner, { title: `You won ${usd(p.points)}!`, body: at, slot: s.id, tag: k }, 7200);
           for (const q in st.sent) if (q.startsWith(k + '|') && q.slice(k.length + 1) !== p.owner) await toPlayer(q.slice(k.length + 1), { title: "Didn't hit this time", body: `${at} ${p.owner ? `${NAME[p.owner]} won it.` : ''}`.trim(), slot: s.id, tag: k }, 3600);
         }
         const nx = C.nextMoment(mo); if (P.state !== 'in' || !nx || settling) continue;
@@ -135,11 +148,14 @@ const ROUND = { 1: 'CFP first round', 2: 'CFP quarterfinal', 3: 'CFP semifinal',
           if (await toPlayer(id, { ...msg, slot: s.id, tag: `${s.id}|${nx}` })) { st.sent[`${s.id}|${nx}|${id}`] = DATE; dirty = true; }
         }
       } catch (e) { open = true; log(s.id, 'skipped this pass:', e.message); }
+      // Stay on for a while after the last payout, in case ESPN corrects it.
+      if (!RE && Object.values(st.res).some(r => r.t && Date.now() - r.t < LINGER)) open = true;
       if (prime && !st.primed[DATE]) { st.primed[DATE] = 1; dirty = true; }
       fails = 0;
     } catch (e) { open = true; if (++fails % 10 === 0) console.log(`::warning::scores unreachable for ${fails} checks in a row`); else log('scores not reachable:', e.message); }
     n++; if (n % 3 === 1 && n > 1) await mailbox();
     for (const k of ['sent', 'paid']) for (const q in st[k]) if (Date.parse(DATE) - Date.parse(st[k][q]) > 5 * 864e5) delete st[k][q];
+    for (const q in st.res) if (Date.parse(DATE) - Date.parse(st.res[q].d) > 5 * 864e5) delete st.res[q];
     save(); if (n % 15 === 1) log(`check ${n}: ${live ? 'live' : 'waiting'}, ${st.subs.length} phones, ${Object.keys(st.sent).length} close calls sent`);
     if (RE ? n >= files.length : !open) { log('done for the day'); break; }
     if (Date.now() - t0 > MAX) { log('handing off'); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'continue=true\n'); break; }

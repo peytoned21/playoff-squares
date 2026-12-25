@@ -105,6 +105,26 @@ function sandbox(poolChange = {}) {
     ok(C.patPending(wait.competitions[0].situation.lastPlay), 'fixture: a try is pending');
     const ctl = newStore(root, players); run(root, ctl, s.date, steps[0].sb, steps[0].sum); ok(run(root, ctl, s.date, firstClose.sb, firstClose.sum).length > 0, 'the same moment without a pending try does send');
     const pat = newStore(root, players); run(root, pat, s.date, steps[0].sb, steps[0].sum); eq(run(root, pat, s.date, wait, firstClose.sum).length, 0, 'silent while an extra point is pending');
+    // ESPN shows a wrong score at the end of Q1, then fixes it: the wrong winner and the real one are both told, once.
+    const wrongBy = k => { const x = clone(steps[q1].sb), c = x.competitions[0].competitors.find(y => y.homeAway === 'home'); c.score = String(+c.score + k); c.linescores[0].value += k; return x; };
+    const q1own = k => ownerAt([at.Q1[0], at.Q1[1] + k]), real = q1own(0), dk = [3, 7, 4, 6, 1, 2].find(k => q1own(k) !== real), false1 = q1own(dk), sum1 = steps[q1].sum, prize = usd(pts[0]);
+    const results = l => l.filter(m => !/% chance/.test(m.title)), start = who => { const f = newStore(root, who); run(root, f, s.date, steps[0].sb, steps[0].sum); return f; };
+    const fx = start(players); let r = results(run(root, fx, s.date, wrongBy(dk), sum1)).filter(m => /^You won/.test(m.title)); eq(r.map(m => m.id), [false1], 'the wrong score names the wrong winner');
+    eq(results(run(root, fx, s.date, steps[q1].sb, sum1, 2)).length, 0, 'two checks of a new score are not enough to take a win back');
+    r = results(run(root, fx, s.date, steps[q1].sb, sum1, 3)); eq(r.map(m => [m.id, m.title]), [[false1, `Correction: you didn't win that ${prize}`], [real, `You won ${prize}!`]], 'then one correction and one win');
+    ok(r[0].body.includes(`${NAME[real]} won it.`) && r.every(m => new RegExp(` ${at.Q1[0]}, .* ${at.Q1[1]}\\.`).test(m.body)), `the correction has the right winner and score: ${r[0].body}`);
+    ok(r.every(m => m.tag !== `${slotId}|Q1`), 'a new tag, so the phone shows it as a new alert');
+    eq(results(run(root, fx, s.date, steps[q1].sb, sum1, 8)).length, 0, 'and nothing more after that');
+    eq(results(run(root, fx, s.date, wrongBy(dk), sum1, 5)).length, 0, 'a second change needs twice as many checks');
+    eq(results(run(root, fx, s.date, wrongBy(dk), sum1, 6)).map(m => m.id), [real, false1], 'and then is corrected too');
+    const blip = start(players); run(root, blip, s.date, steps[q1].sb, sum1); eq(results(run(root, blip, s.date, wrongBy(dk), sum1, 2)).length + results(run(root, blip, s.date, steps[q1].sb, sum1, 4)).length, 0, 'a short blip after a right result sends nothing');
+    const same = start(players); run(root, same, s.date, steps[q1].sb, sum1); eq(results(run(root, same, s.date, wrongBy(10), sum1, 8)).length, 0, 'a corrected score with the same winner sends nothing');
+    const solo = start(players.filter(x => x !== false1)); run(root, solo, s.date, wrongBy(dk), sum1); eq(results(run(root, solo, s.date, steps[q1].sb, sum1, 3)).map(m => [m.id, m.title]), [[real, `You won ${prize}!`]], 'nobody to correct: only the real winner hears');
+    const lateFix = newStore(root, players); run(root, lateFix, s.date, wrongBy(dk), sum1); eq(results(run(root, lateFix, s.date, steps[q1].sb, sum1, 8)).length, 0, 'a payout decided before the first check stays quiet when corrected');
+    const old = start(players); run(root, old, s.date, steps[q1].sb, sum1); const o1 = box.unlock(jwk, fs.readFileSync(old, 'utf8')); delete o1.res; fs.writeFileSync(old, box.lock(jwk, o1)); eq(results(run(root, old, s.date, steps[q1].sb, sum1, 8)).length, 0, 'state saved by the older version: no repeats');
+    // Someone told "Didn't hit this time" who turns out to have won.
+    const missed = start(players), o2 = box.unlock(jwk, fs.readFileSync(missed, 'utf8')); o2.sent[`${slotId}|Q1|${real}`] = s.date; fs.writeFileSync(missed, box.lock(jwk, o2));
+    r = results(run(root, missed, s.date, wrongBy(dk), sum1)); ok(r.some(m => m.id === real && m.title === "Didn't hit this time"), 'fixture: the real winner was told they missed'); ok(results(run(root, missed, s.date, steps[q1].sb, sum1, 3)).some(m => m.id === real && m.title === `You won ${prize}!`), 'and is then told they won');
     const off = sandbox({ alerts: 'off' }), offStore = newStore(off, players); eq(run(off, offStore, s.date, steps[steps.length - 2].sb, steps[steps.length - 2].sum).length, 0, 'alerts "off" sends nothing');
     console.log(`  ${slotId}: ${steps.length} moments, ${close.length} close calls, ${won.length} wins, ${miss.length} misses, plus the special cases`);
   }
