@@ -1694,6 +1694,8 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   const usd = money;
   // Place as shown: "T5" when tied, "—" for nothing won yet.
   const placeOf = r => { if (!r || !r.points) return '—'; const t = S.standings.rows.filter(x => x.rank === r.rank).length > 1; return (t ? 'T' : '') + r.rank; };
+  // One line about a manual fix: a cancelled game has no checkpoint or score (it used to read "undefined-undefined").
+  const ovText = o => o.cancelled ? 'Game cancelled' : `${C.MOMENT_LABEL[o.moment]} set by hand to ${ah(S.games[o.slot], o.rows, o.cols).join('-')}`;
   const seedOf = name => { const s = (team(name) || {}).seed; return s == null ? '' : s; };
   const player = id => S.byId[id];
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`; };
@@ -3132,7 +3134,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (S.lastErr && (!S.lastOk || S.lastErr > S.lastOk)) bits.push(`<span class="bad" title="${esc(S.errMsg)}">Live scores paused: can't reach ESPN. Trying again.</span>`);
     else if (S.lastOk) bits.push(`Updated <span class="ago">${ago(S.lastOk)}</span> ago from ESPN`);
     else {
-      const nx = S.bracket.slots.filter(s => kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
+      const nx = S.bracket.slots.filter(s => kick(s) > now() && !C.isCancelled(s.id, S.overrides)).sort((a, b) => kick(a) - kick(b))[0];
       bits.push(nx ? `Live scores start at kickoff (next in ${until(kick(nx))})` : 'All games final');
     }
     const ov = S.overrides.length; if (ov) bits.push(`<span class="ast">${ov} manual fix${ov > 1 ? 'es' : ''} active *</span>`);
@@ -3161,6 +3163,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   }
   function gameLabel(g) {
     if (g.moments.FINAL && (!g.parsed || g.parsed.state !== 'in')) return g.moments.FINAL.source === 'override' ? 'Final *' : (g.parsed ? C.liveLabel(g.parsed) : 'Final');
+    if (g.cancelled) return 'Cancelled';
     if (g.parsed) return C.liveLabel(g.parsed);
     return when(g.slot);
   }
@@ -3178,11 +3181,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
 
   function viewHome() {
     const rounds = [1, 2, 3, 4].filter(r => S.bracket.slots.some(s => s.round === r));
-    const bowlsLeft = S.bracket.slots.some(s => s.round === 0 && !S.games[s.id].final);
+    const bowlsLeft = S.bracket.slots.some(s => s.round === 0 && !S.games[s.id].final && !S.games[s.id].cancelled);
     const done = S.bracket.slots.filter(s => S.games[s.id].final).length;
     const pts = S.bracket.slots.reduce((a, s) => a + S.pool.points[s.round].reduce((x, y) => x + y, 0), 0);
     const leader = S.standings && S.standings.rows[0] && S.standings.rows[0].points ? S.standings.rows[0] : null;
-    const nx = S.bracket.slots.filter(s => !S.games[s.id].final && kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
+    const nx = S.bracket.slots.filter(s => !S.games[s.id].final && !S.games[s.id].cancelled && kick(s) > now()).sort((a, b) => kick(a) - kick(b))[0];
     const liveG = Object.values(S.games).filter(g => g.live);
     const meRow = S.me && S.standings ? S.standings.rows.find(r => r.id === S.me) : null;
     const nSq = meRow && S.sq ? S.sq.owners.filter(o => o === S.me).length : 0;
@@ -3277,19 +3280,19 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const done = bowls.filter(s => S.games[s.id].final).length;
     let opened = 0;
     const days = Object.entries(byDay).map(([day, list]) => {
-      const allFinal = list.every(s => S.games[s.id].final);
+      const allFinal = list.every(s => S.games[s.id].final || S.games[s.id].cancelled); // a cancelled game is over too
       const showDay = !allFinal && (opened < 3 || list.some(s => S.games[s.id].live));
       if (showDay) opened++;
       const rows = list.map(s => {
         const g = S.games[s.id], sc = scoreOf(g);
-        const st = g.final || g.live ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
+        const st = g.final || g.live || g.cancelled ? gameLabel(g) : fmtET(kick(s), { hour: 'numeric', minute: '2-digit' });
         const side = i => { const n = i ? g.colsName : g.rowsName, w = g.winner === n; return `<span class="${w ? 'bw' : g.winner ? 'bl' : ''}"><i class="tdot" style="--tc:${tcolor(n)}"></i>${esc(n ? abbr(n) : 'TBD')}${sc ? ` <b class="mono">${sc[i]}</b>` : ''}</span>`; };
         let chip = '';
         if (g.live && g.next && S.sq && S.digits[s.id]) { const [r, c] = g.parsed.live, o = S.sq.owners[C.cellFor(S.digits[s.id], r, c)]; chip = `<span class="blead${o && o === S.me ? ' me' : ''}" title="Leading ${esc(C.MOMENT_LABEL[g.next])}">${esc(SHORT[g.next])}: ${o ? `<span class="pdot" style="--pc:${colorOf(o)}"></span>${esc(o === S.me ? 'You' : nameOf(o))}` : 'Slush'}</span>`; }
         return `<a class="brow${g.live ? ' live' : ''}" href="#/game/${s.id}"><span class="bt mono${g.live ? ' livetxt' : ''}">${esc(st)}</span><span class="bm">${ah(g, 0, 1).map(side).join(' <span class="muted">vs</span> ')}${chip}</span><span class="bb muted">${s.round ? `<b class="cfptag">CFP ${esc(ROUND_NAME[s.round])}</b> · ` : ''}${esc(s.bowl || ('at ' + (s.host || '')))} · ${esc(s.tv)}</span>${g.final ? bowlWinners(g) : ''}</a>`;
       }).join('');
       const label = fmtET(Date.parse(day + 'T12:00:00-05:00'), { weekday: 'short', month: 'short', day: 'numeric' });
-      if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.length} final</summary>${rows}</details>`;
+      if (allFinal) return `<details class="bday"><summary>${esc(label)} · ${list.filter(s => S.games[s.id].final).length} final${(k => k ? `, ${k} cancelled` : '')(list.filter(s => !S.games[s.id].final).length)}</summary>${rows}</details>`;
       return showDay ? `<div class="bday"><h3>${esc(label)}</h3>${rows}</div>` : `<details class="bday later"><summary>${esc(label)} · ${list.length} game${list.length === 1 ? '' : 's'}</summary>${rows}</details>`;
     }).join('');
     return `<section class="bowls"><h2 class="sech">Bowl season</h2><p class="sub">${bowls.length} games, each paying Q1 ${money(S.pool.points[0][0])} · Half ${money(S.pool.points[0][1])} · Q3 ${money(S.pool.points[0][2])} · Final ${money(S.pool.points[0][3])} · ${done} final${cfpIn.length ? ' · playoff games are listed on their day too' : ''}</p>${days}</section>`;
@@ -3314,7 +3317,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
   // game (away digit first), one worked example on your likeliest square for the next open payout, and your best shot.
   // Chances come from gameOdds, so they match the Odds view exactly.
   function youStrip(g, id, opts = {}) {
-    if (!g || !id || !S.sq || !g.ready || g.final) return '';
+    if (!g || !id || !S.sq || !g.ready || g.final || g.cancelled) return '';
     const d = S.digits[g.slot.id]; if (!d) return '';
     const owners = S.sq.owners, mine = owners.map((o, i) => o === id ? i : -1).filter(i => i >= 0);
     if (!mine.length) return '';
@@ -3354,7 +3357,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const owners = S.sq.owners, mine = owners.map((o, i) => o === S.me ? i : -1).filter(i => i >= 0);
     if (!mine.length) return '';
     const dayKey = t => fmtET(t, { year: 'numeric', month: 'numeric', day: 'numeric' });
-    const up = Object.values(S.games).filter(g => !g.final && !g.live && kick(g.slot) > now() && g.ready && S.digits[g.slot.id]).sort((a, b) => kick(a.slot) - kick(b.slot));
+    const up = Object.values(S.games).filter(g => !g.final && !g.live && !g.cancelled && kick(g.slot) > now() && g.ready && S.digits[g.slot.id]).sort((a, b) => kick(a.slot) - kick(b.slot));
     if (!up.length) return '';
     const day = dayKey(kick(up[0].slot)), games = up.filter(g => dayKey(kick(g.slot)) === day).slice(0, 5);
     const label = day === dayKey(now()) ? 'Your numbers today' : `Your numbers for ${fmtET(kick(up[0].slot), { weekday: 'long', month: 'short', day: 'numeric' })}`;
@@ -3872,11 +3875,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       const wc = mm ? (p ? p.cell : d ? C.cellFor(d, mm.score[0], mm.score[1]) : null) : null;
       if (mm) body = `${wc != null ? `<span class="mono">${dg(id, wc)}</span> ` : ''}${p ? pTag(p.owner) : ''}<div class="msc muted small">Score <span class="mono">${ah(g, mm.score[0], mm.score[1]).join('-')}</span>${mm.source === 'override' ? '<span class="ast">*</span>' : ''}${p ? ` <button class="mini sharepay" data-act="share-pay" data-slot="${esc(id)}" data-m="${m}" aria-label="Share ${esc(C.MOMENT_LABEL[m])} as an image">Share</button>` : ''}</div>`;
       else if (m === g.next && lead !== null) body = `<span class="lead-t">Leading: <span class="mono">${dg(id, lead)}</span> ${pTag(owners[lead])}</span>`;
-      else body = `<span class="muted">${kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
+      else body = `<span class="muted">${g.cancelled ? 'Not paid' : kick(s) <= now() && !g.parsed ? 'Waiting for score' : 'Open'}</span>`;
       return `<div class="mo${mm ? ' done' : ''}${m === g.next && g.live ? ' nextm' : ''}"><div class="mh"><b>${C.MOMENT_LABEL[m]}</b><span class="mono">${money(g.pts[i])}</span></div><div class="mb">${body}</div></div>`;
     }).join('');
     const ovs = S.overrides.filter(o => o.slot === id);
-    const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(C.MOMENT_LABEL[o.moment])} set by hand to ${o.rows}-${o.cols}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
+    const foot = ovs.length ? `<div class="foot">${ovs.map(o => `<p><span class="ast">*</span> ${esc(ovText(o))}: ${esc(o.reason)} (${esc(o.at)})</p>`).join('')}</div>` : '';
     const warn = (g.parseError || (g.parsed && g.parsed.warnings.length) ? `<p class="note">Feed note: ${esc(g.parseError || g.parsed.warnings.join('; '))}</p>` : '')
       + (otPaused(g) ? `<p class="note">Overtime: odds are paused until the game ends, because the other team still gets the ball. Payouts come from the real score as always.</p>` : '');
     // Chart view is just the chart (its legend names each square's owner); the grid lives in Owners and Odds.
@@ -3885,7 +3888,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const ob = owners && g.ready ? oddsBar(g) : { t: '', chart: '', box: '' };
     const hue = colorsOn() && g.live && g.parsed, gold = hue ? goldOf(g) : '';
     // Before kickoff there's no score: the kickoff time is already in the line above, so the "— Not started" row goes (4.2).
-    const pre = !sc && !g.live && !g.final && kick(s) > now();
+    const pre = !sc && !g.live && !g.final && !g.cancelled && kick(s) > now();
     if (S.me && g.ready && !g.final && !S.odds.tables && !S.odds.loading) setTimeout(() => ensureTables().then(render), 0); // the "you" strip's best shot
     return `<p class="back gback"><a href="#/">← Bracket</a></p>
       <div class="ghead${pre ? ' pre' : ''}"><div class="gsub mono"><span class="gs-r">${esc(ROUND_NAME[s.round])} · </span>${esc(s.bowl || 'at ' + s.host)} · <span class="gs-l">${esc(when(s))}</span><span class="gs-s">${esc(fmtET(kick(s), { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span> · ${esc(s.tv)}</div>
@@ -3991,7 +3994,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
       <p>Ties in the standings are broken by winnings in the title game, then winnings in the semifinals, then the number of final-score wins. Still tied means a shared place.</p>
       <h2 id="odds">Odds</h2><p class="calm-cta"><a class="btn" href="#/model">Under the hood: the odds playground and report card →</a></p><p>Each game page has an <b>Odds</b> view: the chance each square wins the next payout, plus your own chances. It plays out the rest of the period thousands of times from the real situation (score, clock, who has the ball, down and distance, field position), using how drives actually ended in 7,630 college games from the 2017–2025 seasons. It also uses the betting line to know which team is stronger (except in the last 2 minutes of a half), and timeouts left late in each half. Tested on games it had never seen, squares it called 10-20% won about 14% of the time. Every phone shows the same numbers. It is an estimate for fun; payouts only ever come from the real score.</p>
       <h2>Scores and corrections</h2><p>Scores come from ESPN's public scoreboard, read by your browser about every 30 seconds while a game is on. Finished games are copied into a locked results file. If something has to be fixed by hand, the fix is shown with an asterisk and the reason.</p>
-      ${S.overrides.length ? `<ul>${S.overrides.map(o => `<li><span class="ast">*</span> ${esc(o.slot)} ${esc(C.MOMENT_LABEL[o.moment])}: ${o.rows}-${o.cols}. ${esc(o.reason)} (${esc(o.at)})</li>`).join('')}</ul>` : '<p class="muted">No manual fixes so far.</p>'}
+      ${S.overrides.length ? `<ul>${S.overrides.map(o => `<li><span class="ast">*</span> ${esc(o.slot)} ${esc(ovText(o))}. ${esc(o.reason)} (${esc(o.at)})</li>`).join('')}</ul>` : '<p class="muted">No manual fixes so far.</p>'}
       <h2 id="draw">How the draw works (and how to check it)</h2>
       <ol><li>The headcount deadline was 3:30 p.m. ET Tue Dec 15; late sign-ups were taken until the player list was frozen at <b>5:10 p.m. ET</b>${S.players.length ? `: ${S.players.length} players, ${k} squares each, ${100 - k * S.players.length} blank` : ''}. The draw was moved from 4:30 to 5:15 p.m. for them, and that was announced to the group beforehand.</li>
       <li>The draw uses a public random number nobody controls: <a href="https://drand.love" rel="noopener">drand</a> round <b class="mono">${d.round}</b>, which is published at ${esc(fmtET(C.drandTimeOf(d.round) * 1000, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, after the lock. The round was named in advance.</li>
