@@ -2,12 +2,17 @@
 """Browser test of the Dec 21 chart, game-page and standings fixes. Needs Python Playwright, Chrome and the feed branch
 (git fetch --depth=1 origin feed:feed). Usage: python3 tests/browser-chart.py [folder for screenshots]
 
-Replays R1-G3 (Texas Tech-Miami, overtime) as a live game on the B08 slot, and opens finished games."""
-import gzip, http.server, json, os, re, socketserver, subprocess, sys, threading
+Replays R1-G3 (Texas Tech-Miami, overtime) as a live game on the B08 slot, and opens finished games.
+The site is pinned to 9 AM ET Tue Dec 22, before B08 was played: that clock, results.json up to Dec 21, and no scores from Dec 22 on."""
+import gzip, http.server, importlib.util, json, os, re, socketserver, subprocess, sys, threading
 from datetime import datetime, timedelta
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
+_a, sys.argv = sys.argv, sys.argv[:1]  # browser-polling.py reads argv when loaded
+spec = importlib.util.spec_from_file_location('bp', os.path.join(ROOT, 'tests/browser-polling.py')); bp = importlib.util.module_from_spec(spec); spec.loader.exec_module(bp)
+sys.argv = _a
+RESULTS, NOW = json.dumps(bp.results_before('2026-12-22')), datetime(2026, 12, 22, 9, 0, tzinfo=bp.ET)
 ID, n = '401874298', 0
 def ok(c, msg):
     global n
@@ -36,9 +41,11 @@ with sync_playwright() as pw:
         def espn(r):
             u = r.request.url; m = re.search(r'event=(\d+)', u); d = re.search(r'dates=(\d{8})', u)
             x = feed(f'raw/{m[1]}.json.gz') if m else feed(f'scoreboard/{d[1]}.json') if d else None
+            if d and x and d[1] >= '20261222': x = json.dumps(bp.pregame(json.loads(x))).encode()
             if 'espn.com' not in u or not x: return r.fulfill(status=404, body='{}')
             r.fulfill(status=200, content_type='application/json', body=gzip.decompress(x) if m else x)
         pg.route(re.compile('^https://'), espn); pg.add_init_script("localStorage.setItem('sq-me','peyton')")
+        pg.route(lambda u: '/results.json' in u, lambda r: r.fulfill(status=200, content_type='application/json', body=RESULTS)); pg.clock.install(time=NOW)
         pg.goto(URL + url); pg.wait_for_timeout(2500); return cx, pg
     live = lambda t, sp=1: f'?replay-espn={ID}&as=B08&speed={sp}&from={t}#/game/B08'
     def chart(pg): pg.get_by_role('button', name='Chart', exact=True).click(); pg.wait_for_selector('.pch-svg', timeout=15000); pg.wait_for_timeout(2500)
@@ -98,7 +105,8 @@ with sync_playwright() as pw:
     # ---- second batch: shorter Standings, "you win if", wording, play text ----
     cx, pg = page('#/standings'); pg.wait_for_selector('table.ol tr.rest', state='attached', timeout=60000); pg.wait_for_timeout(500)
     hs = pg.evaluate("[...document.querySelectorAll('table.st:not(.ol) tbody tr')].filter(r => r.offsetHeight).map(r => r.offsetHeight)")
-    H = pg.evaluate('document.documentElement.scrollHeight'); ok(max(hs) <= 60 and H < 3000, f'phone standings: one line per player (max {max(hs)}px), page {H}px'); shot(pg, 'standings', '#app')
+    H = pg.evaluate("document.documentElement.scrollHeight - (document.querySelector('#robbed') || {offsetHeight: 0}).offsetHeight")  # Most robbed came later, on purpose (tests/browser-robbed.py checks it)
+    ok(max(hs) <= 60 and H < 3000, f'phone standings: one line per player (max {max(hs)}px), page {H}px'); shot(pg, 'standings', '#app')
     b = pg.locator('.tgl button:visible').first; b.click(); ok(b.get_attribute('aria-expanded') == 'true' and pg.locator('tr.more td[data-l="Best game"]').is_visible(), 'the arrow opens a player\'s details')
     shot(pg, 'row_open', 'table.st'); b.click(); ok(pg.locator('tr.more').count() == 0, 'and closes them')
     seen = lambda: pg.evaluate("[...document.querySelectorAll('table.ol tbody tr')].filter(r => r.offsetHeight).length")
@@ -115,7 +123,7 @@ with sync_playwright() as pw:
     late = max(p['wallclock'] for p in plays if p['period']['number'] == 2 and int(p['clock']['displayValue'].split(':')[0]) == 0 and int(p['clock']['displayValue'].split(':')[1]) >= 15)
     cx, pg = page(live(late)); pg.wait_for_selector('.you', timeout=20000); pg.wait_for_timeout(1500)
     y = pg.locator('.you').inner_text(); ok('If the half ends' not in y, 'late in the half, no far-fetched halftime example: ' + ' / '.join(y.split('\n')))
-    ok(re.search(r'DEL\s+\d+.*M-OH\s+\d+', pg.locator('.ghead .board .big').inner_text(), re.S), 'the big score names the teams: ' + pg.locator('.ghead .board .big').inner_text()); ok(pg.evaluate("(() => { const a = document.querySelector('.board .big').getBoundingClientRect(), b = document.querySelector('.board .glabel').getBoundingClientRect(); return b.top < a.bottom; })()"), 'score and clock share a line on phones'); shot(pg, 'live_top', '#app')
+    ok(re.search(r'DEL\s+\d+.*M-OH\s+\d+', pg.locator('.ghead .board .big').inner_text(), re.S), 'the big score names the teams: ' + pg.locator('.ghead .board .big').inner_text()); ok(pg.evaluate("(() => { const [a, b] = ['.board .tst-s', '.board .tst-t'].map(x => document.querySelector(x).getBoundingClientRect()); return b.top < a.bottom && a.top < b.bottom; })()"), 'score and clock share a line on phones'); shot(pg, 'live_top', '#app')
     ok('1, H, 3 or F' in pg.locator('.legend').first.inner_text(), 'the legend matches the badges'); chart(pg)
     ok('the half' in pg.locator('.pch-head h3').inner_text().lower(), 'chart title: ' + pg.locator('.pch-head h3').inner_text()); r = pg.locator('.pr-p').inner_text(); ok(not re.search(r'Shotgun|#\d|\(\d', r), 'readout in plain words: ' + r)
     box = pg.locator('.oddsbox').inner_text(); ok(not re.search(r'Estimate [A-Z-]+ ball', box), 'odds line: ' + box.split('\n')[-1][:70]); shot(pg, 'plain'); cx.close()
