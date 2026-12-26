@@ -1,0 +1,234 @@
+{
+ "id": "401874419",
+ "date": "2026-12-26T20:30Z",
+ "state": "in",
+ "status": "STATUS_HALFTIME",
+ "detail": "Halftime",
+ "home": {
+  "id": "153",
+  "name": "North Carolina",
+  "nick": "Tar Heels",
+  "abbr": "UNC",
+  "color": "7bafd4",
+  "score": 7,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   0
+  ]
+ },
+ "away": {
+  "id": "356",
+  "name": "Illinois",
+  "nick": "Fighting Illini",
+  "abbr": "ILL",
+  "color": "ff5f05",
+  "score": 14,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   7
+  ]
+ },
+ "venue": "Bank of America Stadium",
+ "city": "Charlotte",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UNC -9.5",
+  "ou": 45.5,
+  "spread": -9.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "13:13",
+   "team": "UNC",
+   "type": "Touchdown",
+   "text": "T. Burgess pass to J. Shipp for 38 yds, for a TD (A. Burrell KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "3:49",
+   "team": "ILL",
+   "type": "Touchdown",
+   "text": "A. Laughery run for 4 yds, for a TD (E. Moczulski KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "9:29",
+   "team": "ILL",
+   "type": "Touchdown",
+   "text": "D. Eisenmenger pass to C. Abney for 6 yds, for a TD (E. Moczulski KICK)",
+   "home": 7,
+   "away": 14
+  }
+ ],
+ "drives": [
+  {
+   "team": "UNC",
+   "q": 1,
+   "start": "15:00",
+   "desc": "4 plays, 75 yards, 1:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ILL",
+   "q": 1,
+   "start": "13:13",
+   "desc": "16 plays, 75 yards, 9:24",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNC",
+   "q": 1,
+   "start": "3:49",
+   "desc": "7 plays, 59 yards, 2:30",
+   "result": "Interception"
+  },
+  {
+   "team": "ILL",
+   "q": 1,
+   "start": "1:12",
+   "desc": "12 plays, 80 yards, 6:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNC",
+   "q": 2,
+   "start": "9:29",
+   "desc": "3 plays, -1 yard, 0:56",
+   "result": "Punt"
+  },
+  {
+   "team": "ILL",
+   "q": 2,
+   "start": "8:24",
+   "desc": "3 plays, 3 yards, 1:42",
+   "result": "Punt"
+  },
+  {
+   "team": "UNC",
+   "q": 2,
+   "start": "6:45",
+   "desc": "7 plays, 27 yards, 3:07",
+   "result": "Punt"
+  },
+  {
+   "team": "ILL",
+   "q": 2,
+   "start": "3:38",
+   "desc": "9 plays, 36 yards, 2:42",
+   "result": "Punt"
+  },
+  {
+   "team": "UNC",
+   "q": 2,
+   "start": "0:55",
+   "desc": "7 plays, 64 yards, 1:02",
+   "result": "End Of Half"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UNC",
+   "cat": "Passing Yards",
+   "who": "Travis Burgess",
+   "line": "7/14, 117 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "UNC",
+   "cat": "Rushing Yards",
+   "who": "Travis Burgess",
+   "line": "2 CAR, 33 YDS"
+  },
+  {
+   "team": "UNC",
+   "cat": "Receiving Yards",
+   "who": "Jordan Shipp",
+   "line": "5 REC, 86 YDS, 1 TD"
+  },
+  {
+   "team": "UNC",
+   "cat": "Sacks",
+   "who": "Derek McDonald",
+   "line": "1"
+  },
+  {
+   "team": "UNC",
+   "cat": "Tackles",
+   "who": "Derek McDonald",
+   "line": "9"
+  },
+  {
+   "team": "ILL",
+   "cat": "Passing Yards",
+   "who": "Dane Eisenmenger",
+   "line": "13/15, 120 YDS, 1 TD"
+  },
+  {
+   "team": "ILL",
+   "cat": "Rushing Yards",
+   "who": "Jordan Anderson",
+   "line": "13 CAR, 40 YDS"
+  },
+  {
+   "team": "ILL",
+   "cat": "Receiving Yards",
+   "who": "Ty Robinson",
+   "line": "4 REC, 48 YDS"
+  },
+  {
+   "team": "ILL",
+   "cat": "Tackles",
+   "who": "Ismael Kante",
+   "line": "4"
+  }
+ ],
+ "stats": {
+  "ILL": {
+   "1st Downs": "13",
+   "3rd down efficiency": "5-8",
+   "4th down efficiency": "1-1",
+   "Total Yards": "209",
+   "Passing": "120",
+   "Comp/Att": "13/15",
+   "Yards per pass": "8.0",
+   "Rushing": "89",
+   "Rushing Attempts": "25",
+   "Yards per rush": "3.6",
+   "Penalties": "1-5",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "20:38"
+  },
+  "UNC": {
+   "1st Downs": "12",
+   "3rd down efficiency": "3-5",
+   "4th down efficiency": "0-0",
+   "Total Yards": "239",
+   "Passing": "117",
+   "Comp/Att": "7/14",
+   "Yards per pass": "8.4",
+   "Rushing": "122",
+   "Rushing Attempts": "13",
+   "Yards per rush": "9.4",
+   "Penalties": "3-15",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": " 9:22"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B19"
+}

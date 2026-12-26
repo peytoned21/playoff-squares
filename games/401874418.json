@@ -1,0 +1,378 @@
+{
+ "id": "401874418",
+ "date": "2026-12-26T19:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "8:24 - 4th",
+ "home": {
+  "id": "221",
+  "name": "Pittsburgh",
+  "nick": "Panthers",
+  "abbr": "PITT",
+  "color": "003594",
+  "score": 17,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   0,
+   10,
+   7,
+   0
+  ]
+ },
+ "away": {
+  "id": "256",
+  "name": "James Madison",
+  "nick": "Dukes",
+  "abbr": "JMU",
+  "color": "450084",
+  "score": 28,
+  "winner": false,
+  "record": "9-3",
+  "rank": null,
+  "ls": [
+   7,
+   14,
+   7,
+   0
+  ]
+ },
+ "venue": "Fenway Park",
+ "city": "Boston",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "JMU -11.5",
+  "ou": 47.5,
+  "spread": 11.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "1:15",
+   "team": "JMU",
+   "type": "Touchdown",
+   "text": "JC Evans run for 1 yd, for a TD (M. Suarez KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "13:41",
+   "team": "PITT",
+   "type": "Touchdown",
+   "text": "B. Jackson run for 2 yds, for a TD (A. Chadha KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "10:23",
+   "team": "JMU",
+   "type": "Touchdown",
+   "text": "JC Evans pass to N. Grevious for 17 yds, for a TD (M. Suarez KICK)",
+   "home": 7,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "5:56",
+   "team": "PITT",
+   "type": "Field Goal",
+   "text": "A. Chadha 45 yd FG GOOD",
+   "home": 10,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "5:56",
+   "team": "JMU",
+   "type": "Touchdown",
+   "text": "JC Evans pass to C. Scott for 50 yds, for a TD (M. Suarez KICK)",
+   "home": 10,
+   "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "8:18",
+   "team": "PITT",
+   "type": "Touchdown",
+   "text": "B. Jackson pass to C. Lee for 13 yds, for a TD (A. Chadha KICK)",
+   "home": 17,
+   "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "8:18",
+   "team": "JMU",
+   "type": "Touchdown",
+   "text": "JC Evans pass to J. Harrison for 65 yds, for a TD (M. Suarez KICK)",
+   "home": 17,
+   "away": 28
+  }
+ ],
+ "drives": [
+  {
+   "team": "PITT",
+   "q": 1,
+   "start": "15:00",
+   "desc": "5 plays, 21 yards, 2:24",
+   "result": "Punt"
+  },
+  {
+   "team": "JMU",
+   "q": 1,
+   "start": null,
+   "desc": "3 plays, -9 yards, 1:27",
+   "result": null
+  },
+  {
+   "team": "PITT",
+   "q": 1,
+   "start": "11:09",
+   "desc": "7 plays, 32 yards, 3:44",
+   "result": "Downs"
+  },
+  {
+   "team": "JMU",
+   "q": 1,
+   "start": "7:25",
+   "desc": "13 plays, 67 yards, 6:10",
+   "result": "Touchdown"
+  },
+  {
+   "team": "PITT",
+   "q": 1,
+   "start": "1:15",
+   "desc": "3 plays, -9 yards, 0:25",
+   "result": "Punt"
+  },
+  {
+   "team": "JMU",
+   "q": 1,
+   "start": "0:50",
+   "desc": "3 plays, 0 yards, 0:50",
+   "result": "End Of Quarter"
+  },
+  {
+   "team": "PITT",
+   "q": 2,
+   "start": "15:00",
+   "desc": "4 plays, 23 yards, 1:19",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JMU",
+   "q": 2,
+   "start": "13:41",
+   "desc": "3 plays, 5 yards, 1:21",
+   "result": "Punt"
+  },
+  {
+   "team": "PITT",
+   "q": 2,
+   "start": "12:34",
+   "desc": "3 plays, 3 yards, 1:57",
+   "result": "Punt"
+  },
+  {
+   "team": "JMU",
+   "q": 2,
+   "start": "10:23",
+   "desc": "4 plays, 74 yards, 1:33",
+   "result": "Touchdown"
+  },
+  {
+   "team": "PITT",
+   "q": 2,
+   "start": "8:50",
+   "desc": "6 plays, 48 yards, 2:54",
+   "result": "Field Goal"
+  },
+  {
+   "team": "JMU",
+   "q": 2,
+   "start": "5:56",
+   "desc": "3 plays, 75 yards, 1:24",
+   "result": "Touchdown"
+  },
+  {
+   "team": "PITT",
+   "q": 2,
+   "start": "4:32",
+   "desc": "4 plays, 7 yards, 1:20",
+   "result": "Punt"
+  },
+  {
+   "team": "JMU",
+   "q": 2,
+   "start": "3:12",
+   "desc": "4 plays, 9 yards, 1:06",
+   "result": "Interception"
+  },
+  {
+   "team": "PITT",
+   "q": 2,
+   "start": "2:06",
+   "desc": "4 plays, 41 yards, 0:40",
+   "result": "Interception"
+  },
+  {
+   "team": "JMU",
+   "q": 2,
+   "start": "1:26",
+   "desc": "2 plays, -2 yards, 1:26",
+   "result": "End Of Half"
+  },
+  {
+   "team": "JMU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, -5 yards, 1:48",
+   "result": "Punt"
+  },
+  {
+   "team": "PITT",
+   "q": 3,
+   "start": "13:12",
+   "desc": "10 plays, 65 yards, 4:54",
+   "result": "Touchdown"
+  },
+  {
+   "team": "JMU",
+   "q": 3,
+   "start": "8:18",
+   "desc": "5 plays, 75 yards, 1:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "PITT",
+   "q": 3,
+   "start": "6:34",
+   "desc": "15 plays, 69 yards, 5:36",
+   "result": "Missed FG"
+  },
+  {
+   "team": "JMU",
+   "q": 3,
+   "start": "0:58",
+   "desc": "3 plays, 31 yards, 0:58",
+   "result": "Fumble"
+  },
+  {
+   "team": "PITT",
+   "q": 4,
+   "start": "15:00",
+   "desc": "3 plays, 4 yards, 1:09",
+   "result": "Punt"
+  },
+  {
+   "team": "JMU",
+   "q": 4,
+   "start": null,
+   "desc": "9 plays, 40 yards, 0:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "PITT",
+   "cat": "Passing Yards",
+   "who": "Beau Jackson",
+   "line": "15/33, 204 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "PITT",
+   "cat": "Rushing Yards",
+   "who": "Damon Ferguson Jr.",
+   "line": "8 CAR, 31 YDS"
+  },
+  {
+   "team": "PITT",
+   "cat": "Receiving Yards",
+   "who": "Censere Lee",
+   "line": "3 REC, 72 YDS, 1 TD"
+  },
+  {
+   "team": "PITT",
+   "cat": "Sacks",
+   "who": "Alex Sanford Jr.",
+   "line": "1"
+  },
+  {
+   "team": "PITT",
+   "cat": "Tackles",
+   "who": "Alex Sanford Jr.",
+   "line": "11"
+  },
+  {
+   "team": "JMU",
+   "cat": "Passing Yards",
+   "who": "JC Evans",
+   "line": "13/22, 198 YDS, 3 TD, 2 INT"
+  },
+  {
+   "team": "JMU",
+   "cat": "Rushing Yards",
+   "who": "JC Evans",
+   "line": "13 CAR, 77 YDS, 1 TD"
+  },
+  {
+   "team": "JMU",
+   "cat": "Receiving Yards",
+   "who": "Jeremiah Harrison",
+   "line": "2 REC, 70 YDS, 1 TD"
+  },
+  {
+   "team": "JMU",
+   "cat": "Sacks",
+   "who": "Amar Thomas",
+   "line": "1"
+  },
+  {
+   "team": "JMU",
+   "cat": "Tackles",
+   "who": "Seth Gathers",
+   "line": "8"
+  }
+ ],
+ "stats": {
+  "JMU": {
+   "1st Downs": "17",
+   "3rd down efficiency": "6-11",
+   "4th down efficiency": "0-1",
+   "Total Yards": "338",
+   "Passing": "198",
+   "Comp/Att": "13/22",
+   "Yards per pass": "9.0",
+   "Rushing": "140",
+   "Rushing Attempts": "33",
+   "Yards per rush": "4.2",
+   "Penalties": "7-74",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "19:47"
+  },
+  "PITT": {
+   "1st Downs": "16",
+   "3rd down efficiency": "4-14",
+   "4th down efficiency": "0-1",
+   "Total Yards": "274",
+   "Passing": "204",
+   "Comp/Att": "15/33",
+   "Yards per pass": "6.2",
+   "Rushing": "70",
+   "Rushing Attempts": "28",
+   "Yards per rush": "2.5",
+   "Penalties": "9-60",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "26:22"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B18"
+}

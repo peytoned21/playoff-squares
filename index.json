@@ -144,11 +144,27 @@
   "state": "post"
  },
  "401874417": {
-  "detail": "1:05 - 2nd",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-26T18:21:02+00:00",
-  "post_at": null,
+  "fetched": "2026-12-26T22:12:28+00:00",
+  "post_at": 1798323148.4153876,
   "slot": "B17",
+  "state": "post"
+ },
+ "401874418": {
+  "detail": "8:24 - 4th",
+  "done": false,
+  "fetched": "2026-12-26T22:12:28+00:00",
+  "post_at": null,
+  "slot": "B18",
+  "state": "in"
+ },
+ "401874419": {
+  "detail": "Halftime",
+  "done": false,
+  "fetched": "2026-12-26T22:12:28+00:00",
+  "post_at": null,
+  "slot": "B19",
   "state": "in"
  },
  "401915245": {

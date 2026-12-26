@@ -1,22 +1,24 @@
 {
  "id": "401874417",
  "date": "2026-12-26T17:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "1:05 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "77",
   "name": "Northwestern",
   "nick": "Wildcats",
   "abbr": "NU",
   "color": "492f92",
-  "score": 7,
-  "winner": false,
-  "record": "7-5",
+  "score": 20,
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    0,
-   7
+   7,
+   3,
+   10
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Cavaliers",
   "abbr": "UVA",
   "color": "232d4b",
-  "score": 0,
+  "score": 14,
   "winner": false,
-  "record": "7-5",
+  "record": "7-6",
   "rank": null,
   "ls": [
    0,
-   0
+   7,
+   0,
+   7
   ]
  },
  "venue": "Yankee Stadium",
  "city": "Bronx",
- "attendance": null,
+ "attendance": 30011,
  "weather": null,
  "line": {
   "details": "UVA -1.5",
@@ -49,9 +53,54 @@
    "clock": "10:18",
    "team": "NU",
    "type": "Touchdown",
-   "text": "B. Pribula sacked , B. Pribula fumbled, return 0 yards for a TD (J. Kleather KICK)",
+   "text": "Michael Kilbane 0 Yd Fumble Return (Jackson Kleather Kick)",
    "home": 7,
    "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "0:32",
+   "team": "UVA",
+   "type": "Touchdown",
+   "text": "Xavier Brown 4 Yd Run (Will Bettridge Kick)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 3,
+   "clock": "10:16",
+   "team": "NU",
+   "type": "Field Goal",
+   "text": "Jackson Kleather 33 Yd Field Goal  ",
+   "home": 10,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "14:56",
+   "team": "NU",
+   "type": "Touchdown",
+   "text": "Drew Wagner 5 Yd pass from Nicco Marchiol (Jackson Kleather Kick)",
+   "home": 17,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "10:01",
+   "team": "UVA",
+   "type": "Touchdown",
+   "text": "Jekail Middlebrook 14 Yd pass from Beau Pribula (Will Bettridge Kick)",
+   "home": 17,
+   "away": 14
+  },
+  {
+   "q": 4,
+   "clock": "7:13",
+   "team": "NU",
+   "type": "Field Goal",
+   "text": "Jackson Kleather 37 Yd Field Goal  ",
+   "home": 20,
+   "away": 14
   }
  ],
  "drives": [
@@ -108,7 +157,7 @@
    "team": "UVA",
    "q": 2,
    "start": "10:18",
-   "desc": "9 plays, 46 yards, 5:03",
+   "desc": "9 plays, 48 yards, 5:03",
    "result": "Downs"
   },
   {
@@ -121,9 +170,72 @@
   {
    "team": "UVA",
    "q": 2,
-   "start": null,
-   "desc": "7 plays, 62 yards, 0:00",
-   "result": null
+   "start": "4:08",
+   "desc": "10 plays, 77 yards, 3:36",
+   "result": "Touchdown"
+  },
+  {
+   "team": "NU",
+   "q": 2,
+   "start": "0:32",
+   "desc": "6 plays, 26 yards, 0:32",
+   "result": "End of Half"
+  },
+  {
+   "team": "NU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "10 plays, 60 yards, 4:44",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UVA",
+   "q": 3,
+   "start": "10:12",
+   "desc": "6 plays, 22 yards, 3:03",
+   "result": "Punt"
+  },
+  {
+   "team": "NU",
+   "q": 3,
+   "start": "7:09",
+   "desc": "13 plays, 89 yards, 7:13",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UVA",
+   "q": 4,
+   "start": "14:56",
+   "desc": "10 plays, 75 yards, 4:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "NU",
+   "q": 4,
+   "start": "9:52",
+   "desc": "6 plays, 64 yards, 2:39",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UVA",
+   "q": 4,
+   "start": "7:13",
+   "desc": "16 plays, 65 yards, 6:00",
+   "result": "Downs"
+  },
+  {
+   "team": "NU",
+   "q": 4,
+   "start": "1:13",
+   "desc": "3 plays, 9 yards, 1:00",
+   "result": "Punt"
+  },
+  {
+   "team": "UVA",
+   "q": 4,
+   "start": "0:18",
+   "desc": "2 plays, 16 yards, 0:13",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -131,19 +243,19 @@
    "team": "NU",
    "cat": "Passing Yards",
    "who": "Nicco Marchiol",
-   "line": "4/7, 30 YDS"
+   "line": "16/23, 127 YDS, 1 TD"
   },
   {
    "team": "NU",
    "cat": "Rushing Yards",
    "who": "Caleb Komolafe",
-   "line": "4 CAR, 2 YDS"
+   "line": "15 CAR, 105 YDS"
   },
   {
    "team": "NU",
    "cat": "Receiving Yards",
    "who": "Griffin Wilde",
-   "line": "3 REC, 25 YDS"
+   "line": "8 REC, 84 YDS"
   },
   {
    "team": "NU",
@@ -155,75 +267,82 @@
    "team": "NU",
    "cat": "Tackles",
    "who": "Braydon Brus",
-   "line": "7"
+   "line": "14"
   },
   {
    "team": "UVA",
    "cat": "Passing Yards",
    "who": "Beau Pribula",
-   "line": "6/12, 28 YDS, 1 INT"
+   "line": "20/32, 163 YDS, 1 TD, 1 INT"
   },
   {
    "team": "UVA",
    "cat": "Rushing Yards",
    "who": "Jekail Middlebrook",
-   "line": "10 CAR, 67 YDS"
+   "line": "15 CAR, 88 YDS"
   },
   {
    "team": "UVA",
    "cat": "Receiving Yards",
-   "who": "Dakota Twitty",
-   "line": "1 REC, 20 YDS"
+   "who": "Jekail Middlebrook",
+   "line": "6 REC, 42 YDS, 1 TD"
   },
   {
    "team": "UVA",
    "cat": "Sacks",
-   "who": "Corey Costner",
-   "line": "1"
+   "who": "Fisher Camac",
+   "line": "1.5"
   },
   {
    "team": "UVA",
    "cat": "Tackles",
-   "who": "Fisher Camac",
-   "line": "5"
+   "who": "Kam Robinson",
+   "line": "10"
   }
  ],
  "stats": {
   "UVA": {
-   "1st Downs": "12",
-   "3rd down efficiency": "3-8",
-   "4th down efficiency": "1-3",
-   "Total Yards": "167",
-   "Passing": "48",
-   "Comp/Att": "7/13",
-   "Yards per pass": "3.7",
-   "Rushing": "119",
-   "Rushing Attempts": "27",
-   "Yards per rush": "4.4",
-   "Penalties": "1-5",
+   "1st Downs": "26",
+   "3rd down efficiency": "6-13",
+   "4th down efficiency": "1-4",
+   "Total Yards": "365",
+   "Passing": "163",
+   "Comp/Att": "20/32",
+   "Yards per pass": "5.1",
+   "Rushing": "202",
+   "Rushing Attempts": "45",
+   "Yards per rush": "4.5",
+   "Penalties": "3-20",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": "15:23"
+   "Possession": "33:14"
   },
   "NU": {
-   "1st Downs": "2",
-   "3rd down efficiency": "1-5",
-   "4th down efficiency": "0-0",
-   "Total Yards": "28",
-   "Passing": "30",
-   "Comp/Att": "4/7",
-   "Yards per pass": "4.3",
-   "Rushing": "-2",
-   "Rushing Attempts": "10",
-   "Yards per rush": "-0.2",
-   "Penalties": "3-25",
+   "1st Downs": "13",
+   "3rd down efficiency": "5-13",
+   "4th down efficiency": "0-1",
+   "Total Yards": "271",
+   "Passing": "127",
+   "Comp/Att": "16/23",
+   "Yards per pass": "5.5",
+   "Rushing": "144",
+   "Rushing Attempts": "30",
+   "Yards per rush": "4.8",
+   "Penalties": "4-30",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "10:29"
+   "Possession": "26:46"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Northwestern breaks up fourth down pass in 20-14 victory over Virginia in Pinstripe Bowl",
+ "recap": {
+  "headline": "Northwestern breaks up fourth down pass in 20-14 victory over Virginia in Pinstripe Bowl",
+  "source": "AP",
+  "published": "2026-12-26T20:45:32Z",
+  "type": "Recap",
+  "text": "NEW YORK -- \u2014 Alijah Jones broke up a fourth-down pass by Beau Pribula with 1:13 remaining and Northwestern hung on for a 20-14 victory over Virginia on Saturday afternoon in the Pinstripe Bowl. \r On fourth-and-6 from the Northwestern 10 yard line, Pribula scrambled a few steps to his right, eluded a sack and made a high throw but Jones stepped in front of the ball to break up the pass for Kameron Courtney. \r Before Jones' crucial stop, Damon Walters nearly intercepted Pribula in the end zone on the previous play. Walters also forced a fumble on Pribula in the first half that was recovered by Michael Kilbane in the zone with 10:17 left in the second quarter. \r Northwestern\u2019s defense came up clutch in the final minute after backup quarterback Nicco Marchiol led a trio of scoring drives in the second half to help Northwestern (8-5) break a 7-7 tie. \r Marchiol threw a 5-yard TD to Drew Wagner on the first play of the fourth quarter for a 17-7 lead after faking a handoff. Wagner\u2019s became the game-winning score when Virginia answered with Jekail Middlebrook\u2019s 14-yard TD catch with 10:01 left. \r Jackson Kleather kicked a 33-yard tiebreaking field goal early in the third and added a 37-yard with 7:13 left in the fourth for Northwestern\u2019s final points. \r Northwestern Linebacker Braydon Brus had 14 combined tackles and was named MVP. \r Virginia running back Xavier Brown tied the game by halftime with a 4-yard run with 32 seconds remaining before exiting with an injury in the fourth. \r Pribula finished 20 of 32 for 163 yards as Virginia (7-6) lost the first meeting between the schools. \r The takeaway\r Virginia: The Cavaliers ended with 18 wins in the last two seasons, one shy of the school record. The Cavaliers also missed a chance at consecutive bowl game victories for the first time since 2002 and 2003. \r Northwestern: Marchiol completed 16 of 23 passes for 127 yards and was aided by a leaping catch from Griffin Wilde on Northwestern\u2019s lone TD drive. \r Up next\r Virginia: Hosts Arkansas State in its 2027 season opener on Aug. 28. \r Northwestern: : Hosts Holy Cross in its 2027 season opener on Sept. 4."
+ },
  "slot": "B17"
 }
