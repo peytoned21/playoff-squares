@@ -1,0 +1,229 @@
+{
+ "id": "401874417",
+ "date": "2026-12-26T17:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "1:05 - 2nd",
+ "home": {
+  "id": "77",
+  "name": "Northwestern",
+  "nick": "Wildcats",
+  "abbr": "NU",
+  "color": "492f92",
+  "score": 7,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   0,
+   7
+  ]
+ },
+ "away": {
+  "id": "258",
+  "name": "Virginia",
+  "nick": "Cavaliers",
+  "abbr": "UVA",
+  "color": "232d4b",
+  "score": 0,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   0,
+   0
+  ]
+ },
+ "venue": "Yankee Stadium",
+ "city": "Bronx",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UVA -1.5",
+  "ou": 46.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 2,
+   "clock": "10:18",
+   "team": "NU",
+   "type": "Touchdown",
+   "text": "B. Pribula sacked , B. Pribula fumbled, return 0 yards for a TD (J. Kleather KICK)",
+   "home": 7,
+   "away": 0
+  }
+ ],
+ "drives": [
+  {
+   "team": "UVA",
+   "q": 1,
+   "start": "14:54",
+   "desc": "3 plays, 7 yards, 0:48",
+   "result": "Punt"
+  },
+  {
+   "team": "NU",
+   "q": 1,
+   "start": "14:06",
+   "desc": "5 plays, 15 yards, 3:34",
+   "result": "Punt"
+  },
+  {
+   "team": "UVA",
+   "q": 1,
+   "start": "10:32",
+   "desc": "7 plays, 25 yards, 2:26",
+   "result": "Downs"
+  },
+  {
+   "team": "NU",
+   "q": 1,
+   "start": "8:06",
+   "desc": "6 plays, 13 yards, 4:16",
+   "result": "Punt"
+  },
+  {
+   "team": "UVA",
+   "q": 1,
+   "start": "3:50",
+   "desc": "11 plays, 52 yards, 5:19",
+   "result": "Interception"
+  },
+  {
+   "team": "NU",
+   "q": 2,
+   "start": "13:31",
+   "desc": "3 plays, -3 yards, 1:32",
+   "result": "Punt"
+  },
+  {
+   "team": "UVA",
+   "q": 2,
+   "start": "11:59",
+   "desc": "3 plays, -12 yards, 1:41",
+   "result": "Fumble Touchdown"
+  },
+  {
+   "team": "UVA",
+   "q": 2,
+   "start": "10:18",
+   "desc": "9 plays, 46 yards, 5:03",
+   "result": "Downs"
+  },
+  {
+   "team": "NU",
+   "q": 2,
+   "start": "5:15",
+   "desc": "3 plays, -2 yards, 1:07",
+   "result": "Punt"
+  },
+  {
+   "team": "UVA",
+   "q": 2,
+   "start": null,
+   "desc": "7 plays, 62 yards, 0:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "NU",
+   "cat": "Passing Yards",
+   "who": "Nicco Marchiol",
+   "line": "4/7, 30 YDS"
+  },
+  {
+   "team": "NU",
+   "cat": "Rushing Yards",
+   "who": "Caleb Komolafe",
+   "line": "4 CAR, 2 YDS"
+  },
+  {
+   "team": "NU",
+   "cat": "Receiving Yards",
+   "who": "Griffin Wilde",
+   "line": "3 REC, 25 YDS"
+  },
+  {
+   "team": "NU",
+   "cat": "Sacks",
+   "who": "Damon Walters",
+   "line": "1"
+  },
+  {
+   "team": "NU",
+   "cat": "Tackles",
+   "who": "Braydon Brus",
+   "line": "7"
+  },
+  {
+   "team": "UVA",
+   "cat": "Passing Yards",
+   "who": "Beau Pribula",
+   "line": "6/12, 28 YDS, 1 INT"
+  },
+  {
+   "team": "UVA",
+   "cat": "Rushing Yards",
+   "who": "Jekail Middlebrook",
+   "line": "10 CAR, 67 YDS"
+  },
+  {
+   "team": "UVA",
+   "cat": "Receiving Yards",
+   "who": "Dakota Twitty",
+   "line": "1 REC, 20 YDS"
+  },
+  {
+   "team": "UVA",
+   "cat": "Sacks",
+   "who": "Corey Costner",
+   "line": "1"
+  },
+  {
+   "team": "UVA",
+   "cat": "Tackles",
+   "who": "Fisher Camac",
+   "line": "5"
+  }
+ ],
+ "stats": {
+  "UVA": {
+   "1st Downs": "12",
+   "3rd down efficiency": "3-8",
+   "4th down efficiency": "1-3",
+   "Total Yards": "167",
+   "Passing": "48",
+   "Comp/Att": "7/13",
+   "Yards per pass": "3.7",
+   "Rushing": "119",
+   "Rushing Attempts": "27",
+   "Yards per rush": "4.4",
+   "Penalties": "1-5",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "15:23"
+  },
+  "NU": {
+   "1st Downs": "2",
+   "3rd down efficiency": "1-5",
+   "4th down efficiency": "0-0",
+   "Total Yards": "28",
+   "Passing": "30",
+   "Comp/Att": "4/7",
+   "Yards per pass": "4.3",
+   "Rushing": "-2",
+   "Rushing Attempts": "10",
+   "Yards per rush": "-0.2",
+   "Penalties": "3-25",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "10:29"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B17"
+}
