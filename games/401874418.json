@@ -1,9 +1,9 @@
 {
  "id": "401874418",
  "date": "2026-12-26T19:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "8:24 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "221",
   "name": "Pittsburgh",
@@ -12,7 +12,7 @@
   "color": "003594",
   "score": 17,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    0,
@@ -27,20 +27,20 @@
   "nick": "Dukes",
   "abbr": "JMU",
   "color": "450084",
-  "score": 28,
-  "winner": false,
-  "record": "9-3",
+  "score": 31,
+  "winner": true,
+  "record": "10-3",
   "rank": null,
   "ls": [
    7,
    14,
    7,
-   0
+   3
   ]
  },
  "venue": "Fenway Park",
  "city": "Boston",
- "attendance": null,
+ "attendance": 12831,
  "weather": null,
  "line": {
   "details": "JMU -11.5",
@@ -53,7 +53,7 @@
    "clock": "1:15",
    "team": "JMU",
    "type": "Touchdown",
-   "text": "JC Evans run for 1 yd, for a TD (M. Suarez KICK)",
+   "text": "JC Evans 1 Yd Run (Morgan Suarez Kick)",
    "home": 0,
    "away": 7
   },
@@ -62,16 +62,16 @@
    "clock": "13:41",
    "team": "PITT",
    "type": "Touchdown",
-   "text": "B. Jackson run for 2 yds, for a TD (A. Chadha KICK)",
+   "text": "Beau Jackson 2 Yd Run (Antonio Chadha Kick)",
    "home": 7,
    "away": 7
   },
   {
    "q": 2,
-   "clock": "10:23",
+   "clock": "8:50",
    "team": "JMU",
    "type": "Touchdown",
-   "text": "JC Evans pass to N. Grevious for 17 yds, for a TD (M. Suarez KICK)",
+   "text": "Noah Grevious 17 Yd pass from JC Evans (Morgan Suarez Kick)",
    "home": 7,
    "away": 14
   },
@@ -80,16 +80,16 @@
    "clock": "5:56",
    "team": "PITT",
    "type": "Field Goal",
-   "text": "A. Chadha 45 yd FG GOOD",
+   "text": "Antonio Chadha 45 Yd Field Goal  ",
    "home": 10,
    "away": 14
   },
   {
    "q": 2,
-   "clock": "5:56",
+   "clock": "4:32",
    "team": "JMU",
    "type": "Touchdown",
-   "text": "JC Evans pass to C. Scott for 50 yds, for a TD (M. Suarez KICK)",
+   "text": "Corey Scott 50 Yd pass from JC Evans (Morgan Suarez Kick)",
    "home": 10,
    "away": 21
   },
@@ -98,18 +98,27 @@
    "clock": "8:18",
    "team": "PITT",
    "type": "Touchdown",
-   "text": "B. Jackson pass to C. Lee for 13 yds, for a TD (A. Chadha KICK)",
+   "text": "Censere Lee 13 Yd pass from Beau Jackson (Antonio Chadha Kick)",
    "home": 17,
    "away": 21
   },
   {
    "q": 3,
-   "clock": "8:18",
+   "clock": "6:34",
    "team": "JMU",
    "type": "Touchdown",
-   "text": "JC Evans pass to J. Harrison for 65 yds, for a TD (M. Suarez KICK)",
+   "text": "Jeremiah Harrison 65 Yd pass from JC Evans (Morgan Suarez Kick)",
    "home": 17,
    "away": 28
+  },
+  {
+   "q": 4,
+   "clock": "4:09",
+   "team": "JMU",
+   "type": "Field Goal",
+   "text": "Morgan Suarez 43 Yd Field Goal  ",
+   "home": 17,
+   "away": 31
   }
  ],
  "drives": [
@@ -123,9 +132,9 @@
   {
    "team": "JMU",
    "q": 1,
-   "start": null,
-   "desc": "3 plays, -9 yards, 1:27",
-   "result": null
+   "start": "12:36",
+   "desc": "3 plays, -4 yards, 1:27",
+   "result": "Punt"
   },
   {
    "team": "PITT",
@@ -145,15 +154,15 @@
    "team": "PITT",
    "q": 1,
    "start": "1:15",
-   "desc": "3 plays, -9 yards, 0:25",
+   "desc": "3 plays, -5 yards, 0:25",
    "result": "Punt"
   },
   {
    "team": "JMU",
    "q": 1,
    "start": "0:50",
-   "desc": "3 plays, 0 yards, 0:50",
-   "result": "End Of Quarter"
+   "desc": "3 plays, 3 yards, 0:50",
+   "result": "Interception"
   },
   {
    "team": "PITT",
@@ -223,7 +232,7 @@
    "q": 2,
    "start": "1:26",
    "desc": "2 plays, -2 yards, 1:26",
-   "result": "End Of Half"
+   "result": "End of Half"
   },
   {
    "team": "JMU",
@@ -250,7 +259,7 @@
    "team": "PITT",
    "q": 3,
    "start": "6:34",
-   "desc": "15 plays, 69 yards, 5:36",
+   "desc": "14 plays, 69 yards, 5:36",
    "result": "Missed FG"
   },
   {
@@ -270,9 +279,23 @@
   {
    "team": "JMU",
    "q": 4,
-   "start": null,
-   "desc": "9 plays, 40 yards, 0:00",
-   "result": null
+   "start": "13:51",
+   "desc": "14 plays, 51 yards, 9:42",
+   "result": "Field Goal"
+  },
+  {
+   "team": "PITT",
+   "q": 4,
+   "start": "4:05",
+   "desc": "8 plays, 11 yards, 2:13",
+   "result": "Downs"
+  },
+  {
+   "team": "JMU",
+   "q": 4,
+   "start": "1:52",
+   "desc": "3 plays, 18 yards, 1:52",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -280,7 +303,7 @@
    "team": "PITT",
    "cat": "Passing Yards",
    "who": "Beau Jackson",
-   "line": "15/33, 204 YDS, 1 TD, 1 INT"
+   "line": "15/34, 204 YDS, 1 TD, 1 INT"
   },
   {
    "team": "PITT",
@@ -292,7 +315,7 @@
    "team": "PITT",
    "cat": "Receiving Yards",
    "who": "Censere Lee",
-   "line": "3 REC, 72 YDS, 1 TD"
+   "line": "4 REC, 84 YDS, 1 TD"
   },
   {
    "team": "PITT",
@@ -304,7 +327,7 @@
    "team": "PITT",
    "cat": "Tackles",
    "who": "Alex Sanford Jr.",
-   "line": "11"
+   "line": "13"
   },
   {
    "team": "JMU",
@@ -316,7 +339,7 @@
    "team": "JMU",
    "cat": "Rushing Yards",
    "who": "JC Evans",
-   "line": "13 CAR, 77 YDS, 1 TD"
+   "line": "15 CAR, 81 YDS, 1 TD"
   },
   {
    "team": "JMU",
@@ -339,40 +362,47 @@
  ],
  "stats": {
   "JMU": {
-   "1st Downs": "17",
-   "3rd down efficiency": "6-11",
+   "1st Downs": "19",
+   "3rd down efficiency": "6-13",
    "4th down efficiency": "0-1",
-   "Total Yards": "338",
+   "Total Yards": "357",
    "Passing": "198",
    "Comp/Att": "13/22",
    "Yards per pass": "9.0",
-   "Rushing": "140",
-   "Rushing Attempts": "33",
-   "Yards per rush": "4.2",
+   "Rushing": "159",
+   "Rushing Attempts": "40",
+   "Yards per rush": "4.0",
    "Penalties": "7-74",
    "Turnovers": "3",
    "Fumbles lost": "1",
    "Interceptions thrown": "2",
-   "Possession": "19:47"
+   "Possession": "31:21"
   },
   "PITT": {
-   "1st Downs": "16",
-   "3rd down efficiency": "4-14",
-   "4th down efficiency": "0-1",
-   "Total Yards": "274",
-   "Passing": "204",
-   "Comp/Att": "15/33",
-   "Yards per pass": "6.2",
-   "Rushing": "70",
-   "Rushing Attempts": "28",
-   "Yards per rush": "2.5",
-   "Penalties": "9-60",
+   "1st Downs": "17",
+   "3rd down efficiency": "4-16",
+   "4th down efficiency": "1-3",
+   "Total Yards": "299",
+   "Passing": "228",
+   "Comp/Att": "18/40",
+   "Yards per pass": "5.7",
+   "Rushing": "71",
+   "Rushing Attempts": "29",
+   "Yards per rush": "2.4",
+   "Penalties": "11-84",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": "26:22"
+   "Possession": "28:39"
   }
  },
- "espn_headline": null,
+ "espn_headline": "JC Evans throw for 3 TDs, leading James Madison past Pitt 31-17 in the Fenway Bowl",
+ "recap": {
+  "headline": "JC Evans throw for 3 TDs, leading James Madison past Pitt 31-17 in the Fenway Bowl",
+  "source": "AP",
+  "published": "2026-12-26T23:04:31Z",
+  "type": "Recap",
+  "text": "BOSTON -- \u2014 JC Evans threw for 198 yards and three touchdowns \u2014 two of them long scores \u2014 and James Madison beat Pittsburgh 31-17 on Saturday in the Fenway Bowl. \r Evans completed 13 of 22 passes and added a 1-yard TD run for the Dukes (10-3), who won their second bowl game since joining the FBS in 2023. Evans also was the QB in their victory at the Boca Raton Bowl in 2024. \r \u201cIt was amazing,\u201d Evans said, smiling, when asked how it felt to hit a couple of \u2018\u2019home run balls\" in Fenway. \r \u201cThis is my first time in Fenway,\u201d he said, holding a silver bat as the game's offensive MVP. \r Playing his first collegiate game, Pitt quarterback Beau Jackson went 15 of 34 for 204 yards with a TD, interception and had a 2-yard scoring run. The Panthers (6-7) haven\u2019t won a bowl game since 2022. \r \u201cOur coaches do a great job of preparing us for the speed of the game, and how eveything's going to go and seeing the right things,\" Jackson said. \u201cIt felt fine.\u201d \r There was a brief scuffle in front of the JMU bench with four seconds left. \r \u201cI've been to a lot of bowl experiences in my career,\u201d JMU first-year coach Billy Napier said. \u201cTo play in a venue like Fenway Park is pretty cool. We're extremly grateful and I'm very proud of my team. ... Our guys played their tails of today.\u201d \r Leading 14-10, Evans hit Corey Scott on a 50-yard TD pass down the right sideline, with the receiver running into the end zone directly in front of the visitor\u2019s dugout to make it 21-10, sending JMU-colored purple streamers flying around the stands behind the Red Sox dugout. \r Jackson\u2019s 13-yard TD toss to Censere Lee sliced it to 21-17 midway into the third quarter, but Evans hit Jeremiah Harrison with a 65-yard strike down the left sideline, scoring just in front of the Red Sox bullpen. \r Pitt got off to a 5-0 start this season before things unraveled quickly when QB Mason Heintschel was lost for the season with a torn ACL during a Oct. 2 victory at Virginia Tech. \r \u201cObviously not the way we wanted to end the season here with a bowl loss,\u201d Pitt coach Pat Narduzzi said. \u201cWe didn't play good enough in all three phases. ... Defensively, we didn't tackle like we needed to in space.\u201d \r A year after earning a trip to the CFP, the Dukes were in line for potentially another berth by winning their initial seven regular-season games before dropping three of their final five. \r JMU\u2019s Noah Grevious collected Evans\u2019 pass in the middle and juked a few defenders before crossing the goal line near where home plate would be located, giving the Dukes a 14-7 edge. \r The Takeaway\r James Madison: It\u2019ll be off to a new conference next season, with the Dukes switching to the American from the Sun Belt. \r Pittsburgh: A fast start in 2027 is certainly possible again with Heintschel\u2019s expected return. \r Up next\r James Madison: Hosts Duquesne in its 2027 season opener on Aug. 28. \r Pittsburgh: Faces Wisconsin in its 2027 opener Aug. 28 in Dublin, Ireland."
+ },
  "slot": "B18"
 }

@@ -1,0 +1,233 @@
+{
+ "id": "401874422",
+ "date": "2026-12-27T00:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "5:32 - 2nd",
+ "home": {
+  "id": "2116",
+  "name": "UCF",
+  "nick": "Knights",
+  "abbr": "UCF",
+  "color": "000000",
+  "score": 7,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   0,
+   7
+  ]
+ },
+ "away": {
+  "id": "135",
+  "name": "Minnesota",
+  "nick": "Golden Gophers",
+  "abbr": "MINN",
+  "color": "5e0a2f",
+  "score": 3,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   3,
+   0
+  ]
+ },
+ "venue": "Mountain America Stadium",
+ "city": "Tempe",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UCF -3.5",
+  "ou": 41.5,
+  "spread": -3.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "6:17",
+   "team": "MINN",
+   "type": "Field Goal",
+   "text": "L. Drzewiecki 56 yd FG GOOD",
+   "home": 0,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "14:54",
+   "team": "UCF",
+   "type": "Touchdown",
+   "text": "R. Marriott pass to J. Derry for 15 yds, for a TD (W. Stone KICK)",
+   "home": 7,
+   "away": 3
+  }
+ ],
+ "drives": [
+  {
+   "team": "UCF",
+   "q": 1,
+   "start": "15:00",
+   "desc": "10 plays, 55 yards, 4:19",
+   "result": "Missed FG"
+  },
+  {
+   "team": "MINN",
+   "q": 1,
+   "start": "10:33",
+   "desc": "3 plays, 0 yards, 1:58",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 1,
+   "start": "8:39",
+   "desc": "3 plays, 4 yards, 0:57",
+   "result": "Punt"
+  },
+  {
+   "team": "MINN",
+   "q": 1,
+   "start": "7:40",
+   "desc": "4 plays, 7 yards, 1:29",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UCF",
+   "q": 1,
+   "start": "6:17",
+   "desc": "3 plays, 3 yards, 1:32",
+   "result": "Punt"
+  },
+  {
+   "team": "MINN",
+   "q": 1,
+   "start": "4:36",
+   "desc": "5 plays, 16 yards, 2:57",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 1,
+   "start": "1:33",
+   "desc": "6 plays, 32 yards, 1:54",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MINN",
+   "q": 2,
+   "start": "14:54",
+   "desc": "5 plays, 10 yards, 3:01",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 2,
+   "start": "11:43",
+   "desc": "6 plays, 39 yards, 2:44",
+   "result": "Downs"
+  },
+  {
+   "team": "MINN",
+   "q": 2,
+   "start": "8:55",
+   "desc": "3 plays, 19 yards, 1:24",
+   "result": "Interception"
+  },
+  {
+   "team": "UCF",
+   "q": 2,
+   "start": null,
+   "desc": "4 plays, 22 yards, 1:36",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UCF",
+   "cat": "Passing Yards",
+   "who": "Alonza Barnett III",
+   "line": "6/13, 74 YDS"
+  },
+  {
+   "team": "UCF",
+   "cat": "Rushing Yards",
+   "who": "Alonza Barnett III",
+   "line": "5 CAR, 27 YDS"
+  },
+  {
+   "team": "UCF",
+   "cat": "Receiving Yards",
+   "who": "Josh Derry",
+   "line": "4 REC, 74 YDS, 1 TD"
+  },
+  {
+   "team": "UCF",
+   "cat": "Tackles",
+   "who": "Caleb Flagg",
+   "line": "3"
+  },
+  {
+   "team": "MINN",
+   "cat": "Passing Yards",
+   "who": "Max Shikenjanski",
+   "line": "2/7, 25 YDS, 1 INT"
+  },
+  {
+   "team": "MINN",
+   "cat": "Rushing Yards",
+   "who": "Darius Taylor",
+   "line": "7 CAR, 14 YDS"
+  },
+  {
+   "team": "MINN",
+   "cat": "Receiving Yards",
+   "who": "Darius Taylor",
+   "line": "1 REC, 13 YDS"
+  },
+  {
+   "team": "MINN",
+   "cat": "Tackles",
+   "who": "Matt Kingsbury",
+   "line": "7"
+  }
+ ],
+ "stats": {
+  "MINN": {
+   "1st Downs": "3",
+   "3rd down efficiency": "0-4",
+   "4th down efficiency": "0-0",
+   "Total Yards": "49",
+   "Passing": "25",
+   "Comp/Att": "2/7",
+   "Yards per pass": "3.6",
+   "Rushing": "24",
+   "Rushing Attempts": "12",
+   "Yards per rush": "2.0",
+   "Penalties": "2-9",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "10:49"
+  },
+  "UCF": {
+   "1st Downs": "7",
+   "3rd down efficiency": "3-7",
+   "4th down efficiency": "0-1",
+   "Total Yards": "161",
+   "Passing": "89",
+   "Comp/Att": "7/15",
+   "Yards per pass": "5.9",
+   "Rushing": "72",
+   "Rushing Attempts": "16",
+   "Yards per rush": "4.5",
+   "Penalties": "3-25",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "13:02"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B21"
+}

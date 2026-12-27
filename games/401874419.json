@@ -1,22 +1,24 @@
 {
  "id": "401874419",
  "date": "2026-12-26T20:30Z",
- "state": "in",
- "status": "STATUS_HALFTIME",
- "detail": "Halftime",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "153",
   "name": "North Carolina",
   "nick": "Tar Heels",
   "abbr": "UNC",
   "color": "7bafd4",
-  "score": 7,
+  "score": 14,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    7,
-   0
+   0,
+   0,
+   7
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Fighting Illini",
   "abbr": "ILL",
   "color": "ff5f05",
-  "score": 14,
-  "winner": false,
-  "record": "6-6",
+  "score": 35,
+  "winner": true,
+  "record": "7-6",
   "rank": null,
   "ls": [
    7,
+   7,
+   14,
    7
   ]
  },
  "venue": "Bank of America Stadium",
  "city": "Charlotte",
- "attendance": null,
+ "attendance": 29818,
  "weather": null,
  "line": {
   "details": "UNC -9.5",
@@ -49,7 +53,7 @@
    "clock": "13:13",
    "team": "UNC",
    "type": "Touchdown",
-   "text": "T. Burgess pass to J. Shipp for 38 yds, for a TD (A. Burrell KICK)",
+   "text": "Jordan Shipp 38 Yd pass from Travis Burgess (Aeron Burrell Kick)",
    "home": 7,
    "away": 0
   },
@@ -58,7 +62,7 @@
    "clock": "3:49",
    "team": "ILL",
    "type": "Touchdown",
-   "text": "A. Laughery run for 4 yds, for a TD (E. Moczulski KICK)",
+   "text": "Aidan Laughery 4 Yd Run (Ethan Moczulski Kick)",
    "home": 7,
    "away": 7
   },
@@ -67,9 +71,45 @@
    "clock": "9:29",
    "team": "ILL",
    "type": "Touchdown",
-   "text": "D. Eisenmenger pass to C. Abney for 6 yds, for a TD (E. Moczulski KICK)",
+   "text": "Christian Abney 6 Yd pass from Dane Eisenmenger (Ethan Moczulski Kick)",
    "home": 7,
    "away": 14
+  },
+  {
+   "q": 3,
+   "clock": "12:03",
+   "team": "ILL",
+   "type": "Touchdown",
+   "text": "Davin Stoffel 7 Yd pass from Dane Eisenmenger (Ethan Moczulski Kick)",
+   "home": 7,
+   "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "1:32",
+   "team": "ILL",
+   "type": "Touchdown",
+   "text": "BJ Thurman 17 Yd pass from Dane Eisenmenger (Ethan Moczulski Kick)",
+   "home": 7,
+   "away": 28
+  },
+  {
+   "q": 4,
+   "clock": "4:32",
+   "team": "ILL",
+   "type": "Touchdown",
+   "text": "Cedric Wyche II 1 Yd Run (Ethan Moczulski Kick)",
+   "home": 7,
+   "away": 35
+  },
+  {
+   "q": 4,
+   "clock": "2:01",
+   "team": "UNC",
+   "type": "Touchdown",
+   "text": "Shamar Easter 16 Yd pass from Travis Burgess (Aeron Burrell Kick)",
+   "home": 14,
+   "away": 35
   }
  ],
  "drives": [
@@ -119,14 +159,14 @@
    "team": "UNC",
    "q": 2,
    "start": "6:45",
-   "desc": "7 plays, 27 yards, 3:07",
+   "desc": "6 plays, 27 yards, 3:07",
    "result": "Punt"
   },
   {
    "team": "ILL",
    "q": 2,
    "start": "3:38",
-   "desc": "9 plays, 36 yards, 2:42",
+   "desc": "9 plays, 46 yards, 2:42",
    "result": "Punt"
   },
   {
@@ -135,6 +175,69 @@
    "start": "0:55",
    "desc": "7 plays, 64 yards, 1:02",
    "result": "End Of Half"
+  },
+  {
+   "team": "ILL",
+   "q": 3,
+   "start": "15:00",
+   "desc": "6 plays, 75 yards, 2:57",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNC",
+   "q": 3,
+   "start": "12:03",
+   "desc": "3 plays, 7 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "ILL",
+   "q": 3,
+   "start": "10:32",
+   "desc": "15 plays, 85 yards, 9:05",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNC",
+   "q": 3,
+   "start": "1:26",
+   "desc": "3 plays, 8 yards, 0:52",
+   "result": "Punt"
+  },
+  {
+   "team": "ILL",
+   "q": 3,
+   "start": "0:34",
+   "desc": "3 plays, 4 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "UNC",
+   "q": 4,
+   "start": "13:53",
+   "desc": "3 plays, 45 yards, 1:19",
+   "result": "Fumble"
+  },
+  {
+   "team": "ILL",
+   "q": 4,
+   "start": "12:34",
+   "desc": "12 plays, 70 yards, 8:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UNC",
+   "q": 4,
+   "start": "4:32",
+   "desc": "6 plays, 75 yards, 2:31",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ILL",
+   "q": 4,
+   "start": "2:00",
+   "desc": "4 plays, 20 yards, 2:00",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -142,19 +245,19 @@
    "team": "UNC",
    "cat": "Passing Yards",
    "who": "Travis Burgess",
-   "line": "7/14, 117 YDS, 1 TD, 1 INT"
+   "line": "15/24, 219 YDS, 2 TD, 1 INT"
   },
   {
    "team": "UNC",
    "cat": "Rushing Yards",
    "who": "Travis Burgess",
-   "line": "2 CAR, 33 YDS"
+   "line": "4 CAR, 56 YDS"
   },
   {
    "team": "UNC",
    "cat": "Receiving Yards",
    "who": "Jordan Shipp",
-   "line": "5 REC, 86 YDS, 1 TD"
+   "line": "8 REC, 119 YDS, 1 TD"
   },
   {
    "team": "UNC",
@@ -165,70 +268,77 @@
   {
    "team": "UNC",
    "cat": "Tackles",
-   "who": "Derek McDonald",
-   "line": "9"
+   "who": "Peyton Seelmann",
+   "line": "13"
   },
   {
    "team": "ILL",
    "cat": "Passing Yards",
    "who": "Dane Eisenmenger",
-   "line": "13/15, 120 YDS, 1 TD"
+   "line": "19/24, 226 YDS, 3 TD"
   },
   {
    "team": "ILL",
    "cat": "Rushing Yards",
    "who": "Jordan Anderson",
-   "line": "13 CAR, 40 YDS"
+   "line": "27 CAR, 103 YDS"
   },
   {
    "team": "ILL",
    "cat": "Receiving Yards",
    "who": "Ty Robinson",
-   "line": "4 REC, 48 YDS"
+   "line": "5 REC, 102 YDS"
   },
   {
    "team": "ILL",
    "cat": "Tackles",
    "who": "Ismael Kante",
-   "line": "4"
+   "line": "7"
   }
  ],
  "stats": {
   "ILL": {
-   "1st Downs": "13",
-   "3rd down efficiency": "5-8",
-   "4th down efficiency": "1-1",
-   "Total Yards": "209",
-   "Passing": "120",
-   "Comp/Att": "13/15",
-   "Yards per pass": "8.0",
-   "Rushing": "89",
-   "Rushing Attempts": "25",
-   "Yards per rush": "3.6",
-   "Penalties": "1-5",
+   "1st Downs": "28",
+   "3rd down efficiency": "9-14",
+   "4th down efficiency": "2-2",
+   "Total Yards": "483",
+   "Passing": "226",
+   "Comp/Att": "19/24",
+   "Yards per pass": "9.4",
+   "Rushing": "257",
+   "Rushing Attempts": "56",
+   "Yards per rush": "4.6",
+   "Penalties": "5-30",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "20:38"
+   "Possession": "44:24"
   },
   "UNC": {
-   "1st Downs": "12",
-   "3rd down efficiency": "3-5",
+   "1st Downs": "18",
+   "3rd down efficiency": "3-7",
    "4th down efficiency": "0-0",
-   "Total Yards": "239",
-   "Passing": "117",
-   "Comp/Att": "7/14",
-   "Yards per pass": "8.4",
-   "Rushing": "122",
-   "Rushing Attempts": "13",
-   "Yards per rush": "9.4",
+   "Total Yards": "374",
+   "Passing": "219",
+   "Comp/Att": "15/24",
+   "Yards per pass": "9.1",
+   "Rushing": "155",
+   "Rushing Attempts": "18",
+   "Yards per rush": "8.6",
    "Penalties": "3-15",
-   "Turnovers": "1",
-   "Fumbles lost": "0",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": " 9:22"
+   "Possession": "15:36"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Dane Eisenmenger throws for 3 TDs, Illinois beats North Carolina 35-14 in Duke's Mayo Bowl",
+ "recap": {
+  "headline": "Dane Eisenmenger throws for 3 TDs, Illinois beats North Carolina 35-14 in Duke's Mayo Bowl",
+  "source": "AP",
+  "published": "2026-12-27T00:09:31Z",
+  "type": "Recap",
+  "text": "CHARLOTTE, N.C. -- \u2014 Illinois coach Bret Bielema thought he was prepared for having a five-gallon bucket of mayonnaise dumped over his head. \r He was wrong. \r \u201cI was ready for the bath, but I didn't really expect the smell,\" Bielema said with a laugh Saturday. \u201dIt might take me a while to get over that one.\" \r Dane Eisenmenger threw for 226 yards and three touchdowns, and Illinois defeated North Carolina 35-14 in the Duke\u2019s Mayo Bowl, earning Bielema, his wife and two daughters the game\u2019s traditional postgame mayonnaise bath. \r Beilema said it was his wife Jen's idea to have the kids participate in the mayo dump. \r \u201cI was afraid Brexil was going to cry on national TV and everyone was going to be like \u2018look at Bielema, putting his kids in mayo?,\u2019\u201d he added. \r Eisenmenger, the game\u2019s MVP, threw TD passes to three different tight ends in Christian Abney, Davin Stoffel and BJ Thurman. Running backs Aidan Laughrey and Cedric Wyche II added rushing scores as the Fighting Illini reeled off 35 unanswered points after falling behind 7-0. \r Jordan Anderson ran for 103 yards for Illinois (7-6), which piled up 483 yards on offense. \r \u201cThis gives me a lot of confidence going into next year,\u201d said Eisenmenger, who re-signed with Illinois last week and hopes to be the starting quarterback in 2027. \r Illinois had the ball for more than 44 minutes of the game and had four scoring drives of 12 plays or longer. \r Travis Burgess threw for 219 yards and two touchdowns and ran for a team-high 56 yards, but had a costly interception in the end zone and fumbled for UNC (6-7). Jordan Shipp had eight catches for 119 yards and a touchdown for the Tar Heels, who fell to 10-15 in two seasons under six-time Super Bowl champion head coach Bill Belichick. \r \u201cIt's not good enough,\u201d Belichick said of the loss. \u201cWe turned the ball over and didn't get stops on defense. ... We are the youngest team in college football this year so this is a good lesson for us as we quickly turn the page.\u201d \r North Carolina was close in five of its previous six losses, with the only blowout loss prior to Saturday coming in a 41-24 setback to Virginia in late November. \r It looked early as if UNC would have no problems moving the ball against Illinois after Shipp hauled in a 38-yard touchdown pass down the right sideline from Burgess for a 7-0 lead on the game's opening possession. \r But the rest of the game was a struggle for Burgess and the Tar Heels. \r Laughrey scored on a 4-yard touchdown run to tie the game at 7 before exiting with an injury. Eisenmenger found Abney for a short TD pass on Illinois' second possession to give the Fighting Illini a 14-7 lead they would take into halftime. \r Illinois then scored touchdowns on three of its first four possessions in the second half, eating up huge chunks of clock along the way, to put the game out of reach. \r The Illinois win denied all a chance to see Belichick get mayo dumped over his head, a video clip that his players said would have gone down in infamy. \r The takeaway\r Illinois: The Fighting Illini lost the final three games of the regular season. But, the freshman Eisenmenger showed a lot of promise heading into next season is in first extended playing time. He displayed good pocket awareness and accuracy. \r North Carolina: The same can't be said for Burgess, who had two costly turnovers, including a bad interception in the Illinois end zone. It didn't help that the Tar Heels got almost nothing out of running backs Demon June and Benjamin Hall and the defense couldn't stop Illinois."
+ },
  "slot": "B19"
 }

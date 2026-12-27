@@ -1,0 +1,380 @@
+{
+ "id": "401874420",
+ "date": "2026-12-26T22:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "3:45 - 4th",
+ "home": {
+  "id": "2117",
+  "name": "Central Michigan",
+  "nick": "Chippewas",
+  "abbr": "CMU",
+  "color": "4c0027",
+  "score": 24,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   10,
+   7,
+   0
+  ]
+ },
+ "away": {
+  "id": "276",
+  "name": "Marshall",
+  "nick": "Thundering Herd",
+  "abbr": "MRSH",
+  "color": "00b140",
+  "score": 41,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   7,
+   14,
+   3,
+   17
+  ]
+ },
+ "venue": "Hancock Whitney Stadium",
+ "city": "Mobile",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "MRSH -7",
+  "ou": 42.5,
+  "spread": 7.0
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "7:41",
+   "team": "CMU",
+   "type": "Touchdown",
+   "text": "M. Beamon run for 8 yds, for a TD (B. Doak KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "2:53",
+   "team": "MRSH",
+   "type": "Touchdown",
+   "text": "C. Del Rio-Wilson run for 3 yds, for a TD (J. Diaz Nicholas KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:47",
+   "team": "CMU",
+   "type": "Field Goal",
+   "text": "B. Doak 38 yd FG GOOD",
+   "home": 10,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:10",
+   "team": "MRSH",
+   "type": "Touchdown",
+   "text": "TJ Lester run for 45 yds, for a TD (J. Diaz Nicholas KICK)",
+   "home": 10,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "2:13",
+   "team": "CMU",
+   "type": "Touchdown",
+   "text": "J. Clerveaux run for 2 yds, for a TD (B. Doak KICK)",
+   "home": 17,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "0:32",
+   "team": "MRSH",
+   "type": "Touchdown",
+   "text": "Z. Turner pass to C. Culliver for 12 yds, for a TD (J. Diaz Nicholas KICK)",
+   "home": 17,
+   "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "8:56",
+   "team": "CMU",
+   "type": "Touchdown",
+   "text": "N. Woodford run for 10 yds, for a TD (B. Doak KICK)",
+   "home": 24,
+   "away": 21
+  },
+  {
+   "q": 3,
+   "clock": "5:01",
+   "team": "MRSH",
+   "type": "Field Goal",
+   "text": "J. Diaz Nicholas 27 yd FG GOOD",
+   "home": 24,
+   "away": 24
+  },
+  {
+   "q": 4,
+   "clock": "12:22",
+   "team": "MRSH",
+   "type": "Touchdown",
+   "text": "TJ Lester run for 3 yds, for a TD (J. Diaz Nicholas KICK)",
+   "home": 24,
+   "away": 31
+  },
+  {
+   "q": 4,
+   "clock": "10:47",
+   "team": "MRSH",
+   "type": "Touchdown",
+   "text": "TJ Lester run for 8 yds, for a TD (J. Diaz Nicholas KICK)",
+   "home": 24,
+   "away": 38
+  },
+  {
+   "q": 4,
+   "clock": "6:20",
+   "team": "MRSH",
+   "type": "Field Goal",
+   "text": "J. Diaz Nicholas 48 yd FG GOOD",
+   "home": 24,
+   "away": 41
+  }
+ ],
+ "drives": [
+  {
+   "team": "CMU",
+   "q": 1,
+   "start": "15:00",
+   "desc": "13 plays, 75 yards, 7:19",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MRSH",
+   "q": 1,
+   "start": "7:35",
+   "desc": "9 plays, 75 yards, 4:42",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CMU",
+   "q": 1,
+   "start": "2:53",
+   "desc": "11 plays, 54 yards, 6:06",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MRSH",
+   "q": 2,
+   "start": "11:39",
+   "desc": "2 plays, 61 yards, 0:29",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CMU",
+   "q": 2,
+   "start": "11:10",
+   "desc": "14 plays, 75 yards, 8:57",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MRSH",
+   "q": 2,
+   "start": "2:06",
+   "desc": "1 play, 6 yards, 0:14",
+   "result": "Interception"
+  },
+  {
+   "team": "CMU",
+   "q": 2,
+   "start": "1:52",
+   "desc": "3 plays, 3 yards, 0:23",
+   "result": "Punt"
+  },
+  {
+   "team": "MRSH",
+   "q": 2,
+   "start": "1:38",
+   "desc": "6 plays, 80 yards, 0:57",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CMU",
+   "q": 2,
+   "start": "0:27",
+   "desc": "1 play, 8 yards, 0:27",
+   "result": "End Of Half"
+  },
+  {
+   "team": "MRSH",
+   "q": 3,
+   "start": "14:53",
+   "desc": "4 plays, 17 yards, 2:08",
+   "result": "Punt"
+  },
+  {
+   "team": "CMU",
+   "q": 3,
+   "start": "12:45",
+   "desc": "7 plays, 80 yards, 3:49",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MRSH",
+   "q": 3,
+   "start": "8:50",
+   "desc": "9 plays, 56 yards, 3:49",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CMU",
+   "q": 3,
+   "start": "5:01",
+   "desc": "3 plays, 3 yards, 1:42",
+   "result": "Punt"
+  },
+  {
+   "team": "MRSH",
+   "q": 3,
+   "start": "3:19",
+   "desc": "11 plays, 67 yards, 5:57",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CMU",
+   "q": 4,
+   "start": "12:13",
+   "desc": "2 plays, -3 yards, 0:49",
+   "result": "Interception"
+  },
+  {
+   "team": "MRSH",
+   "q": 4,
+   "start": "11:21",
+   "desc": "2 plays, 17 yards, 0:34",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CMU",
+   "q": 4,
+   "start": "10:39",
+   "desc": "4 plays, 9 yards, 2:11",
+   "result": "Downs"
+  },
+  {
+   "team": "MRSH",
+   "q": 4,
+   "start": "8:28",
+   "desc": "4 plays, 0 yards, 2:08",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CMU",
+   "q": 4,
+   "start": "6:20",
+   "desc": "10 plays, 46 yards, 2:35",
+   "result": "Missed FG"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "CMU",
+   "cat": "Passing Yards",
+   "who": "Marcus Beamon",
+   "line": "10/19, 103 YDS, 1 INT"
+  },
+  {
+   "team": "CMU",
+   "cat": "Rushing Yards",
+   "who": "Jayden Clerveaux",
+   "line": "18 CAR, 114 YDS, 1 TD"
+  },
+  {
+   "team": "CMU",
+   "cat": "Receiving Yards",
+   "who": "Justin Ruffin Jr.",
+   "line": "2 REC, 40 YDS"
+  },
+  {
+   "team": "CMU",
+   "cat": "Tackles",
+   "who": "Darrell Bryant Jr.",
+   "line": "8"
+  },
+  {
+   "team": "MRSH",
+   "cat": "Passing Yards",
+   "who": "Zion Turner",
+   "line": "11/16, 147 YDS, 1 TD"
+  },
+  {
+   "team": "MRSH",
+   "cat": "Rushing Yards",
+   "who": "TJ Lester",
+   "line": "10 CAR, 130 YDS, 3 TD"
+  },
+  {
+   "team": "MRSH",
+   "cat": "Receiving Yards",
+   "who": "Xayvion Turner-Bradshaw",
+   "line": "5 REC, 85 YDS"
+  },
+  {
+   "team": "MRSH",
+   "cat": "Sacks",
+   "who": "Kelvon McBride",
+   "line": "1"
+  },
+  {
+   "team": "MRSH",
+   "cat": "Tackles",
+   "who": "Caleb Clark-Glover",
+   "line": "10"
+  }
+ ],
+ "stats": {
+  "MRSH": {
+   "1st Downs": "18",
+   "3rd down efficiency": "4-8",
+   "4th down efficiency": "1-1",
+   "Total Yards": "403",
+   "Passing": "170",
+   "Comp/Att": "13/19",
+   "Yards per pass": "8.9",
+   "Rushing": "233",
+   "Rushing Attempts": "28",
+   "Yards per rush": "8.3",
+   "Penalties": "4-41",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "21:35"
+  },
+  "CMU": {
+   "1st Downs": "21",
+   "3rd down efficiency": "8-15",
+   "4th down efficiency": "1-2",
+   "Total Yards": "351",
+   "Passing": "103",
+   "Comp/Att": "10/19",
+   "Yards per pass": "5.4",
+   "Rushing": "248",
+   "Rushing Attempts": "47",
+   "Yards per rush": "5.3",
+   "Penalties": "4-25",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "34:40"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B20"
+}
