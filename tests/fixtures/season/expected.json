@@ -119,5 +119,35 @@
     "HALF": "Keith",
     "Q3": "Austin",
     "FINAL": "Jessica"
+  },
+  "B17": {
+    "Q1": "Christopher",
+    "HALF": "Adam",
+    "Q3": "Brett",
+    "FINAL": "Gray Z."
+  },
+  "B18": {
+    "Q1": "Dustin",
+    "HALF": "Austin",
+    "Q3": "Casey",
+    "FINAL": "Larry I."
+  },
+  "B19": {
+    "Q1": "Gray M.",
+    "HALF": "Nathan",
+    "Q3": "Austin",
+    "FINAL": "John Th."
+  },
+  "B20": {
+    "Q1": "Brett",
+    "HALF": "Keith",
+    "Q3": "John Ta.",
+    "FINAL": "Larry E."
+  },
+  "B21": {
+    "Q1": "Gray Z.",
+    "HALF": "Gray Z.",
+    "Q3": "Keith",
+    "FINAL": "Shannon"
   }
 }
