@@ -1,9 +1,9 @@
 {
  "id": "401874420",
  "date": "2026-12-26T22:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "3:45 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2117",
   "name": "Central Michigan",
@@ -12,7 +12,7 @@
   "color": "4c0027",
   "score": 24,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    7,
@@ -28,8 +28,8 @@
   "abbr": "MRSH",
   "color": "00b140",
   "score": 41,
-  "winner": false,
-  "record": "7-5",
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    7,
@@ -40,7 +40,7 @@
  },
  "venue": "Hancock Whitney Stadium",
  "city": "Mobile",
- "attendance": null,
+ "attendance": 17101,
  "weather": null,
  "line": {
   "details": "MRSH -7",
@@ -53,7 +53,7 @@
    "clock": "7:41",
    "team": "CMU",
    "type": "Touchdown",
-   "text": "M. Beamon run for 8 yds, for a TD (B. Doak KICK)",
+   "text": "Marcus Beamon 8 Yd Run (Braxton Doak Kick)",
    "home": 7,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "2:53",
    "team": "MRSH",
    "type": "Touchdown",
-   "text": "C. Del Rio-Wilson run for 3 yds, for a TD (J. Diaz Nicholas KICK)",
+   "text": "Carlos Del Rio-Wilson 3 Yd Run (Jorge Diaz Nicolas Kick)",
    "home": 7,
    "away": 7
   },
@@ -71,7 +71,7 @@
    "clock": "11:47",
    "team": "CMU",
    "type": "Field Goal",
-   "text": "B. Doak 38 yd FG GOOD",
+   "text": "Braxton Doak 38 Yd Field Goal  ",
    "home": 10,
    "away": 7
   },
@@ -80,7 +80,7 @@
    "clock": "11:10",
    "team": "MRSH",
    "type": "Touchdown",
-   "text": "TJ Lester run for 45 yds, for a TD (J. Diaz Nicholas KICK)",
+   "text": "TJ Lester 45 Yd Run (Jorge Diaz Nicolas Kick)",
    "home": 10,
    "away": 14
   },
@@ -89,7 +89,7 @@
    "clock": "2:13",
    "team": "CMU",
    "type": "Touchdown",
-   "text": "J. Clerveaux run for 2 yds, for a TD (B. Doak KICK)",
+   "text": "Jayden Clerveaux 2 Yd Run (Braxton Doak Kick)",
    "home": 17,
    "away": 14
   },
@@ -98,7 +98,7 @@
    "clock": "0:32",
    "team": "MRSH",
    "type": "Touchdown",
-   "text": "Z. Turner pass to C. Culliver for 12 yds, for a TD (J. Diaz Nicholas KICK)",
+   "text": "Chris Culliver 12 Yd pass from Zion Turner (Jorge Diaz Nicolas Kick)",
    "home": 17,
    "away": 21
   },
@@ -107,7 +107,7 @@
    "clock": "8:56",
    "team": "CMU",
    "type": "Touchdown",
-   "text": "N. Woodford run for 10 yds, for a TD (B. Doak KICK)",
+   "text": "Nick Woodford 10 Yd Run (Braxton Doak Kick)",
    "home": 24,
    "away": 21
   },
@@ -116,7 +116,7 @@
    "clock": "5:01",
    "team": "MRSH",
    "type": "Field Goal",
-   "text": "J. Diaz Nicholas 27 yd FG GOOD",
+   "text": "Jorge Diaz Nicolas 27 Yd Field Goal  ",
    "home": 24,
    "away": 24
   },
@@ -125,7 +125,7 @@
    "clock": "12:22",
    "team": "MRSH",
    "type": "Touchdown",
-   "text": "TJ Lester run for 3 yds, for a TD (J. Diaz Nicholas KICK)",
+   "text": "TJ Lester 3 Yd Run (Jorge Diaz Nicolas Kick)",
    "home": 24,
    "away": 31
   },
@@ -134,7 +134,7 @@
    "clock": "10:47",
    "team": "MRSH",
    "type": "Touchdown",
-   "text": "TJ Lester run for 8 yds, for a TD (J. Diaz Nicholas KICK)",
+   "text": "TJ Lester 8 Yd Run (Jorge Diaz Nicolas Kick)",
    "home": 24,
    "away": 38
   },
@@ -143,7 +143,7 @@
    "clock": "6:20",
    "team": "MRSH",
    "type": "Field Goal",
-   "text": "J. Diaz Nicholas 48 yd FG GOOD",
+   "text": "Jorge Diaz Nicolas 48 Yd Field Goal  ",
    "home": 24,
    "away": 41
   }
@@ -188,14 +188,14 @@
    "team": "MRSH",
    "q": 2,
    "start": "2:06",
-   "desc": "1 play, 6 yards, 0:14",
+   "desc": "1 play, 5 yards, 0:14",
    "result": "Interception"
   },
   {
    "team": "CMU",
    "q": 2,
    "start": "1:52",
-   "desc": "3 plays, 3 yards, 0:23",
+   "desc": "3 plays, 5 yards, 0:23",
    "result": "Punt"
   },
   {
@@ -258,7 +258,7 @@
    "team": "MRSH",
    "q": 4,
    "start": "11:21",
-   "desc": "2 plays, 17 yards, 0:34",
+   "desc": "2 plays, 17 yards, 0:37",
    "result": "Touchdown"
   },
   {
@@ -281,6 +281,20 @@
    "start": "6:20",
    "desc": "10 plays, 46 yards, 2:35",
    "result": "Missed FG"
+  },
+  {
+   "team": "MRSH",
+   "q": 4,
+   "start": "3:45",
+   "desc": "3 plays, 2 yards, 1:59",
+   "result": "Punt"
+  },
+  {
+   "team": "MRSH",
+   "q": 4,
+   "start": "2:00",
+   "desc": "3 plays, -1 yard, 1:46",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -342,20 +356,20 @@
  "stats": {
   "MRSH": {
    "1st Downs": "18",
-   "3rd down efficiency": "4-8",
+   "3rd down efficiency": "4-10",
    "4th down efficiency": "1-1",
-   "Total Yards": "403",
+   "Total Yards": "404",
    "Passing": "170",
    "Comp/Att": "13/19",
    "Yards per pass": "8.9",
-   "Rushing": "233",
-   "Rushing Attempts": "28",
-   "Yards per rush": "8.3",
+   "Rushing": "234",
+   "Rushing Attempts": "33",
+   "Yards per rush": "7.1",
    "Penalties": "4-41",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": "21:35"
+   "Possession": "25:20"
   },
   "CMU": {
    "1st Downs": "21",
@@ -369,12 +383,19 @@
    "Rushing Attempts": "47",
    "Yards per rush": "5.3",
    "Penalties": "4-25",
-   "Turnovers": "1",
-   "Fumbles lost": "0",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
    "Interceptions thrown": "1",
    "Possession": "34:40"
   }
  },
- "espn_headline": null,
+ "espn_headline": "TJ Lester powers Marshall to 41-24 victory over Central Michigan in 68 Ventures Bowl",
+ "recap": {
+  "headline": "TJ Lester powers Marshall to 41-24 victory over Central Michigan in 68 Ventures Bowl",
+  "source": "AP",
+  "published": "2026-12-27T02:14:31Z",
+  "type": "Recap",
+  "text": "MOBILE, Ala. -- \u2014 TJ Lester rushed for 130 yards and three touchdowns \u2014 both career highs \u2014 and Marshall beat Central Michigan 41-24 on Saturday to win the 68 Ventures Bowl at Hancock Whitney Stadium. \r Lester's 50-yard gain on a fourth-and-1 run set up Carlos Del Rio-Wilson's 3-yard touchdown run to tie it 7-all after one quarter. \r The sophomore's sixth carry resulted in a 45-yard touchdown and a 14-10 lead in the second. Lester added a 3-yarder early in the fourth to give the Thundering Herd (8-5) the lead for good. \r Zion Turner totaled 147 yards on 11-for-16 passing for Marshall with a touchdown to Chris Cullliver. Turner replaced Del Rio-Wilson for the final drive of the first half after an interception. Freshman Jorge Diaz Nicolas kicked two field goals to tie Marshall's single-season record with 21. \r Marcus Beamon completed 10 of 19 passes for 103 yards in his first career start for the Chippewas (6-7). The senior had an 8-yard touchdown run on the opening drive. \r Jayden Clerveaux rushed for 114 yards and a touchdown, while Nick Woodford added a touchdown and 97 of the Chippewas' 248 rushing yards. \r Turner led Marshall 80 yards in six plays, connecting with Culliver for a 12-yard touchdown with 32 seconds remaining and a 21-17 advantage at halftime. \r Lester scored on a 3-yard run early in the fourth for a 31-24 lead.. \r Jalen Marshall picked off Beamon and Lester ran it in from 8 yards out two plays later for a two-score lead with 10:47 remaining. \r Marshall has gone 13-12 in two seasons under Tony Gibson. The Herd improve to 14-6 in bowl games and the .700 winning percentage is second only to Army (9-3, .750) among FBS schools with at least 10 appearances. \r Matt Drinkall has led Central Michigan to a 13-13 record in his two seasons."
+ },
  "slot": "B20"
 }

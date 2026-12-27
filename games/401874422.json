@@ -1,21 +1,23 @@
 {
  "id": "401874422",
  "date": "2026-12-27T00:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "5:32 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2116",
   "name": "UCF",
   "nick": "Knights",
   "abbr": "UCF",
   "color": "000000",
-  "score": 7,
-  "winner": false,
-  "record": "6-6",
+  "score": 24,
+  "winner": true,
+  "record": "7-6",
   "rank": null,
   "ls": [
    0,
+   10,
+   7,
    7
   ]
  },
@@ -27,16 +29,18 @@
   "color": "5e0a2f",
   "score": 3,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    3,
+   0,
+   0,
    0
   ]
  },
  "venue": "Mountain America Stadium",
  "city": "Tempe",
- "attendance": null,
+ "attendance": 30173,
  "weather": null,
  "line": {
   "details": "UCF -3.5",
@@ -49,7 +53,7 @@
    "clock": "6:17",
    "team": "MINN",
    "type": "Field Goal",
-   "text": "L. Drzewiecki 56 yd FG GOOD",
+   "text": "Luke Drzewiecki 56 Yd Field Goal  ",
    "home": 0,
    "away": 3
   },
@@ -58,8 +62,35 @@
    "clock": "14:54",
    "team": "UCF",
    "type": "Touchdown",
-   "text": "R. Marriott pass to J. Derry for 15 yds, for a TD (W. Stone KICK)",
+   "text": "Josh Derry 15 Yd pass from Rocco Marriott (Will Stone Kick)",
    "home": 7,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "4:50",
+   "team": "UCF",
+   "type": "Field Goal",
+   "text": "Will Stone 40 Yd Field Goal  ",
+   "home": 10,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "1:21",
+   "team": "UCF",
+   "type": "Touchdown",
+   "text": "Landen Chambers 1 Yd Run (Will Stone Kick)",
+   "home": 17,
+   "away": 3
+  },
+  {
+   "q": 4,
+   "clock": "0:21",
+   "team": "UCF",
+   "type": "Touchdown",
+   "text": "Caleb Rollerson 63 Yd pass from Alonza Barnett III (Will Stone Kick)",
+   "home": 24,
    "away": 3
   }
  ],
@@ -89,7 +120,7 @@
    "team": "MINN",
    "q": 1,
    "start": "7:40",
-   "desc": "4 plays, 7 yards, 1:29",
+   "desc": "4 plays, 4 yards, 1:29",
    "result": "Field Goal"
   },
   {
@@ -137,9 +168,107 @@
   {
    "team": "UCF",
    "q": 2,
-   "start": null,
-   "desc": "4 plays, 22 yards, 1:36",
-   "result": null
+   "start": "7:40",
+   "desc": "6 plays, 13 yards, 2:55",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MINN",
+   "q": 2,
+   "start": "4:50",
+   "desc": "3 plays, 7 yards, 2:06",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 2,
+   "start": "2:32",
+   "desc": "9 plays, 64 yards, 2:44",
+   "result": "Missed FG"
+  },
+  {
+   "team": "MINN",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, -5 yards, 2:01",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 3,
+   "start": "12:47",
+   "desc": "4 plays, 15 yards, 1:57",
+   "result": "Punt"
+  },
+  {
+   "team": "MINN",
+   "q": 3,
+   "start": "10:54",
+   "desc": "9 plays, 38 yards, 4:31",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 3,
+   "start": "6:26",
+   "desc": "3 plays, 4 yards, 1:05",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 3,
+   "start": "5:13",
+   "desc": "8 plays, 45 yards, 4:05",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MINN",
+   "q": 3,
+   "start": "1:14",
+   "desc": "3 plays, -5 yards, 2:55",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 4,
+   "start": "13:13",
+   "desc": "3 plays, 0 yards, 0:21",
+   "result": "Punt"
+  },
+  {
+   "team": "MINN",
+   "q": 4,
+   "start": "12:54",
+   "desc": "6 plays, 16 yards, 2:53",
+   "result": "Punt"
+  },
+  {
+   "team": "UCF",
+   "q": 4,
+   "start": "9:49",
+   "desc": "7 plays, 26 yards, 4:19",
+   "result": "Punt"
+  },
+  {
+   "team": "MINN",
+   "q": 4,
+   "start": "5:37",
+   "desc": "11 plays, 67 yards, 2:52",
+   "result": "Interception"
+  },
+  {
+   "team": "UCF",
+   "q": 4,
+   "start": "2:00",
+   "desc": "5 plays, 80 yards, 2:33",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MINN",
+   "q": 4,
+   "start": "0:15",
+   "desc": "2 plays, 13 yards, 0:15",
+   "result": "End Of Quarter"
   }
  ],
  "leaders": [
@@ -147,87 +276,106 @@
    "team": "UCF",
    "cat": "Passing Yards",
    "who": "Alonza Barnett III",
-   "line": "6/13, 74 YDS"
+   "line": "10/20, 160 YDS, 1 TD"
   },
   {
    "team": "UCF",
    "cat": "Rushing Yards",
-   "who": "Alonza Barnett III",
-   "line": "5 CAR, 27 YDS"
+   "who": "Duke Watson",
+   "line": "12 CAR, 49 YDS"
   },
   {
    "team": "UCF",
    "cat": "Receiving Yards",
-   "who": "Josh Derry",
-   "line": "4 REC, 74 YDS, 1 TD"
+   "who": "Caleb Rollerson",
+   "line": "2 REC, 100 YDS, 1 TD"
+  },
+  {
+   "team": "UCF",
+   "cat": "Sacks",
+   "who": "Jayden Bellamy",
+   "line": "1"
   },
   {
    "team": "UCF",
    "cat": "Tackles",
-   "who": "Caleb Flagg",
-   "line": "3"
+   "who": "Lewis Carter",
+   "line": "8"
   },
   {
    "team": "MINN",
    "cat": "Passing Yards",
    "who": "Max Shikenjanski",
-   "line": "2/7, 25 YDS, 1 INT"
+   "line": "13/27, 122 YDS, 2 INT"
   },
   {
    "team": "MINN",
    "cat": "Rushing Yards",
-   "who": "Darius Taylor",
-   "line": "7 CAR, 14 YDS"
+   "who": "Xavier Ford",
+   "line": "6 CAR, 26 YDS"
   },
   {
    "team": "MINN",
    "cat": "Receiving Yards",
    "who": "Darius Taylor",
-   "line": "1 REC, 13 YDS"
+   "line": "5 REC, 37 YDS"
+  },
+  {
+   "team": "MINN",
+   "cat": "Sacks",
+   "who": "Matt Kingsbury",
+   "line": "3"
   },
   {
    "team": "MINN",
    "cat": "Tackles",
    "who": "Matt Kingsbury",
-   "line": "7"
+   "line": "13"
   }
  ],
  "stats": {
   "MINN": {
-   "1st Downs": "3",
-   "3rd down efficiency": "0-4",
+   "1st Downs": "13",
+   "3rd down efficiency": "3-13",
    "4th down efficiency": "0-0",
-   "Total Yards": "49",
-   "Passing": "25",
-   "Comp/Att": "2/7",
-   "Yards per pass": "3.6",
-   "Rushing": "24",
-   "Rushing Attempts": "12",
-   "Yards per rush": "2.0",
-   "Penalties": "2-9",
-   "Turnovers": "1",
-   "Fumbles lost": "0",
-   "Interceptions thrown": "1",
-   "Possession": "10:49"
+   "Total Yards": "184",
+   "Passing": "122",
+   "Comp/Att": "13/27",
+   "Yards per pass": "4.5",
+   "Rushing": "62",
+   "Rushing Attempts": "29",
+   "Yards per rush": "2.1",
+   "Penalties": "5-27",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "28:35"
   },
   "UCF": {
-   "1st Downs": "7",
-   "3rd down efficiency": "3-7",
-   "4th down efficiency": "0-1",
-   "Total Yards": "161",
-   "Passing": "89",
-   "Comp/Att": "7/15",
-   "Yards per pass": "5.9",
-   "Rushing": "72",
-   "Rushing Attempts": "16",
-   "Yards per rush": "4.5",
-   "Penalties": "3-25",
+   "1st Downs": "17",
+   "3rd down efficiency": "4-15",
+   "4th down efficiency": "1-2",
+   "Total Yards": "391",
+   "Passing": "249",
+   "Comp/Att": "15/30",
+   "Yards per pass": "8.3",
+   "Rushing": "142",
+   "Rushing Attempts": "40",
+   "Yards per rush": "3.6",
+   "Penalties": "6-50",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "13:02"
+   "Possession": "31:25"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Marriott gets his points, UCF ends Minnesota's 9-game bowl winning streak at Cactus Bowl",
+ "recap": {
+  "headline": "Marriott gets his points, UCF ends Minnesota's 9-game bowl winning streak at Cactus Bowl",
+  "source": "AP",
+  "published": "2026-12-27T03:56:31Z",
+  "type": "Recap",
+  "text": "TEMPE, Ariz. -- \u2014 UCF closed out an injury-plagued, up-and-down season with a win and banked some Marriott points for the future. \r Freshman Rocco Marriott threw a touchdown pass in his first significant playing time of the season and UCF ended Minnesota's nine-game bowl winning streak with a 24-3 victory in the Cactus Bowl on Saturday night. \r \u201cI told him walking off the field: `You're the future,'\u201d UCF safety Jayden Willians said. \r The Knights (7-6) had a roller-coaster second season under coach Scott Frost, alternating wins and losses since beating then-No. 2 BYU in late October. \r UCF closed it out with a flourish, shutting down Minnesota (6-7) in the Cactus Bowl\u2019s return to Arizona State after a nine-year run at Chase Field, home of baseball\u2019s Arizona Diamondbacks. \r Marriott led two UCF touchdown drives and Alonza Barnett III hit Caleb Rollerson on a 63-yard TD pass in the closing seconds to finish off a season filled with injuries to significant players. \r \u201cIt was a challenge, I think, for everybody to get the guys really fired off and really excited to play this game,\u201d Frost said. \u201cIt speaks to the love the guys in the locker room have for each other.\u201d \r The Gophers sputtered offensively after three quarterbacks \u2014 starter Drake Lindsey among them \u2014 announced they were entering the transfer portal. Minnesota was held to 184 total yards, had a punt blocked and lost a fumble on a punt return to end the second-longest bowl winning streak in FBS history. \r Max Shikenjanski had 122 yards on 13-of-27 passing with two interceptions in his first career start. \r \u201cWe have the ability to play better than we did tonight, that's for sure,\u201d Minnesota coach P.J. Fleck said. \u201cNo matter who it is, we can play better.\u201d \r The Knights used two quarterbacks this season, with Barnett and Keyone Jenkins each throwing for more than 1,200 yards. They did the same for the Cactus Bowl, only with Barnett and Marriott. \r Marriott, the highest-rated quarterback recruit in program history, had attempted six passes all season, yet rose to the moment when his turn came after Barnett got the start. \r Marriott had a 23-yard touchdown run in the second quarter negated by a holding call, but bounced back by throwing a 15-yard touchdown pass to Josh Derry. \r Marriott showed nice touch throwing on the run in the third quarter, converting a fourth-and-1 with a 24-yard pass to Tyren Hornes to Minnesota's 2. Landen Chambers scored two plays later on a 2-yard run to put the Knights up 17-3. \r Marriott finished with 89 yards on 5-of-10 passing. Barnett was 10 of 20 for 160 yards. \r \u201cWe got contributions from a lot of guys and the defense played lights out all game,\u201d Frost said. \r Without Lindsey, Michael Merdinger and Owen Lansu, Minnesota turned to Shikenjanski, a senior who had attempted eight passes over the past two seasons. \r Shikenjanski had a hard time finding receivers downfield and had a pass intercepted near midfield in the Gophers' sputtering first half. Minnesota had 56 yards of offense in the half, its only points coming Luke Drzewiecki's Cactus Bowl-record 56-yard field goal. \r Shikenjanski finally got the Gophers moving in the fourth quarter, but had a pass intercepted in the end zone. \r \u201cAny loss is frustrating,\u201d Minnesota defensive back Aydan Gousby said. \u201cYou have to take advantage of the opportunity presented to you and we didn't do that tonight.\u201d \r The takeaway\r Minnesota: The Gophers had been one of the nation's best teams in bowl games, needing two wins to match Florida State's record. Minnesota saw its run come up short with a mistake-prone trip to the desert. \r UCF: The Knights made the most of their first bowl game game since 2023 and may have found their quarterback of the future in Marriott. \r Up ne\r xt\r Minnesota opens the 2027 season at home against San Jose State on Sept. 2. \r UCF hosts Louisiana on Aug. 28 to open the 2027 season."
+ },
  "slot": "B21"
 }
