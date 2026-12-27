@@ -1,0 +1,87 @@
+{
+ "subject": "Keith would like a word with UCF",
+ "preheader": "Plus: Gray Z.'s $29 day and Peyton's 24-yard problem.",
+ "headline": "UCF Throws Deep Up 14, and Keith's $19 Goes to Shannon",
+ "dek": "Keith's {3-7} was 96% to win the Cactus Bowl final with 66 seconds left. A 63-yard touchdown with 21 seconds left, by a team already up 14, moved it to Shannon.",
+ "tiles": [
+  [
+   "5",
+   "GAMES"
+  ],
+  [
+   "+$29",
+   "GRAY Z.'S DAY"
+  ],
+  [
+   "$99",
+   "LARRY E. IN FRONT"
+  ]
+ ],
+ "intro": "Good morning. Five bowls, four of them won by double digits, and the best moment of the day came in a game that was already over. The short version:",
+ "bullets": [
+  "**Shannon** won the Cactus Bowl final on {3-4!} from 1% with 21 seconds left: $19, and seventh place to fourth.",
+  "**Gray Z.** had the best day in the pool, $29: the Pinstripe Bowl final on {4-0!} plus the Cactus Bowl first quarter and half. Nineteenth to 11th.",
+  "Six people ended a payout drought, led by **Adam**, whose Pinstripe Bowl half on {7-7!} was a first dollar after eight game days. **Kellianne** is now the last one waiting."
+ ],
+ "lead": {
+  "slot": "B21",
+  "title": "Cactus Bowl: Minnesota 3, UCF 24",
+  "paragraphs": [
+   "Minnesota scored once all night. Luke Drzewiecki's 56-yard field goal with 6:17 to go in the opening quarter was a Cactus Bowl record and Gray Z.'s first quarter, on {3-0!}. The same square took the half, because UCF's Will Stone missed from 29 yards as time ran out. A make meant 3-13, Dustin's square, and Dustin was 65% when the kick went up.",
+   "Late in the third, on fourth-and-1, freshman Rocco Marriott (six pass attempts all year before Saturday) hit Tyren Hornes for 24 yards to the Minnesota 2, and Keith went from 2% to 62% for the quarter. Landen Chambers scored from the 1 with 1:21 left: 3-17, {3-7!}, Keith, $3. That score also put the final on Keith's square, and the scoreboard then sat still for 16 minutes of game clock. Minnesota's one real threat ended in the end zone, where R. Stroud picked off Max Shikenjanski at 3:02. A touchdown there meant 10-17, Brett's square; the pick took Brett from 37% to 7% and Keith from 34% to 76%. With 1:06 left, Keith was 96% to win $19.",
+   "UCF got the ball back on the touchback, up two touchdowns with about three minutes to kill, and went 80 yards in five plays instead. On the last one, with 21 seconds left, Alonza Barnett III, playing his final game for UCF, threw 63 yards to Caleb Rollerson. 3-24, {3-4!}, Shannon, who was at 1% the snap before. Keith went from 96% to nothing. (Up 14 with a minute left, the custom is to kneel. Keith would like the custom enforced.)",
+   "Keith still made $10 (the Cactus third quarter and the 68 Ventures half), Keith's fourth straight paid game day and 11th payout, more than anyone. Shannon's was his third final, which ties Larry E. for the most."
+  ],
+  "chart": {
+   "people": [
+    "Shannon",
+    "Keith",
+    "Brett"
+   ],
+   "caption": "Chances at the Cactus Bowl final. Keith held 3-7 from late in the third until Rollerson's touchdown with 21 seconds left."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "B21",
+  "moment": "FINAL",
+  "swing": 0,
+  "person": "Shannon",
+  "card_text": "Alonza Barnett III to Caleb Rollerson, 63 yards for a touchdown with 21 seconds left. Minnesota 3, UCF 24.",
+  "style": "team",
+  "placement": "lead",
+  "label": "THE THROW"
+ },
+ "games": {
+  "B17": "Northwestern won 20-14, its seventh straight bowl win. Down six with 1:13 left, Virginia faced fourth-and-6 at the Northwestern 10. Brett's {7-0} needed Virginia to settle for a field goal (17-20) and was 48% a play earlier; Virginia, reasonably, went for it. Alijah Jones broke up Beau Pribula's pass, and the final stayed on Gray Z.'s {4-0!}: $19. Before that, Xavier Brown's 4-yard touchdown 32 seconds before halftime made it 7-7, and Adam's {7-7!} survived a fourth-down sack on the last snap. Adam's first payout of the bowl season.",
+  "B18": "James Madison won 31-17 and never trailed. JC Evans threw touchdowns of 50 and 65 yards; the second made it 28-17 and gave Casey the third quarter on {8-7!}. Casey was then 41% for the final with five minutes left, until Morgan Suarez's 43-yard field goal at 4:09: 31-17, {1-7!}, Larry I., $19. Austin took the half on {1-0!}, and Dustin the first quarter.",
+  "B19": "Illinois won 35-14 behind Dane Eisenmenger, a freshman in his first career start, and after trailing 7-0 early didn't give up another point until 2:01 remained. At 35-7, Christopher's {5-7} was 49% for the final with 3:47 left. Then Travis Burgess hit Shamar Easter from 16 yards at 2:01: 35-14, {5-4!}, John Th., $19. Austin got the third quarter on BJ Thurman's touchdown at 1:32, {8-7!}, which erased a 44% chance for Nathan, who had already won the half. Bret Bielema got the mayonnaise bath.",
+  "B20": "Marshall won 41-24 on three TJ Lester touchdown runs. The third, from 8 yards out with 10:47 to go, made it 38-24, Peyton's {8-4}. Four and a half minutes of game clock later Jorge Diaz Nicolas, a freshman, made a 48-yard field goal (his 21st of the year, tying Marshall's record): 41-24, {1-4!}, Larry E., $19. The commissioner's square, handed to the commissioner's father. Keith took the half on {1-7!}. John Ta. took the third with a 27-yarder that tied it 24-24, {4-4!}."
+ },
+ "heartbreak": {
+  "label": "Peyton, 24 yards from a quarter",
+  "text": "Friday's email said the Fenway Bowl's betting line pointed at {8-4}, Trey's, and that Trey was due. Late in the third, at 28-17, Censere Lee caught a 17-yarder at the James Madison 8, and a Pitt touchdown meant 28-24: Trey was 49%. An incompletion at 1:06 made a field goal the likelier finish, 28-20, one of Peyton's squares, and Peyton was 74%. Pitt's kicker missed from 24 yards. Casey's {8-7!} kept the quarter, and Peyton's day ended at $0.",
+  "chart": true,
+  "slot": "B18",
+  "moment": "Q3",
+  "person": "Peyton",
+  "style": "area"
+ },
+ "race_note": "Larry E. is still first, at $99, and Austin trails by $14. Jessica is third at $73, and Shannon and Larry I. are tied for fourth at $67. The race model's new favorite is Larry I., at 10% to win the whole thing (Larry E. is at 9%), on the strength of two payouts all season, both finals. Jessica, its pick on Christmas morning, lost a 40% shot at the Pinstripe final and slid to 6%. $1,513 hasn't been won yet.",
+ "storylines": [
+  {
+   "label": "SETTLED BY A TOUCHBACK",
+   "text": "Gray M. hadn't been paid in five game days. Late in the Duke's Mayo first quarter, tied 7-7, North Carolina was driving and Gray M. was 52% to keep the quarter. Travis Burgess threw it to J. Finley IV in the end zone, and Gray M. went to 95%. Six droughts ended yesterday, and that was the only one saved by an interception."
+  }
+ ],
+ "next_up": [
+  "**Monday, 2 p.m., ESPN:** Military Bowl, Army at Virginia Tech. Virginia Tech by 3.5, 49.5 total, roughly 23-27: {3-7}, Nathan's.",
+  "**Monday, 5 p.m., CW:** Holiday Bowl, Duke at Arizona. Arizona by 4.5, roughly 24-28: {4-8}, Casey's. Miguel and Gray M. have the most riding on Monday, about $4 each."
+ ],
+ "everyone_note": "Below: everybody's single best square for a Monday final, what it was worth before kickoff, and what you'd expect to collect across both of Monday's bowls.",
+ "signoff": "That's all for now. Today is a rest day; the Military Bowl kicks off Monday at 2. Reply with complaints. Keith, yours go to UCF.",
+ "chat_included": true,
+ "chat_line_count": 1,
+ "sent": true,
+ "sent_at": "2026-12-27T11:35:09+00:00"
+}
