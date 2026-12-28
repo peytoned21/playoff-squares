@@ -1,0 +1,332 @@
+{
+ "id": "401874423",
+ "date": "2026-12-28T19:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "11:04 - 4th",
+ "home": {
+  "id": "259",
+  "name": "Virginia Tech",
+  "nick": "Hokies",
+  "abbr": "VT",
+  "color": "6a2c3e",
+  "score": 12,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   5,
+   0,
+   0
+  ]
+ },
+ "away": {
+  "id": "349",
+  "name": "Army",
+  "nick": "Black Knights",
+  "abbr": "ARMY",
+  "color": "000000",
+  "score": 34,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   7,
+   20,
+   7,
+   0
+  ]
+ },
+ "venue": "Navy-Marine Corps Memorial Stadium",
+ "city": "Annapolis",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "ARMY -3.5",
+  "ou": 38.5,
+  "spread": 3.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "8:17",
+   "team": "ARMY",
+   "type": "Touchdown",
+   "text": "C. Hellums run for 1 yd, for a TD (D. Jones KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "4:49",
+   "team": "VT",
+   "type": "Touchdown",
+   "text": "J. Overton Jr. run for 7 yds, for a TD (J. Love KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:57",
+   "team": "ARMY",
+   "type": "Touchdown",
+   "text": "B. Luter run for 8 yds, for a TD (D. Jones KICK)",
+   "home": 7,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "3:12",
+   "team": "ARMY",
+   "type": "Touchdown",
+   "text": "B. Luter run for 33 yds, for a TD (D. Jones KICK)",
+   "home": 7,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "1:11",
+   "team": "VT",
+   "type": "Field Goal",
+   "text": "J. Love 47 yd FG GOOD",
+   "home": 10,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "0:04",
+   "team": "ARMY",
+   "type": "Touchdown",
+   "text": "C. Hellums run for 1 yd, for a TD (D. Jones KICK)",
+   "home": 12,
+   "away": 27
+  },
+  {
+   "q": 2,
+   "clock": "0:04",
+   "team": "VT",
+   "type": "Defensive Two Point Conversion",
+   "text": "C. Chadwick Jr. return for defensive PAT",
+   "home": 12,
+   "away": 27
+  },
+  {
+   "q": 3,
+   "clock": "8:11",
+   "team": "ARMY",
+   "type": "Touchdown",
+   "text": "C. Hellums pass to Z. Mundell for 24 yds, for a TD (D. Jones KICK)",
+   "home": 12,
+   "away": 34
+  }
+ ],
+ "drives": [
+  {
+   "team": "VT",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 9 yards, 1:39",
+   "result": "Punt"
+  },
+  {
+   "team": "ARMY",
+   "q": 1,
+   "start": "13:10",
+   "desc": "8 plays, 80 yards, 5:04",
+   "result": "Touchdown"
+  },
+  {
+   "team": "VT",
+   "q": 1,
+   "start": "8:17",
+   "desc": "7 plays, 69 yards, 3:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ARMY",
+   "q": 1,
+   "start": "4:49",
+   "desc": "12 plays, 75 yards, 7:52",
+   "result": "Touchdown"
+  },
+  {
+   "team": "VT",
+   "q": 2,
+   "start": "11:50",
+   "desc": "4 plays, 13 yards, 2:03",
+   "result": "Interception"
+  },
+  {
+   "team": "ARMY",
+   "q": 2,
+   "start": "9:38",
+   "desc": "10 plays, 72 yards, 6:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "VT",
+   "q": 2,
+   "start": "3:12",
+   "desc": "8 plays, 48 yards, 1:59",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ARMY",
+   "q": 2,
+   "start": "1:11",
+   "desc": "3 plays, 8 yards, 0:26",
+   "result": "Punt"
+  },
+  {
+   "team": "ARMY",
+   "q": 2,
+   "start": "0:04",
+   "desc": "5 plays, 4 yards, 0:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ARMY",
+   "q": 2,
+   "start": "0:02",
+   "desc": "0 plays, 0 yards, 0:00",
+   "result": "End Of Half"
+  },
+  {
+   "team": "ARMY",
+   "q": 3,
+   "start": "14:52",
+   "desc": "3 plays, 8 yards, 2:19",
+   "result": "Punt"
+  },
+  {
+   "team": "VT",
+   "q": 3,
+   "start": "12:19",
+   "desc": "5 plays, 11 yards, 2:05",
+   "result": "Punt"
+  },
+  {
+   "team": "ARMY",
+   "q": 3,
+   "start": "10:20",
+   "desc": "4 plays, 50 yards, 2:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "VT",
+   "q": 3,
+   "start": "8:01",
+   "desc": "8 plays, 37 yards, 4:33",
+   "result": "Downs"
+  },
+  {
+   "team": "ARMY",
+   "q": 4,
+   "start": null,
+   "desc": "9 plays, 35 yards, 6:35",
+   "result": null
+  },
+  {
+   "team": "VT",
+   "q": 4,
+   "start": null,
+   "desc": "1 play, 10 yards, 0:09",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "VT",
+   "cat": "Passing Yards",
+   "who": "Ethan Grunkemeyer",
+   "line": "6/10, 52 YDS, 1 INT"
+  },
+  {
+   "team": "VT",
+   "cat": "Rushing Yards",
+   "who": "Jeffrey Overton Jr.",
+   "line": "21 CAR, 153 YDS, 1 TD"
+  },
+  {
+   "team": "VT",
+   "cat": "Receiving Yards",
+   "who": "Luke Reynolds",
+   "line": "1 REC, 17 YDS"
+  },
+  {
+   "team": "VT",
+   "cat": "Tackles",
+   "who": "Kaleb Spencer",
+   "line": "9"
+  },
+  {
+   "team": "ARMY",
+   "cat": "Passing Yards",
+   "who": "Cale Hellums",
+   "line": "3/3, 33 YDS, 1 TD"
+  },
+  {
+   "team": "ARMY",
+   "cat": "Rushing Yards",
+   "who": "Bryson Luter",
+   "line": "13 CAR, 111 YDS, 2 TD"
+  },
+  {
+   "team": "ARMY",
+   "cat": "Receiving Yards",
+   "who": "Zach Mundell",
+   "line": "2 REC, 27 YDS, 1 TD"
+  },
+  {
+   "team": "ARMY",
+   "cat": "Sacks",
+   "who": "Dillon Stowers",
+   "line": "1"
+  },
+  {
+   "team": "ARMY",
+   "cat": "Tackles",
+   "who": "Deion Miller",
+   "line": "6"
+  }
+ ],
+ "stats": {
+  "ARMY": {
+   "1st Downs": "16",
+   "3rd down efficiency": "3-11",
+   "4th down efficiency": "4-4",
+   "Total Yards": "327",
+   "Passing": "33",
+   "Comp/Att": "3/3",
+   "Yards per pass": "11.0",
+   "Rushing": "294",
+   "Rushing Attempts": "50",
+   "Yards per rush": "5.9",
+   "Penalties": "1-5",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "31:57"
+  },
+  "VT": {
+   "1st Downs": "11",
+   "3rd down efficiency": "1-5",
+   "4th down efficiency": "0-1",
+   "Total Yards": "219",
+   "Passing": "52",
+   "Comp/Att": "6/10",
+   "Yards per pass": "5.2",
+   "Rushing": "167",
+   "Rushing Attempts": "26",
+   "Yards per rush": "6.4",
+   "Penalties": "3-30",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "16:19"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B22"
+}
