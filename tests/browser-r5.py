@@ -107,20 +107,20 @@ with sync_playwright() as p:
     pg = page(br, b, t=t_live); go(pg, '#/')
     card = pg.query_selector('.rn.live .tries')
     exp = pg.evaluate("""() => { const H = __sq, g = H.S.games.B04, d = H.S.digits.B04, o = H.S.sq.owners;
-        // rows = Florida Atlantic (home), cols = UConn (away); UConn scored: cols + 0/1/2
-        return [0, 1, 2].map(k => H.S.players.find(p => p.id === o[H.C.cellFor(d, 0, 6 + k)]).name); }""")
+        // rows = Florida Atlantic (home), cols = UConn (away); UConn scored: cols + 0/1/2, or the defense returns the try: rows + 2
+        return [[0, 6], [0, 7], [0, 8], [2, 6]].map(([r, c]) => H.S.players.find(p => p.id === o[H.C.cellFor(d, r, c)]).name); }""")
     got = [x.inner_text() for x in pg.query_selector_all('.rn.live .try')]
-    ok(card and len(got) == 3 and all(e in g_ for e, g_ in zip(exp, got)), f'5.3 live card outcomes {got} vs owners {exp}')
-    ok(['6-0', '7-0', '8-0'] == [re.search(r'(\d+-\d+)', g_).group(1) for g_ in got], f'5.3 scores away first: {got}')
+    ok(card and len(got) == 4 and all(e in g_ for e, g_ in zip(exp, got)), f'5.3 live card outcomes {got} vs owners {exp}')
+    ok(['6-0', '7-0', '8-0', '6-2'] == [re.search(r'(\d+-\d+)', g_).group(1) for g_ in got], f'5.3 scores away first: {got}')
     go(pg, '#/game/B04', secs=6)
-    ok(len(pg.query_selector_all('.gright .try, .gleft .try, .try')) >= 3, '5.3 outcomes on the game page')
+    ok(len(pg.query_selector_all('.gright .try, .gleft .try, .try')) >= 4, '5.3 outcomes on the game page')
     pg.context.close()
     # end of Q1 with the try pending: Q1 not paid yet
     b = live_board(1, '0:00', 'STATUS_END_PERIOD', 6, 0, 'Joe Fagnano pass complete to X for 20 yds for a TOUCHDOWN', '41')
     pg = page(br, b, t=t_live); go(pg, '#/game/B04')
     held = pg.evaluate("() => { const g = __sq.S.games.B04; return { q1: g.moments.Q1, pay: g.payouts.length, pat: !!(g.parsed && g.parsed.pat) }; }")
     ok(held['q1'] is None and held['pay'] == 0 and held['pat'], f'5.3 Q1 held while the try is pending: {held}')
-    ok(len(pg.query_selector_all('.try')) == 3, '5.3 outcomes shown at the end of the quarter')
+    ok(len(pg.query_selector_all('.try')) == 4, '5.3 outcomes shown at the end of the quarter')
     pg.context.close()
 
     # ---- finished games keep their play-by-play chart (locked games aren't polled; the chart uses the saved event id) ----

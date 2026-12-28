@@ -201,11 +201,11 @@
     const t = tryOutcomes(g), ties = sc => m === 'FINAL' && sc[0] === sc[1];
     const tryView = (p, more) => {
       const mine = me ? t.list.filter(x => x.owner === me && !ties(x.score)) : [], kickX = t.list[1], soon = on.left <= 45 && !ot;
-      const card = x => { const z = ties(x.score); return `<div class="sw-try${x.owner === me && me && !z ? ' me' : ''}"><div class="sw-h">${x.lab === 'kick' ? 'Kick is good' : x.lab === 'missed' ? 'Kick is missed' : 'Two-point try'}</div><div class="sw-tn">${z ? 'Overtime' : x.owner === me && me ? 'You' : esc(nameOf(x.owner))}</div><div class="mono sw-rs">makes it ${x.score.join('-')}</div></div>`; };
+      const card = x => { const z = ties(x.score); return `<div class="sw-try${x.owner === me && me && !z ? ' me' : ''}"><div class="sw-h">${x.lab === 'kick' ? 'Kick is good' : x.lab === 'missed' ? 'Kick is missed' : x.lab === 'returned' ? `${esc((team(t.def) || {}).abbr || t.def)} returns it` : 'Two-point try'}</div><div class="sw-tn">${z ? 'Overtime' : x.owner === me && me ? 'You' : esc(nameOf(x.owner))}</div><div class="mono sw-rs">makes it ${x.score.join('-')}</div></div>`; };
       return `<div class="swv">${swHead(g, m)}<div class="sw-tag">Touchdown ${esc(t.team)}</div>
         <div class="sw-big">${ties(kickX.score) ? 'The kick ties it.' : soon ? 'The kick decides it.' : 'The kick sets the lead.'}</div>
         ${me ? `<p class="sw-note">${mine.length ? `Your <span class="mono">${mine.map(x => dg(id, x.cell)).join(', ')}</span> is alive.` : 'None of these is yours.'}${p == null ? '' : ` Your chance right now: <b class="mono">${pct(p)}</b>.`}</p>` : ''}
-        <div class="sw-tries">${card(kickX)}${card(t.list[0])}</div><div class="sw-try2">${card(t.list[2])}</div>
+        <div class="sw-tries">${card(kickX)}${card(t.list[0])}</div><div class="sw-tries sw-try2">${card(t.list[2])}${card(t.list[3])}</div>
         ${more}${swAlso(id)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
     };
     if (!by) {

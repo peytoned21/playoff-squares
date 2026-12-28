@@ -273,7 +273,7 @@ html.sw-on #app { padding-left: 0; padding-right: 0; }
 .sw-try { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
 .sw-try.me { border: 2px solid var(--gold); } .sw-try.me .sw-h, .sw-try.me .sw-tn { color: var(--goldtxt); }
 .sw-tn { font-family: var(--head); font-weight: 800; font-size: 2.2rem; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
-.sw-try2 .sw-try { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; } .sw-try2 .sw-tn { font-size: 1.2rem; }
+.sw-try2 .sw-try { padding: 8px 12px; } .sw-try2 .sw-tn { font-size: 1.4rem; }
 .sw-note { margin: 0; font-size: .95rem; color: var(--muted); } .sw-note b { color: var(--ivory); }
 .sw-msg { margin: 30px 0; font-size: 1.05rem; text-align: center; color: var(--muted); }
 .sw-fine { margin: auto 0 0; padding-top: 8px; font-size: .75rem; color: var(--muted); text-align: center; }
@@ -2770,11 +2770,11 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const t = tryOutcomes(g), ties = sc => m === 'FINAL' && sc[0] === sc[1];
     const tryView = (p, more) => {
       const mine = me ? t.list.filter(x => x.owner === me && !ties(x.score)) : [], kickX = t.list[1], soon = on.left <= 45 && !ot;
-      const card = x => { const z = ties(x.score); return `<div class="sw-try${x.owner === me && me && !z ? ' me' : ''}"><div class="sw-h">${x.lab === 'kick' ? 'Kick is good' : x.lab === 'missed' ? 'Kick is missed' : 'Two-point try'}</div><div class="sw-tn">${z ? 'Overtime' : x.owner === me && me ? 'You' : esc(nameOf(x.owner))}</div><div class="mono sw-rs">makes it ${x.score.join('-')}</div></div>`; };
+      const card = x => { const z = ties(x.score); return `<div class="sw-try${x.owner === me && me && !z ? ' me' : ''}"><div class="sw-h">${x.lab === 'kick' ? 'Kick is good' : x.lab === 'missed' ? 'Kick is missed' : x.lab === 'returned' ? `${esc((team(t.def) || {}).abbr || t.def)} returns it` : 'Two-point try'}</div><div class="sw-tn">${z ? 'Overtime' : x.owner === me && me ? 'You' : esc(nameOf(x.owner))}</div><div class="mono sw-rs">makes it ${x.score.join('-')}</div></div>`; };
       return `<div class="swv">${swHead(g, m)}<div class="sw-tag">Touchdown ${esc(t.team)}</div>
         <div class="sw-big">${ties(kickX.score) ? 'The kick ties it.' : soon ? 'The kick decides it.' : 'The kick sets the lead.'}</div>
         ${me ? `<p class="sw-note">${mine.length ? `Your <span class="mono">${mine.map(x => dg(id, x.cell)).join(', ')}</span> is alive.` : 'None of these is yours.'}${p == null ? '' : ` Your chance right now: <b class="mono">${pct(p)}</b>.`}</p>` : ''}
-        <div class="sw-tries">${card(kickX)}${card(t.list[0])}</div><div class="sw-try2">${card(t.list[2])}</div>
+        <div class="sw-tries">${card(kickX)}${card(t.list[0])}</div><div class="sw-tries sw-try2">${card(t.list[2])}${card(t.list[3])}</div>
         ${more}${swAlso(id)}<p class="sw-fine">This payout stays open until the try is settled.</p></div>`;
     };
     if (!by) {
@@ -3432,7 +3432,7 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     if (a.length < 3) return '';
     return sparkSvg(a.map(x => x.p), 'since you opened the page', `Your chance since you opened the page: from ${pct(a[0].p)} to ${pct(p)}`);
   }
-  // 5.3: a touchdown whose try hasn't happened yet. What a missed kick, a made kick and a two-point conversion each do
+  // 5.3: a touchdown whose try hasn't happened yet. What a miss, a made kick, a two-point conversion and the defense running it back each do
   // to the squares (display only; the payout itself still waits for the try, in core.parseEvent).
   function tryOutcomes(g) {
     if (!g || !g.live || !g.ev || !g.parsed || !S.sq) return null;
@@ -3443,14 +3443,15 @@ if (typeof module !== 'undefined') module.exports = SquaresOdds;
     const scorer = sc.flip && other ? String(other.team.id) : sc.id;
     const rowsScored = String(g.rowsId) === scorer, d = S.digits[g.slot.id]; if (!d) return null;
     const [r, c] = g.parsed.live, owners = S.sq.owners;
-    const team1 = rowsScored ? g.rowsName : g.colsName;
-    return { team: team1, list: [['missed', 0], ['kick', 1], ['two-point try', 2]].map(([lab, k]) => { const rr = r + (rowsScored ? k : 0), cc = c + (rowsScored ? 0 : k), cell = C.cellFor(d, rr, cc); return { lab, k, cell, owner: owners[cell], score: ah(g, rr, cc) }; }) };
+    const team1 = rowsScored ? g.rowsName : g.colsName, def = rowsScored ? g.colsName : g.rowsName;
+    // A blocked kick, fumble or interception on the try that the defense returns is 2 for the defense (Virginia Tech, Dec 28).
+    return { team: team1, def, list: [['missed', 0, 0], ['kick', 1, 0], ['two-point try', 2, 0], ['returned', 0, 2]].map(([lab, k, kd]) => { const rr = r + (rowsScored ? k : kd), cc = c + (rowsScored ? kd : k), cell = C.cellFor(d, rr, cc); return { lab, k, cell, owner: owners[cell], score: ah(g, rr, cc) }; }) };
   }
   function tryHtml(g) {
     const t = tryOutcomes(g); if (!t) return '';
     const ab = n => (team(n) || {}).abbr || n;
     const m = g.next ? ` for ${esc(lc1(C.MOMENT_LABEL[g.next]))}` : '';
-    return `<div class="tries"><div class="tries-h">Touchdown ${esc(ab(t.team))}. The try decides who leads${m}:</div>${t.list.map(x => `<div class="try${x.owner === S.me && S.me ? ' mine' : ''}"><span class="try-l">${x.lab === 'missed' ? 'Miss' : x.lab === 'kick' ? 'Kick good' : 'Two-point good'}</span> <span class="mono">${x.score.join('-')}</span> → <span class="mono">${dg(g.slot.id, x.cell)}</span> ${pTag(x.owner)}${x.owner === S.me && S.me ? ' <b>(you)</b>' : ''}</div>`).join('')}</div>`;
+    return `<div class="tries"><div class="tries-h">Touchdown ${esc(ab(t.team))}. The try decides who leads${m}:</div>${t.list.map(x => `<div class="try${x.owner === S.me && S.me ? ' mine' : ''}"><span class="try-l">${x.lab === 'missed' ? 'Miss' : x.lab === 'kick' ? 'Kick good' : x.lab === 'returned' ? `${esc(ab(t.def))} returns it` : 'Two-point good'}</span> <span class="mono">${x.score.join('-')}</span> → <span class="mono">${dg(g.slot.id, x.cell)}</span> ${pTag(x.owner)}${x.owner === S.me && S.me ? ' <b>(you)</b>' : ''}</div>`).join('')}</div>`;
   }
   function rightNow() {
     const games = Object.values(S.games), owners = S.sq ? S.sq.owners : null;

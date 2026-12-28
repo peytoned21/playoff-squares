@@ -89,8 +89,8 @@ with sync_playwright() as pw:
     res = pg.evaluate(CHECK); ok(not res['bad'] and res['pool'] and sum(res['modes'].values()) == 25, f"all 25 screens: right numbers, right screen, true standings claims ({res['modes']}, {res['bad'][:3]})")
     # a touchdown waiting for its try
     tri = pg.evaluate("""() => { const {S, viewSweat, tryOutcomes} = __sq, g = S.games[SLOT], c = g.ev.competitions[0]; c.situation = Object.assign({}, c.situation, { lastPlay: { text: 'K. Smith 4 Yd Run TOUCHDOWN', team: { id: g.rowsId } } });
-      const t = tryOutcomes(g), h = viewSweat(SLOT); return { t: !!t, tries: (h.match(/class="sw-try( me)?"/g) || []).length, head: /The kick (decides it|sets the lead)\\./.test(h), names: t && t.list.map(x => x.owner) }; }""")
-    ok(tri['t'] and tri['tries'] == 3 and tri['head'], f'try screen: three outcomes ({tri})')
+      const t = tryOutcomes(g), h = viewSweat(SLOT); return { t: !!t, tries: (h.match(/class="sw-try( me)?"/g) || []).length, head: /The kick (decides it|sets the lead)\\./.test(h), names: t && t.list.map(x => x.owner), back: t && t.list[3].score.join('-') === (g.rowsId === String((c.competitors.find(x => x.homeAway === 'away') || {}).team.id) ? [g.parsed.live[0], g.parsed.live[1] + 2] : [g.parsed.live[1] + 2, g.parsed.live[0]]).join('-') }; }""")
+    ok(tri['t'] and tri['tries'] == 4 and tri['head'] and tri['back'], f'try screen: four outcomes, a return is 2 for the defense ({tri})')
     cx.close()
 
     # 3. Narrow phone, dark phone, and a long shot's screen.

@@ -703,7 +703,7 @@
     if (a.length < 3) return '';
     return sparkSvg(a.map(x => x.p), 'since you opened the page', `Your chance since you opened the page: from ${pct(a[0].p)} to ${pct(p)}`);
   }
-  // 5.3: a touchdown whose try hasn't happened yet. What a missed kick, a made kick and a two-point conversion each do
+  // 5.3: a touchdown whose try hasn't happened yet. What a miss, a made kick, a two-point conversion and the defense running it back each do
   // to the squares (display only; the payout itself still waits for the try, in core.parseEvent).
   function tryOutcomes(g) {
     if (!g || !g.live || !g.ev || !g.parsed || !S.sq) return null;
@@ -714,14 +714,15 @@
     const scorer = sc.flip && other ? String(other.team.id) : sc.id;
     const rowsScored = String(g.rowsId) === scorer, d = S.digits[g.slot.id]; if (!d) return null;
     const [r, c] = g.parsed.live, owners = S.sq.owners;
-    const team1 = rowsScored ? g.rowsName : g.colsName;
-    return { team: team1, list: [['missed', 0], ['kick', 1], ['two-point try', 2]].map(([lab, k]) => { const rr = r + (rowsScored ? k : 0), cc = c + (rowsScored ? 0 : k), cell = C.cellFor(d, rr, cc); return { lab, k, cell, owner: owners[cell], score: ah(g, rr, cc) }; }) };
+    const team1 = rowsScored ? g.rowsName : g.colsName, def = rowsScored ? g.colsName : g.rowsName;
+    // A blocked kick, fumble or interception on the try that the defense returns is 2 for the defense (Virginia Tech, Dec 28).
+    return { team: team1, def, list: [['missed', 0, 0], ['kick', 1, 0], ['two-point try', 2, 0], ['returned', 0, 2]].map(([lab, k, kd]) => { const rr = r + (rowsScored ? k : kd), cc = c + (rowsScored ? kd : k), cell = C.cellFor(d, rr, cc); return { lab, k, cell, owner: owners[cell], score: ah(g, rr, cc) }; }) };
   }
   function tryHtml(g) {
     const t = tryOutcomes(g); if (!t) return '';
     const ab = n => (team(n) || {}).abbr || n;
     const m = g.next ? ` for ${esc(lc1(C.MOMENT_LABEL[g.next]))}` : '';
-    return `<div class="tries"><div class="tries-h">Touchdown ${esc(ab(t.team))}. The try decides who leads${m}:</div>${t.list.map(x => `<div class="try${x.owner === S.me && S.me ? ' mine' : ''}"><span class="try-l">${x.lab === 'missed' ? 'Miss' : x.lab === 'kick' ? 'Kick good' : 'Two-point good'}</span> <span class="mono">${x.score.join('-')}</span> → <span class="mono">${dg(g.slot.id, x.cell)}</span> ${pTag(x.owner)}${x.owner === S.me && S.me ? ' <b>(you)</b>' : ''}</div>`).join('')}</div>`;
+    return `<div class="tries"><div class="tries-h">Touchdown ${esc(ab(t.team))}. The try decides who leads${m}:</div>${t.list.map(x => `<div class="try${x.owner === S.me && S.me ? ' mine' : ''}"><span class="try-l">${x.lab === 'missed' ? 'Miss' : x.lab === 'kick' ? 'Kick good' : x.lab === 'returned' ? `${esc(ab(t.def))} returns it` : 'Two-point good'}</span> <span class="mono">${x.score.join('-')}</span> → <span class="mono">${dg(g.slot.id, x.cell)}</span> ${pTag(x.owner)}${x.owner === S.me && S.me ? ' <b>(you)</b>' : ''}</div>`).join('')}</div>`;
   }
   function rightNow() {
     const games = Object.values(S.games), owners = S.sq ? S.sq.owners : null;
