@@ -1,0 +1,271 @@
+{
+ "id": "401874424",
+ "date": "2026-12-29T19:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "9:44 - 2nd",
+ "home": {
+  "id": "2579",
+  "name": "South Carolina",
+  "nick": "Gamecocks",
+  "abbr": "SC",
+  "color": "73000a",
+  "score": 21,
+  "winner": false,
+  "record": "6-6",
+  "rank": null,
+  "ls": [
+   7,
+   14
+  ]
+ },
+ "away": {
+  "id": "151",
+  "name": "East Carolina",
+  "nick": "Pirates",
+  "abbr": "ECU",
+  "color": "582c83",
+  "score": 24,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   21,
+   3
+  ]
+ },
+ "venue": "Protective Stadium",
+ "city": "Birmingham",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "SC -15.5",
+  "ou": 48.5,
+  "spread": -15.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "13:39",
+   "team": "ECU",
+   "type": "Touchdown",
+   "text": "TJ Engleman Jr. run for 34 yds, for a TD (A. Conrad KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "8:28",
+   "team": "ECU",
+   "type": "Touchdown",
+   "text": "M. Griffis pass to TJ Engleman Jr. for 3 yds, for a TD (N. Perez KICK)",
+   "home": 0,
+   "away": 14
+  },
+  {
+   "q": 1,
+   "clock": "6:11",
+   "team": "SC",
+   "type": "Touchdown",
+   "text": "J. Coleman run for 7 yds, for a TD (M. Orsan KICK)",
+   "home": 7,
+   "away": 14
+  },
+  {
+   "q": 1,
+   "clock": "3:25",
+   "team": "ECU",
+   "type": "Touchdown",
+   "text": "R. Joseph Jr. run for 10 yds, R. Joseph Jr. fumbled, forced by D. Bucey, recovered by A. Gray, A. Gray returned for a TD for a 1ST down (A. Conrad KIC",
+   "home": 7,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "14:15",
+   "team": "SC",
+   "type": "Touchdown",
+   "text": "L. Sellers run for 3 yds, C. Clark run for 7 yds, for a TD (M. Orsan KICK)",
+   "home": 14,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "12:06",
+   "team": "ECU",
+   "type": "Field Goal",
+   "text": "A. Conrad 50 yd FG GOOD",
+   "home": 14,
+   "away": 24
+  },
+  {
+   "q": 2,
+   "clock": "10:41",
+   "team": "SC",
+   "type": "Touchdown",
+   "text": "L. Sellers pass to B. Hunt for 19 yds, for a TD (M. Orsan KICK)",
+   "home": 21,
+   "away": 24
+  }
+ ],
+ "drives": [
+  {
+   "team": "SC",
+   "q": 1,
+   "start": "15:00",
+   "desc": "4 plays, 9 yards, 1:12",
+   "result": "Downs"
+  },
+  {
+   "team": "ECU",
+   "q": 1,
+   "start": "13:39",
+   "desc": "1 play, 34 yards, 0:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SC",
+   "q": 1,
+   "start": "13:39",
+   "desc": "3 plays, 24 yards, 1:00",
+   "result": "Fumble"
+  },
+  {
+   "team": "ECU",
+   "q": 1,
+   "start": "12:33",
+   "desc": "10 plays, 49 yards, 4:11",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SC",
+   "q": 1,
+   "start": "8:28",
+   "desc": "6 plays, 75 yards, 2:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ECU",
+   "q": 1,
+   "start": "6:11",
+   "desc": "6 plays, 75 yards, 2:46",
+   "result": "Fumble Return Touchdown"
+  },
+  {
+   "team": "SC",
+   "q": 1,
+   "start": "3:25",
+   "desc": "10 plays, 75 yards, 4:10",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ECU",
+   "q": 2,
+   "start": "14:15",
+   "desc": "6 plays, 43 yards, 2:09",
+   "result": "Field Goal"
+  },
+  {
+   "team": "SC",
+   "q": 2,
+   "start": "12:06",
+   "desc": "5 plays, 59 yards, 1:25",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ECU",
+   "q": 2,
+   "start": null,
+   "desc": "4 plays, -37 yards, 0:52",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "SC",
+   "cat": "Passing Yards",
+   "who": "LaNorris Sellers",
+   "line": "11/12, 141 YDS, 1 TD"
+  },
+  {
+   "team": "SC",
+   "cat": "Rushing Yards",
+   "who": "Jawarn Howell",
+   "line": "4 CAR, 37 YDS"
+  },
+  {
+   "team": "SC",
+   "cat": "Receiving Yards",
+   "who": "Donovan Murph",
+   "line": "4 REC, 70 YDS"
+  },
+  {
+   "team": "SC",
+   "cat": "Tackles",
+   "who": "Shawn Murphy",
+   "line": "4"
+  },
+  {
+   "team": "ECU",
+   "cat": "Passing Yards",
+   "who": "Mitch Griffis",
+   "line": "7/12, 151 YDS, 1 TD"
+  },
+  {
+   "team": "ECU",
+   "cat": "Rushing Yards",
+   "who": "TJ Engleman Jr.",
+   "line": "7 CAR, 43 YDS, 1 TD"
+  },
+  {
+   "team": "ECU",
+   "cat": "Receiving Yards",
+   "who": "Jason Dickerson",
+   "line": "2 REC, 77 YDS"
+  },
+  {
+   "team": "ECU",
+   "cat": "Tackles",
+   "who": "Ashton Levells-Mitchell",
+   "line": "6"
+  }
+ ],
+ "stats": {
+  "ECU": {
+   "1st Downs": "8",
+   "3rd down efficiency": "3-6",
+   "4th down efficiency": "0-0",
+   "Total Yards": "229",
+   "Passing": "151",
+   "Comp/Att": "7/12",
+   "Yards per pass": "12.6",
+   "Rushing": "78",
+   "Rushing Attempts": "14",
+   "Yards per rush": "5.6",
+   "Penalties": "3-35",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "10:12"
+  },
+  "SC": {
+   "1st Downs": "13",
+   "3rd down efficiency": "2-3",
+   "4th down efficiency": "0-1",
+   "Total Yards": "247",
+   "Passing": "141",
+   "Comp/Att": "11/12",
+   "Yards per pass": "11.8",
+   "Rushing": "106",
+   "Rushing Attempts": "16",
+   "Yards per rush": "6.6",
+   "Penalties": "2-9",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "10:04"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B24"
+}
