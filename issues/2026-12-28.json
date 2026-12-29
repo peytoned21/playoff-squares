@@ -1,0 +1,77 @@
+{
+ "subject": "Army ran out the clock on Larry I.",
+ "preheader": "Plus: a blocked kick, and Balin's first final of the bowl season.",
+ "headline": "Balin Finally Wins a Final, Five Hours After a Blocked Kick",
+ "dek": "A blocked extra point cost Balin $6 in Annapolis. Kedrick Reescano's touchdown with 1:51 left paid Balin $19 in San Diego.",
+ "tiles": [
+  [
+   "2",
+   "GAMES"
+  ],
+  [
+   "+$22",
+   "LARRY E.'S DAY"
+  ],
+  [
+   "25/25",
+   "PAID AT LEAST ONCE"
+  ]
+ ],
+ "intro": "Good morning. Two bowls yesterday, and in both, the last thing that mattered was a team that didn't score. The short version:",
+ "bullets": [
+  "**Larry E.** took the Military Bowl's last two payouts, $22, when Army's final drive died at the Virginia Tech 5. Nobody has won more finals than Larry E.'s four, and the lead is now $37.",
+  "**Kellianne** won the scoreless Holiday Bowl first quarter on {0-0!}, $3, after nine game days without a dollar. Fifita's fumble on a sack at 5:32 took Kellianne from 18% to 50%. All 25 of you have now been paid.",
+  "**Trey** got the Military Bowl half on {7-2!}, $6, and moved from sixth to fourth."
+ ],
+ "lead": {
+  "slot": "B23",
+  "title": "Balin's Monday",
+  "paragraphs": [
+   "On opening night Balin lost a final with 14 seconds left. Eight empty game days later, Army led the Military Bowl 21-10 late in the half, on Balin's {1-0}. Balin also owned {8-0}, so an Army touchdown would still pay if the kick went in. When Army punted with 45 seconds left, Balin was 88% to win $6.",
+   "Virginia Tech muffed the punt. Army recovered at the 4, and Cale Hellums scored from a yard out with 4 seconds left. All Balin needed was the extra point. Virginia Tech blocked it, Cam Chadwick Jr. carried it back for two, and the half ended 27-12 on Trey's {7-2!}. A good kick paid Balin. A plain miss paid Keith. The return paid Trey.",
+   "Then the Holiday Bowl. Nate Sheppard's second 4-yard touchdown, at 8:45, cut Arizona's lead to 17-14 and moved the final to Mike's {4-7}. Arizona answered with 13 plays and 6:54 of clock, and at 3:42 Mike was 52% for $19. Noah Fifita, in his last game as a Wildcat, ran 16 yards to the Duke 10, and Kedrick Reescano went in from the 4 at 1:51. 14-24, {4-4!}, Balin.",
+   "Dan Mahan, in his first college start, got Duke to the Arizona 34, and Balin was 82% with 12 seconds to go. Same spot as opening night, more or less. This time Gavin Strange's 51-yard kick missed (a make was 17-24, Bryce's square). Balin takes $19 and climbs into a tie for 19th. Mike has now lost a final to a late score on three different game days.",
+   "Arizona won 24-14 after a 3-0 first half, the fewest points in any Holiday Bowl first half. Michael Salgado-Medina's 26-yarder at 0:34 gave Nathan the half on {0-3!}, $6. Christopher took the third on {7-7!}, the board's most-paid pair, when Sheppard ran in from the 4 at 1:26. Gray Z. was 41% for that half at 1:07 and 58% for that quarter at 5:07, and got neither."
+  ],
+  "board": true
+ },
+ "play": {
+  "slot": "B22",
+  "moment": "HALF",
+  "swing": 3,
+  "person": "Trey",
+  "card_text": "Hellums scores at 0:04 of the half, and Virginia Tech runs the blocked kick back for two.",
+  "style": "cream",
+  "placement": "section",
+  "label": "THE KICK"
+ },
+ "games": {
+  "B22": "Army won 34-18 in a downpour, ran 62 times for 341 yards and threw the ball just five times. One was Hellums's 24-yard touchdown to Zach Mundell at 8:11 of the third: 34-12, {4-2!}, Larry E.'s first $3 of the day. Virginia Tech's answer died on fourth-and-8 at the Army 17 at 3:28, taking Brett from 36% to under 1% for the quarter. Shannon had the first quarter on {7-7!}, Jeffrey Overton Jr.'s 7-yard run at 4:49."
+ },
+ "heartbreak": {
+  "label": "Larry I., five yards from $19",
+  "text": "Army recovered the onside kick at 4:01, up 34-18, and every ending sat in Virginia Tech's 8 row. A touchdown, 41-18, was Larry I.'s {1-8}. A field goal, 37-18, was Austin's {7-8} (Peyton's brother). No more points was Larry E.'s {4-8!} (Peyton's dad). Army kept trying. Hellums converted a fourth-and-1 with a 15-yard pass at 3:01, then Bryson Luter threw for the end zone. Incomplete. Luter ran Army to a first down at the 7 at 1:53, and with 1:10 left Larry I. was 49%. Carson Smith ran for 2, then for none at 0:40, and the clock died at the 5. Larry I. still has questions about that pass.",
+  "chart": true,
+  "slot": "B22",
+  "moment": "FINAL",
+  "person": "Larry I.",
+  "style": "gold"
+ },
+ "race_note": "Larry E. is first at $121, and Austin is $37 back at $84. The race model likes Larry E. again, 13% to finish first (up from 9%), with Larry I. and Austin around 9% each. The commissioner is 21st, $111 behind Larry E., Peyton's own dad. $1,449 is still out there.",
+ "storylines": [
+  {
+   "label": "THE FORECAST DESK",
+   "text": "Sunday's email named Miguel and Gray M. as the two with the most at stake Monday. They made $0 between them. Gray M. came closest, 41% for the Military Bowl half with Army at the Virginia Tech 1, where a field goal meant {4-0}. Hellums went in instead. We regret the forecast."
+  }
+ ],
+ "next_up": [
+  "**Today, 2 p.m., ESPN:** Birmingham Bowl, East Carolina at South Carolina. South Carolina by 14.5, total 45.5, about 16-30: {6-0}, Nathan's. Christopher has the biggest stake today, about $6, starting with {0-1} here.",
+  "**5:30 p.m., ESPN:** Pop-Tarts Bowl, Oklahoma State at Clemson. Clemson by 2.5, roughly 25-27, {5-7}: Brett's.",
+  "**9 p.m., ESPN:** Alamo Bowl, Houston at Oregon. Oregon by 3.5, roughly 26-30, which lands on {6-0} again, Austin's this time. Larry E. has less riding on today than anyone, about $2."
+ ],
+ "signoff": "That's it for today. Birmingham kicks off at 2, and Peyton's best shot is {0-0}, a pair that has paid six times this bowl season, none of them to Peyton.",
+ "chat_included": true,
+ "chat_line_count": 1,
+ "sent": true,
+ "sent_at": "2026-12-29T11:33:35+00:00"
+}
