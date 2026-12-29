@@ -1,0 +1,349 @@
+{
+ "id": "401915453",
+ "date": "2026-12-28T22:00Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "12",
+  "name": "Arizona",
+  "nick": "Wildcats",
+  "abbr": "ARIZ",
+  "color": "cc0033",
+  "score": 24,
+  "winner": true,
+  "record": "10-3",
+  "rank": null,
+  "ls": [
+   0,
+   3,
+   14,
+   7
+  ]
+ },
+ "away": {
+  "id": "150",
+  "name": "Duke",
+  "nick": "Blue Devils",
+  "abbr": "DUKE",
+  "color": "00539b",
+  "score": 14,
+  "winner": false,
+  "record": "7-6",
+  "rank": null,
+  "ls": [
+   0,
+   0,
+   7,
+   7
+  ]
+ },
+ "venue": "Snapdragon Stadium",
+ "city": "San Diego",
+ "attendance": 23621,
+ "weather": null,
+ "line": {
+  "details": "ARIZ -12.5",
+  "ou": 50.5,
+  "spread": -12.5
+ },
+ "scoring": [
+  {
+   "q": 2,
+   "clock": "0:34",
+   "team": "ARIZ",
+   "type": "Field Goal",
+   "text": "Michael Salgado-Medina 26 Yd Field Goal  ",
+   "home": 3,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "9:30",
+   "team": "ARIZ",
+   "type": "Touchdown",
+   "text": "Chris Hunter III 2 Yd pass from Noah Fifita (Michael Salgado-Medina Kick)",
+   "home": 10,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "5:07",
+   "team": "ARIZ",
+   "type": "Touchdown",
+   "text": "Quincy Craig 1 Yd Run (Michael Salgado-Medina Kick)",
+   "home": 17,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "1:26",
+   "team": "DUKE",
+   "type": "Touchdown",
+   "text": "Nate Sheppard 4 Yd Run (Gavin Strange Kick)",
+   "home": 17,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "8:45",
+   "team": "DUKE",
+   "type": "Touchdown",
+   "text": "Nate Sheppard 4 Yd Run (Gavin Strange Kick)",
+   "home": 17,
+   "away": 14
+  },
+  {
+   "q": 4,
+   "clock": "1:51",
+   "team": "ARIZ",
+   "type": "Touchdown",
+   "text": "Kedrick Reescano 4 Yd Run (Michael Salgado-Medina Kick)",
+   "home": 24,
+   "away": 14
+  }
+ ],
+ "drives": [
+  {
+   "team": "DUKE",
+   "q": 1,
+   "start": "15:00",
+   "desc": "12 plays, 60 yards, 5:34",
+   "result": "Missed FG"
+  },
+  {
+   "team": "ARIZ",
+   "q": 1,
+   "start": "9:15",
+   "desc": "8 plays, 59 yards, 3:58",
+   "result": "Fumble"
+  },
+  {
+   "team": "DUKE",
+   "q": 1,
+   "start": "5:22",
+   "desc": "7 plays, 45 yards, 5:09",
+   "result": "Downs"
+  },
+  {
+   "team": "ARIZ",
+   "q": 1,
+   "start": "0:08",
+   "desc": "3 plays, -8 yards, 1:02",
+   "result": "Punt"
+  },
+  {
+   "team": "DUKE",
+   "q": 2,
+   "start": "14:10",
+   "desc": "8 plays, 33 yards, 4:36",
+   "result": "Punt"
+  },
+  {
+   "team": "ARIZ",
+   "q": 2,
+   "start": "9:36",
+   "desc": "3 plays, 16 yards, 1:16",
+   "result": "Fumble"
+  },
+  {
+   "team": "DUKE",
+   "q": 2,
+   "start": "8:01",
+   "desc": "9 plays, 4 yards, 4:14",
+   "result": "Missed FG"
+  },
+  {
+   "team": "ARIZ",
+   "q": 2,
+   "start": "4:05",
+   "desc": "11 plays, 71 yards, 3:37",
+   "result": "Field Goal"
+  },
+  {
+   "team": "DUKE",
+   "q": 2,
+   "start": "0:34",
+   "desc": "2 plays, 8 yards, 0:34",
+   "result": "End Of Half"
+  },
+  {
+   "team": "ARIZ",
+   "q": 3,
+   "start": "14:55",
+   "desc": "11 plays, 68 yards, 5:25",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DUKE",
+   "q": 3,
+   "start": "9:30",
+   "desc": "3 plays, 2 yards, 1:34",
+   "result": "Punt"
+  },
+  {
+   "team": "ARIZ",
+   "q": 3,
+   "start": "7:51",
+   "desc": "6 plays, 62 yards, 2:49",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DUKE",
+   "q": 3,
+   "start": "5:07",
+   "desc": "7 plays, 75 yards, 3:41",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ARIZ",
+   "q": 3,
+   "start": "1:22",
+   "desc": "3 plays, -10 yards, 1:08",
+   "result": "Punt"
+  },
+  {
+   "team": "DUKE",
+   "q": 3,
+   "start": "0:09",
+   "desc": "5 plays, 27 yards, 1:38",
+   "result": "Downs"
+  },
+  {
+   "team": "ARIZ",
+   "q": 4,
+   "start": "13:30",
+   "desc": "8 plays, 46 yards, 4:20",
+   "result": "Missed FG"
+  },
+  {
+   "team": "DUKE",
+   "q": 4,
+   "start": "9:03",
+   "desc": "2 plays, 75 yards, 0:31",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ARIZ",
+   "q": 4,
+   "start": "8:45",
+   "desc": "13 plays, 75 yards, 6:54",
+   "result": "Touchdown"
+  },
+  {
+   "team": "DUKE",
+   "q": 4,
+   "start": "1:44",
+   "desc": "11 plays, 44 yards, 1:36",
+   "result": "Missed FG"
+  },
+  {
+   "team": "ARIZ",
+   "q": 4,
+   "start": "0:08",
+   "desc": "1 play, -1 yard, 0:08",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "ARIZ",
+   "cat": "Passing Yards",
+   "who": "Noah Fifita",
+   "line": "28/34, 297 YDS, 1 TD"
+  },
+  {
+   "team": "ARIZ",
+   "cat": "Rushing Yards",
+   "who": "Quincy Craig",
+   "line": "9 CAR, 44 YDS, 1 TD"
+  },
+  {
+   "team": "ARIZ",
+   "cat": "Receiving Yards",
+   "who": "Giovanni Richardson",
+   "line": "8 REC, 67 YDS"
+  },
+  {
+   "team": "ARIZ",
+   "cat": "Tackles",
+   "who": "Taye Brown",
+   "line": "8"
+  },
+  {
+   "team": "DUKE",
+   "cat": "Passing Yards",
+   "who": "Dan Mahan",
+   "line": "23/33, 307 YDS"
+  },
+  {
+   "team": "DUKE",
+   "cat": "Rushing Yards",
+   "who": "Nate Sheppard",
+   "line": "16 CAR, 54 YDS, 2 TD"
+  },
+  {
+   "team": "DUKE",
+   "cat": "Receiving Yards",
+   "who": "Jaivon Solomon",
+   "line": "4 REC, 96 YDS"
+  },
+  {
+   "team": "DUKE",
+   "cat": "Sacks",
+   "who": "Kevin O'Connor",
+   "line": "1"
+  },
+  {
+   "team": "DUKE",
+   "cat": "Tackles",
+   "who": "Kendall Johnson",
+   "line": "10"
+  }
+ ],
+ "stats": {
+  "DUKE": {
+   "1st Downs": "18",
+   "3rd down efficiency": "5-13",
+   "4th down efficiency": "2-4",
+   "Total Yards": "384",
+   "Passing": "307",
+   "Comp/Att": "23/34",
+   "Yards per pass": "9.0",
+   "Rushing": "77",
+   "Rushing Attempts": "29",
+   "Yards per rush": "2.7",
+   "Penalties": "6-50",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "29:14"
+  },
+  "ARIZ": {
+   "1st Downs": "21",
+   "3rd down efficiency": "5-12",
+   "4th down efficiency": "2-2",
+   "Total Yards": "393",
+   "Passing": "297",
+   "Comp/Att": "28/34",
+   "Yards per pass": "8.7",
+   "Rushing": "96",
+   "Rushing Attempts": "31",
+   "Yards per rush": "3.1",
+   "Penalties": "6-54",
+   "Turnovers": "2",
+   "Fumbles lost": "2",
+   "Interceptions thrown": "0",
+   "Possession": "30:46"
+  }
+ },
+ "espn_headline": "Noah Fifita caps his career by leading No. 14 Arizona past Duke 24-14 in Holiday Bowl",
+ "recap": {
+  "headline": "Noah Fifita caps his career by leading No. 14 Arizona past Duke 24-14 in Holiday Bowl",
+  "source": "AP",
+  "published": "2026-12-29T01:51:32Z",
+  "type": "Recap",
+  "text": "SAN DIEGO -- \u2014 Arizona traveled to the Holiday Bowl in search of both a milestone victory and a fitting send-off for Noah Fifita, the most prolific quarterback in school history. \r Thanks to Fifita's throws and leadership, the Wildcats are headed home with everything they wanted from the end of an era. \r Fifita passed for 297 yards and a touchdown in his final game, and Kedrick Reescano rushed for the clinching score with 1:51 left in No. 14 Arizona's 24-14 victory over Duke in the Holiday Bowl on Monday. \r Quincy Craig also rushed for a touchdown and Chris Hunter caught a scoring pass as the Wildcats (10-3) capped only the fifth 10-win season in school history with three straight victories and the first bowl win of Brent Brennan's head coaching career. \r \u201cI think about the history this team has made,\" Brennan said. \u201cI think about 19 wins in two seasons, and I think that's a great example of our redline culture and what these young men have worked so hard to build over these last three years.\u201d \r Fifita refused to sit out of the Wildcats\u2019 bowl game, and it proved to be a fitting finale for the Orange County native who leads this program and all active FBS quarterbacks in yards passing and TD throws. He went 28 for 34 without an interception, making a handful of dazzling throws that ultimately made the difference in his second bowl victory after the 2023 Alamo Bowl. \r \u201cObviously on the field, he\u2019s history, he\u2019s the G.O.A.T. for this university,\u201d said Hunter, whose exceptional end-zone catch produced the game\u2019s first touchdown early in the second half. \u201cBut just how real genuine he is as a human being, he\u2019s really a one-of-one person. He\u2019s humble. That\u2019s somebody I\u2019ll be able to call a brother for life.\u201d \r All-American running back Nate Sheppard rushed for two touchdowns despite a season-low 54 yards for Duke (7-6), which lost its final four games \u2014 three to ranked teams \u2014 in coach Manny Diaz\u2019s third season. Dan Mahan passed for 307 yards without an interception in his first collegiate start for the Blue Devils, stepping in with starter Walker Eget sidelined by finger surgery. \r Sheppard also declined to opt out of a bowl, and he put a fitting cap on his breakout season by setting the ACC single-season touchdowns record with his 26th and 27th in San Diego. Sheppard said he hadn\u2019t decided whether to re-sign with Duke, and he has no timeline for his decision. \r \u201cWhen we had another opportunity to go play, I think the biggest part was just those are my brothers in there,\u201d Sheppard said. \u201cWho am I to not go out there and not play for those seniors? Who am I not to go set an example for those young guys who are coming after me?\u201d \r Duke trailed 17-0 late in the third quarter before rallying for two scores, including Sheppard's 4-yard TD run with 8:45 left. \r But after Fifita patiently moved the Wildcats on a clock-eating drive culminating in Reescano's 4-yard TD run, Arizona's defense held Duke to its third missed field goal attempt of the night to win these college basketball superpowers\u2019 first football meeting. \r Both teams struggled early in perfect weather conditions at Snapdragon Stadium, with Duke getting a TD taken off the board by penalty and missing two field goal attempts. Arizona led 3-0 after the lowest-scoring first half in Holiday Bowl history. \r \u201cWe were toe-to-toe,\u201d Diaz said. \u201cWe will always rue our missed opportunities in the game, the possessions inside the 40-yard line that we came up empty. I feel like that was the margin that decided the victory. It just felt like they had one more play than us, and we had a few mistakes.\u201d \r A few minutes after Hunter scored, Brandon Phelps' 38-yard catch on Fifita's exceptional throw to the Duke 1 set up Craig's TD run. \r Sheppard scored on a direct snap late in the third quarter, and Mahan hit Jaivon Solomon downfield for a 71-yard gain that set up Sheppard's second TD. \r The Onion's show\r This venerable bowl's debut title sponsor was the satirical newspaper The Onion, and the crowd of 23,621 was regaled with hundreds of jokes and gags on the scoreboard and sound system. During the first TV timeout, a fake streaker wearing a bodysuit was \u201carrested\u201d by two \u201ccops\u201d wearing duty belts over their own bodysuits. \r For a halftime show, the AEW pro wrestling promotion staged a battle royal in a ring on the south concourse before several wrestlers took their simulated fight onto the field at the start of warmups. \r Takeaways\r Duke: The Blue Devils' strong defensive core and the school's increasing attractiveness to transfers bode well for the future under Diaz, but the offense will have to be restocked if Sheppard and others depart. \r Arizona: Fifita leaves a strong legacy of talent and winning with the Wildcats, and this win will be special after losing the Holiday Bowl to SMU a year ago. Identifying his successor will be the key to sustaining this program's momentum under Brennan."
+ },
+ "slot": "B23"
+}

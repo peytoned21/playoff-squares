@@ -184,12 +184,12 @@
   "state": "post"
  },
  "401874423": {
-  "detail": "11:04 - 4th",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-28T21:36:25+00:00",
-  "post_at": null,
+  "fetched": "2026-12-29T03:59:18+00:00",
+  "post_at": 1798516758.341944,
   "slot": "B22",
-  "state": "in"
+  "state": "post"
  },
  "401915245": {
   "detail": "Final",
@@ -197,6 +197,14 @@
   "fetched": "2026-12-24T11:12:24+00:00",
   "post_at": 1798096902.958809,
   "slot": "B13",
+  "state": "post"
+ },
+ "401915453": {
+  "detail": "Final",
+  "done": false,
+  "fetched": "2026-12-29T03:59:18+00:00",
+  "post_at": 1798516758.1171358,
+  "slot": "B23",
   "state": "post"
  },
  "401932016": {

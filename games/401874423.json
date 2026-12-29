@@ -1,24 +1,24 @@
 {
  "id": "401874423",
  "date": "2026-12-28T19:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "11:04 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "259",
   "name": "Virginia Tech",
   "nick": "Hokies",
   "abbr": "VT",
   "color": "6a2c3e",
-  "score": 12,
+  "score": 18,
   "winner": false,
-  "record": "6-6",
+  "record": "6-7",
   "rank": null,
   "ls": [
    7,
    5,
    0,
-   0
+   6
   ]
  },
  "away": {
@@ -28,8 +28,8 @@
   "abbr": "ARMY",
   "color": "000000",
   "score": 34,
-  "winner": false,
-  "record": "7-5",
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    7,
@@ -40,7 +40,7 @@
  },
  "venue": "Navy-Marine Corps Memorial Stadium",
  "city": "Annapolis",
- "attendance": null,
+ "attendance": 25333,
  "weather": null,
  "line": {
   "details": "ARMY -3.5",
@@ -53,7 +53,7 @@
    "clock": "8:17",
    "team": "ARMY",
    "type": "Touchdown",
-   "text": "C. Hellums run for 1 yd, for a TD (D. Jones KICK)",
+   "text": "Cale Hellums 1 Yd Run (Dawson Jones Kick)",
    "home": 0,
    "away": 7
   },
@@ -62,7 +62,7 @@
    "clock": "4:49",
    "team": "VT",
    "type": "Touchdown",
-   "text": "J. Overton Jr. run for 7 yds, for a TD (J. Love KICK)",
+   "text": "Jeffrey Overton Jr. 7 Yd Run (John Love Kick)",
    "home": 7,
    "away": 7
   },
@@ -71,7 +71,7 @@
    "clock": "11:57",
    "team": "ARMY",
    "type": "Touchdown",
-   "text": "B. Luter run for 8 yds, for a TD (D. Jones KICK)",
+   "text": "Bryson Luter 8 Yd Run (Dawson Jones Kick)",
    "home": 7,
    "away": 14
   },
@@ -80,7 +80,7 @@
    "clock": "3:12",
    "team": "ARMY",
    "type": "Touchdown",
-   "text": "B. Luter run for 33 yds, for a TD (D. Jones KICK)",
+   "text": "Bryson Luter 33 Yd Run (Dawson Jones Kick)",
    "home": 7,
    "away": 21
   },
@@ -89,7 +89,7 @@
    "clock": "1:11",
    "team": "VT",
    "type": "Field Goal",
-   "text": "J. Love 47 yd FG GOOD",
+   "text": "John Love 47 Yd Field Goal  ",
    "home": 10,
    "away": 21
   },
@@ -98,7 +98,7 @@
    "clock": "0:04",
    "team": "ARMY",
    "type": "Touchdown",
-   "text": "C. Hellums run for 1 yd, for a TD (D. Jones KICK)",
+   "text": "Cale Hellums 1 Yd Run (Dawson Jones PAT blocked)",
    "home": 12,
    "away": 27
   },
@@ -107,7 +107,7 @@
    "clock": "0:04",
    "team": "VT",
    "type": "Defensive Two Point Conversion",
-   "text": "C. Chadwick Jr. return for defensive PAT",
+   "text": "Cam Chadwick Jr. Defensive PAT Conversion  ",
    "home": 12,
    "away": 27
   },
@@ -116,8 +116,17 @@
    "clock": "8:11",
    "team": "ARMY",
    "type": "Touchdown",
-   "text": "C. Hellums pass to Z. Mundell for 24 yds, for a TD (D. Jones KICK)",
+   "text": "Zach Mundell 24 Yd pass from Cale Hellums (Dawson Jones Kick)",
    "home": 12,
+   "away": 34
+  },
+  {
+   "q": 4,
+   "clock": "4:02",
+   "team": "VT",
+   "type": "Touchdown",
+   "text": "Bryce Baker 39 Yd Run (Two-Point Run Conversion Failed)",
+   "home": 18,
    "away": 34
   }
  ],
@@ -181,8 +190,8 @@
   {
    "team": "ARMY",
    "q": 2,
-   "start": "0:04",
-   "desc": "5 plays, 4 yards, 0:44",
+   "start": "0:32",
+   "desc": "4 plays, 4 yards, 0:41",
    "result": "Touchdown"
   },
   {
@@ -222,17 +231,45 @@
   },
   {
    "team": "ARMY",
-   "q": 4,
-   "start": null,
+   "q": 3,
+   "start": "3:21",
    "desc": "9 plays, 35 yards, 6:35",
-   "result": null
+   "result": "Punt"
   },
   {
    "team": "VT",
    "q": 4,
-   "start": null,
-   "desc": "1 play, 10 yards, 0:09",
-   "result": null
+   "start": "11:44",
+   "desc": "4 plays, 9 yards, 2:45",
+   "result": "Punt"
+  },
+  {
+   "team": "VT",
+   "q": 4,
+   "start": "8:59",
+   "desc": "4 plays, -1 yard, 1:31",
+   "result": "Downs"
+  },
+  {
+   "team": "ARMY",
+   "q": 4,
+   "start": "7:28",
+   "desc": "5 plays, 23 yards, 2:43",
+   "result": "Downs"
+  },
+  {
+   "team": "VT",
+   "q": 4,
+   "start": "4:48",
+   "desc": "3 plays, 53 yards, 0:52",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ARMY",
+   "q": 4,
+   "start": "4:01",
+   "desc": "9 plays, 39 yards, 4:01",
+   "result": "End of Half"
   }
  ],
  "leaders": [
@@ -264,13 +301,13 @@
    "team": "ARMY",
    "cat": "Passing Yards",
    "who": "Cale Hellums",
-   "line": "3/3, 33 YDS, 1 TD"
+   "line": "4/4, 48 YDS, 1 TD"
   },
   {
    "team": "ARMY",
    "cat": "Rushing Yards",
    "who": "Bryson Luter",
-   "line": "13 CAR, 111 YDS, 2 TD"
+   "line": "17 CAR, 127 YDS, 2 TD"
   },
   {
    "team": "ARMY",
@@ -288,45 +325,52 @@
    "team": "ARMY",
    "cat": "Tackles",
    "who": "Deion Miller",
-   "line": "6"
+   "line": "8"
   }
  ],
  "stats": {
   "ARMY": {
-   "1st Downs": "16",
-   "3rd down efficiency": "3-11",
-   "4th down efficiency": "4-4",
-   "Total Yards": "327",
-   "Passing": "33",
-   "Comp/Att": "3/3",
-   "Yards per pass": "11.0",
-   "Rushing": "294",
-   "Rushing Attempts": "50",
-   "Yards per rush": "5.9",
+   "1st Downs": "19",
+   "3rd down efficiency": "4-14",
+   "4th down efficiency": "5-6",
+   "Total Yards": "389",
+   "Passing": "48",
+   "Comp/Att": "4/5",
+   "Yards per pass": "9.6",
+   "Rushing": "341",
+   "Rushing Attempts": "62",
+   "Yards per rush": "5.5",
    "Penalties": "1-5",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "31:57"
+   "Possession": "38:42"
   },
   "VT": {
-   "1st Downs": "11",
-   "3rd down efficiency": "1-5",
-   "4th down efficiency": "0-1",
-   "Total Yards": "219",
-   "Passing": "52",
-   "Comp/Att": "6/10",
-   "Yards per pass": "5.2",
-   "Rushing": "167",
-   "Rushing Attempts": "26",
-   "Yards per rush": "6.4",
-   "Penalties": "3-30",
+   "1st Downs": "13",
+   "3rd down efficiency": "1-7",
+   "4th down efficiency": "0-2",
+   "Total Yards": "277",
+   "Passing": "61",
+   "Comp/Att": "7/12",
+   "Yards per pass": "5.1",
+   "Rushing": "216",
+   "Rushing Attempts": "33",
+   "Yards per rush": "6.5",
+   "Penalties": "4-37",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
-   "Possession": "16:19"
+   "Possession": "21:18"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Army's ground game leads Black Knights to 34-18 win over Virginia Tech in Military Bowl",
+ "recap": {
+  "headline": "Army's ground game leads Black Knights to 34-18 win over Virginia Tech in Military Bowl",
+  "source": "AP",
+  "published": "2026-12-28T22:24:32Z",
+  "type": "Recap",
+  "text": "ANNAPOLIS, Md. -- \u2014 Army used a dominant rushing attack from a host of players and beat Virginia Tech 34-18 in the Military Bowl on Monday at Navy-Marine Corps Memorial Stadium. \r Godspower Nwahuihe had 109 yards rushing on 16 carries as the Black Knights also used two quarterbacks to overwhelm the Hokies with their ground game. Cale Hellums had 65 yards rushing on 16 attempts and two rushing touchdowns, while Bryson Luter added 127 yards on 17 carries and two scores. \r As a team, Army (8-5) ran for 341 yards and averaged 5.5 yards per carry. \r \u201cTwo weeks ago, we won a very emotional game, a rivalry game (against Navy),\u201d Army coach Jeff Monken said. \u201cThat is the hardest game in the world to win, both teams just fighting like crazy to win that game and it\u2019s emotional. And to win that game, there is a drain, win or lose, it drains you. And I\u2019m proud of our guys for how they responded and came back and practiced the last couple of weeks. ... Just had a great attitude and really prepared well.\u201d \r In a driving rainstorm for a majority of the game, courtesy of a nor'easter hitting the area, neither team was able, nor interested, in passing the ball that much. Virginia Tech (6-7) quarterback Ethan Grunkemeyer threw for 52 yards on just 6-of-10 passing, which included just seven attempts in the first two quarters. Entering Monday, he had thrown 412 passes in 12 games (34.33 per game). The Black Knights attempted just five passes \u2014 one of which went for a touchdown. Two others were jet sweep passes in which Hellums flipped the ball to a receiver. \r \u201cIt is a challenge to stop that type of offense \u2014 that's exactly why they run it,\u201d Virginia Tech coach James Franklin said. \u201cThat's why the military academies run it. But at the end of the day, we had a really good understanding of what they were going to do and how they were going to do it. And we did not execute at a high enough level. They executed at a higher level than we did.\u201d \r The teams combined for just 17 total passes. \r The Hokies relied on their rushing attack, which was able to find success against the Black Knights. Jeff Overton gained 153 yards on 21 carries. But Army, playing at Navy\u2019s current stadium for the first time and in Annapolis for the first time since 1942, was too much for Virginia Tech to overcome. \r Army opened the game by forcing a three-and-out against Virginia Tech, then managed a 60-yard rush on its first offensive play. It scored on a Hellums touchdown run a few plays later. \r The Black Knights scored touchdowns on their first three drives of the first half, all of which burned more than five minutes off the clock as the weather certainly suited the run-heavy Army offense. Overton scored a touchdown and John Love kicked a 47-yard field goal for the Hokies in the first half, though they still trailed by double digits at halftime. \r \u201cToday I could tell when we came into the team meeting room that they were ready to play,\u201d Monken said. \u201cGot here in the locker room, I could tell they were ready to play. I thought we really played well. Virginia Tech made some plays against us and we were able to respond.\u201d \r Even when Virginia Tech forced its first punt of the game late in the first half, a muffed punt gave Army the ball at the Hokies' 4-yard line. The Black Knights scored on a Hellums plunge a few plays later to take a 27-12 halftime lead after the extra-point was blocked and return for two points for Virginia Tech. \r Hellums connected on a 33-yard pass to Zach Mundell in the third quarter to extend Army's lead to three scores, effectively putting the game out of reach. Bryce Baker, who entered the game for Grunkemeyer in the fourth quarter, scored a 39-yard rush with just over four minutes remaining. \r \u201cThey played winning football tonight and really, really controlled the game for the majority of the game,\u201d Franklin said. \u201cObviously with their running game, and then also our inability to sustain drives on offense and turnovers on offense. Give coach Monken and Army a ton of credit. I've competed against coach Monken before, I've got a ton of respect for West Point and everything that it stands for. But obviously we did not play well enough to win tonight.\u201d \r The takeaway\r Army: The Black Knights won their fourth straight bowl game, this year after a win over Navy. Under Monken, they have not finished a season worse than .500 since 2019. \r Virginia Tech: The Hokies end their first season under Franklin at 6-7 and on a five-game losing streak. Virginia Tech has not finished a season above .500 since 2023, the year of its last bowl win."
+ },
  "slot": "B22"
 }
