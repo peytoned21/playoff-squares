@@ -1,0 +1,318 @@
+{
+ "id": "401874428",
+ "date": "2026-12-30T20:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "4:37 - 3rd",
+ "home": {
+  "id": "96",
+  "name": "Kentucky",
+  "nick": "Wildcats",
+  "abbr": "UK",
+  "color": "0033a0",
+  "score": 20,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   7,
+   13,
+   0
+  ]
+ },
+ "away": {
+  "id": "213",
+  "name": "Penn State",
+  "nick": "Nittany Lions",
+  "abbr": "PSU",
+  "color": "061440",
+  "score": 14,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   7,
+   7,
+   0
+  ]
+ },
+ "venue": "Nissan Stadium",
+ "city": "Nashville",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "UK -2.5",
+  "ou": 44.5,
+  "spread": -2.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "11:54",
+   "team": "PSU",
+   "type": "Touchdown",
+   "text": "R. Becht pass to B. Brahmer for 46 yds, for a TD (R. Barker KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "5:23",
+   "team": "UK",
+   "type": "Touchdown",
+   "text": "J. Barnes run for 19 yds, for a TD (A. Zouagui KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "14:56",
+   "team": "PSU",
+   "type": "Touchdown",
+   "text": "R. Becht run for 1 yd, for a TD (R. Barker KICK) (A. Zouagui KICK)",
+   "home": 7,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "7:09",
+   "team": "UK",
+   "type": "Field Goal",
+   "text": "A. Zouagui 28 yd FG GOOD",
+   "home": 10,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "4:58",
+   "team": "UK",
+   "type": "Touchdown",
+   "text": "R. Becht sacked  by C. Works for -1 yd and fumbles, Ty Bryant recovers fumble and returns for a TD (A. Zouagui KICK)",
+   "home": 17,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "0:07",
+   "team": "UK",
+   "type": "Field Goal",
+   "text": "A. Zouagui 47 yd FG GOOD",
+   "home": 20,
+   "away": 14
+  }
+ ],
+ "drives": [
+  {
+   "team": "UK",
+   "q": 1,
+   "start": "14:56",
+   "desc": "3 plays, 6 yards, 0:53",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 1,
+   "start": "14:03",
+   "desc": "4 plays, 65 yards, 2:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UK",
+   "q": 1,
+   "start": "11:50",
+   "desc": "3 plays, 8 yards, 2:08",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 1,
+   "start": "9:42",
+   "desc": "6 plays, 14 yards, 3:32",
+   "result": "Interception"
+  },
+  {
+   "team": "UK",
+   "q": 1,
+   "start": "6:10",
+   "desc": "2 plays, 40 yards, 0:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "PSU",
+   "q": 1,
+   "start": "5:23",
+   "desc": "10 plays, 75 yards, 5:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UK",
+   "q": 2,
+   "start": "14:56",
+   "desc": "18 plays, 65 yards, 7:47",
+   "result": "Field Goal"
+  },
+  {
+   "team": "PSU",
+   "q": 2,
+   "start": "7:09",
+   "desc": "4 plays, -25 yards, 2:11",
+   "result": "Fumble Return Touchdown"
+  },
+  {
+   "team": "PSU",
+   "q": 2,
+   "start": "4:58",
+   "desc": "4 plays, 20 yards, 1:58",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 2,
+   "start": "3:00",
+   "desc": "3 plays, 0 yards, 1:12",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 2,
+   "start": "2:00",
+   "desc": "5 plays, 27 yards, 1:41",
+   "result": "Interception"
+  },
+  {
+   "team": "UK",
+   "q": 2,
+   "start": "0:07",
+   "desc": "2 plays, 0 yards, 0:07",
+   "result": "Field Goal"
+  },
+  {
+   "team": "PSU",
+   "q": 3,
+   "start": "14:53",
+   "desc": "3 plays, 3 yards, 1:30",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 3,
+   "start": "13:23",
+   "desc": "10 plays, 38 yards, 5:27",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 3,
+   "start": "7:56",
+   "desc": "3 plays, 0 yards, 2:36",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 3,
+   "start": null,
+   "desc": "2 plays, 2 yards, 0:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UK",
+   "cat": "Passing Yards",
+   "who": "Matt Ponatoski",
+   "line": "9/19, 77 YDS"
+  },
+  {
+   "team": "UK",
+   "cat": "Rushing Yards",
+   "who": "Jovantae Barnes",
+   "line": "12 CAR, 61 YDS, 1 TD"
+  },
+  {
+   "team": "UK",
+   "cat": "Receiving Yards",
+   "who": "Nic Anderson",
+   "line": "2 REC, 32 YDS"
+  },
+  {
+   "team": "UK",
+   "cat": "Sacks",
+   "who": "Cedric Works",
+   "line": "1"
+  },
+  {
+   "team": "UK",
+   "cat": "Tackles",
+   "who": "Elijah Barnes",
+   "line": "8"
+  },
+  {
+   "team": "PSU",
+   "cat": "Passing Yards",
+   "who": "Rocco Becht",
+   "line": "8/10, 134 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "PSU",
+   "cat": "Rushing Yards",
+   "who": "Rocco Becht",
+   "line": "6 CAR, 21 YDS, 1 TD"
+  },
+  {
+   "team": "PSU",
+   "cat": "Receiving Yards",
+   "who": "Benjamin Brahmer",
+   "line": "6 REC, 129 YDS, 1 TD"
+  },
+  {
+   "team": "PSU",
+   "cat": "Sacks",
+   "who": "Ikenna Ezeogu",
+   "line": "0.5"
+  },
+  {
+   "team": "PSU",
+   "cat": "Tackles",
+   "who": "Kooper Ebel",
+   "line": "7"
+  }
+ ],
+ "stats": {
+  "PSU": {
+   "1st Downs": "10",
+   "3rd down efficiency": "3-9",
+   "4th down efficiency": "1-1",
+   "Total Yards": "220",
+   "Passing": "159",
+   "Comp/Att": "10/16",
+   "Yards per pass": "9.9",
+   "Rushing": "61",
+   "Rushing Attempts": "23",
+   "Yards per rush": "2.7",
+   "Penalties": "6-54",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "21:11"
+  },
+  "UK": {
+   "1st Downs": "12",
+   "3rd down efficiency": "3-10",
+   "4th down efficiency": "2-2",
+   "Total Yards": "147",
+   "Passing": "77",
+   "Comp/Att": "9/19",
+   "Yards per pass": "4.1",
+   "Rushing": "70",
+   "Rushing Attempts": "23",
+   "Yards per rush": "3.0",
+   "Penalties": "3-30",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "18:29"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B28"
+}

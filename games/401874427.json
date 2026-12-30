@@ -1,0 +1,481 @@
+{
+ "id": "401874427",
+ "date": "2026-12-30T16:30Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "2",
+  "name": "Auburn",
+  "nick": "Tigers",
+  "abbr": "AUB",
+  "color": "002b5c",
+  "score": 61,
+  "winner": true,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   3,
+   21,
+   21,
+   16
+  ]
+ },
+ "away": {
+  "id": "97",
+  "name": "Louisville",
+  "nick": "Cardinals",
+  "abbr": "LOU",
+  "color": "c9001f",
+  "score": 17,
+  "winner": false,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   7,
+   10,
+   0,
+   0
+  ]
+ },
+ "venue": "EverBank Stadium",
+ "city": "Jacksonville",
+ "attendance": 38975,
+ "weather": null,
+ "line": {
+  "details": "AUB -14",
+  "ou": 52.5,
+  "spread": -14.0
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "9:02",
+   "team": "AUB",
+   "type": "Field Goal",
+   "text": "Alex McPherson 36 Yd Field Goal  ",
+   "home": 3,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "5:43",
+   "team": "LOU",
+   "type": "Touchdown",
+   "text": "TreyShun Hurry 20 Yd pass from Briggs Cherry (Carson Hilbert Kick)",
+   "home": 3,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "12:26",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Byrum Brown 2 Yd Run (Alex McPherson Kick)",
+   "home": 10,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "5:58",
+   "team": "LOU",
+   "type": "Field Goal",
+   "text": "Carson Hilbert 27 Yd Field Goal  ",
+   "home": 10,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "1:57",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Jake Johnson 5 Yd pass from Byrum Brown (Alex McPherson Kick)",
+   "home": 17,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "1:14",
+   "team": "LOU",
+   "type": "Touchdown",
+   "text": "Keyjuan Brown 4 Yd Run (Carson Hilbert Kick)",
+   "home": 17,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "1:00",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Rayshawn Pleasant 100 Yd Kickoff Return (Alex McPherson Kick)",
+   "home": 24,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "12:29",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Chas Nimrod 45 Yd pass from Byrum Brown (Alex McPherson Kick)",
+   "home": 31,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "10:53",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Byrum Brown 2 Yd Run (Alex McPherson Kick)",
+   "home": 38,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "6:08",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Jake Johnson 2 Yd pass from Byrum Brown (Alex McPherson Kick)",
+   "home": 45,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "14:56",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "Cody Sigler 1 Yd Run (Alex McPherson PAT failed)",
+   "home": 51,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "11:31",
+   "team": "AUB",
+   "type": "Field Goal",
+   "text": "Alex McPherson 35 Yd Field Goal ",
+   "home": 54,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "7:38",
+   "team": "AUB",
+   "type": "Touchdown",
+   "text": "DeShawn Spencer 4 Yd pass from Tristan Ti'a (Alex McPherson Kick)",
+   "home": 61,
+   "away": 17
+  }
+ ],
+ "drives": [
+  {
+   "team": "AUB",
+   "q": 1,
+   "start": "15:00",
+   "desc": "6 plays, 49 yards, 1:35",
+   "result": "Downs"
+  },
+  {
+   "team": "LOU",
+   "q": 1,
+   "start": "13:25",
+   "desc": "3 plays, 18 yards, 1:13",
+   "result": "Fumble"
+  },
+  {
+   "team": "AUB",
+   "q": 1,
+   "start": "12:12",
+   "desc": "8 plays, 27 yards, 3:10",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LOU",
+   "q": 1,
+   "start": "8:54",
+   "desc": "7 plays, 76 yards, 3:11",
+   "result": "Touchdown"
+  },
+  {
+   "team": "AUB",
+   "q": 1,
+   "start": "5:43",
+   "desc": "3 plays, 4 yards, 1:53",
+   "result": "Punt"
+  },
+  {
+   "team": "LOU",
+   "q": 1,
+   "start": "3:50",
+   "desc": "4 plays, 22 yards, 2:36",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 1,
+   "start": "1:14",
+   "desc": "9 plays, 80 yards, 3:48",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "12:21",
+   "desc": "6 plays, 72 yards, 3:19",
+   "result": "Fumble"
+  },
+  {
+   "team": "AUB",
+   "q": 2,
+   "start": "9:02",
+   "desc": "3 plays, 3 yards, 0:38",
+   "result": "Punt"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "8:24",
+   "desc": "5 plays, 35 yards, 2:26",
+   "result": "Field Goal"
+  },
+  {
+   "team": "AUB",
+   "q": 2,
+   "start": "5:58",
+   "desc": "10 plays, 75 yards, 4:01",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "1:51",
+   "desc": "5 plays, 70 yards, 0:37",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "1:00",
+   "desc": "0 plays, 0 yards, 0:00",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "0:56",
+   "desc": "4 plays, 20 yards, 0:29",
+   "result": "Punt"
+  },
+  {
+   "team": "LOU",
+   "q": 2,
+   "start": "0:27",
+   "desc": "6 plays, 13 yards, 0:27",
+   "result": "End of Half"
+  },
+  {
+   "team": "LOU",
+   "q": 3,
+   "start": "14:56",
+   "desc": "3 plays, 6 yards, 1:16",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 3,
+   "start": "13:40",
+   "desc": "4 plays, 70 yards, 1:11",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 3,
+   "start": "12:22",
+   "desc": "3 plays, 3 yards, 0:51",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 3,
+   "start": "11:31",
+   "desc": "2 plays, 58 yards, 0:38",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 3,
+   "start": "10:49",
+   "desc": "3 plays, -1 yard, 1:32",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 3,
+   "start": "9:17",
+   "desc": "7 plays, 71 yards, 3:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 3,
+   "start": "6:08",
+   "desc": "3 plays, 8 yards, 1:33",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 3,
+   "start": "4:35",
+   "desc": "13 plays, 81 yards, 4:39",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 4,
+   "start": "14:49",
+   "desc": "3 plays, 3 yards, 1:42",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 4,
+   "start": "13:07",
+   "desc": "6 plays, 13 yards, 1:36",
+   "result": "Field Goal"
+  },
+  {
+   "team": "LOU",
+   "q": 4,
+   "start": "11:31",
+   "desc": "6 plays, 7 yards, 2:23",
+   "result": "Fumble"
+  },
+  {
+   "team": "AUB",
+   "q": 4,
+   "start": "9:08",
+   "desc": "4 plays, 32 yards, 1:30",
+   "result": "Touchdown"
+  },
+  {
+   "team": "LOU",
+   "q": 4,
+   "start": "7:38",
+   "desc": "3 plays, 9 yards, 1:50",
+   "result": "Punt"
+  },
+  {
+   "team": "AUB",
+   "q": 4,
+   "start": "5:48",
+   "desc": "8 plays, 40 yards, 5:48",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "AUB",
+   "cat": "Passing Yards",
+   "who": "Byrum Brown",
+   "line": "19/26, 179 YDS, 3 TD"
+  },
+  {
+   "team": "AUB",
+   "cat": "Rushing Yards",
+   "who": "Byrum Brown",
+   "line": "22 CAR, 204 YDS, 2 TD"
+  },
+  {
+   "team": "AUB",
+   "cat": "Receiving Yards",
+   "who": "Keshaun Singleton",
+   "line": "8 REC, 59 YDS"
+  },
+  {
+   "team": "AUB",
+   "cat": "Sacks",
+   "who": "Da'Shawn Womack",
+   "line": "1"
+  },
+  {
+   "team": "AUB",
+   "cat": "Tackles",
+   "who": "Elijah Melendez",
+   "line": "6"
+  },
+  {
+   "team": "LOU",
+   "cat": "Passing Yards",
+   "who": "Briggs Cherry",
+   "line": "22/29, 180 YDS, 1 TD"
+  },
+  {
+   "team": "LOU",
+   "cat": "Rushing Yards",
+   "who": "Keyjuan Brown",
+   "line": "12 CAR, 58 YDS, 1 TD"
+  },
+  {
+   "team": "LOU",
+   "cat": "Receiving Yards",
+   "who": "TreyShun Hurry",
+   "line": "6 REC, 89 YDS, 1 TD"
+  },
+  {
+   "team": "LOU",
+   "cat": "Sacks",
+   "who": "Tyler Thompson",
+   "line": "0.5"
+  },
+  {
+   "team": "LOU",
+   "cat": "Tackles",
+   "who": "Blake Ruffin",
+   "line": "13"
+  }
+ ],
+ "stats": {
+  "LOU": {
+   "1st Downs": "15",
+   "3rd down efficiency": "2-14",
+   "4th down efficiency": "1-1",
+   "Total Yards": "357",
+   "Passing": "233",
+   "Comp/Att": "26/35",
+   "Yards per pass": "6.7",
+   "Rushing": "124",
+   "Rushing Attempts": "28",
+   "Yards per rush": "4.4",
+   "Penalties": "4-29",
+   "Turnovers": "3",
+   "Fumbles lost": "3",
+   "Interceptions thrown": "0",
+   "Possession": "26:10"
+  },
+  "AUB": {
+   "1st Downs": "28",
+   "3rd down efficiency": "7-13",
+   "4th down efficiency": "1-2",
+   "Total Yards": "588",
+   "Passing": "248",
+   "Comp/Att": "24/33",
+   "Yards per pass": "7.5",
+   "Rushing": "340",
+   "Rushing Attempts": "48",
+   "Yards per rush": "7.1",
+   "Penalties": "2-9",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "33:50"
+  }
+ },
+ "espn_headline": "Byrum Brown accounts for 383 yards and 5 TDs as No. 23 Auburn pummels Louisville in Gator Bowl",
+ "recap": {
+  "headline": "Byrum Brown accounts for 383 yards and 5 TDs as No. 23 Auburn pummels Louisville in Gator Bowl",
+  "source": "AP",
+  "published": "2026-12-30T20:15:31Z",
+  "type": "Recap",
+  "text": "JACKSONVILLE, Fla. -- \u2014 Byrum Brown's final college game was one of his most impressive, a big-play performance that put an exclamation point on Auburn's surprising season. \r Brown accounted for 383 yards and five touchdowns, Rayshawn Pleasant returned a kickoff 100 yards for a score and the 23rd-ranked Tigers pummeled undermanned Louisville 61-17 in the Gator Bowl on Wednesday to end the year with a fifth consecutive victory. \r The Tigers (9-4) also capped coach Alex Golesh\u2019s debut season with the program\u2019s first bowl victory since 2018. \r Brown was the MVP of the season and the bowl game. He finished with a career-high 204 yards rushing \u2014 highlighted by a 26-yard scramble in the first quarter in which he eluded two defenders and leaped over a third \u2014 and two TDs. He also completed 19 of 26 passes for 179 yards and three scores. \r \u201cThat's just who he is,\u201d Golesh said. \"He makes plays, and if I'm an NFL GM and my job is riding on it, I take that guy 100 times out of 100 times because there's something about him being to just go make plays, and that's throwing it, running it, leading a football program. There's nobody better in the country. \r \u201cAnd I say that not with blinders on. I think I have an idea of what it looks like. ... There's not a better all-around football player in the entire country.\u201d \r Auburn, a 14 1/2-point favorite, found the end zone three times in the opening minutes of the third quarter to turn a close game into a blowout. Brown had a lot to do with that. \r \u201cIt was about finishing the second half the way we knew how to,\u201d Brown said. \u201cPlaying team football, and that's exactly what Auburn football is going to be. Glad we were able to display it in the second half.\u201d \r Brown, a fifth-year senior who followed Golesh from USF, connected with Chas Nimrod for a 45-yard score, followed a 56-yard run with a 2-yard TD keeper and then found tight end Jake Johnson all alone in the back of the end zone after a 43-yard scramble. \r Brown actually had two teammates wide open on that play despite Louisville having 12 men on the field. \r It was that kind of day for the Cardinals (8-5), who played without eight starters. Louisville definitely missed quarterback Lincoln Kienholz (injury), running Isaac Brown (injury), receiver Tre Richardson (NFL draft) and tight end Jaleel Skinner (injury) \u2014 especially when coach Jeff Brohm found his team down four touchdowns early in the second half. \r \u201cThe second half was just a dismal performance by us,\u201d Brohm said. \r Louisville also played without defensive end Clev Lubin, linebacker Benjamin Perry and defensive back Tayon Holloway. Without them, the Cards seemed to have no chance stopping Brown. \r \u201cHe can run, can make plays on his feet,\u201d Louisville linebacker Kalib Perry said. \u201cHe put us in bad situations. ... He definitely is a guy that can punish you if you don't contain him, and we didn't do that in the second half. He was able to feed off that and get him team out of critical situations.\" \r Brohm found early success rotating backup quarterbacks Briggs Cherry and Davin Wydner \u2014 Louisville had 322 yards at halftime \u2014 but the game turned late in the second quarter. \r First, Pleasant went untouched on a kickoff after Louisville tied it at 17. And after Auburn accidentally touched a bouncing punt, the Cardinals failed to score on third-and-goal from the 1 on the final play of the half. Justyn Reid dropped Cherry\u2019s pass in the end zone. \r It was all Auburn after that. The Tigers finished with the most points in the 82-year history of the Gator Bowl. That should provide solid momentum for 2027. \r The takeaway\r Louisville: The Cardinals kept it close early and shouldn\u2019t let the lopsided loss affect their 2027 outlook, especially with Kienholz, Brown and Skinner expected to return in time for spring. \r Auburn: The Tigers scored touchdowns on six of their final eight possessions and finished with 588 yards. They scored on all eight possessions inside the 20-yard line. \r Up next\r Louisville opens the 2027 season against Richmond on Aug. 28. \r Auburn opens the 2027 season against Middle Tennessee on Aug. 28."
+ },
+ "slot": "B27"
+}
