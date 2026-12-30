@@ -192,11 +192,19 @@
   "state": "post"
  },
  "401874424": {
-  "detail": "9:35 - 2nd",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-29T20:16:31+00:00",
-  "post_at": null,
+  "fetched": "2026-12-30T01:24:49+00:00",
+  "post_at": 1798593889.5647373,
   "slot": "B24",
+  "state": "post"
+ },
+ "401874425": {
+  "detail": "11:50 - 4th",
+  "done": false,
+  "fetched": "2026-12-30T01:24:49+00:00",
+  "post_at": null,
+  "slot": "B25",
   "state": "in"
  },
  "401915245": {

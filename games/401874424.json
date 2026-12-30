@@ -1,21 +1,23 @@
 {
  "id": "401874424",
  "date": "2026-12-29T19:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "9:44 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "2579",
   "name": "South Carolina",
   "nick": "Gamecocks",
   "abbr": "SC",
   "color": "73000a",
-  "score": 21,
-  "winner": false,
-  "record": "6-6",
+  "score": 35,
+  "winner": true,
+  "record": "7-6",
   "rank": null,
   "ls": [
    7,
+   14,
+   0,
    14
   ]
  },
@@ -25,18 +27,20 @@
   "nick": "Pirates",
   "abbr": "ECU",
   "color": "582c83",
-  "score": 24,
+  "score": 27,
   "winner": false,
-  "record": "7-5",
+  "record": "7-6",
   "rank": null,
   "ls": [
    21,
-   3
+   3,
+   3,
+   0
   ]
  },
  "venue": "Protective Stadium",
  "city": "Birmingham",
- "attendance": null,
+ "attendance": 12501,
  "weather": null,
  "line": {
   "details": "SC -15.5",
@@ -49,7 +53,7 @@
    "clock": "13:39",
    "team": "ECU",
    "type": "Touchdown",
-   "text": "TJ Engleman Jr. run for 34 yds, for a TD (A. Conrad KICK)",
+   "text": "TJ Engleman Jr. 34 Yd Run (Andrew Conrad Kick)",
    "home": 0,
    "away": 7
   },
@@ -58,7 +62,7 @@
    "clock": "8:28",
    "team": "ECU",
    "type": "Touchdown",
-   "text": "M. Griffis pass to TJ Engleman Jr. for 3 yds, for a TD (N. Perez KICK)",
+   "text": "TJ Engleman Jr. 3 Yd pass from Mitch Griffis (Noah Perez Kick)",
    "home": 0,
    "away": 14
   },
@@ -67,7 +71,7 @@
    "clock": "6:11",
    "team": "SC",
    "type": "Touchdown",
-   "text": "J. Coleman run for 7 yds, for a TD (M. Orsan KICK)",
+   "text": "Jabree Coleman 7 Yd Run (Malik Orsan Kick)",
    "home": 7,
    "away": 14
   },
@@ -76,7 +80,7 @@
    "clock": "3:25",
    "team": "ECU",
    "type": "Touchdown",
-   "text": "R. Joseph Jr. run for 10 yds, R. Joseph Jr. fumbled, forced by D. Bucey, recovered by A. Gray, A. Gray returned for a TD for a 1ST down (A. Conrad KIC",
+   "text": "Ashton Gray 0 Yd Fumble Recovery (Andrew Conrad Kick)",
    "home": 7,
    "away": 21
   },
@@ -85,7 +89,7 @@
    "clock": "14:15",
    "team": "SC",
    "type": "Touchdown",
-   "text": "L. Sellers run for 3 yds, C. Clark run for 7 yds, for a TD (M. Orsan KICK)",
+   "text": "Christian Clark 7 Yd Run (Malik Orsan Kick)",
    "home": 14,
    "away": 21
   },
@@ -94,7 +98,7 @@
    "clock": "12:06",
    "team": "ECU",
    "type": "Field Goal",
-   "text": "A. Conrad 50 yd FG GOOD",
+   "text": "Andrew Conrad 50 Yd Field Goal  ",
    "home": 14,
    "away": 24
   },
@@ -103,9 +107,36 @@
    "clock": "10:41",
    "team": "SC",
    "type": "Touchdown",
-   "text": "L. Sellers pass to B. Hunt for 19 yds, for a TD (M. Orsan KICK)",
+   "text": "Brady Hunt 19 Yd pass from LaNorris Sellers (Malik Orsan Kick)",
    "home": 21,
    "away": 24
+  },
+  {
+   "q": 3,
+   "clock": "9:19",
+   "team": "ECU",
+   "type": "Field Goal",
+   "text": "Andrew Conrad 43 Yd Field Goal  ",
+   "home": 21,
+   "away": 27
+  },
+  {
+   "q": 4,
+   "clock": "14:51",
+   "team": "SC",
+   "type": "Touchdown",
+   "text": "LaNorris Sellers 11 Yd Run (Malik Orsan Kick)",
+   "home": 28,
+   "away": 27
+  },
+  {
+   "q": 4,
+   "clock": "9:07",
+   "team": "SC",
+   "type": "Touchdown",
+   "text": "Maurice Brown II 1 Yd Run (Malik Orsan Kick)",
+   "home": 35,
+   "away": 27
   }
  ],
  "drives": [
@@ -175,9 +206,142 @@
   {
    "team": "ECU",
    "q": 2,
-   "start": null,
-   "desc": "4 plays, -37 yards, 0:52",
-   "result": null
+   "start": "10:41",
+   "desc": "4 plays, 22 yards, 1:01",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 2,
+   "start": "9:23",
+   "desc": "4 plays, 11 yards, 1:55",
+   "result": "Punt"
+  },
+  {
+   "team": "ECU",
+   "q": 2,
+   "start": "7:32",
+   "desc": "3 plays, -2 yards, 1:02",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 2,
+   "start": "6:28",
+   "desc": "8 plays, 61 yards, 4:11",
+   "result": "Downs"
+  },
+  {
+   "team": "ECU",
+   "q": 2,
+   "start": "2:21",
+   "desc": "12 plays, 51 yards, 2:07",
+   "result": "Missed FG"
+  },
+  {
+   "team": "SC",
+   "q": 2,
+   "start": "0:13",
+   "desc": "4 plays, 17 yards, 0:20",
+   "result": "End Of Half"
+  },
+  {
+   "team": "ECU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "6 plays, 14 yards, 1:24",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 3,
+   "start": "13:30",
+   "desc": "3 plays, -9 yards, 1:27",
+   "result": "Punt"
+  },
+  {
+   "team": "ECU",
+   "q": 3,
+   "start": "12:02",
+   "desc": "6 plays, 32 yards, 2:50",
+   "result": "Field Goal"
+  },
+  {
+   "team": "SC",
+   "q": 3,
+   "start": "9:19",
+   "desc": "3 plays, 7 yards, 1:30",
+   "result": "Punt"
+  },
+  {
+   "team": "ECU",
+   "q": 3,
+   "start": "7:37",
+   "desc": "3 plays, 5 yards, 1:17",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 3,
+   "start": "6:21",
+   "desc": "2 plays, -2 yards, 0:35",
+   "result": "Interception"
+  },
+  {
+   "team": "ECU",
+   "q": 3,
+   "start": "5:49",
+   "desc": "3 plays, -5 yards, 2:00",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 3,
+   "start": "3:51",
+   "desc": "12 plays, 96 yards, 4:06",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ECU",
+   "q": 4,
+   "start": "14:51",
+   "desc": "6 plays, 29 yards, 2:54",
+   "result": "Downs"
+  },
+  {
+   "team": "SC",
+   "q": 4,
+   "start": "11:50",
+   "desc": "7 plays, 54 yards, 2:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ECU",
+   "q": 4,
+   "start": "9:07",
+   "desc": "3 plays, 0 yards, 1:50",
+   "result": "Punt"
+  },
+  {
+   "team": "SC",
+   "q": 4,
+   "start": "7:08",
+   "desc": "8 plays, 26 yards, 4:41",
+   "result": "Punt"
+  },
+  {
+   "team": "ECU",
+   "q": 4,
+   "start": "2:29",
+   "desc": "8 plays, 61 yards, 2:07",
+   "result": "Downs"
+  },
+  {
+   "team": "SC",
+   "q": 4,
+   "start": "0:26",
+   "desc": "1 play, -1 yard, 0:29",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -185,13 +349,13 @@
    "team": "SC",
    "cat": "Passing Yards",
    "who": "LaNorris Sellers",
-   "line": "11/12, 141 YDS, 1 TD"
+   "line": "20/31, 258 YDS, 1 TD, 2 INT"
   },
   {
    "team": "SC",
    "cat": "Rushing Yards",
-   "who": "Jawarn Howell",
-   "line": "4 CAR, 37 YDS"
+   "who": "LaNorris Sellers",
+   "line": "13 CAR, 85 YDS, 1 TD"
   },
   {
    "team": "SC",
@@ -201,71 +365,90 @@
   },
   {
    "team": "SC",
+   "cat": "Sacks",
+   "who": "Kelby Collins",
+   "line": "1"
+  },
+  {
+   "team": "SC",
    "cat": "Tackles",
    "who": "Shawn Murphy",
-   "line": "4"
+   "line": "11"
   },
   {
    "team": "ECU",
    "cat": "Passing Yards",
    "who": "Mitch Griffis",
-   "line": "7/12, 151 YDS, 1 TD"
+   "line": "18/34, 301 YDS, 1 TD"
   },
   {
    "team": "ECU",
    "cat": "Rushing Yards",
    "who": "TJ Engleman Jr.",
-   "line": "7 CAR, 43 YDS, 1 TD"
+   "line": "22 CAR, 96 YDS, 1 TD"
   },
   {
    "team": "ECU",
    "cat": "Receiving Yards",
    "who": "Jason Dickerson",
-   "line": "2 REC, 77 YDS"
+   "line": "3 REC, 103 YDS"
+  },
+  {
+   "team": "ECU",
+   "cat": "Sacks",
+   "who": "Jackson Barker",
+   "line": "1"
   },
   {
    "team": "ECU",
    "cat": "Tackles",
-   "who": "Ashton Levells-Mitchell",
-   "line": "6"
+   "who": "DJ Johnson Jr.",
+   "line": "14"
   }
  ],
  "stats": {
   "ECU": {
-   "1st Downs": "8",
-   "3rd down efficiency": "3-6",
-   "4th down efficiency": "0-0",
-   "Total Yards": "229",
-   "Passing": "151",
-   "Comp/Att": "7/12",
-   "Yards per pass": "12.6",
-   "Rushing": "78",
-   "Rushing Attempts": "14",
-   "Yards per rush": "5.6",
-   "Penalties": "3-35",
+   "1st Downs": "16",
+   "3rd down efficiency": "5-18",
+   "4th down efficiency": "1-3",
+   "Total Yards": "424",
+   "Passing": "301",
+   "Comp/Att": "18/35",
+   "Yards per pass": "8.6",
+   "Rushing": "123",
+   "Rushing Attempts": "39",
+   "Yards per rush": "3.2",
+   "Penalties": "7-79",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "10:12"
+   "Possession": "27:52"
   },
   "SC": {
-   "1st Downs": "13",
-   "3rd down efficiency": "2-3",
-   "4th down efficiency": "0-1",
-   "Total Yards": "247",
-   "Passing": "141",
-   "Comp/Att": "11/12",
-   "Yards per pass": "11.8",
-   "Rushing": "106",
-   "Rushing Attempts": "16",
-   "Yards per rush": "6.6",
-   "Penalties": "2-9",
-   "Turnovers": "1",
+   "1st Downs": "27",
+   "3rd down efficiency": "6-13",
+   "4th down efficiency": "0-2",
+   "Total Yards": "498",
+   "Passing": "265",
+   "Comp/Att": "21/33",
+   "Yards per pass": "8.0",
+   "Rushing": "233",
+   "Rushing Attempts": "47",
+   "Yards per rush": "5.0",
+   "Penalties": "7-44",
+   "Turnovers": "3",
    "Fumbles lost": "1",
-   "Interceptions thrown": "0",
-   "Possession": "10:04"
+   "Interceptions thrown": "2",
+   "Possession": "32:08"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Sellers' record-setting day leads South Carolina to win over East Carolina in the Birmingham Bowl",
+ "recap": {
+  "headline": "Sellers' record-setting day leads South Carolina to win over East Carolina in the Birmingham Bowl",
+  "source": "AP",
+  "published": "2026-12-29T23:19:31Z",
+  "type": "Recap",
+  "text": "BIRMINGHAM, Ala. -- \u2014 LaNorris Sellers passed for 258 yards and a touchdown, rushed for 85 yards and another score and became South Carolina\u2019s all-time leader in total offense as the Gamecocks beat East Carolina 35-27 in the Birmingham Bowl on Tuesday. \r Sellers directed two fourth-quarter scoring drives as South Carolina shook off a mistake-filled start and finished 7-6 this season. It\u2019s the team\u2019s fourth winning campaign under Shane Beamer. \r \u201cTo be able to finish holding up a trophy and celebrating on a stage and putting on hats and headphones and everything else, that\u2019s what bowl games are about and glad to see these guys get to enjoy it, because they put so much into it,\u201d Beamer said. \u201cNow we need to take this momentum into 2027, with what we got going on in recruiting and everything else.\u201d \r Sellers got a springboard into his final season next year by winning his first bowl game, and the second for the embattled Beamer during his six-year tenure. Beamer was publicly endorsed for a seventh year by athletic director Jeremiah Donati last month, despite ending the regular season with three straight losses. \r TJ Engleman Jr. rushed for 96 yards on 22 carries with a TD and Ashton Gray added a rushing touchdown as the Pirates finished 7-6 and had their streak of three straight bowl wins halted. \r It was all East Carolina to start. The Pirates scored three TDs in the first quarter to nearly match their season scoring average (21.3). One came on a recovered forward fumble in the end zone. \r But Sellers and the Gamecocks roared back, despite three turnovers and a litany of other mistakes, including a false start on their first play. \r Trailing 24-21 at halftime and 27-21 after the second of two fourth-down tries failed, Sellers punctuated a 96-yard drive with an 11-yard scoring run at 14:51 of the fourth quarter. He then handed off to Mo Brown scored from a yard out with just over nine minutes to play after defensive tackle Tomiwa Durojaiye checked in for the play. \r A holding penalty as South Carolina was trying to put the game away led to Sellers leaving the game for a play in the fourth quarter. Backup Cutter Woods completed his only pass, but the Gamecocks had to punt. \r The Pirates reached South Carolina\u2019s 17-yard line with 73 seconds remaining, but the Gamecocks stuffed quarterback Mitch Griffis on third down and he threw incomplete into the end zone on fourth. \r \u201cObviously, the ball doesn\u2019t bounce your way all the time,\u201d East Carolina coach Blake Harrell said. \u201cDefensively, we couldn\u2019t stop (Sellers). He\u2019s a pretty special player.\u201d \r The takeaway\r The Gamecocks\u2019 defense, especially the secondary, has been atrocious all season, and East Carolina scouted the tapes. Griffis wasn\u2019t shy about throwing downfield, relying on his receivers to get past South Carolina\u2019s holey secondary. \r He finished 18 for 34 for 301 yards and a touchdown, but his receivers dropped at least four passes. \r No-shows\r East Carolina was without its starting quarterback and punter due to opt-outs, while the Gamecocks were without five starters, including two on offense due to opt-outs. \r South Carolina\u2019s defense was down five men due to injuries and opt-outs, including both starting cornerbacks and its top three edge rushers. \r Record-breaker\r Sellers set the Gamecocks\u2019 program record for total offense in the second quarter, moving past Todd Ellis\u2019 mark of 9,351 yards set from 1986-89. \r Ellis remains on top of the career passing yardage chart (9,953), but Sellers, who completed 20 of 31 passes and rushed 13 times with a long run of 26 yards, moved into third place. Sellers will have a great chance to reach Ellis' mark \u2014 and potentially set many of his own \u2014 as he is set to return next year. \r Up next\r East Carolina: Hosts Western Carolina on Sept. 4. \r South Carolina: Hosts Furman on Aug. 28."
+ },
  "slot": "B24"
 }

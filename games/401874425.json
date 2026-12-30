@@ -1,0 +1,396 @@
+{
+ "id": "401874425",
+ "date": "2026-12-29T22:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "11:50 - 4th",
+ "home": {
+  "id": "228",
+  "name": "Clemson",
+  "nick": "Tigers",
+  "abbr": "CLEM",
+  "color": "f56600",
+  "score": 13,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   0,
+   10,
+   3,
+   0
+  ]
+ },
+ "away": {
+  "id": "197",
+  "name": "Oklahoma State",
+  "nick": "Cowboys",
+  "abbr": "OKST",
+  "color": "fe5c00",
+  "score": 34,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   7,
+   17,
+   10,
+   0
+  ]
+ },
+ "venue": "Camping World Stadium",
+ "city": "Orlando",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "CLEM -5.5",
+  "ou": 48.5,
+  "spread": -5.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "7:25",
+   "team": "OKST",
+   "type": "Touchdown",
+   "text": "C. Hawkins run for 6 yds, for a TD (S. Keltner KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "12:39",
+   "team": "OKST",
+   "type": "Touchdown",
+   "text": "B. Vehrs pass to W. Young for 30 yds, for a TD (S. Keltner KICK)",
+   "home": 0,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "12:39",
+   "team": "CLEM",
+   "type": "Touchdown",
+   "text": "T. Pearman pass to L. Brooking for 2 yds, for a TD (N. Hauser KICK)",
+   "home": 7,
+   "away": 14
+  },
+  {
+   "q": 2,
+   "clock": "4:55",
+   "team": "OKST",
+   "type": "Touchdown",
+   "text": "B. Vehrs pass to C. Hawkins for 23 yds, for a TD (S. Keltner KICK)",
+   "home": 7,
+   "away": 21
+  },
+  {
+   "q": 2,
+   "clock": "0:56",
+   "team": "OKST",
+   "type": "Field Goal",
+   "text": "S. Keltner 24 yd FG GOOD",
+   "home": 7,
+   "away": 24
+  },
+  {
+   "q": 2,
+   "clock": "0:05",
+   "team": "CLEM",
+   "type": "Field Goal",
+   "text": "N. Hauser 39 yd FG GOOD",
+   "home": 10,
+   "away": 24
+  },
+  {
+   "q": 3,
+   "clock": "8:53",
+   "team": "OKST",
+   "type": "Field Goal",
+   "text": "S. Keltner 31 yd FG GOOD",
+   "home": 10,
+   "away": 27
+  },
+  {
+   "q": 3,
+   "clock": "3:49",
+   "team": "CLEM",
+   "type": "Field Goal",
+   "text": "N. Hauser 27 yd FG GOOD",
+   "home": 13,
+   "away": 27
+  },
+  {
+   "q": 3,
+   "clock": "1:54",
+   "team": "OKST",
+   "type": "Touchdown",
+   "text": "C. Hawkins run for 8 yds, for a TD (S. Keltner KICK)",
+   "home": 13,
+   "away": 34
+  }
+ ],
+ "drives": [
+  {
+   "team": "CLEM",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 6 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "OKST",
+   "q": 1,
+   "start": "13:34",
+   "desc": "8 plays, 22 yards, 3:33",
+   "result": "Punt"
+  },
+  {
+   "team": "CLEM",
+   "q": 1,
+   "start": "10:01",
+   "desc": "6 plays, 13 yards, 2:31",
+   "result": "Interception"
+  },
+  {
+   "team": "OKST",
+   "q": 1,
+   "start": "7:25",
+   "desc": "1 play, 6 yards, 0:05",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CLEM",
+   "q": 1,
+   "start": "7:25",
+   "desc": "6 plays, 10 yards, 2:58",
+   "result": "Punt"
+  },
+  {
+   "team": "OKST",
+   "q": 1,
+   "start": "4:27",
+   "desc": "4 plays, 14 yards, 1:41",
+   "result": "Punt"
+  },
+  {
+   "team": "CLEM",
+   "q": 1,
+   "start": "2:46",
+   "desc": "3 plays, 7 yards, 2:06",
+   "result": "Punt"
+  },
+  {
+   "team": "OKST",
+   "q": 1,
+   "start": "0:40",
+   "desc": "8 plays, 74 yards, 3:01",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CLEM",
+   "q": 2,
+   "start": "12:39",
+   "desc": "8 plays, 65 yards, 3:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "OKST",
+   "q": 2,
+   "start": "9:12",
+   "desc": "9 plays, 75 yards, 4:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CLEM",
+   "q": 2,
+   "start": "4:51",
+   "desc": "9 plays, 24 yards, 3:12",
+   "result": "Interception"
+  },
+  {
+   "team": "OKST",
+   "q": 2,
+   "start": "1:49",
+   "desc": "4 plays, -4 yards, 0:43",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CLEM",
+   "q": 2,
+   "start": "0:49",
+   "desc": "8 plays, 42 yards, 0:44",
+   "result": "Field Goal"
+  },
+  {
+   "team": "OKST",
+   "q": 2,
+   "start": "0:05",
+   "desc": "1 play, -2 yards, 0:05",
+   "result": "End Of Half"
+  },
+  {
+   "team": "OKST",
+   "q": 3,
+   "start": "15:00",
+   "desc": "12 plays, 62 yards, 6:07",
+   "result": "Field Goal"
+  },
+  {
+   "team": "CLEM",
+   "q": 3,
+   "start": "8:46",
+   "desc": "3 plays, 3 yards, 0:52",
+   "result": "Punt"
+  },
+  {
+   "team": "OKST",
+   "q": 3,
+   "start": "7:54",
+   "desc": "3 plays, -4 yards, 1:28",
+   "result": "Punt"
+  },
+  {
+   "team": "CLEM",
+   "q": 3,
+   "start": "6:26",
+   "desc": "7 plays, 57 yards, 2:37",
+   "result": "Field Goal"
+  },
+  {
+   "team": "OKST",
+   "q": 3,
+   "start": "3:49",
+   "desc": "4 plays, 75 yards, 1:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "CLEM",
+   "q": 3,
+   "start": "1:47",
+   "desc": "2 plays, 1 yard, 0:39",
+   "result": "Interception"
+  },
+  {
+   "team": "OKST",
+   "q": 3,
+   "start": "1:08",
+   "desc": "3 plays, 2 yards, 0:49",
+   "result": "Punt"
+  },
+  {
+   "team": "CLEM",
+   "q": 3,
+   "start": "0:19",
+   "desc": "3 plays, 2 yards, 1:07",
+   "result": "Punt"
+  },
+  {
+   "team": "OKST",
+   "q": 4,
+   "start": null,
+   "desc": "4 plays, 60 yards, 0:00",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "CLEM",
+   "cat": "Passing Yards",
+   "who": "Trent Pearman",
+   "line": "17/32, 142 YDS, 1 TD, 3 INT"
+  },
+  {
+   "team": "CLEM",
+   "cat": "Rushing Yards",
+   "who": "Chris Denson",
+   "line": "10 CAR, 40 YDS"
+  },
+  {
+   "team": "CLEM",
+   "cat": "Receiving Yards",
+   "who": "Bryant Wesco Jr.",
+   "line": "3 REC, 53 YDS"
+  },
+  {
+   "team": "CLEM",
+   "cat": "Sacks",
+   "who": "Jahiem Lawson",
+   "line": "2.5"
+  },
+  {
+   "team": "CLEM",
+   "cat": "Tackles",
+   "who": "Corey Myrick",
+   "line": "14"
+  },
+  {
+   "team": "OKST",
+   "cat": "Passing Yards",
+   "who": "Broderick Vehrs",
+   "line": "15/24, 157 YDS, 2 TD"
+  },
+  {
+   "team": "OKST",
+   "cat": "Rushing Yards",
+   "who": "Caleb Hawkins",
+   "line": "16 CAR, 132 YDS, 2 TD"
+  },
+  {
+   "team": "OKST",
+   "cat": "Receiving Yards",
+   "who": "Miles Coleman",
+   "line": "5 REC, 63 YDS"
+  },
+  {
+   "team": "OKST",
+   "cat": "Sacks",
+   "who": "Malik Charles",
+   "line": "1"
+  },
+  {
+   "team": "OKST",
+   "cat": "Tackles",
+   "who": "Isaiah Chisom",
+   "line": "9"
+  }
+ ],
+ "stats": {
+  "OKST": {
+   "1st Downs": "21",
+   "3rd down efficiency": "2-9",
+   "4th down efficiency": "1-1",
+   "Total Yards": "385",
+   "Passing": "157",
+   "Comp/Att": "15/24",
+   "Yards per pass": "6.5",
+   "Rushing": "228",
+   "Rushing Attempts": "36",
+   "Yards per rush": "6.3",
+   "Penalties": "6-60",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "23:44"
+  },
+  "CLEM": {
+   "1st Downs": "11",
+   "3rd down efficiency": "5-15",
+   "4th down efficiency": "1-1",
+   "Total Yards": "200",
+   "Passing": "142",
+   "Comp/Att": "17/33",
+   "Yards per pass": "4.3",
+   "Rushing": "58",
+   "Rushing Attempts": "23",
+   "Yards per rush": "2.5",
+   "Penalties": "1-10",
+   "Turnovers": "3",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "3",
+   "Possession": "22:04"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B25"
+}
