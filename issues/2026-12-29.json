@@ -1,0 +1,86 @@
+{
+ "subject": "Bryce vs. the two-point try",
+ "preheader": "Plus: Miguel was 57% until Oregon refused to sit on it.",
+ "headline": "Clemson Goes for Two Down 25, and the Final Goes to John Ta.",
+ "dek": "Clemson scored with 2:12 left, trailing 44-13, and ran for two. The extra point would have put the Pop-Tarts Bowl final on Bryce's square. The run put it on John Ta.'s.",
+ "tiles": [
+  [
+   "3",
+   "GAMES"
+  ],
+  [
+   "+$22",
+   "JOHN TA.'S DAY"
+  ],
+  [
+   "$72",
+   "FIESTA FINAL TONIGHT"
+  ]
+ ],
+ "intro": "Good morning. Three bowls yesterday, and the most expensive decision of the day was made by a team trailing 44-19. The short version:",
+ "bullets": [
+  "**John Ta.** won $22 in Orlando, the Pop-Tarts Bowl third quarter on {4-3!} and the final on {4-1!}. That's 17th to 12th in one night.",
+  "**Tony** took the Alamo Bowl final on {6-8!}, $19, on Tradarian Ball's 2-yard run at 1:57. It's Tony's first dollar in six game days.",
+  "**John Th.** won the Birmingham Bowl final on {7-5!}, $19, and went from 13th to 8th. The race model now has John Th. fourth in line to finish first, at 7%."
+ ],
+ "lead": {
+  "slot": "B25",
+  "title": "Orlando: the Try",
+  "paragraphs": [
+   "William Mason's 8-yard run with 5:32 left made it 44-13 and put the final back on John Ta.'s {4-3}, the same square that had already paid John Ta. the third quarter. John Ta. also owned {4-1}. Bryce owned {4-0}, which had paid Bryce the half.",
+   "Clemson went 75 yards in nine plays anyway. A touchdown and a normal extra point meant 44-20, and {4-0} again. At 2:36, with Clemson still driving, Bryce was 53% to win $19.",
+   "Chris Denson scored from the 1 at 2:12. Clemson, now down 25, lined up for two, and Brock Bradley ran it in. 44-21, {4-1!}, John Ta. Bryce went from 53% to zero on a conversion that changed nothing about the game and everything about who got paid. (Nobody has explained the two-point chart to Bryce's satisfaction.)",
+   "Clemson then recovered the onside kick, and Mike, who held both {4-8} and {7-1}, needed a Clemson touchdown with the kick or an Oklahoma State field goal. With 1:58 left Mike was 45%. Clemson turned it over on downs, and nobody scored again.",
+   "Bryce had won the half the hard way. Sam Keltner's 24-yard field goal with 56 seconds left made it 24-7, Kellianne's {4-7}, and with 49 seconds left Kellianne was 64%. Trent Pearman got Clemson moving, and Nolan Hauser made a 39-yarder with 5 seconds left: 24-10, {4-0!}, Bryce, $6. Bryce finished the day with $10 and a grudge.",
+   "Caleb Hawkins ran for 137 yards, and two of his touchdowns paid. The 6-yarder at 7:25 of the first was Christopher's {7-0!}. The 8-yarder at 1:54 of the third took the quarter away from Trey, whose {7-3} had been 75%. Trey's {7-3} came back for the final at 37-13 and was 31% at 7:56, until Mason's run sent it back to John Ta. Trey finished the night at $0. Pearman threw three interceptions, and Oklahoma State finishes 9-4, Clemson 8-5."
+  ],
+  "chart": {
+   "people": [
+    "John Ta.",
+    "Bryce",
+    "Mike",
+    "Trey"
+   ],
+   "caption": "Chances at the Pop-Tarts Bowl final. Bryce peaked at 53% with 2:36 left; the two-point run at 2:12 handed it to John Ta."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "B25",
+  "moment": "FINAL",
+  "swing": 2,
+  "person": "John Ta.",
+  "card_text": "Chris Denson scores from the 1 with 2:12 left, and Clemson, down 25, runs in the two-point try.",
+  "style": "navy",
+  "placement": "lead",
+  "label": "THE TRY"
+ },
+ "games": {
+  "B24": "South Carolina won 35-27 after trailing 21-7 in the first quarter, and the strangest of East Carolina's touchdowns was a fumble: R. Joseph Jr. lost the ball at the 3 and Ashton Gray recovered it in the end zone at 3:25. That was Nathan's {1-7!}, $3, and it dropped Gray Z. from 42% to nothing. Then came two 43-yard kicks. Noah Perez missed one with 20 seconds to play before halftime; a make was 27-21, Jessica's {7-1}, so Miguel's {4-1!} held instead, $6. In the third, Andrew Conrad made his from 43, 27-21, and Jessica got the quarter on that same {7-1!}, $3. LaNorris Sellers ran in from 11 at 14:51 of the fourth, and Maurice Brown II's 1-yard run at 9:07 made it 27-35, {7-5!}, John Th., $19. East Carolina's last drive got as far as the South Carolina 17 and came away empty (a field goal was Tony's). Sellers ran for 85 yards, threw for 258 and now owns South Carolina's career record for total offense.",
+  "B26": "Oregon won 38-16 behind Dylan Raiola's 292 passing yards. Kevin's {3-0!} won the first quarter, $3, when Gage Hurych's 22-yarder at 2:05 moved Kevin from 25% to 89%. Tony was 45% for the half at 10-10 with 23 seconds left, until Raiola hit Dakorien Moore from 5 yards with 7 seconds to go: 10-17, {0-7!}, Nathan, $6. In the third, Adam was 82% with 3:04 left at 13-17. Jeremiah McClellan's 38-yard catch to the 1 ended that, and Jordon Davison's touchdown at 1:10 gave Bryce the quarter on {3-4!}."
+ },
+ "heartbreak": {
+  "label": "Miguel, 57% with 4:56 left",
+  "text": "Miguel's day started with $6 from a missed kick in Birmingham. In San Antonio, Devon Jackson picked off Keisean Henderson and returned it 20 yards for a touchdown at 6:07: 16-31, {6-1}, Miguel's square. With 4:56 left and Houston still trying, Miguel was 57% to add $19. Houston turned it over on downs, and Oregon, up 15, took over at 4:48 and went 43 yards in eight plays anyway. Ball ran it in from 2 yards out at 1:57. 16-38, {6-8!}, Tony. Kellianne and Miguel, the pool's married couple, had a rough night together: Kellianne was 22% for this same final at 5:58, on a Houston touchdown that never came.",
+  "chart": true,
+  "slot": "B26",
+  "moment": "FINAL",
+  "person": "Miguel",
+  "style": "line"
+ },
+ "race_note": "Larry E. wasn't paid yesterday and still leads at $121, $37 ahead of Austin. The race model has Larry E. at 12% to finish first, with Austin and Larry I. on 8% apiece and John Th. right behind them, up from 5% to 7%. The commissioner is 22nd. $1,354 is left to win, and tonight's Fiesta Bowl final alone is worth $72.",
+ "storylines": [
+  {
+   "label": "NINE AND NONE",
+   "text": "Nathan got paid twice yesterday, $10 in all, and neither payout was a final. That makes nine payouts this bowl season, tied with Austin, Jessica and Christopher (only Keith has more), and not one of them a final. Nathan's best square for a final today is {7-8} in the Gator Bowl, about 2%."
+  }
+ ],
+ "next_up": [
+  "**11:30 a.m., ESPN:** Gator Bowl, Louisville at Auburn. Auburn by 14, total 50.5, about 18-32: {8-2}, John Th.'s. Two finals in two days would be greedy, but legal.",
+  "**3 p.m., ESPN:** Music City Bowl, Penn State at Kentucky. Kentucky by 1.5, 42.5 total, roughly 21-22: {1-2}, Austin's.",
+  "**7:30 p.m., TNT/HBO Max:** Fiesta Bowl quarterfinal, Miami at Utah, and the payouts go up to $12 a quarter, $24 for the half and $72 for the final. Utah by 1.5 with a 63.5 total puts it around 31-33, Kevin's {1-3}. Trey has the most riding on today, about $12, led by {4-1} in this one."
+ ],
+ "signoff": "That's it for today. The Gator Bowl kicks off at 11:30. Tonight's Fiesta final is worth $72, which would beat Larry E.'s $48 from Dec. 18 as the pool's biggest single prize so far. Larry E. has {1-4} in that one, about 2%.",
+ "sent": true,
+ "sent_at": "2026-12-30T11:25:10+00:00"
+}
