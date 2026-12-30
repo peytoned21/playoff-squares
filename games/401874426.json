@@ -1,0 +1,406 @@
+{
+ "id": "401874426",
+ "date": "2026-12-30T02:00Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "2483",
+  "name": "Oregon",
+  "nick": "Ducks",
+  "abbr": "ORE",
+  "color": "00934b",
+  "score": 38,
+  "winner": true,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   10,
+   7,
+   7,
+   14
+  ]
+ },
+ "away": {
+  "id": "248",
+  "name": "Houston",
+  "nick": "Cougars",
+  "abbr": "HOU",
+  "color": "c8102e",
+  "score": 16,
+  "winner": false,
+  "record": "9-4",
+  "rank": null,
+  "ls": [
+   3,
+   7,
+   3,
+   3
+  ]
+ },
+ "venue": "Alamodome",
+ "city": "San Antonio",
+ "attendance": 55126,
+ "weather": null,
+ "line": {
+  "details": "ORE -6.5",
+  "ou": 60.5,
+  "spread": -6.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "9:16",
+   "team": "ORE",
+   "type": "Touchdown",
+   "text": "Brandon Smith 5 Yd Run (Gage Hurych Kick)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "5:19",
+   "team": "HOU",
+   "type": "Field Goal",
+   "text": "Jonathan Dimas 49 Yd Field Goal  ",
+   "home": 7,
+   "away": 3
+  },
+  {
+   "q": 1,
+   "clock": "2:05",
+   "team": "ORE",
+   "type": "Field Goal",
+   "text": "Gage Hurych 22 Yd Field Goal  ",
+   "home": 10,
+   "away": 3
+  },
+  {
+   "q": 2,
+   "clock": "3:56",
+   "team": "HOU",
+   "type": "Touchdown",
+   "text": "Makhi Hughes 5 Yd Run (Jonathan Dimas Kick)",
+   "home": 10,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "0:07",
+   "team": "ORE",
+   "type": "Touchdown",
+   "text": "Dakorien Moore 5 Yd pass from Dylan Raiola (Gage Hurych Kick)",
+   "home": 17,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "6:43",
+   "team": "HOU",
+   "type": "Field Goal",
+   "text": "Jonathan Dimas 29 Yd Field Goal  ",
+   "home": 17,
+   "away": 13
+  },
+  {
+   "q": 3,
+   "clock": "1:10",
+   "team": "ORE",
+   "type": "Touchdown",
+   "text": "Jordon Davison 1 Yd Run (Gage Hurych Kick)",
+   "home": 24,
+   "away": 13
+  },
+  {
+   "q": 4,
+   "clock": "13:44",
+   "team": "HOU",
+   "type": "Field Goal",
+   "text": "Jonathan Dimas 41 Yd Field Goal  ",
+   "home": 24,
+   "away": 16
+  },
+  {
+   "q": 4,
+   "clock": "6:07",
+   "team": "ORE",
+   "type": "Touchdown",
+   "text": "Devon Jackson 20 Yd Interception Return (Gage Hurych Kick)",
+   "home": 31,
+   "away": 16
+  },
+  {
+   "q": 4,
+   "clock": "1:57",
+   "team": "ORE",
+   "type": "Touchdown",
+   "text": "Tradarian Ball 2 Yd Run (Gage Hurych Kick)",
+   "home": 38,
+   "away": 16
+  }
+ ],
+ "drives": [
+  {
+   "team": "ORE",
+   "q": 1,
+   "start": "15:00",
+   "desc": "13 plays, 75 yards, 5:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "HOU",
+   "q": 1,
+   "start": "9:16",
+   "desc": "9 plays, 44 yards, 3:57",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORE",
+   "q": 1,
+   "start": "5:19",
+   "desc": "7 plays, 71 yards, 3:14",
+   "result": "Field Goal"
+  },
+  {
+   "team": "HOU",
+   "q": 1,
+   "start": "2:05",
+   "desc": "3 plays, -2 yards, 1:48",
+   "result": "Punt"
+  },
+  {
+   "team": "ORE",
+   "q": 1,
+   "start": "0:17",
+   "desc": "10 plays, 42 yards, 3:54",
+   "result": "Downs"
+  },
+  {
+   "team": "HOU",
+   "q": 2,
+   "start": "11:23",
+   "desc": "6 plays, 65 yards, 2:11",
+   "result": "Downs"
+  },
+  {
+   "team": "ORE",
+   "q": 2,
+   "start": "9:12",
+   "desc": "3 plays, 2 yards, 0:49",
+   "result": "Punt"
+  },
+  {
+   "team": "HOU",
+   "q": 2,
+   "start": "8:23",
+   "desc": "9 plays, 64 yards, 4:27",
+   "result": "Touchdown"
+  },
+  {
+   "team": "ORE",
+   "q": 2,
+   "start": "3:51",
+   "desc": "14 plays, 72 yards, 3:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "HOU",
+   "q": 2,
+   "start": "0:07",
+   "desc": "1 play, -1 yard, 0:07",
+   "result": "End Of Half"
+  },
+  {
+   "team": "HOU",
+   "q": 3,
+   "start": "15:00",
+   "desc": "15 plays, 64 yards, 8:17",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORE",
+   "q": 3,
+   "start": "6:43",
+   "desc": "6 plays, 16 yards, 1:56",
+   "result": "Punt"
+  },
+  {
+   "team": "HOU",
+   "q": 3,
+   "start": "4:47",
+   "desc": "5 plays, 23 yards, 2:19",
+   "result": "Interception"
+  },
+  {
+   "team": "ORE",
+   "q": 3,
+   "start": "2:28",
+   "desc": "4 plays, 48 yards, 1:18",
+   "result": "Touchdown"
+  },
+  {
+   "team": "HOU",
+   "q": 3,
+   "start": "1:10",
+   "desc": "9 plays, 52 yards, 2:26",
+   "result": "Field Goal"
+  },
+  {
+   "team": "ORE",
+   "q": 4,
+   "start": "13:44",
+   "desc": "6 plays, 20 yards, 2:24",
+   "result": "Punt"
+  },
+  {
+   "team": "HOU",
+   "q": 4,
+   "start": "11:20",
+   "desc": "3 plays, 7 yards, 1:24",
+   "result": "Punt"
+  },
+  {
+   "team": "ORE",
+   "q": 4,
+   "start": "9:56",
+   "desc": "4 plays, 15 yards, 2:20",
+   "result": "Punt"
+  },
+  {
+   "team": "HOU",
+   "q": 4,
+   "start": "7:36",
+   "desc": "4 plays, 12 yards, 1:29",
+   "result": "Interception Touchdown"
+  },
+  {
+   "team": "HOU",
+   "q": 4,
+   "start": "6:07",
+   "desc": "5 plays, 18 yards, 1:19",
+   "result": "Downs"
+  },
+  {
+   "team": "ORE",
+   "q": 4,
+   "start": "4:48",
+   "desc": "8 plays, 43 yards, 2:51",
+   "result": "Touchdown"
+  },
+  {
+   "team": "HOU",
+   "q": 4,
+   "start": "1:47",
+   "desc": "5 plays, 25 yards, 1:06",
+   "result": "Fumble"
+  },
+  {
+   "team": "ORE",
+   "q": 4,
+   "start": "0:41",
+   "desc": "1 play, -2 yards, 0:41",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "ORE",
+   "cat": "Passing Yards",
+   "who": "Dylan Raiola",
+   "line": "23/36, 292 YDS, 1 TD"
+  },
+  {
+   "team": "ORE",
+   "cat": "Rushing Yards",
+   "who": "Dierre Hill Jr.",
+   "line": "13 CAR, 62 YDS"
+  },
+  {
+   "team": "ORE",
+   "cat": "Receiving Yards",
+   "who": "Jeremiah McClellan",
+   "line": "8 REC, 128 YDS"
+  },
+  {
+   "team": "ORE",
+   "cat": "Sacks",
+   "who": "Matayo Uiagalelei",
+   "line": "1"
+  },
+  {
+   "team": "ORE",
+   "cat": "Tackles",
+   "who": "Koi Perich",
+   "line": "10"
+  },
+  {
+   "team": "HOU",
+   "cat": "Passing Yards",
+   "who": "Keisean Henderson",
+   "line": "18/32, 192 YDS, 2 INT"
+  },
+  {
+   "team": "HOU",
+   "cat": "Rushing Yards",
+   "who": "Makhi Hughes",
+   "line": "19 CAR, 107 YDS, 1 TD"
+  },
+  {
+   "team": "HOU",
+   "cat": "Receiving Yards",
+   "who": "Patrick Overmyer",
+   "line": "4 REC, 78 YDS"
+  },
+  {
+   "team": "HOU",
+   "cat": "Tackles",
+   "who": "Jordan Allen",
+   "line": "9"
+  }
+ ],
+ "stats": {
+  "HOU": {
+   "1st Downs": "21",
+   "3rd down efficiency": "5-13",
+   "4th down efficiency": "0-2",
+   "Total Yards": "354",
+   "Passing": "192",
+   "Comp/Att": "18/32",
+   "Yards per pass": "6.0",
+   "Rushing": "162",
+   "Rushing Attempts": "39",
+   "Yards per rush": "4.2",
+   "Penalties": "4-33",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "31:00"
+  },
+  "ORE": {
+   "1st Downs": "21",
+   "3rd down efficiency": "10-17",
+   "4th down efficiency": "1-2",
+   "Total Yards": "417",
+   "Passing": "292",
+   "Comp/Att": "23/37",
+   "Yards per pass": "7.9",
+   "Rushing": "125",
+   "Rushing Attempts": "38",
+   "Yards per rush": "3.3",
+   "Penalties": "7-55",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "29:00"
+  }
+ },
+ "espn_headline": "No. 20 Oregon rolls past No. 16 Houston 38-16 in Alamo Bowl",
+ "recap": {
+  "headline": "No. 20 Oregon rolls past No. 16 Houston 38-16 in Alamo Bowl",
+  "source": "AP",
+  "published": "2026-12-30T05:49:31Z",
+  "type": "Recap",
+  "text": "SAN ANTONIO -- \u2014 Dylan and Dominic Raiola became the first father-son duo to win the Valero Alamo Bowl, with Dylan throwing for 292 yards and a touchdown as No. 20 Oregon beat No. 16 Houston 38-16 on Tuesday night. \r Dominic was the starting center when Nebraska walloped Northwestern 66-17 in the 2000 Alamo Bowl. \r \u201cI don\u2019t think his dad\u2019s team threw for 290 yards, either,\u201d Oregon coach Dan Lanning said. \r Raiola quickly responded, \u201cno, they rushed for 400 yards.\u201d \r Oregon (9-4) did rush for 127 yards and three touchdowns to close its season winning five of six. Houston also finished 9-4. \r It was part of a feel-good ending after the Ducks failed to make the College Football Playoffs. \r \u201cSometimes you just got to go out there and play football,\u201d Lanning said. \u201cAnd I think that our guys that went out there and then have decisions in their future, they recognized, 'Hey, there\u2019s an opportunity for me to go play one last time in an Oregon uniform and that means a lot to them. So I\u2019m proud of the guys that made the decision.\u201d \r Devon Jackson's 20-yard interception return for a touchdown gave Oregon a 31-16 lead with 6:07 remaining. \r Houston running back Makhi Hughes had 19 carries for 107 yards and a touchdown against his former school to surpass 1,000 yards rushing for the third time in his collegiate career. \r \u201cTo beat a quality team like that, you\u2019ve got to play real well,\u201d Houston coach Willie Fritz said. \u201cI don\u2019t think we played our best game. There were some spurts where we played pretty well and other times we didn\u2019t play up to our standards.\u201d \r The Ducks scored on their first two drives as Raiola opened the game completing 9 of 11 passes \u2014 with both incompletions being caught just out of bounds. An official review overturned a 29-yard reception by Jalen Lott to the 6 and Jamari Johnson made a one-handed, 5-yard catch a step out of the end zone. \r Raiola's lone touchdown came on a 5-yard pass to Dakorien Moore in the second quarter, but his passing set up almost all scoring. Raiola finished 23 of 36 with no interceptions. \r Oregon\u2019s third touchdown came after Houston freshman Keisean Henderson\u2019s pass bounced off receiver Amare Thomas\u2019 chest and into the arms of linebacker Gavin Nix. A 38-yard pass from Raiola to Jeremiah McClellan set up a 1-yard run by Jordon Davidson for a 24-13 lead with 1:10 left in the third quarter. \r McClellan finished with seven receptions for 92 yards and a touchdown. \r \u201cI would say it was just amazing just to come back out here and just play with my brothers and play with my teammates again,\u201d McClellan said. \r Henderson completed 18 of 32 passes for 192 yards but had two interceptions and a fumble in his third career start. \r A 5-yard scoring run by Brandon Smith capped an 75-yard drive to open the game for Oregon and Tradarian Ball's 2-yard run closed the scoring. \r The takeaway\r Houston: Henderson, a former five-star recruit, made a strong case to be the Cougars starting quarterback next season. He was 56 of 90 for 725 yards with two touchdowns in his three starts and rushed for 137 yards and a touchdown. The former five-star recruit led Houston to Big 12 victories over West Virginia and Baylor in its previous two games. \r Oregon: The Ducks' traditionally potent offense must restock with four receivers and a tight end opting for the transfer portal. Iverson Hooks, Messiah Hampton, Jack Ressler, Dillon Gresham and tight end A.J. Pugliano all opted to leave the program. \r On target\r Houston kicker Jonathan Dimas was successful on all three attempts to to finish the season 19 for 21 on field goals. Dimas converted field goals of 49, 41 and 29 yards against Oregon. \r Record-breaker\r Uiagalelei had a sack in the opening quarter to set the program's career record with 30 sacks. After having two sacks as a freshman, the linebacker had a career best 11.5 sacks this season as a senior. The 6-foot-5, 265-pound edge defender is projected as a late first- or early second-round pick in the NFL draft. \r Up next\r Houston: Opens next season by hosting LSU on Sept. 4. \r Oregon: Opens next season by hosting Coastal Carolina on Aug. 28."
+ },
+ "slot": "B26"
+}
