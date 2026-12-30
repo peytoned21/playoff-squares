@@ -161,5 +161,23 @@
     "HALF": "Nathan",
     "Q3": "Christopher",
     "FINAL": "Balin"
+  },
+  "B24": {
+    "Q1": "Nathan",
+    "HALF": "Miguel",
+    "Q3": "Jessica",
+    "FINAL": "John Th."
+  },
+  "B25": {
+    "Q1": "Christopher",
+    "HALF": "Bryce",
+    "Q3": "John Ta.",
+    "FINAL": "John Ta."
+  },
+  "B26": {
+    "Q1": "Kevin",
+    "HALF": "Nathan",
+    "Q3": "Bryce",
+    "FINAL": "Tony"
   }
 }
