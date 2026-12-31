@@ -1,23 +1,24 @@
 {
  "id": "401874299",
  "date": "2026-12-31T00:30Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "5:03 - 3rd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "254",
   "name": "Utah",
   "nick": "Utes",
   "abbr": "UTAH",
   "color": "be0000",
-  "score": 14,
-  "winner": false,
-  "record": "13-0",
+  "score": 35,
+  "winner": true,
+  "record": "14-0",
   "rank": null,
   "ls": [
    0,
    7,
-   7
+   14,
+   14
   ]
  },
  "away": {
@@ -26,19 +27,20 @@
   "nick": "Hurricanes",
   "abbr": "MIA",
   "color": "f47423",
-  "score": 10,
+  "score": 18,
   "winner": false,
-  "record": "12-2",
+  "record": "12-3",
   "rank": null,
   "ls": [
    7,
    3,
-   0
+   0,
+   8
   ]
  },
  "venue": "State Farm Stadium",
  "city": "Glendale",
- "attendance": null,
+ "attendance": 68102,
  "weather": null,
  "line": {
   "details": "MIA -1.5",
@@ -51,7 +53,7 @@
    "clock": "9:10",
    "team": "MIA",
    "type": "Touchdown",
-   "text": "J. Lyle run for 7 yds, for a TD (J. Weinberg KICK)",
+   "text": "Jordan Lyle 7 Yd Run (Jake Weinberg Kick)",
    "home": 0,
    "away": 7
   },
@@ -60,7 +62,7 @@
    "clock": "11:57",
    "team": "UTAH",
    "type": "Touchdown",
-   "text": "W. Parker run for 85 yds, for a TD (D. Curtis KICK)",
+   "text": "Wayshawn Parker 85 Yd Run (Dillon Curtis Kick)",
    "home": 7,
    "away": 7
   },
@@ -69,7 +71,7 @@
    "clock": "5:48",
    "team": "MIA",
    "type": "Field Goal",
-   "text": "J. Weinberg 31 yd FG GOOD",
+   "text": "Jake Weinberg 31 Yd Field Goal  ",
    "home": 7,
    "away": 10
   },
@@ -78,9 +80,45 @@
    "clock": "10:18",
    "team": "UTAH",
    "type": "Touchdown",
-   "text": "D. Dampier pass to N. Bennee for 1 yd, for a TD (D. Curtis KICK)",
+   "text": "Noah Bennee 1 Yd pass from Devon Dampier (Dillon Curtis Kick)",
    "home": 14,
    "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "1:35",
+   "team": "UTAH",
+   "type": "Touchdown",
+   "text": "Creed Whittemore 20 Yd pass from Devon Dampier (Dillon Curtis Kick)",
+   "home": 21,
+   "away": 10
+  },
+  {
+   "q": 4,
+   "clock": "13:33",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "Daylyn Upshaw 42 Yd pass from Darian Mensah (Darian Mensah Run for Two-Point Conversion)",
+   "home": 21,
+   "away": 18
+  },
+  {
+   "q": 4,
+   "clock": "9:58",
+   "team": "UTAH",
+   "type": "Touchdown",
+   "text": "Wayshawn Parker 19 Yd Run (Dillon Curtis Kick)",
+   "home": 28,
+   "away": 18
+  },
+  {
+   "q": 4,
+   "clock": "3:57",
+   "team": "UTAH",
+   "type": "Touchdown",
+   "text": "Devon Dampier 1 Yd Run (Dillon Curtis Kick)",
+   "home": 35,
+   "away": 18
   }
  ],
  "drives": [
@@ -158,15 +196,15 @@
    "team": "MIA",
    "q": 2,
    "start": "2:25",
-   "desc": "7 plays, 19 yards, 2:14",
-   "result": "End Of Half"
+   "desc": "7 plays, 29 yards, 2:14",
+   "result": "Punt"
   },
   {
    "team": "UTAH",
    "q": 2,
    "start": "0:17",
    "desc": "1 play, 8 yards, 0:19",
-   "result": "Downs"
+   "result": "End of Half"
   },
   {
    "team": "UTAH",
@@ -185,9 +223,51 @@
   {
    "team": "UTAH",
    "q": 3,
-   "start": null,
-   "desc": "5 plays, 32 yards, 2:16",
-   "result": null
+   "start": "7:11",
+   "desc": "11 plays, 96 yards, 5:44",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 3,
+   "start": "1:35",
+   "desc": "8 plays, 75 yards, 3:02",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTAH",
+   "q": 4,
+   "start": "13:33",
+   "desc": "9 plays, 75 yards, 3:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 4,
+   "start": "9:58",
+   "desc": "7 plays, 16 yards, 2:13",
+   "result": "Downs"
+  },
+  {
+   "team": "UTAH",
+   "q": 4,
+   "start": "7:31",
+   "desc": "6 plays, 41 yards, 3:48",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 4,
+   "start": "3:57",
+   "desc": "6 plays, 19 yards, 1:22",
+   "result": "Downs"
+  },
+  {
+   "team": "UTAH",
+   "q": 4,
+   "start": "2:29",
+   "desc": "5 plays, 5 yards, 2:35",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -195,19 +275,19 @@
    "team": "UTAH",
    "cat": "Passing Yards",
    "who": "Devon Dampier",
-   "line": "9/15, 66 YDS, 1 TD"
+   "line": "17/26, 171 YDS, 2 TD"
   },
   {
    "team": "UTAH",
    "cat": "Rushing Yards",
    "who": "Wayshawn Parker",
-   "line": "10 CAR, 110 YDS, 1 TD"
+   "line": "16 CAR, 153 YDS, 2 TD"
   },
   {
    "team": "UTAH",
    "cat": "Receiving Yards",
-   "who": "Wayshawn Parker",
-   "line": "4 REC, 31 YDS"
+   "who": "Creed Whittemore",
+   "line": "5 REC, 62 YDS, 1 TD"
   },
   {
    "team": "UTAH",
@@ -219,25 +299,25 @@
    "team": "UTAH",
    "cat": "Tackles",
    "who": "Jackson Bennee",
-   "line": "7"
+   "line": "8"
   },
   {
    "team": "MIA",
    "cat": "Passing Yards",
    "who": "Darian Mensah",
-   "line": "21/23, 129 YDS, 1 INT"
+   "line": "31/41, 255 YDS, 1 TD, 1 INT"
   },
   {
    "team": "MIA",
    "cat": "Rushing Yards",
    "who": "Mark Fletcher Jr.",
-   "line": "11 CAR, 46 YDS"
+   "line": "12 CAR, 47 YDS"
   },
   {
    "team": "MIA",
    "cat": "Receiving Yards",
-   "who": "Malachi Toney",
-   "line": "4 REC, 35 YDS"
+   "who": "Daylyn Upshaw",
+   "line": "4 REC, 63 YDS, 1 TD"
   },
   {
    "team": "MIA",
@@ -248,46 +328,53 @@
   {
    "team": "MIA",
    "cat": "Tackles",
-   "who": "Armondo Blount",
-   "line": "6"
+   "who": "Marquise Lightfoot",
+   "line": "8"
   }
  ],
  "stats": {
   "MIA": {
-   "1st Downs": "13",
-   "3rd down efficiency": "4-10",
-   "4th down efficiency": "0-0",
-   "Total Yards": "218",
-   "Passing": "150",
-   "Comp/Att": "23/25",
-   "Yards per pass": "6.0",
-   "Rushing": "68",
-   "Rushing Attempts": "19",
-   "Yards per rush": "3.6",
-   "Penalties": "5-43",
+   "1st Downs": "18",
+   "3rd down efficiency": "7-15",
+   "4th down efficiency": "0-2",
+   "Total Yards": "338",
+   "Passing": "276",
+   "Comp/Att": "33/43",
+   "Yards per pass": "6.4",
+   "Rushing": "62",
+   "Rushing Attempts": "22",
+   "Yards per rush": "2.8",
+   "Penalties": "9-81",
    "Turnovers": "1",
    "Fumbles lost": "0",
    "Interceptions thrown": "1",
-   "Possession": "23:10"
+   "Possession": "29:47"
   },
   "UTAH": {
-   "1st Downs": "9",
-   "3rd down efficiency": "2-7",
+   "1st Downs": "19",
+   "3rd down efficiency": "6-12",
    "4th down efficiency": "1-1",
-   "Total Yards": "225",
-   "Passing": "66",
-   "Comp/Att": "9/15",
-   "Yards per pass": "4.4",
-   "Rushing": "159",
-   "Rushing Attempts": "21",
-   "Yards per rush": "7.6",
-   "Penalties": "4-25",
+   "Total Yards": "392",
+   "Passing": "180",
+   "Comp/Att": "18/27",
+   "Yards per pass": "6.7",
+   "Rushing": "212",
+   "Rushing Attempts": "35",
+   "Yards per rush": "6.1",
+   "Penalties": "6-35",
    "Turnovers": "1",
    "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "16:47"
+   "Possession": "30:13"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Dampier accounts for 3 TDs, No. 2 Utah beats No. 6 Miami 35-18 to reach CFP semifinals",
+ "recap": {
+  "headline": "Dampier accounts for 3 TDs, No. 2 Utah beats No. 6 Miami 35-18 to reach CFP semifinals",
+  "source": "AP",
+  "published": "2026-12-31T04:13:35Z",
+  "type": "Recap",
+  "text": "GLENDALE, Ariz. -- \u2014 Devon Dampier spent the first half of the Fiesta Bowl caught in the eye of a Hurricane, unable to see or run his way out. \r Utah\u2019s Heisman Trophy finalist dodged, ducked, dipped and dived his way through Miami\u2019s defense in the second half, providing the moxie that pushed the Utes to the biggest win in program history. \r Dampier accounted for three second-half touchdowns to outduel fellow Heisman Trophy finalist Darian Mensah and No. 2 Utah advanced to the College Football Playoff semifinals with a 35\u201318 victory over No. 6 Miami on Wednesday night in the Fiesta Bowl. \r \u201cJust stay calm, cool and collected \u2014 I think that\u2019s been the motto of our offense the whole entire season,\u201d Dampier said. \u201cWe don\u2019t point fingers. We don\u2019t get on each other. We simply look at each other, and we know what we\u2019re capable of. We\u2019ve been doing this since spring ball, so just the confidence (is) there.\u201d \r The Utes (14-0, No. 2 CFP) had few answers for the Hurricanes' speed and ferocity in a pedestrian first half and trailed 10-7 at the break, putting their undefeated season in jeopardy. \r Dampier brought them back to life with his arm and legs \u2014 as he's done all season. \r The Heisman runner-up threw two touchdown passes, ran for another and Utah pulled away to make its first trip to the CFP a memorable one. \r Next up: the Jan. 15 Sugar Bowl against the winner Friday between No. 3 Notre Dame and No. 11 Iowa in the Cotton Bowl. \r \u201cWe all believe in each other and they\u2019re not selfish,\u201d said Utah first-year coach Morgan Scalley, who was donked on the head by a Gatorade bucket in the post-game celebration. \u201cThey understand the team is special, not the individuals. It\u2019s the team that is special in what we\u2019re doing right now.\u201d \r Bogged down by the speedy Hurricanes (12-3, CFP No. 7) in the first half, Dampier used fakes and feints in the second to keep Miami\u2019s pass rushers from charging up the field. He hit Noah Bennee on a 1-yard score, then Cade Whittemore on a 20-yard TD. \r Mensah answered by connecting with Daylyn Upshaw on a 42-yard, over-the-shoulder TD and took in the 2-point conversion himself to make it 21-18. \r The Hurricanes would get no closer. \r Dampier called an audible at the line of scrimmage and pitched the ball to Wayshawn Parker, who scored on a 19-yard run for his second touchdown. Dampier then kept it himself for a 1-yard run that gave Utah a 35-18 edge, turning the program's first CFP game into a celebration while sending the Hurricanes home short of their goal. \r \u201cThese guys have laid it on the line every day since January and there's a lot of pain in there,\u201d Hurricanes coach Mario Cristobal said. \r Dampier had 171 yards on 17-of-26 passing, adding 44 yards on the ground. Parker finished with 153 yards rushing, including an 85-yard touchdown, to keep Utah\u2019s undefeated season rolling. \r Mensah was primarily relegated to throws underneath against Utah\u2019s pass rush and downfield coverage, finishing 21 of 31 for 255 yards and a touchdown with an interception. Utah also limited star receiver Malachi Toney 58 yards on seven catches, ending Miami\u2019s bid to reach a second straight CFP title game. \r \u201cThey had kind of the same plan as Texas Tech, play a soft zone with two high safeties, so there's not a lot of deep opportunities to be had,\u201d Mensah said. \u201cWhen those opportunities are there, I've got to take advantage of those. I wasn't at my best today.\u201d \r The Utes showed some early rust from a 25-day layoff since their improbable comeback win over Texas Tech in the Big 12 championship. \r Miami pushed the Utes around on a small-chunk opening drive capped, by Jordan Lyle\u2019s 7-yard touchdown run. Utah had three penalties \u2013 one that negated a first down -- and 28 yards of offense in the first quarter. \r Parker gave the Utes and their mass of red-clad fans a jolt early in the second quarter, racing past a blitzing linebacker and the rest of the Hurricanes for an 85-yard touchdown run \u2013 longest in Utah bowl history. \r The good times didn\u2019t last. \r The Hurricanes resumed their pursuit of Dampier, bull rushing him into a strip sack by Marquise Lightfoot. Miami recovered at Utah\u2019s 26, setting up Jake Weinberg\u2019s 31-yard field that gave Miami the 10-7 halftime lead. \r It did little to dampen Dampier, who added to his legacy with a stellar second half that keeps Utah's long-awaited national championship hopes alive."
+ },
  "slot": "QF-2"
 }
