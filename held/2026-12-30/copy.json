@@ -1,0 +1,76 @@
+{
+ "subject": "Keith has forgiven UCF",
+ "preheader": "Plus: Tony was 48% until a 50-yard field goal.",
+ "headline": "Keith Goes From Seventh to First on the Pool's Biggest Prize",
+ "dek": "Miami's two-point run put the Fiesta Bowl final in Keith's column. Devon Dampier's 1-yard touchdown with 3:57 left put it on Keith's square, the biggest payout of the season.",
+ "tiles": [
+  [
+   "3",
+   "GAMES"
+  ],
+  [
+   "+$72",
+   "KEITH'S FINAL"
+  ],
+  [
+   "$1,170",
+   "STILL TO WIN"
+  ]
+ ],
+ "intro": "Good morning. Three games yesterday, one of them a playoff quarterfinal, and its last touchdown paid more than any square has all bowl season. The short version:",
+ "bullets": [
+  "**Keith**'s {8-5!} won the Fiesta Bowl final, $72, and Keith jumped from seventh to first. No single payout this season has been bigger.",
+  "**Dustin** won the Fiesta Bowl half on {0-7!}. Dustin's {0-1!} won the third quarter too: $36 in all, up 11 places to 9th. The commissioner was 53% for that quarter with 4:53 left. Peyton slid from 22nd to 24th.",
+  "**Kellianne** won the Gator Bowl final and the Music City first quarter, $22, and climbed from 25th to 22nd. **Miguel**'s {7-0!} won the Fiesta Bowl first quarter."
+ ],
+ "lead": {
+  "slot": "QF-2",
+  "title": "Glendale: Keith's $72",
+  "paragraphs": [
+   "On Saturday, Keith was 96% for the Cactus Bowl final until UCF, up 14, threw for a 63-yard touchdown 21 seconds from the end. Last night the Fiesta Bowl paid Keith back with interest: Miami 18, Utah 35, {8-5!}, $72.",
+   "Darian Mensah hit Daylyn Upshaw for 42 yards at 13:33 of the fourth, then ran in the two-pointer himself: 18-21. A kick leaves Miami on 17. The run woke up Keith's {8-5} and {8-6}, which hadn't been alive all night, and took Mike from 21% to 5%.",
+   "Wayshawn Parker, who had already gone 85 yards for a first-half touchdown, ran 19 more at 9:58 to make it 18-28, Shannon's {8-8}. Utah got the ball back, and Dampier ran it in from the 1 at 3:57. 18-35, {8-5}, and Keith was a coin flip for $72.",
+   "Mike held {5-5}, so a Miami touchdown with the kick, 25-35, still paid Mike. With 3:29 left Miami had the ball and Mike was back up to 34%. Mensah's fourth-down run at 2:35 came up short, and Utah ran out the clock. Mike was 52% on Monday, 45% on Tuesday and 34% last night, all for finals, all inside the last four minutes.",
+   "Utah trailed 10-7 at the half, then outscored Miami 28-8 for its first College Football Playoff win and its 20th straight, a program record. Utah's next game is the Sugar Bowl, on Jan. 15, against Friday's Notre Dame-Iowa winner. Keith, meanwhile, is in first place: $132, $11 clear of Larry E."
+  ],
+  "chart": {
+   "people": [
+    "Keith",
+    "Mike",
+    "Shannon",
+    "John Ta."
+   ],
+   "caption": "Each person's chance at the $72 Fiesta Bowl final through the night. Keith's line barely moves until Miami's two-point run early in the fourth."
+  },
+  "board": true
+ },
+ "games": {
+  "B27": "Auburn won 61-17, the most points in the Gator Bowl's 82 years, and Byrum Brown ran and threw for 383 yards and five scores. The final wandered once it got there. Cody Sigler's 1-yard run at 14:56 came with a missed extra point, 17-51, Kellianne's {7-1}. Alex McPherson's 35-yard field goal moved it to Tony's {7-4}, and with 9:52 left Tony was 32%. Then Tristan Ti'a threw 4 yards to DeShawn Spencer at 7:38: 17-61, {7-1!}, Kellianne, $19. The half was busier. Louisville tied it 17-17 at 1:14 and Gray M. was 60%; Rayshawn Pleasant returned the next kickoff 100 yards, and the half was Tony's {7-4!}. Brett won the first quarter on {7-3!}. Gray Z.'s {7-5!} took the third.",
+  "B28": "Penn State won 27-20 after trailing 20-14 at the half, and Benjamin Brahmer caught 161 yards of passes, 103 of them in the first quarter. Jovantae Barnes's 19-yard run at 5:23 of the first gave Kellianne the quarter on {7-7!}. Gray Z.'s {4-7} looked safe at 14-17 when Kentucky intercepted Alex Manske at the goal line with 7 seconds left. Then came the return, 56 yards plus a face mask, and Adam Zouagui made a 47-yarder as time ran out: 14-20, {4-0!}, Tony. Adam's {7-0!} took the third quarter, which, as you'll see below, was only half of Adam's evening."
+ },
+ "heartbreak": {
+  "label": "Tony, 48% with 4:49 left",
+  "text": "Tony's {4-0} had already won the Music City half. In the fourth, Alex Manske, in for Rocco Becht, found Brett Eskildsen from 16 yards at 6:12: Penn State 24, Kentucky 20, {4-0} again. With 4:49 left, Tony was 48% to add $19. Ryan Barker made two field goals all night, and both moved money from Tony to Adam. First, from 40 yards with 2:21 left in the third, Barker pulled the quarter out from under Tony, who had been 69% at 4:28. The 50-yarder at 3:14, the longest of Barker's career, took the final: 27-20, {7-0!}, Adam. Adam had it coming, in a sense. At the Gator Bowl half, with Louisville at the Auburn 1 and 6 seconds left, Adam was 78% to take Tony's $6. A run went nowhere, the last throw fell incomplete, and Tony kept it.",
+  "chart": true,
+  "slot": "B28",
+  "moment": "FINAL",
+  "person": "Tony",
+  "style": "area"
+ },
+ "race_note": "Keith leads at $132, with Larry E. (Peyton's dad) second at $121 and Austin third at $84. The race model took Keith from 5% to 15% to finish first; Larry E. slipped from 12% to 10%, and Larry I. is next at 8%. The commissioner is 24th. $1,170 is still to be won, and three quarterfinal finals are worth $72 apiece on Friday.",
+ "storylines": [
+  {
+   "label": "THE BOARD",
+   "text": "Bowl season has produced 132 payouts. The digit 7 has turned up 67 times. The digits 2 and 9 have turned up four times each. So naturally the Sun Bowl's betting line today points at {9-9}, Shannon's square. The digits get redrawn every game, so this means nothing, which is exactly why Shannon should enjoy it."
+  }
+ ],
+ "next_up": [
+  "**Noon, ESPN:** ReliaQuest Bowl, Florida at Nebraska. Florida by 2.5, 47.5 total, about 25-23: {5-3}, Brett's. Mike's best final today is {7-0} here, about 3%.",
+  "**2 p.m., CBS:** Sun Bowl, SMU at UCLA. UCLA by 10, roughly 19-29: {9-9}, Shannon's. Casey has the most at stake today, roughly $8, and {0-7} in this one is the best of it.",
+  "**3:45 p.m., ESPN:** Las Vegas Bowl, USC at Ole Miss. A 68.5 total, the day's highest, and about 33-36: {3-6}, Tony's. Keith's best final today is {1-8} here, about 2%.",
+  "**7:30 p.m., ESPN:** Texas Bowl, Baylor at Missouri. Missouri by 2.5, about 20-23: {0-3}, which belongs to Larry E., now $11 out of first."
+ ],
+ "signoff": "That's it for today. Four bowls today, starting at noon, and three quarterfinals on Friday. Reply with complaints; they go straight to Peyton, who would like to discuss the third quarter.",
+ "chat_included": true,
+ "chat_line_count": 2
+}
