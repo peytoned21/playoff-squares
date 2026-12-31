@@ -1,0 +1,293 @@
+{
+ "id": "401874299",
+ "date": "2026-12-31T00:30Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "5:03 - 3rd",
+ "home": {
+  "id": "254",
+  "name": "Utah",
+  "nick": "Utes",
+  "abbr": "UTAH",
+  "color": "be0000",
+  "score": 14,
+  "winner": false,
+  "record": "13-0",
+  "rank": null,
+  "ls": [
+   0,
+   7,
+   7
+  ]
+ },
+ "away": {
+  "id": "2390",
+  "name": "Miami",
+  "nick": "Hurricanes",
+  "abbr": "MIA",
+  "color": "f47423",
+  "score": 10,
+  "winner": false,
+  "record": "12-2",
+  "rank": null,
+  "ls": [
+   7,
+   3,
+   0
+  ]
+ },
+ "venue": "State Farm Stadium",
+ "city": "Glendale",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "MIA -1.5",
+  "ou": 61.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "9:10",
+   "team": "MIA",
+   "type": "Touchdown",
+   "text": "J. Lyle run for 7 yds, for a TD (J. Weinberg KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "11:57",
+   "team": "UTAH",
+   "type": "Touchdown",
+   "text": "W. Parker run for 85 yds, for a TD (D. Curtis KICK)",
+   "home": 7,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "5:48",
+   "team": "MIA",
+   "type": "Field Goal",
+   "text": "J. Weinberg 31 yd FG GOOD",
+   "home": 7,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "10:18",
+   "team": "UTAH",
+   "type": "Touchdown",
+   "text": "D. Dampier pass to N. Bennee for 1 yd, for a TD (D. Curtis KICK)",
+   "home": 14,
+   "away": 10
+  }
+ ],
+ "drives": [
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "15:00",
+   "desc": "11 plays, 75 yards, 5:50",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UTAH",
+   "q": 1,
+   "start": "9:10",
+   "desc": "5 plays, 16 yards, 2:21",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "6:45",
+   "desc": "5 plays, 20 yards, 2:20",
+   "result": "Interception"
+  },
+  {
+   "team": "UTAH",
+   "q": 1,
+   "start": "4:18",
+   "desc": "3 plays, 2 yards, 2:34",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 1,
+   "start": "1:47",
+   "desc": "8 plays, 35 yards, 4:38",
+   "result": "Punt"
+  },
+  {
+   "team": "UTAH",
+   "q": 2,
+   "start": "12:10",
+   "desc": "2 plays, 85 yards, 0:20",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 2,
+   "start": "11:57",
+   "desc": "3 plays, -7 yards, 2:02",
+   "result": "Punt"
+  },
+  {
+   "team": "UTAH",
+   "q": 2,
+   "start": "9:47",
+   "desc": "3 plays, -5 yards, 1:00",
+   "result": "Fumble"
+  },
+  {
+   "team": "MIA",
+   "q": 2,
+   "start": "8:47",
+   "desc": "5 plays, 23 yards, 3:07",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UTAH",
+   "q": 2,
+   "start": "5:48",
+   "desc": "7 plays, 12 yards, 3:15",
+   "result": "Punt"
+  },
+  {
+   "team": "MIA",
+   "q": 2,
+   "start": "2:25",
+   "desc": "7 plays, 19 yards, 2:14",
+   "result": "End Of Half"
+  },
+  {
+   "team": "UTAH",
+   "q": 2,
+   "start": "0:17",
+   "desc": "1 play, 8 yards, 0:19",
+   "result": "Downs"
+  },
+  {
+   "team": "UTAH",
+   "q": 3,
+   "start": "15:00",
+   "desc": "10 plays, 75 yards, 4:42",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIA",
+   "q": 3,
+   "start": "10:18",
+   "desc": "6 plays, 25 yards, 2:59",
+   "result": "Punt"
+  },
+  {
+   "team": "UTAH",
+   "q": 3,
+   "start": null,
+   "desc": "5 plays, 32 yards, 2:16",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UTAH",
+   "cat": "Passing Yards",
+   "who": "Devon Dampier",
+   "line": "9/15, 66 YDS, 1 TD"
+  },
+  {
+   "team": "UTAH",
+   "cat": "Rushing Yards",
+   "who": "Wayshawn Parker",
+   "line": "10 CAR, 110 YDS, 1 TD"
+  },
+  {
+   "team": "UTAH",
+   "cat": "Receiving Yards",
+   "who": "Wayshawn Parker",
+   "line": "4 REC, 31 YDS"
+  },
+  {
+   "team": "UTAH",
+   "cat": "Sacks",
+   "who": "Elijah Elliss",
+   "line": "2"
+  },
+  {
+   "team": "UTAH",
+   "cat": "Tackles",
+   "who": "Jackson Bennee",
+   "line": "7"
+  },
+  {
+   "team": "MIA",
+   "cat": "Passing Yards",
+   "who": "Darian Mensah",
+   "line": "21/23, 129 YDS, 1 INT"
+  },
+  {
+   "team": "MIA",
+   "cat": "Rushing Yards",
+   "who": "Mark Fletcher Jr.",
+   "line": "11 CAR, 46 YDS"
+  },
+  {
+   "team": "MIA",
+   "cat": "Receiving Yards",
+   "who": "Malachi Toney",
+   "line": "4 REC, 35 YDS"
+  },
+  {
+   "team": "MIA",
+   "cat": "Sacks",
+   "who": "Marquise Lightfoot",
+   "line": "1"
+  },
+  {
+   "team": "MIA",
+   "cat": "Tackles",
+   "who": "Armondo Blount",
+   "line": "6"
+  }
+ ],
+ "stats": {
+  "MIA": {
+   "1st Downs": "13",
+   "3rd down efficiency": "4-10",
+   "4th down efficiency": "0-0",
+   "Total Yards": "218",
+   "Passing": "150",
+   "Comp/Att": "23/25",
+   "Yards per pass": "6.0",
+   "Rushing": "68",
+   "Rushing Attempts": "19",
+   "Yards per rush": "3.6",
+   "Penalties": "5-43",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "23:10"
+  },
+  "UTAH": {
+   "1st Downs": "9",
+   "3rd down efficiency": "2-7",
+   "4th down efficiency": "1-1",
+   "Total Yards": "225",
+   "Passing": "66",
+   "Comp/Att": "9/15",
+   "Yards per pass": "4.4",
+   "Rushing": "159",
+   "Rushing Attempts": "21",
+   "Yards per rush": "7.6",
+   "Penalties": "4-25",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "16:47"
+  }
+ },
+ "espn_headline": null,
+ "slot": "QF-2"
+}

@@ -1,9 +1,9 @@
 {
  "id": "401874428",
  "date": "2026-12-30T20:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "4:37 - 3rd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "96",
   "name": "Kentucky",
@@ -12,11 +12,12 @@
   "color": "0033a0",
   "score": 20,
   "winner": false,
-  "record": "8-4",
+  "record": "8-5",
   "rank": null,
   "ls": [
    7,
    13,
+   0,
    0
   ]
  },
@@ -26,19 +27,20 @@
   "nick": "Nittany Lions",
   "abbr": "PSU",
   "color": "061440",
-  "score": 14,
-  "winner": false,
-  "record": "7-5",
+  "score": 27,
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    7,
    7,
-   0
+   3,
+   10
   ]
  },
  "venue": "Nissan Stadium",
  "city": "Nashville",
- "attendance": null,
+ "attendance": 50221,
  "weather": null,
  "line": {
   "details": "UK -2.5",
@@ -51,7 +53,7 @@
    "clock": "11:54",
    "team": "PSU",
    "type": "Touchdown",
-   "text": "R. Becht pass to B. Brahmer for 46 yds, for a TD (R. Barker KICK)",
+   "text": "Benjamin Brahmer 46 Yd pass from Rocco Becht (Ryan Barker Kick)",
    "home": 0,
    "away": 7
   },
@@ -60,7 +62,7 @@
    "clock": "5:23",
    "team": "UK",
    "type": "Touchdown",
-   "text": "J. Barnes run for 19 yds, for a TD (A. Zouagui KICK)",
+   "text": "Jovantae Barnes 19 Yd Run (Adam Zouagui Kick)",
    "home": 7,
    "away": 7
   },
@@ -69,7 +71,7 @@
    "clock": "14:56",
    "team": "PSU",
    "type": "Touchdown",
-   "text": "R. Becht run for 1 yd, for a TD (R. Barker KICK) (A. Zouagui KICK)",
+   "text": "Rocco Becht 1 Yd Run (Adam Zouagui Kick)",
    "home": 7,
    "away": 14
   },
@@ -78,7 +80,7 @@
    "clock": "7:09",
    "team": "UK",
    "type": "Field Goal",
-   "text": "A. Zouagui 28 yd FG GOOD",
+   "text": "Adam Zouagui 28 Yd Field Goal  ",
    "home": 10,
    "away": 14
   },
@@ -87,18 +89,45 @@
    "clock": "4:58",
    "team": "UK",
    "type": "Touchdown",
-   "text": "R. Becht sacked  by C. Works for -1 yd and fumbles, Ty Bryant recovers fumble and returns for a TD (A. Zouagui KICK)",
+   "text": "Ty Bryant 42 Yd Fumble Return (Adam Zouagui Kick)",
    "home": 17,
    "away": 14
   },
   {
    "q": 2,
-   "clock": "0:07",
+   "clock": "0:00",
    "team": "UK",
    "type": "Field Goal",
-   "text": "A. Zouagui 47 yd FG GOOD",
+   "text": "Adam Zouagui 47 Yd Field Goal ",
    "home": 20,
    "away": 14
+  },
+  {
+   "q": 3,
+   "clock": "2:21",
+   "team": "PSU",
+   "type": "Field Goal",
+   "text": "Ryan Barker 40 Yd Field Goal  ",
+   "home": 20,
+   "away": 17
+  },
+  {
+   "q": 4,
+   "clock": "6:12",
+   "team": "PSU",
+   "type": "Touchdown",
+   "text": "Brett Eskildsen 16 Yd pass from Alex Manske (Ryan Barker Kick)",
+   "home": 20,
+   "away": 24
+  },
+  {
+   "q": 4,
+   "clock": "3:14",
+   "team": "PSU",
+   "type": "Field Goal",
+   "text": "Ryan Barker 50 Yd Field Goal  ",
+   "home": 20,
+   "away": 27
   }
  ],
  "drives": [
@@ -155,7 +184,7 @@
    "team": "PSU",
    "q": 2,
    "start": "7:09",
-   "desc": "4 plays, -25 yards, 2:11",
+   "desc": "4 plays, 17 yards, 2:11",
    "result": "Fumble Return Touchdown"
   },
   {
@@ -169,13 +198,13 @@
    "team": "UK",
    "q": 2,
    "start": "3:00",
-   "desc": "3 plays, 0 yards, 1:12",
+   "desc": "3 plays, -2 yards, 1:12",
    "result": "Punt"
   },
   {
    "team": "PSU",
    "q": 2,
-   "start": "2:00",
+   "start": "1:38",
    "desc": "5 plays, 27 yards, 1:41",
    "result": "Interception"
   },
@@ -210,9 +239,93 @@
   {
    "team": "UK",
    "q": 3,
-   "start": null,
-   "desc": "2 plays, 2 yards, 0:00",
-   "result": null
+   "start": "5:20",
+   "desc": "3 plays, 0 yards, 0:52",
+   "result": "Fumble"
+  },
+  {
+   "team": "PSU",
+   "q": 3,
+   "start": "4:28",
+   "desc": "5 plays, 48 yards, 2:07",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UK",
+   "q": 3,
+   "start": "2:21",
+   "desc": "5 plays, 17 yards, 3:17",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 4,
+   "start": "14:04",
+   "desc": "3 plays, 0 yards, 0:28",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 4,
+   "start": "13:36",
+   "desc": "3 plays, 2 yards, 2:08",
+   "result": "Punt"
+  },
+  {
+   "team": "PSU",
+   "q": 4,
+   "start": "11:28",
+   "desc": "3 plays, -8 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 4,
+   "start": "10:02",
+   "desc": "3 plays, 4 yards, 1:03",
+   "result": "Interception"
+  },
+  {
+   "team": "PSU",
+   "q": 4,
+   "start": "8:59",
+   "desc": "5 plays, 45 yards, 2:47",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UK",
+   "q": 4,
+   "start": "6:12",
+   "desc": "4 plays, 6 yards, 0:51",
+   "result": "Downs"
+  },
+  {
+   "team": "PSU",
+   "q": 4,
+   "start": "5:21",
+   "desc": "4 plays, -1 yard, 2:07",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UK",
+   "q": 4,
+   "start": "3:14",
+   "desc": "6 plays, 24 yards, 1:20",
+   "result": "Interception"
+  },
+  {
+   "team": "PSU",
+   "q": 4,
+   "start": "1:54",
+   "desc": "3 plays, 6 yards, 1:09",
+   "result": "Punt"
+  },
+  {
+   "team": "UK",
+   "q": 4,
+   "start": "0:45",
+   "desc": "6 plays, 33 yards, 0:45",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -220,13 +333,13 @@
    "team": "UK",
    "cat": "Passing Yards",
    "who": "Matt Ponatoski",
-   "line": "9/19, 77 YDS"
+   "line": "14/39, 115 YDS, 2 INT"
   },
   {
    "team": "UK",
    "cat": "Rushing Yards",
    "who": "Jovantae Barnes",
-   "line": "12 CAR, 61 YDS, 1 TD"
+   "line": "15 CAR, 91 YDS, 1 TD"
   },
   {
    "team": "UK",
@@ -238,13 +351,13 @@
    "team": "UK",
    "cat": "Sacks",
    "who": "Cedric Works",
-   "line": "1"
+   "line": "2"
   },
   {
    "team": "UK",
    "cat": "Tackles",
    "who": "Elijah Barnes",
-   "line": "8"
+   "line": "11"
   },
   {
    "team": "PSU",
@@ -255,64 +368,71 @@
   {
    "team": "PSU",
    "cat": "Rushing Yards",
-   "who": "Rocco Becht",
-   "line": "6 CAR, 21 YDS, 1 TD"
+   "who": "Quinton Martin Jr.",
+   "line": "3 CAR, 55 YDS"
   },
   {
    "team": "PSU",
    "cat": "Receiving Yards",
    "who": "Benjamin Brahmer",
-   "line": "6 REC, 129 YDS, 1 TD"
+   "line": "9 REC, 161 YDS, 1 TD"
   },
   {
    "team": "PSU",
    "cat": "Sacks",
-   "who": "Ikenna Ezeogu",
-   "line": "0.5"
+   "who": "Alexander McPherson",
+   "line": "1"
   },
   {
    "team": "PSU",
    "cat": "Tackles",
    "who": "Kooper Ebel",
-   "line": "7"
+   "line": "10"
   }
  ],
  "stats": {
   "PSU": {
-   "1st Downs": "10",
-   "3rd down efficiency": "3-9",
+   "1st Downs": "13",
+   "3rd down efficiency": "4-15",
    "4th down efficiency": "1-1",
-   "Total Yards": "220",
-   "Passing": "159",
-   "Comp/Att": "10/16",
-   "Yards per pass": "9.9",
-   "Rushing": "61",
-   "Rushing Attempts": "23",
-   "Yards per rush": "2.7",
-   "Penalties": "6-54",
+   "Total Yards": "325",
+   "Passing": "207",
+   "Comp/Att": "14/27",
+   "Yards per pass": "7.7",
+   "Rushing": "118",
+   "Rushing Attempts": "33",
+   "Yards per rush": "3.6",
+   "Penalties": "9-84",
    "Turnovers": "3",
    "Fumbles lost": "1",
    "Interceptions thrown": "2",
-   "Possession": "21:11"
+   "Possession": "31:15"
   },
   "UK": {
-   "1st Downs": "12",
-   "3rd down efficiency": "3-10",
-   "4th down efficiency": "2-2",
-   "Total Yards": "147",
-   "Passing": "77",
-   "Comp/Att": "9/19",
-   "Yards per pass": "4.1",
-   "Rushing": "70",
-   "Rushing Attempts": "23",
-   "Yards per rush": "3.0",
-   "Penalties": "3-30",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
-   "Interceptions thrown": "0",
-   "Possession": "18:29"
+   "1st Downs": "16",
+   "3rd down efficiency": "4-18",
+   "4th down efficiency": "2-4",
+   "Total Yards": "226",
+   "Passing": "115",
+   "Comp/Att": "14/39",
+   "Yards per pass": "2.9",
+   "Rushing": "111",
+   "Rushing Attempts": "30",
+   "Yards per rush": "3.7",
+   "Penalties": "4-40",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "28:45"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Backup QB, 3 second-half takeaways fuel Penn State's comeback win over Kentucky in Music City Bowl",
+ "recap": {
+  "headline": "Backup QB, 3 second-half takeaways fuel Penn State's comeback win over Kentucky in Music City Bowl",
+  "source": "AP",
+  "published": "2026-12-31T00:10:31Z",
+  "type": "Recap",
+  "text": "NASHVILLE, Tenn. -- \u2014 Rocco Becht followed coach Matt Campbell from Iowa State to Penn State and wanted to finish out the season with the Nittany Lions. \r So did Alex Manske, whose football career nearly ended last offseason with a heart condition that required surgery in March allowing him to keep playing. \r On Wednesday, Manske came off the bench and threw a 16-yard touchdown pass to Brett Eskildsen with 6:12 left as Penn State rallied to beat Kentucky 27-20 in the Music City Bowl on Wednesday. \r \u201cIt was definitely an eventful year for sure,\u201d Manske said. \u201cThere was a lot of things unexpected I didn\u2019t know was going to happen. So, yeah, I mean, just be able to end it off like that and win is really big.\u201d \r Campbell noted that it was about a year ago that Manske learned the shocking news that that heart condition might end his football career completely. \r \u201cAnd Alex steps into the football game and does an unbelievable job in the fourth quarter,\u201d Campbell said. \r Penn State (8-5) overcame three turnovers that Kentucky turned into 17 points for a 20-14 halftime lead. The Nittany Lions forced three turnovers in the second half, including Ibn McDaniels' second interception with 1:54 left on fourth-and-8 to seal the victory. \r Ryan Barker kicked a pair of field goals, including a career-long of 50 with 3:14 to go, padding Penn State's lead. \r The Nittany Lions finished the season winning five of their final six in Campbell's first season. This win came with a handful of players not available due to protecting NFL draft stock, preparing to hit the transfer portal or recovering from injuries, including three starting offensive linemen and All-Big Ten linebacker Tony Rojas. \r Then Manske took over when Rocco Becht was hit on his right, throwing arm on a sack and fumble returned 42 yards by Kentucky safety Ty Brant for a touchdown. Manske threw for 73 yards with six completions. \r Campbell made clear that Becht chose to play when others choose to protect their NFL futures by avoiding bowl games. \r \u201cIt says so much about what that guy stood for, and I think we\u2019re really fortunate at least everything looks like there\u2019s no major injury there that he\u2019s going to be fine and be ready to rock and roll,\u201d Campbell said of Becht. \r The Wildcats (8-5) capped coach Will Stein\u2019s debut season losing four of the last five. They weren't helped in this game with freshman quarterback Matt Ponatoski in his first career start. He took over with Kenny Minchey headed to the portal after both starting every game this season and being at bowl practices in Nashville. \r \u201cIt\u2019s not easy as a true freshman to be thrust into an opportunity like this and to go out there on national television against a Big Ten opponent, I think Matt played really well for his first ever start in college football,\u201d Stein said. \"So we didn\u2019t make enough plays. It was obvious that we were struggling moving the football and had in-opportunistic turnovers. \r Kentucky had the ball last, and Ponatoski moved the Wildcats to the Penn State 45. His final pass to the end zone was easily batted down to the ground. \r Penn State took a 7-0 lead when Becht found a wide-open Ben Brahmer for a 46-yard touchdown, and Becht ran for a 1-yard TD to start the second quarter for a 14-7 lead. \r Kentucky scored the next 13 points. When linebacker CJ Works hit Becht\u2019s right arm knocking the ball loose on a sack, Bryant picked the ball up off a bounce and ran to the end zone for Kentucky\u2019s first lead at 17-14 with 4:58 left in the second quarter. \r The takeaway\r Penn State had taken very good care of the ball with this just the second game this season the Nittany Lions had three turnovers on offense. They also lost the other one at Michigan. \r Kentucky\u2019s quarterbacks had gotten work in bowl practices. But Stein had to turn to a freshman who only handed off in his lone appearance in a Sept. 26 win over South Alabama. Minchey was a key piece of the Wildcats\u2019 offense starting every game. He was 238 of 350 for 2,572 yards with 16 touchdown passes and only four interceptions. \r Up next \r Penn State has 26 commitments for 2027 in a recruiting class ranked No. 21 in 247Sports\u2019 composite rankings. \r Kentucky and Stein have to decide if Potanoski is the quarterback to start 2027 or if the Wildcats need more experience and depth at the position. Stein already has 30 players committed for his second season with the highest-rated recruiting class in Wildcats\u2019 history at No. 16. That group includes five-star rated quarterback Jake Nawrot."
+ },
  "slot": "B28"
 }
