@@ -1,0 +1,226 @@
+{
+ "id": "401874429",
+ "date": "2026-12-31T17:00Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "2:00 - 2nd",
+ "home": {
+  "id": "158",
+  "name": "Nebraska",
+  "nick": "Cornhuskers",
+  "abbr": "NEB",
+  "color": "e31937",
+  "score": 5,
+  "winner": false,
+  "record": "7-5",
+  "rank": null,
+  "ls": [
+   3,
+   2
+  ]
+ },
+ "away": {
+  "id": "57",
+  "name": "Florida",
+  "nick": "Gators",
+  "abbr": "FLA",
+  "color": "0021a5",
+  "score": 7,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   7,
+   0
+  ]
+ },
+ "venue": "Raymond James Stadium",
+ "city": "Tampa",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "FLA -1.5",
+  "ou": 48.5,
+  "spread": 1.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "10:21",
+   "team": "NEB",
+   "type": "Field Goal",
+   "text": "J. Hohl 27 yd FG GOOD",
+   "home": 3,
+   "away": 0
+  },
+  {
+   "q": 1,
+   "clock": "6:29",
+   "team": "FLA",
+   "type": "Touchdown",
+   "text": "D. Clark run for 6 yds, for a TD (P. Durkin KICK)",
+   "home": 3,
+   "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "12:44",
+   "team": "NEB",
+   "type": "Safety",
+   "text": "A. Philo sacked  by W. Nwaneri for 0 yds for a SAFETY",
+   "home": 5,
+   "away": 7
+  }
+ ],
+ "drives": [
+  {
+   "team": "NEB",
+   "q": 1,
+   "start": "15:00",
+   "desc": "11 plays, 66 yards, 4:39",
+   "result": "Field Goal"
+  },
+  {
+   "team": "FLA",
+   "q": 1,
+   "start": "10:15",
+   "desc": "7 plays, 78 yards, 3:46",
+   "result": "Touchdown"
+  },
+  {
+   "team": "NEB",
+   "q": 1,
+   "start": "6:25",
+   "desc": "13 plays, 44 yards, 8:06",
+   "result": "Punt"
+  },
+  {
+   "team": "FLA",
+   "q": 2,
+   "start": "13:08",
+   "desc": "2 plays, -1 yard, 0:40",
+   "result": "Safety"
+  },
+  {
+   "team": "NEB",
+   "q": 2,
+   "start": "12:35",
+   "desc": "7 plays, 32 yards, 3:23",
+   "result": "Downs"
+  },
+  {
+   "team": "FLA",
+   "q": 2,
+   "start": "9:04",
+   "desc": "7 plays, 11 yards, 3:04",
+   "result": "Fumble"
+  },
+  {
+   "team": "NEB",
+   "q": 2,
+   "start": null,
+   "desc": "6 plays, 23 yards, 3:40",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "NEB",
+   "cat": "Passing Yards",
+   "who": "Anthony Colandrea",
+   "line": "8/12, 83 YDS"
+  },
+  {
+   "team": "NEB",
+   "cat": "Rushing Yards",
+   "who": "Jamal Rule",
+   "line": "13 CAR, 65 YDS"
+  },
+  {
+   "team": "NEB",
+   "cat": "Receiving Yards",
+   "who": "Kwazi Gilmer",
+   "line": "3 REC, 54 YDS"
+  },
+  {
+   "team": "NEB",
+   "cat": "Sacks",
+   "who": "Williams Nwaneri",
+   "line": "1"
+  },
+  {
+   "team": "NEB",
+   "cat": "Tackles",
+   "who": "Victor Evans III",
+   "line": "5"
+  },
+  {
+   "team": "FLA",
+   "cat": "Passing Yards",
+   "who": "Aaron Philo",
+   "line": "7/7, 49 YDS"
+  },
+  {
+   "team": "FLA",
+   "cat": "Rushing Yards",
+   "who": "Duke Clark",
+   "line": "5 CAR, 56 YDS, 1 TD"
+  },
+  {
+   "team": "FLA",
+   "cat": "Receiving Yards",
+   "who": "Dallas Wilson",
+   "line": "3 REC, 29 YDS"
+  },
+  {
+   "team": "FLA",
+   "cat": "Sacks",
+   "who": "Emmanuel Oyebadejo",
+   "line": "1"
+  },
+  {
+   "team": "FLA",
+   "cat": "Tackles",
+   "who": "Brendan Bett",
+   "line": "5"
+  }
+ ],
+ "stats": {
+  "FLA": {
+   "1st Downs": "5",
+   "3rd down efficiency": "1-2",
+   "4th down efficiency": "0-0",
+   "Total Yards": "98",
+   "Passing": "49",
+   "Comp/Att": "7/7",
+   "Yards per pass": "7.0",
+   "Rushing": "49",
+   "Rushing Attempts": "9",
+   "Yards per rush": "5.4",
+   "Penalties": "1-10",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": " 7:36"
+  },
+  "NEB": {
+   "1st Downs": "12",
+   "3rd down efficiency": "2-7",
+   "4th down efficiency": "2-3",
+   "Total Yards": "167",
+   "Passing": "83",
+   "Comp/Att": "8/12",
+   "Yards per pass": "6.9",
+   "Rushing": "84",
+   "Rushing Attempts": "24",
+   "Yards per rush": "3.5",
+   "Penalties": "0-0",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "19:56"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B29"
+}
