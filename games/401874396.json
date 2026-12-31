@@ -1,0 +1,390 @@
+{
+ "id": "401874396",
+ "date": "2026-12-31T19:00Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "26",
+  "name": "UCLA",
+  "nick": "Bruins",
+  "abbr": "UCLA",
+  "color": "2774ae",
+  "score": 30,
+  "winner": true,
+  "record": "11-3",
+  "rank": null,
+  "ls": [
+   7,
+   10,
+   10,
+   3
+  ]
+ },
+ "away": {
+  "id": "2567",
+  "name": "SMU",
+  "nick": "Mustangs",
+  "abbr": "SMU",
+  "color": "a80000",
+  "score": 0,
+  "winner": false,
+  "record": "7-6",
+  "rank": null,
+  "ls": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "venue": "Sun Bowl",
+ "city": "El Paso",
+ "attendance": 45212,
+ "weather": null,
+ "line": {
+  "details": "UCLA -10.5",
+  "ou": 48.5,
+  "spread": -10.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "7:42",
+   "team": "UCLA",
+   "type": "Touchdown",
+   "text": "Ty Dieffenbach 5 Yd Run (Mateen Bhaghani Kick)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "12:33",
+   "team": "UCLA",
+   "type": "Field Goal",
+   "text": "Mateen Bhaghani 50 Yd Field Goal  ",
+   "home": 10,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "2:18",
+   "team": "UCLA",
+   "type": "Touchdown",
+   "text": "Jaivian Thomas 3 Yd Run (Mateen Bhaghani Kick)",
+   "home": 17,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "11:35",
+   "team": "UCLA",
+   "type": "Touchdown",
+   "text": "Harry Lodge 17 Yd pass from Madden Iamaleava (Mateen Bhaghani Kick)",
+   "home": 24,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "3:06",
+   "team": "UCLA",
+   "type": "Field Goal",
+   "text": "Mateen Bhaghani 32 Yd Field Goal  ",
+   "home": 27,
+   "away": 0
+  },
+  {
+   "q": 4,
+   "clock": "11:49",
+   "team": "UCLA",
+   "type": "Field Goal",
+   "text": "Mateen Bhaghani 47 Yd Field Goal  ",
+   "home": 30,
+   "away": 0
+  }
+ ],
+ "drives": [
+  {
+   "team": "SMU",
+   "q": 1,
+   "start": "15:00",
+   "desc": "3 plays, 3 yards, 1:58",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 1,
+   "start": "13:02",
+   "desc": "9 plays, 57 yards, 5:20",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SMU",
+   "q": 1,
+   "start": "7:42",
+   "desc": "5 plays, 10 yards, 2:30",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 1,
+   "start": "5:12",
+   "desc": "5 plays, 22 yards, 1:25",
+   "result": "Punt"
+  },
+  {
+   "team": "SMU",
+   "q": 1,
+   "start": "3:47",
+   "desc": "8 plays, 27 yards, 2:47",
+   "result": "Downs"
+  },
+  {
+   "team": "UCLA",
+   "q": 1,
+   "start": "1:00",
+   "desc": "7 plays, 5 yards, 3:27",
+   "result": "Field Goal"
+  },
+  {
+   "team": "SMU",
+   "q": 2,
+   "start": "12:33",
+   "desc": "3 plays, 0 yards, 1:54",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 2,
+   "start": "10:39",
+   "desc": "3 plays, 19 yards, 2:02",
+   "result": "Punt"
+  },
+  {
+   "team": "SMU",
+   "q": 2,
+   "start": "8:37",
+   "desc": "7 plays, 23 yards, 2:51",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 2,
+   "start": "5:46",
+   "desc": "7 plays, 75 yards, 3:28",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SMU",
+   "q": 2,
+   "start": "2:18",
+   "desc": "3 plays, 10 yards, 0:44",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 2,
+   "start": "1:34",
+   "desc": "3 plays, 6 yards, 1:34",
+   "result": "End Of Half"
+  },
+  {
+   "team": "UCLA",
+   "q": 3,
+   "start": "15:00",
+   "desc": "6 plays, 75 yards, 3:25",
+   "result": "Touchdown"
+  },
+  {
+   "team": "SMU",
+   "q": 3,
+   "start": "11:35",
+   "desc": "7 plays, 31 yards, 2:28",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 3,
+   "start": "9:07",
+   "desc": "9 plays, 54 yards, 3:42",
+   "result": "Missed FG"
+  },
+  {
+   "team": "SMU",
+   "q": 3,
+   "start": "5:25",
+   "desc": "3 plays, -8 yards, 0:59",
+   "result": "Fumble"
+  },
+  {
+   "team": "UCLA",
+   "q": 3,
+   "start": "4:26",
+   "desc": "4 plays, 4 yards, 1:20",
+   "result": "Field Goal"
+  },
+  {
+   "team": "SMU",
+   "q": 3,
+   "start": "3:06",
+   "desc": "4 plays, 34 yards, 1:32",
+   "result": "Interception"
+  },
+  {
+   "team": "UCLA",
+   "q": 3,
+   "start": "1:34",
+   "desc": "8 plays, 31 yards, 4:45",
+   "result": "Field Goal"
+  },
+  {
+   "team": "SMU",
+   "q": 4,
+   "start": "11:49",
+   "desc": "6 plays, 4 yards, 2:07",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 4,
+   "start": "9:42",
+   "desc": "3 plays, 8 yards, 2:14",
+   "result": "Punt"
+  },
+  {
+   "team": "SMU",
+   "q": 4,
+   "start": "7:28",
+   "desc": "3 plays, -4 yards, 1:26",
+   "result": "Punt"
+  },
+  {
+   "team": "UCLA",
+   "q": 4,
+   "start": "6:02",
+   "desc": "4 plays, 8 yards, 2:08",
+   "result": "Downs"
+  },
+  {
+   "team": "SMU",
+   "q": 4,
+   "start": "3:54",
+   "desc": "5 plays, 19 yards, 1:38",
+   "result": "Interception"
+  },
+  {
+   "team": "UCLA",
+   "q": 4,
+   "start": "2:16",
+   "desc": "4 plays, 11 yards, 2:16",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UCLA",
+   "cat": "Passing Yards",
+   "who": "Madden Iamaleava",
+   "line": "14/19, 177 YDS, 1 TD"
+  },
+  {
+   "team": "UCLA",
+   "cat": "Rushing Yards",
+   "who": "Troy Leigber",
+   "line": "11 CAR, 58 YDS"
+  },
+  {
+   "team": "UCLA",
+   "cat": "Receiving Yards",
+   "who": "Leland Smith",
+   "line": "2 REC, 73 YDS"
+  },
+  {
+   "team": "UCLA",
+   "cat": "Sacks",
+   "who": "Sahir West",
+   "line": "3"
+  },
+  {
+   "team": "UCLA",
+   "cat": "Tackles",
+   "who": "Malik Hartford",
+   "line": "6"
+  },
+  {
+   "team": "SMU",
+   "cat": "Passing Yards",
+   "who": "Charlie Fiser",
+   "line": "5/11, 56 YDS, 2 INT"
+  },
+  {
+   "team": "SMU",
+   "cat": "Rushing Yards",
+   "who": "Christian Rhodes",
+   "line": "7 CAR, 43 YDS"
+  },
+  {
+   "team": "SMU",
+   "cat": "Receiving Yards",
+   "who": "Tripp Riordan",
+   "line": "1 REC, 33 YDS"
+  },
+  {
+   "team": "SMU",
+   "cat": "Sacks",
+   "who": "Brandon Booker",
+   "line": "0.5"
+  },
+  {
+   "team": "SMU",
+   "cat": "Tackles",
+   "who": "Brandon Miyazono",
+   "line": "8"
+  }
+ ],
+ "stats": {
+  "SMU": {
+   "1st Downs": "12",
+   "3rd down efficiency": "2-12",
+   "4th down efficiency": "0-1",
+   "Total Yards": "139",
+   "Passing": "87",
+   "Comp/Att": "12/25",
+   "Yards per pass": "3.5",
+   "Rushing": "52",
+   "Rushing Attempts": "32",
+   "Yards per rush": "1.6",
+   "Penalties": "4-35",
+   "Turnovers": "3",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "2",
+   "Possession": "22:54"
+  },
+  "UCLA": {
+   "1st Downs": "20",
+   "3rd down efficiency": "4-13",
+   "4th down efficiency": "0-1",
+   "Total Yards": "365",
+   "Passing": "213",
+   "Comp/Att": "18/28",
+   "Yards per pass": "7.6",
+   "Rushing": "152",
+   "Rushing Attempts": "40",
+   "Yards per rush": "3.8",
+   "Penalties": "6-40",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "37:06"
+  }
+ },
+ "espn_headline": "No. 15 UCLA rolls to 30-0 Sun Bowl victory over SMU to set school record with 11 wins",
+ "recap": {
+  "headline": "No. 15 UCLA rolls to 30-0 Sun Bowl victory over SMU to set school record with 11 wins",
+  "source": "AP",
+  "published": "2026-12-31T23:15:32Z",
+  "type": "Recap",
+  "text": "EL PASO, Texas -- \u2014 Ty Dieffenbach ran for a touchdown before the quarterback exited with a lower body injury, Madden Iamaleava threw for a score as his replacement and No. 15 UCLA rolled to a 30-0 victory over SMU in the Sun Bowl on Thursday. \r Jaivian Thomas also had a TD run as the Bruins (11-3) set a school record in victories in a season in which they were ranked as high as No. 4 and made it to the Big Ten championship game where they lost to Indiana. \r UCLA, which was 3-9 last year, ended a three-game losing streak and completed the biggest one-season turnaround in program history under first-year coach Bob Chesney. \r Dieffenbach became the starter after Nico Iamaleava, Madden Iamaleava's older brother, tore a knee ligament with UCLA off to a 4-0 start. Dieffenbach, who helped the Bruins reach 10-0, limped off the field after a short run early in the second quarter and didn't return. \r Nico Iamaleava has already announced that he will return to UCLA for his final season of eligibility in 2027. \r Quarterback Kevin Jennings played only the first series for the Mustangs (7-6), who finished with 139 yards total offense. It was the first time SMU had fewer than 200 yards in coach Rhett Lashlee's five seasons. \r SMU ended the season on a four-game losing streak."
+ },
+ "slot": "B30"
+}

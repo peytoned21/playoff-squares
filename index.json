@@ -39,6 +39,14 @@
   "slot": "QF-2",
   "state": "post"
  },
+ "401874396": {
+  "detail": "Final",
+  "done": false,
+  "fetched": "2026-12-31T23:45:45+00:00",
+  "post_at": 1798760745.6833017,
+  "slot": "B30",
+  "state": "post"
+ },
  "401874403": {
   "detail": "Final",
   "done": true,
@@ -240,11 +248,19 @@
   "state": "post"
  },
  "401874429": {
-  "detail": "2:00 - 2nd",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-31T18:17:28+00:00",
-  "post_at": null,
+  "fetched": "2026-12-31T23:45:46+00:00",
+  "post_at": 1798760746.0246017,
   "slot": "B29",
+  "state": "post"
+ },
+ "401874430": {
+  "detail": "11:03 - 4th",
+  "done": false,
+  "fetched": "2026-12-31T23:45:45+00:00",
+  "post_at": null,
+  "slot": "B31",
   "state": "in"
  },
  "401915245": {

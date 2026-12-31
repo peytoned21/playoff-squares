@@ -1,0 +1,353 @@
+{
+ "id": "401874430",
+ "date": "2026-12-31T20:45Z",
+ "state": "in",
+ "status": "STATUS_IN_PROGRESS",
+ "detail": "11:03 - 4th",
+ "home": {
+  "id": "145",
+  "name": "Ole Miss",
+  "nick": "Rebels",
+  "abbr": "MISS",
+  "color": "13294b",
+  "score": 28,
+  "winner": false,
+  "record": "8-4",
+  "rank": null,
+  "ls": [
+   0,
+   14,
+   14,
+   0
+  ]
+ },
+ "away": {
+  "id": "30",
+  "name": "USC",
+  "nick": "Trojans",
+  "abbr": "USC",
+  "color": "9d2235",
+  "score": 24,
+  "winner": false,
+  "record": "9-3",
+  "rank": null,
+  "ls": [
+   10,
+   7,
+   7,
+   0
+  ]
+ },
+ "venue": "Allegiant Stadium",
+ "city": "Las Vegas",
+ "attendance": null,
+ "weather": null,
+ "line": {
+  "details": "MISS -7.5",
+  "ou": 71.5,
+  "spread": -7.5
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "5:10",
+   "team": "USC",
+   "type": "Touchdown",
+   "text": "W. Jordan run for 1 yd, for a TD (C. Chittenden KICK)",
+   "home": 0,
+   "away": 7
+  },
+  {
+   "q": 1,
+   "clock": "1:04",
+   "team": "USC",
+   "type": "Field Goal",
+   "text": "C. Chittenden 41 yd FG GOOD",
+   "home": 0,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "12:55",
+   "team": "MISS",
+   "type": "Touchdown",
+   "text": "T. Chambliss pass to C. Odom for 6 yds, for a TD (L. Carneiro KICK)",
+   "home": 7,
+   "away": 10
+  },
+  {
+   "q": 2,
+   "clock": "1:09",
+   "team": "USC",
+   "type": "Touchdown",
+   "text": "Ki. Miller run for 4 yds, for a TD (C. Chittenden KICK)",
+   "home": 7,
+   "away": 17
+  },
+  {
+   "q": 2,
+   "clock": "0:35",
+   "team": "MISS",
+   "type": "Touchdown",
+   "text": "J. Dye run for 67 yds, for a TD (L. Carneiro KICK)",
+   "home": 14,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "11:06",
+   "team": "MISS",
+   "type": "Touchdown",
+   "text": "T. Chambliss pass to L. Hasz for 16 yds, for a TD (L. Carneiro KICK)",
+   "home": 21,
+   "away": 17
+  },
+  {
+   "q": 3,
+   "clock": "6:53",
+   "team": "USC",
+   "type": "Touchdown",
+   "text": "W. Jordan run for 3 yds, for a TD (C. Chittenden KICK)",
+   "home": 21,
+   "away": 24
+  },
+  {
+   "q": 3,
+   "clock": "6:43",
+   "team": "MISS",
+   "type": "Touchdown",
+   "text": "T. Chambliss pass to D. Alexander for 75 yds, for a TD (L. Carneiro KICK)",
+   "home": 28,
+   "away": 24
+  }
+ ],
+ "drives": [
+  {
+   "team": "MISS",
+   "q": 1,
+   "start": "15:00",
+   "desc": "6 plays, 35 yards, 1:55",
+   "result": "Interception"
+  },
+  {
+   "team": "USC",
+   "q": 1,
+   "start": "12:51",
+   "desc": "15 plays, 75 yards, 7:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MISS",
+   "q": 1,
+   "start": "5:10",
+   "desc": "3 plays, 15 yards, 1:16",
+   "result": "Punt"
+  },
+  {
+   "team": "USC",
+   "q": 1,
+   "start": "3:40",
+   "desc": "8 plays, 65 yards, 2:50",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MISS",
+   "q": 1,
+   "start": "1:04",
+   "desc": "7 plays, 75 yards, 3:09",
+   "result": "Touchdown"
+  },
+  {
+   "team": "USC",
+   "q": 2,
+   "start": "12:55",
+   "desc": "9 plays, 46 yards, 3:38",
+   "result": "Missed FG"
+  },
+  {
+   "team": "MISS",
+   "q": 2,
+   "start": "9:08",
+   "desc": "5 plays, 16 yards, 2:30",
+   "result": "Punt"
+  },
+  {
+   "team": "USC",
+   "q": 2,
+   "start": "6:39",
+   "desc": "8 plays, 31 yards, 4:06",
+   "result": "Punt"
+  },
+  {
+   "team": "MISS",
+   "q": 2,
+   "start": "2:34",
+   "desc": "7 plays, 44 yards, 0:58",
+   "result": "Blocked FG"
+  },
+  {
+   "team": "USC",
+   "q": 2,
+   "start": "1:37",
+   "desc": "4 plays, 64 yards, 0:34",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MISS",
+   "q": 2,
+   "start": "1:09",
+   "desc": "3 plays, 75 yards, 0:34",
+   "result": "Touchdown"
+  },
+  {
+   "team": "USC",
+   "q": 2,
+   "start": "0:35",
+   "desc": "7 plays, 30 yards, 0:35",
+   "result": "End Of Half"
+  },
+  {
+   "team": "USC",
+   "q": 3,
+   "start": "14:53",
+   "desc": "3 plays, 4 yards, 0:39",
+   "result": "Punt"
+  },
+  {
+   "team": "MISS",
+   "q": 3,
+   "start": "14:05",
+   "desc": "8 plays, 67 yards, 3:08",
+   "result": "Touchdown"
+  },
+  {
+   "team": "USC",
+   "q": 3,
+   "start": "11:06",
+   "desc": "8 plays, 75 yards, 4:13",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MISS",
+   "q": 3,
+   "start": "6:53",
+   "desc": "1 play, 75 yards, 0:10",
+   "result": "Touchdown"
+  },
+  {
+   "team": "USC",
+   "q": 3,
+   "start": "6:43",
+   "desc": "7 plays, 33 yards, 3:32",
+   "result": "Punt"
+  },
+  {
+   "team": "MISS",
+   "q": 3,
+   "start": "3:01",
+   "desc": "7 plays, 49 yards, 3:20",
+   "result": "Missed FG"
+  },
+  {
+   "team": "USC",
+   "q": 4,
+   "start": null,
+   "desc": "8 plays, 46 yards, 3:43",
+   "result": null
+  }
+ ],
+ "leaders": [
+  {
+   "team": "MISS",
+   "cat": "Passing Yards",
+   "who": "Trinidad Chambliss",
+   "line": "16/27, 298 YDS, 3 TD, 1 INT"
+  },
+  {
+   "team": "MISS",
+   "cat": "Rushing Yards",
+   "who": "Joshua Dye",
+   "line": "9 CAR, 117 YDS, 1 TD"
+  },
+  {
+   "team": "MISS",
+   "cat": "Receiving Yards",
+   "who": "Deuce Alexander",
+   "line": "5 REC, 119 YDS, 1 TD"
+  },
+  {
+   "team": "MISS",
+   "cat": "Tackles",
+   "who": "Joenel Aguero",
+   "line": "13"
+  },
+  {
+   "team": "USC",
+   "cat": "Passing Yards",
+   "who": "Jayden Maiava",
+   "line": "24/41, 310 YDS"
+  },
+  {
+   "team": "USC",
+   "cat": "Rushing Yards",
+   "who": "King Miller",
+   "line": "17 CAR, 114 YDS, 1 TD"
+  },
+  {
+   "team": "USC",
+   "cat": "Receiving Yards",
+   "who": "Trent Mosley",
+   "line": "8 REC, 125 YDS"
+  },
+  {
+   "team": "USC",
+   "cat": "Sacks",
+   "who": "Deven Bryant",
+   "line": "1"
+  },
+  {
+   "team": "USC",
+   "cat": "Tackles",
+   "who": "Madden Riordan",
+   "line": "6"
+  }
+ ],
+ "stats": {
+  "USC": {
+   "1st Downs": "25",
+   "3rd down efficiency": "6-12",
+   "4th down efficiency": "0-0",
+   "Total Yards": "460",
+   "Passing": "310",
+   "Comp/Att": "24/42",
+   "Yards per pass": "7.4",
+   "Rushing": "150",
+   "Rushing Attempts": "33",
+   "Yards per rush": "4.5",
+   "Penalties": "3-40",
+   "Turnovers": "0",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "0",
+   "Possession": "31:52"
+  },
+  "MISS": {
+   "1st Downs": "17",
+   "3rd down efficiency": "3-8",
+   "4th down efficiency": "0-1",
+   "Total Yards": "431",
+   "Passing": "298",
+   "Comp/Att": "16/27",
+   "Yards per pass": "11.0",
+   "Rushing": "133",
+   "Rushing Attempts": "18",
+   "Yards per rush": "7.4",
+   "Penalties": "4-29",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "17:00"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B31"
+}

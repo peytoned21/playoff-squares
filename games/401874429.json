@@ -1,22 +1,24 @@
 {
  "id": "401874429",
  "date": "2026-12-31T17:00Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "2:00 - 2nd",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "158",
   "name": "Nebraska",
   "nick": "Cornhuskers",
   "abbr": "NEB",
   "color": "e31937",
-  "score": 5,
-  "winner": false,
-  "record": "7-5",
+  "score": 22,
+  "winner": true,
+  "record": "8-5",
   "rank": null,
   "ls": [
    3,
-   2
+   5,
+   0,
+   14
   ]
  },
  "away": {
@@ -25,18 +27,20 @@
   "nick": "Gators",
   "abbr": "FLA",
   "color": "0021a5",
-  "score": 7,
+  "score": 18,
   "winner": false,
-  "record": "8-4",
+  "record": "8-5",
   "rank": null,
   "ls": [
    7,
-   0
+   0,
+   8,
+   3
   ]
  },
  "venue": "Raymond James Stadium",
  "city": "Tampa",
- "attendance": null,
+ "attendance": 49487,
  "weather": null,
  "line": {
   "details": "FLA -1.5",
@@ -49,7 +53,7 @@
    "clock": "10:21",
    "team": "NEB",
    "type": "Field Goal",
-   "text": "J. Hohl 27 yd FG GOOD",
+   "text": "John Hohl 27 Yd Field Goal  ",
    "home": 3,
    "away": 0
   },
@@ -58,18 +62,63 @@
    "clock": "6:29",
    "team": "FLA",
    "type": "Touchdown",
-   "text": "D. Clark run for 6 yds, for a TD (P. Durkin KICK)",
+   "text": "Duke Clark 6 Yd Run (Patrick Durkin Kick)",
    "home": 3,
    "away": 7
   },
   {
    "q": 2,
-   "clock": "12:44",
+   "clock": "12:39",
    "team": "NEB",
    "type": "Safety",
-   "text": "A. Philo sacked  by W. Nwaneri for 0 yds for a SAFETY",
+   "text": "Team Safety",
    "home": 5,
    "away": 7
+  },
+  {
+   "q": 2,
+   "clock": "1:36",
+   "team": "NEB",
+   "type": "Field Goal",
+   "text": "John Hohl 42 Yd Field Goal  ",
+   "home": 8,
+   "away": 7
+  },
+  {
+   "q": 3,
+   "clock": "11:39",
+   "team": "FLA",
+   "type": "Touchdown",
+   "text": "Aaron Philo 1 Yd Run (Aaron Philo Pass to Dallas Wilson for Two-Point Conversion)",
+   "home": 8,
+   "away": 15
+  },
+  {
+   "q": 4,
+   "clock": "11:33",
+   "team": "FLA",
+   "type": "Field Goal",
+   "text": "Patrick Durkin 21 Yd Field Goal  ",
+   "home": 8,
+   "away": 18
+  },
+  {
+   "q": 4,
+   "clock": "3:13",
+   "team": "NEB",
+   "type": "Touchdown",
+   "text": "Jamal Rule 2 Yd Run (John Hohl Kick)",
+   "home": 15,
+   "away": 18
+  },
+  {
+   "q": 4,
+   "clock": "1:16",
+   "team": "NEB",
+   "type": "Touchdown",
+   "text": "Quinn Clark 35 Yd pass from Anthony Colandrea (John Hohl Kick)",
+   "home": 22,
+   "away": 18
   }
  ],
  "drives": [
@@ -118,9 +167,107 @@
   {
    "team": "NEB",
    "q": 2,
-   "start": null,
-   "desc": "6 plays, 23 yards, 3:40",
-   "result": null
+   "start": "6:02",
+   "desc": "10 plays, 25 yards, 4:32",
+   "result": "Field Goal"
+  },
+  {
+   "team": "FLA",
+   "q": 2,
+   "start": "1:32",
+   "desc": "5 plays, 23 yards, 0:39",
+   "result": "Punt"
+  },
+  {
+   "team": "NEB",
+   "q": 2,
+   "start": "0:41",
+   "desc": "2 plays, 5 yards, 0:53",
+   "result": "End Of Half"
+  },
+  {
+   "team": "FLA",
+   "q": 3,
+   "start": "14:54",
+   "desc": "6 plays, 71 yards, 3:15",
+   "result": "Touchdown"
+  },
+  {
+   "team": "NEB",
+   "q": 3,
+   "start": "11:39",
+   "desc": "3 plays, 4 yards, 2:06",
+   "result": "Punt"
+  },
+  {
+   "team": "FLA",
+   "q": 3,
+   "start": "9:23",
+   "desc": "6 plays, 29 yards, 2:37",
+   "result": "Missed FG"
+  },
+  {
+   "team": "NEB",
+   "q": 3,
+   "start": "6:50",
+   "desc": "6 plays, 47 yards, 3:28",
+   "result": "Downs"
+  },
+  {
+   "team": "FLA",
+   "q": 3,
+   "start": "3:22",
+   "desc": "14 plays, 72 yards, 6:55",
+   "result": "Field Goal"
+  },
+  {
+   "team": "NEB",
+   "q": 4,
+   "start": "11:33",
+   "desc": "3 plays, 3 yards, 0:32",
+   "result": "Punt"
+  },
+  {
+   "team": "FLA",
+   "q": 4,
+   "start": "10:53",
+   "desc": "6 plays, 11 yards, 4:43",
+   "result": "Punt"
+  },
+  {
+   "team": "NEB",
+   "q": 4,
+   "start": "6:12",
+   "desc": "9 plays, 85 yards, 3:05",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FLA",
+   "q": 4,
+   "start": "3:13",
+   "desc": "4 plays, 7 yards, 1:02",
+   "result": "Downs"
+  },
+  {
+   "team": "NEB",
+   "q": 4,
+   "start": "2:05",
+   "desc": "4 plays, 42 yards, 0:55",
+   "result": "Touchdown"
+  },
+  {
+   "team": "FLA",
+   "q": 4,
+   "start": "1:10",
+   "desc": "7 plays, 24 yards, 0:43",
+   "result": "Fumble"
+  },
+  {
+   "team": "NEB",
+   "q": 4,
+   "start": "0:18",
+   "desc": "1 play, -1 yard, 0:27",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -128,19 +275,19 @@
    "team": "NEB",
    "cat": "Passing Yards",
    "who": "Anthony Colandrea",
-   "line": "8/12, 83 YDS"
+   "line": "19/30, 211 YDS, 1 TD"
   },
   {
    "team": "NEB",
    "cat": "Rushing Yards",
    "who": "Jamal Rule",
-   "line": "13 CAR, 65 YDS"
+   "line": "21 CAR, 104 YDS, 1 TD"
   },
   {
    "team": "NEB",
    "cat": "Receiving Yards",
    "who": "Kwazi Gilmer",
-   "line": "3 REC, 54 YDS"
+   "line": "4 REC, 96 YDS"
   },
   {
    "team": "NEB",
@@ -151,26 +298,26 @@
   {
    "team": "NEB",
    "cat": "Tackles",
-   "who": "Victor Evans III",
-   "line": "5"
+   "who": "Caleb Benning",
+   "line": "10"
   },
   {
    "team": "FLA",
    "cat": "Passing Yards",
    "who": "Aaron Philo",
-   "line": "7/7, 49 YDS"
+   "line": "23/31, 212 YDS"
   },
   {
    "team": "FLA",
    "cat": "Rushing Yards",
    "who": "Duke Clark",
-   "line": "5 CAR, 56 YDS, 1 TD"
+   "line": "13 CAR, 90 YDS, 1 TD"
   },
   {
    "team": "FLA",
    "cat": "Receiving Yards",
-   "who": "Dallas Wilson",
-   "line": "3 REC, 29 YDS"
+   "who": "Luke Harpring",
+   "line": "3 REC, 57 YDS"
   },
   {
    "team": "FLA",
@@ -181,46 +328,53 @@
   {
    "team": "FLA",
    "cat": "Tackles",
-   "who": "Brendan Bett",
-   "line": "5"
+   "who": "Alfonzo Allen Jr.",
+   "line": "7"
   }
  ],
  "stats": {
   "FLA": {
-   "1st Downs": "5",
-   "3rd down efficiency": "1-2",
-   "4th down efficiency": "0-0",
-   "Total Yards": "98",
-   "Passing": "49",
-   "Comp/Att": "7/7",
-   "Yards per pass": "7.0",
-   "Rushing": "49",
-   "Rushing Attempts": "9",
-   "Yards per rush": "5.4",
-   "Penalties": "1-10",
-   "Turnovers": "1",
-   "Fumbles lost": "1",
+   "1st Downs": "17",
+   "3rd down efficiency": "5-11",
+   "4th down efficiency": "0-1",
+   "Total Yards": "345",
+   "Passing": "212",
+   "Comp/Att": "23/31",
+   "Yards per pass": "6.8",
+   "Rushing": "133",
+   "Rushing Attempts": "31",
+   "Yards per rush": "4.3",
+   "Penalties": "4-37",
+   "Turnovers": "2",
+   "Fumbles lost": "2",
    "Interceptions thrown": "0",
-   "Possession": " 7:36"
+   "Possession": "27:46"
   },
   "NEB": {
-   "1st Downs": "12",
-   "3rd down efficiency": "2-7",
-   "4th down efficiency": "2-3",
-   "Total Yards": "167",
-   "Passing": "83",
-   "Comp/Att": "8/12",
-   "Yards per pass": "6.9",
-   "Rushing": "84",
-   "Rushing Attempts": "24",
-   "Yards per rush": "3.5",
-   "Penalties": "0-0",
+   "1st Downs": "20",
+   "3rd down efficiency": "2-12",
+   "4th down efficiency": "3-5",
+   "Total Yards": "335",
+   "Passing": "211",
+   "Comp/Att": "19/30",
+   "Yards per pass": "7.0",
+   "Rushing": "124",
+   "Rushing Attempts": "37",
+   "Yards per rush": "3.4",
+   "Penalties": "1-15",
    "Turnovers": "0",
    "Fumbles lost": "0",
    "Interceptions thrown": "0",
-   "Possession": "19:56"
+   "Possession": "32:14"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Anthony Colandrea rallies Nebraska to a 22-18 victory over No. 18 Florida in the ReliaQuest Bowl",
+ "recap": {
+  "headline": "Anthony Colandrea rallies Nebraska to a 22-18 victory over No. 18 Florida in the ReliaQuest Bowl",
+  "source": "AP",
+  "published": "2026-12-31T20:54:31Z",
+  "type": "Recap",
+  "text": "TAMPA, Fla. -- \u2014 Anthony Colandrea threw a 35-yard touchdown pass to Quinn Clark with 1:16 remaining as Nebraska rallied for a 22-18 victory over No. 18 Florida on Thursday in the ReliaQuest Bowl. \r Colandrea completed the go-ahead pass on a fourth-and-3 after Nebraska stopped Florida on a fourth-and-1 at the Gators 42-yard line with 2:11 remaining. \r \u201cWe kind of got to a call where it could be an in-breaker where we could beat them, and Quinn ran a great route,\u201d Colandrea said. \u201cI couldn\u2019t believe (he) started fixing his facemask mid-deal, but yeah, it was a great play by Quinn.\u201d \r Florida drove to the Nebraska 32, but Aaron Philo was sacked by Caleb Benning and fumbled the ball. Cameron Lenhardt recovered it for the Cornhuskers to end the threat and close out the game. \r Colandrea was 19 of 30 passing for 211 yards and a touchdown. Clark finished with five catches for 78 yards. Jamal Rule had 104 rushing yards and a touchdown. \r The future could be bright for the Cornhuskers. Colandrea has already announced his return for the 2027 season, and Rule is a freshman who had over 900 rushing yards this year. \r Nebraska (8-5) led 8-7 at halftime, but Florida took an 18-8 lead in the fourth quarter after Philo\u2019s touchdown run and a 21-yard field goal from Patrick Durkin. \r Philo was 23 of 31 for 212 yards and rushed 11 times for 17 yards. However, he fumbled twice, losing the ball both times. \r Duke Clark added 90 rushing yards and scored on a 6-yard run in the first quarter to give Florida a 7-3 lead. The Gators finished 8-5. \r \u201cTomorrow is a new day,\u201d Florida coach Jon Sumrall said. \u201cThis one will probably sting for a couple days. Not just for me. I\u2019m heartbroken for our football team. But brighter days are ahead. Florida Gator football is going in the right direction, and I\u2019m going to do everything in my power to help us get to championship-level football.\u201d \r Florida failed to reach nine wins in Sumrall\u2019s first season, and the Gators have lost four of their last five bowl games. Running back Jadan Baugh opted out of the game to prepare for the 2027 NFL Draft. \r Up next\r Florida: Opens next season by hosting South Alabama on Aug. 28. \r Nebraska: Houston: Opens next season by playing Miami (Ohio) in Kansas City on Aug. 27."
+ },
  "slot": "B29"
 }
