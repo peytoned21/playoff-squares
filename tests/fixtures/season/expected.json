@@ -191,5 +191,29 @@
     "HALF": "Dustin",
     "Q3": "Dustin",
     "FINAL": "Keith"
+  },
+  "B29": {
+    "Q1": "Tony",
+    "HALF": "Larry I.",
+    "Q3": "Larry E.",
+    "FINAL": "Gray Z."
+  },
+  "B30": {
+    "Q1": "Casey",
+    "HALF": "Casey",
+    "Q3": "Casey",
+    "FINAL": "Trey"
+  },
+  "B31": {
+    "Q1": "Bryce",
+    "HALF": "Nathan",
+    "Q3": "Trey",
+    "FINAL": "Casey"
+  },
+  "B32": {
+    "Q1": "Balin",
+    "HALF": "Nathan",
+    "Q3": "John Ta.",
+    "FINAL": "Keith"
   }
 }
