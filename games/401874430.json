@@ -1,24 +1,24 @@
 {
  "id": "401874430",
  "date": "2026-12-31T20:45Z",
- "state": "in",
- "status": "STATUS_IN_PROGRESS",
- "detail": "11:03 - 4th",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
  "home": {
   "id": "145",
   "name": "Ole Miss",
   "nick": "Rebels",
   "abbr": "MISS",
   "color": "13294b",
-  "score": 28,
-  "winner": false,
-  "record": "8-4",
+  "score": 35,
+  "winner": true,
+  "record": "9-4",
   "rank": null,
   "ls": [
    0,
    14,
    14,
-   0
+   7
   ]
  },
  "away": {
@@ -29,7 +29,7 @@
   "color": "9d2235",
   "score": 24,
   "winner": false,
-  "record": "9-3",
+  "record": "9-4",
   "rank": null,
   "ls": [
    10,
@@ -40,7 +40,7 @@
  },
  "venue": "Allegiant Stadium",
  "city": "Las Vegas",
- "attendance": null,
+ "attendance": 37453,
  "weather": null,
  "line": {
   "details": "MISS -7.5",
@@ -53,7 +53,7 @@
    "clock": "5:10",
    "team": "USC",
    "type": "Touchdown",
-   "text": "W. Jordan run for 1 yd, for a TD (C. Chittenden KICK)",
+   "text": "Waymond Jordan 1 Yd Run (Caden Chittenden Kick)",
    "home": 0,
    "away": 7
   },
@@ -62,7 +62,7 @@
    "clock": "1:04",
    "team": "USC",
    "type": "Field Goal",
-   "text": "C. Chittenden 41 yd FG GOOD",
+   "text": "Caden Chittenden 41 Yd Field Goal  ",
    "home": 0,
    "away": 10
   },
@@ -71,7 +71,7 @@
    "clock": "12:55",
    "team": "MISS",
    "type": "Touchdown",
-   "text": "T. Chambliss pass to C. Odom for 6 yds, for a TD (L. Carneiro KICK)",
+   "text": "Caleb Odom 6 Yd pass from Trinidad Chambliss (Lucas Carneiro Kick)",
    "home": 7,
    "away": 10
   },
@@ -80,7 +80,7 @@
    "clock": "1:09",
    "team": "USC",
    "type": "Touchdown",
-   "text": "Ki. Miller run for 4 yds, for a TD (C. Chittenden KICK)",
+   "text": "King Miller 4 Yd Run (Caden Chittenden Kick)",
    "home": 7,
    "away": 17
   },
@@ -89,7 +89,7 @@
    "clock": "0:35",
    "team": "MISS",
    "type": "Touchdown",
-   "text": "J. Dye run for 67 yds, for a TD (L. Carneiro KICK)",
+   "text": "Joshua Dye 67 Yd Run (Lucas Carneiro Kick)",
    "home": 14,
    "away": 17
   },
@@ -98,7 +98,7 @@
    "clock": "11:06",
    "team": "MISS",
    "type": "Touchdown",
-   "text": "T. Chambliss pass to L. Hasz for 16 yds, for a TD (L. Carneiro KICK)",
+   "text": "Luke Hasz 16 Yd pass from Trinidad Chambliss (Lucas Carneiro Kick)",
    "home": 21,
    "away": 17
   },
@@ -107,7 +107,7 @@
    "clock": "6:53",
    "team": "USC",
    "type": "Touchdown",
-   "text": "W. Jordan run for 3 yds, for a TD (C. Chittenden KICK)",
+   "text": "Waymond Jordan 3 Yd Run (Caden Chittenden Kick)",
    "home": 21,
    "away": 24
   },
@@ -116,8 +116,17 @@
    "clock": "6:43",
    "team": "MISS",
    "type": "Touchdown",
-   "text": "T. Chambliss pass to D. Alexander for 75 yds, for a TD (L. Carneiro KICK)",
+   "text": "Deuce Alexander 75 Yd pass from Trinidad Chambliss (Lucas Carneiro Kick)",
    "home": 28,
+   "away": 24
+  },
+  {
+   "q": 4,
+   "clock": "9:34",
+   "team": "MISS",
+   "type": "Touchdown",
+   "text": "Joshua Dye 3 Yd Run (Lucas Carneiro Kick)",
+   "home": 35,
    "away": 24
   }
  ],
@@ -183,7 +192,7 @@
    "q": 2,
    "start": "2:34",
    "desc": "7 plays, 44 yards, 0:58",
-   "result": "Blocked FG"
+   "result": "Missed FG"
   },
   {
    "team": "USC",
@@ -251,9 +260,58 @@
   {
    "team": "USC",
    "q": 4,
-   "start": null,
-   "desc": "8 plays, 46 yards, 3:43",
-   "result": null
+   "start": "14:48",
+   "desc": "9 plays, 46 yards, 3:48",
+   "result": "Downs"
+  },
+  {
+   "team": "MISS",
+   "q": 4,
+   "start": "11:01",
+   "desc": "4 plays, 77 yards, 1:29",
+   "result": "Touchdown"
+  },
+  {
+   "team": "USC",
+   "q": 4,
+   "start": "9:34",
+   "desc": "11 plays, 21 yards, 5:43",
+   "result": "Downs"
+  },
+  {
+   "team": "MISS",
+   "q": 4,
+   "start": "3:40",
+   "desc": "1 play, 0 yards, 0:11",
+   "result": "Interception"
+  },
+  {
+   "team": "USC",
+   "q": 4,
+   "start": "3:28",
+   "desc": "5 plays, 23 yards, 1:29",
+   "result": "Downs"
+  },
+  {
+   "team": "MISS",
+   "q": 4,
+   "start": "2:07",
+   "desc": "3 plays, 2 yards, 0:28",
+   "result": "Punt"
+  },
+  {
+   "team": "USC",
+   "q": 4,
+   "start": "1:36",
+   "desc": "5 plays, 10 yards, 0:55",
+   "result": "Fumble"
+  },
+  {
+   "team": "MISS",
+   "q": 4,
+   "start": "0:21",
+   "desc": "2 plays, -3 yards, 0:48",
+   "result": "End of Game"
   }
  ],
  "leaders": [
@@ -261,43 +319,49 @@
    "team": "MISS",
    "cat": "Passing Yards",
    "who": "Trinidad Chambliss",
-   "line": "16/27, 298 YDS, 3 TD, 1 INT"
+   "line": "18/30, 345 YDS, 3 TD, 2 INT"
   },
   {
    "team": "MISS",
    "cat": "Rushing Yards",
    "who": "Joshua Dye",
-   "line": "9 CAR, 117 YDS, 1 TD"
+   "line": "11 CAR, 124 YDS, 2 TD"
   },
   {
    "team": "MISS",
    "cat": "Receiving Yards",
    "who": "Deuce Alexander",
-   "line": "5 REC, 119 YDS, 1 TD"
+   "line": "6 REC, 164 YDS, 1 TD"
+  },
+  {
+   "team": "MISS",
+   "cat": "Sacks",
+   "who": "Blake Purchase",
+   "line": "2"
   },
   {
    "team": "MISS",
    "cat": "Tackles",
    "who": "Joenel Aguero",
-   "line": "13"
+   "line": "15"
   },
   {
    "team": "USC",
    "cat": "Passing Yards",
    "who": "Jayden Maiava",
-   "line": "24/41, 310 YDS"
+   "line": "35/58, 369 YDS"
   },
   {
    "team": "USC",
    "cat": "Rushing Yards",
    "who": "King Miller",
-   "line": "17 CAR, 114 YDS, 1 TD"
+   "line": "21 CAR, 127 YDS, 1 TD"
   },
   {
    "team": "USC",
    "cat": "Receiving Yards",
    "who": "Trent Mosley",
-   "line": "8 REC, 125 YDS"
+   "line": "12 REC, 146 YDS"
   },
   {
    "team": "USC",
@@ -314,40 +378,47 @@
  ],
  "stats": {
   "USC": {
-   "1st Downs": "25",
-   "3rd down efficiency": "6-12",
-   "4th down efficiency": "0-0",
-   "Total Yards": "460",
-   "Passing": "310",
-   "Comp/Att": "24/42",
-   "Yards per pass": "7.4",
-   "Rushing": "150",
-   "Rushing Attempts": "33",
-   "Yards per rush": "4.5",
-   "Penalties": "3-40",
-   "Turnovers": "0",
-   "Fumbles lost": "0",
+   "1st Downs": "29",
+   "3rd down efficiency": "7-17",
+   "4th down efficiency": "1-5",
+   "Total Yards": "524",
+   "Passing": "369",
+   "Comp/Att": "35/59",
+   "Yards per pass": "6.3",
+   "Rushing": "155",
+   "Rushing Attempts": "38",
+   "Yards per rush": "4.1",
+   "Penalties": "5-65",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
    "Interceptions thrown": "0",
-   "Possession": "31:52"
+   "Possession": "40:04"
   },
   "MISS": {
-   "1st Downs": "17",
-   "3rd down efficiency": "3-8",
+   "1st Downs": "20",
+   "3rd down efficiency": "3-9",
    "4th down efficiency": "0-1",
-   "Total Yards": "431",
-   "Passing": "298",
-   "Comp/Att": "16/27",
-   "Yards per pass": "11.0",
-   "Rushing": "133",
-   "Rushing Attempts": "18",
-   "Yards per rush": "7.4",
-   "Penalties": "4-29",
-   "Turnovers": "1",
+   "Total Yards": "497",
+   "Passing": "345",
+   "Comp/Att": "18/30",
+   "Yards per pass": "11.5",
+   "Rushing": "152",
+   "Rushing Attempts": "25",
+   "Yards per rush": "6.1",
+   "Penalties": "6-39",
+   "Turnovers": "2",
    "Fumbles lost": "0",
-   "Interceptions thrown": "1",
-   "Possession": "17:00"
+   "Interceptions thrown": "2",
+   "Possession": "19:56"
   }
  },
- "espn_headline": null,
+ "espn_headline": "No. 24 Ole Miss beats No. 12 USC 35-24 in Las Vegas Bowl behind Chambliss' 345 yards and 3 TDs",
+ "recap": {
+  "headline": "No. 24 Ole Miss beats No. 12 USC 35-24 in Las Vegas Bowl behind Chambliss' 345 yards and 3 TDs",
+  "source": "AP",
+  "published": "2027-01-01T00:58:33Z",
+  "type": "Recap",
+  "text": "LAS VEGAS -- \u2014 Mississippi quarterback Trinidad Chambliss ended his college career Thursday by passing for 345 yards and three touchdowns to lead the 24th-ranked Rebels to a 35-24 victory over No. 12 Southern California in the Las Vegas Bowl. \r Ole Miss (9-4) reached nine wins for the fourth season in a row, a feat the program last accomplished from 1959-62. \r Chambliss missed three recent practices because of a lower-back issue, and even in warmups didn't know how much he could play. \r \u201cIt did hurt, and it hurt the whole game,\u201d Chambliss said. \u201cBut I knew this would be my last time playing in an Ole Miss uniform, so why waste that?\u201d \r Chambliss also could have opted out to protect his body and begin preparing for the NFL draft, but told his coach he wanted to take the field. \r \u201cThere ain't many dudes like that,\u201d Ole Miss coach Pete Golding said. \r Joshua Dye rushed for 124 yards and two touchdowns for the Rebels, including a 67-yarder that sparked a comeback from a 10-point deficit. Deuce Alexander caught six passes for 164 yards and a touchdown. \r USC senior Jayden Maiava completed 35 of 58 passes for 369 yards in his return to Las Vegas. He went to high school in the area and began his college career at UNLV, where he played home games at Allegiant Stadium. \r His top target Thursday was Trent Mosley, who caught 12 passes for 146 yards. King Miller rushed for 127 yards and a touchdown. \r The teams combined for a Las Vegas Bowl-record 1,021 yards. \r It was a disappointing end to the season for USC (9-4), the first team left out of the College Football Playoff. \r \u201cThis team is good enough to be a playoff team this year, clearly,\u201d Trojans coach Lincoln Riley said. \u201cI don't think there's one part of this program where we have to do this one thing better. We have to keep elevating in all areas. \r \u201cI can't wait to get back with these guys in the middle of January and go. If you can't get excited about this roster, you've got problems.\u201d \r USC's conference, the Big Ten, also complained of disrespect, especially in relation to the Southeastern Conference. Big Ten schools defeated SEC opponents in their first three matchups this postseason before Ole Miss ended that streak on the final day of the calendar year. \r Trojans defensive end Luke Wafle wound up joining the team and playing after it appeared early in the week he would no longer be with the program. Wafle, The Associated Press co-Big Ten Freshman of the Year, arrived in Las Vegas the day before the game and made a tackle for a 3-yard loss. \r USC led 17-7 before Dye on third-and-2 broke free untouched for his long scoring run with 35 seconds left in the second quarter to spark a Rebels rally. \r \u201cI definitely thought it was a huge play in the game from a momentum standpoint,\u201d Golding said. \u201cI think that could've gone in the other direction real quick if you're punting right there.\u201d \r Early in the third, Chambliss completed a 16-yard TD pass to tight end Luke Hasz, who made a sensational one-handed grab to put Ole Miss on top 21-17. \r After the Trojans briefly regained the lead, Ole Miss answered just 10 seconds later when Chambliss tossed a 75-yard TD pass to Alexander to go back up 28-24. That was the Rebels' third touchdown in 10 offensive plays. \r They stretched it to 35-24 with 9:34 left when Chambliss connected with Alexander on a 45-yard completion to set up a 3-yard TD run by Dye. \r The takeaway\r USC: Establishing a strong running game was a key to success for the Trojans this season. They were 7-0 when gaining more than 120 yards on the ground. Ole Miss broke that streak, defeating USC despite the Trojans rushing for 155 yards. \r Ole Miss: Senior kicker Lucas Carneiro might not be 100% physically. He dealt with bone spurs late in the season and underwent surgery on his kicking foot after the regular season. Carneiro missed badly on a 53-yard field-goal attempt late in the first half and missed a 48-yarder to the left early in the fourth quarter. \r Up next \r USC: The Trojans return to Allegiant Stadium to play Texas Tech on Aug. 27 in the MGM Classic next season. \r Ole Miss: The Rebels open next season Aug. 28 with a home game against Eastern Illinois."
+ },
  "slot": "B31"
 }

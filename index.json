@@ -41,8 +41,8 @@
  },
  "401874396": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-31T23:45:45+00:00",
+  "done": true,
+  "fetched": "2027-01-01T04:08:11+00:00",
   "post_at": 1798760745.6833017,
   "slot": "B30",
   "state": "post"
@@ -249,19 +249,27 @@
  },
  "401874429": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2026-12-31T23:45:46+00:00",
+  "done": true,
+  "fetched": "2027-01-01T04:08:11+00:00",
   "post_at": 1798760746.0246017,
   "slot": "B29",
   "state": "post"
  },
  "401874430": {
-  "detail": "11:03 - 4th",
+  "detail": "Final",
   "done": false,
-  "fetched": "2026-12-31T23:45:45+00:00",
-  "post_at": null,
+  "fetched": "2027-01-01T04:08:10+00:00",
+  "post_at": 1798776490.6352358,
   "slot": "B31",
-  "state": "in"
+  "state": "post"
+ },
+ "401874431": {
+  "detail": "Final",
+  "done": false,
+  "fetched": "2027-01-01T04:08:10+00:00",
+  "post_at": 1798776490.510751,
+  "slot": "B32",
+  "state": "post"
  },
  "401915245": {
   "detail": "Final",

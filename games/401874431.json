@@ -1,0 +1,399 @@
+{
+ "id": "401874431",
+ "date": "2027-01-01T00:30Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "142",
+  "name": "Missouri",
+  "nick": "Tigers",
+  "abbr": "MIZ",
+  "color": "f1b82d",
+  "score": 31,
+  "winner": true,
+  "record": "8-5",
+  "rank": null,
+  "ls": [
+   7,
+   14,
+   3,
+   7
+  ]
+ },
+ "away": {
+  "id": "239",
+  "name": "Baylor",
+  "nick": "Bears",
+  "abbr": "BAY",
+  "color": "154734",
+  "score": 28,
+  "winner": false,
+  "record": "6-7",
+  "rank": null,
+  "ls": [
+   0,
+   3,
+   19,
+   6
+  ]
+ },
+ "venue": "Reliant Stadium",
+ "city": "Houston",
+ "attendance": 0,
+ "weather": null,
+ "line": {
+  "details": "MIZ -3",
+  "ou": 45.5,
+  "spread": -3.0
+ },
+ "scoring": [
+  {
+   "q": 1,
+   "clock": "3:08",
+   "team": "MIZ",
+   "type": "Touchdown",
+   "text": "M. Zollers pass to D. Fowlkes for 27 yds, for a TD (O. Robbins KICK)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "10:02",
+   "team": "MIZ",
+   "type": "Touchdown",
+   "text": "A. Hardy run for 3 yds, for a TD (O. Robbins KICK)",
+   "home": 14,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "3:20",
+   "team": "MIZ",
+   "type": "Touchdown",
+   "text": "M. Zollers pass to N. Montgomery for 79 yds, for a TD (O. Robbins KICK)",
+   "home": 21,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "0:07",
+   "team": "BAY",
+   "type": "Field Goal",
+   "text": "R. Armstrong 32 yd FG GOOD",
+   "home": 21,
+   "away": 3
+  },
+  {
+   "q": 3,
+   "clock": "12:06",
+   "team": "BAY",
+   "type": "Touchdown",
+   "text": "R. Morris run for 5 yds, for a TD (R. Armstrong KICK)",
+   "home": 21,
+   "away": 10
+  },
+  {
+   "q": 3,
+   "clock": "10:08",
+   "team": "BAY",
+   "type": "Touchdown",
+   "text": "M. Turner run for 10 yds, for a TD (Two-Point Conversion failed)",
+   "home": 21,
+   "away": 16
+  },
+  {
+   "q": 3,
+   "clock": "2:20",
+   "team": "MIZ",
+   "type": "Field Goal",
+   "text": "O. Robbins 25 yd FG GOOD",
+   "home": 24,
+   "away": 16
+  },
+  {
+   "q": 3,
+   "clock": "2:08",
+   "team": "BAY",
+   "type": "Touchdown",
+   "text": "R. Morris run for 75 yds, for a TD (Two-Point Conversion failed)",
+   "home": 24,
+   "away": 22
+  },
+  {
+   "q": 4,
+   "clock": "13:47",
+   "team": "MIZ",
+   "type": "Touchdown",
+   "text": "M. Zollers pass to C. Lee for 17 yds, for a TD (O. Robbins KICK)",
+   "home": 31,
+   "away": 22
+  },
+  {
+   "q": 4,
+   "clock": "1:01",
+   "team": "BAY",
+   "type": "Touchdown",
+   "text": "N. Bennett pass to L. Brown IV for 5 yds, for a TD (R. Armstrong KICK) (R. Armstrong PAT MISSED)",
+   "home": 31,
+   "away": 28
+  }
+ ],
+ "drives": [
+  {
+   "team": "MIZ",
+   "q": 1,
+   "start": "15:00",
+   "desc": "9 plays, 20 yards, 5:28",
+   "result": "Punt"
+  },
+  {
+   "team": "BAY",
+   "q": 1,
+   "start": "9:23",
+   "desc": "9 plays, 63 yards, 4:27",
+   "result": "Interception"
+  },
+  {
+   "team": "MIZ",
+   "q": 1,
+   "start": "4:52",
+   "desc": "4 plays, 50 yards, 1:57",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BAY",
+   "q": 1,
+   "start": "3:01",
+   "desc": "9 plays, 39 yards, 4:56",
+   "result": "Missed FG"
+  },
+  {
+   "team": "MIZ",
+   "q": 2,
+   "start": "13:01",
+   "desc": "7 plays, 64 yards, 3:03",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BAY",
+   "q": 2,
+   "start": "9:55",
+   "desc": "5 plays, -5 yards, 2:58",
+   "result": "Punt"
+  },
+  {
+   "team": "MIZ",
+   "q": 2,
+   "start": "6:48",
+   "desc": "6 plays, 93 yards, 3:37",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BAY",
+   "q": 2,
+   "start": "3:20",
+   "desc": "3 plays, -38 yards, 1:27",
+   "result": "Punt"
+  },
+  {
+   "team": "MIZ",
+   "q": 2,
+   "start": "1:47",
+   "desc": "3 plays, 4 yards, 0:54",
+   "result": "Punt"
+  },
+  {
+   "team": "BAY",
+   "q": 2,
+   "start": "1:06",
+   "desc": "5 plays, 31 yards, 0:52",
+   "result": "Field Goal"
+  },
+  {
+   "team": "MIZ",
+   "q": 2,
+   "start": "0:07",
+   "desc": "1 play, -2 yards, 0:07",
+   "result": "End Of Half"
+  },
+  {
+   "team": "BAY",
+   "q": 3,
+   "start": "15:00",
+   "desc": "6 plays, 75 yards, 2:54",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIZ",
+   "q": 3,
+   "start": "12:06",
+   "desc": "1 play, -3 yards, 0:06",
+   "result": "Fumble"
+  },
+  {
+   "team": "BAY",
+   "q": 3,
+   "start": "11:48",
+   "desc": "4 plays, 22 yards, 1:52",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIZ",
+   "q": 3,
+   "start": "10:02",
+   "desc": "15 plays, 64 yards, 7:42",
+   "result": "Field Goal"
+  },
+  {
+   "team": "BAY",
+   "q": 3,
+   "start": "2:20",
+   "desc": "1 play, 74 yards, 0:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIZ",
+   "q": 3,
+   "start": "2:04",
+   "desc": "7 plays, 86 yards, 3:17",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BAY",
+   "q": 4,
+   "start": "13:47",
+   "desc": "6 plays, 10 yards, 2:55",
+   "result": "Punt"
+  },
+  {
+   "team": "MIZ",
+   "q": 4,
+   "start": "10:44",
+   "desc": "3 plays, 4 yards, 1:35",
+   "result": "Punt"
+  },
+  {
+   "team": "BAY",
+   "q": 4,
+   "start": "9:02",
+   "desc": "3 plays, 7 yards, 1:47",
+   "result": "Punt"
+  },
+  {
+   "team": "MIZ",
+   "q": 4,
+   "start": "7:20",
+   "desc": "5 plays, 24 yards, 3:29",
+   "result": "Punt"
+  },
+  {
+   "team": "BAY",
+   "q": 4,
+   "start": "3:49",
+   "desc": "11 plays, 76 yards, 3:00",
+   "result": "Touchdown"
+  },
+  {
+   "team": "MIZ",
+   "q": 4,
+   "start": "1:01",
+   "desc": "3 plays, -3 yards, 1:01",
+   "result": "End Of Quarter"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "MIZ",
+   "cat": "Passing Yards",
+   "who": "Matt Zollers",
+   "line": "18/25, 286 YDS, 3 TD"
+  },
+  {
+   "team": "MIZ",
+   "cat": "Rushing Yards",
+   "who": "Jamal Roberts",
+   "line": "18 CAR, 72 YDS"
+  },
+  {
+   "team": "MIZ",
+   "cat": "Receiving Yards",
+   "who": "Naeshaun Montgomery",
+   "line": "4 REC, 106 YDS, 1 TD"
+  },
+  {
+   "team": "MIZ",
+   "cat": "Tackles",
+   "who": "Nicholas Rodriguez",
+   "line": "12"
+  },
+  {
+   "team": "BAY",
+   "cat": "Passing Yards",
+   "who": "Nate Bennett",
+   "line": "28/34, 262 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "BAY",
+   "cat": "Rushing Yards",
+   "who": "Ryelan Morris",
+   "line": "10 CAR, 109 YDS, 2 TD"
+  },
+  {
+   "team": "BAY",
+   "cat": "Receiving Yards",
+   "who": "Louis Brown IV",
+   "line": "4 REC, 39 YDS, 1 TD"
+  },
+  {
+   "team": "BAY",
+   "cat": "Sacks",
+   "who": "Kyler Jordan",
+   "line": "1"
+  },
+  {
+   "team": "BAY",
+   "cat": "Tackles",
+   "who": "Tyler Turner",
+   "line": "8"
+  }
+ ],
+ "stats": {
+  "BAY": {
+   "1st Downs": "20",
+   "3rd down efficiency": "6-12",
+   "4th down efficiency": "0-0",
+   "Total Yards": "420",
+   "Passing": "270",
+   "Comp/Att": "30/36",
+   "Yards per pass": "7.5",
+   "Rushing": "150",
+   "Rushing Attempts": "23",
+   "Yards per rush": "6.5",
+   "Penalties": "9-108",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "27:34"
+  },
+  "MIZ": {
+   "1st Downs": "18",
+   "3rd down efficiency": "9-15",
+   "4th down efficiency": "0-0",
+   "Total Yards": "393",
+   "Passing": "286",
+   "Comp/Att": "18/25",
+   "Yards per pass": "11.4",
+   "Rushing": "107",
+   "Rushing Attempts": "38",
+   "Yards per rush": "2.8",
+   "Penalties": "6-42",
+   "Turnovers": "1",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "0",
+   "Possession": "32:26"
+  }
+ },
+ "espn_headline": null,
+ "slot": "B32"
+}
