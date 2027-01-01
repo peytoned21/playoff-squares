@@ -40,7 +40,7 @@
  },
  "venue": "Reliant Stadium",
  "city": "Houston",
- "attendance": 0,
+ "attendance": 37926,
  "weather": null,
  "line": {
   "details": "MIZ -3",
@@ -53,7 +53,7 @@
    "clock": "3:08",
    "team": "MIZ",
    "type": "Touchdown",
-   "text": "M. Zollers pass to D. Fowlkes for 27 yds, for a TD (O. Robbins KICK)",
+   "text": "DaMarion Fowlkes 27 Yd pass from Matt Zollers (Oliver Robbins Kick)",
    "home": 7,
    "away": 0
   },
@@ -62,7 +62,7 @@
    "clock": "10:02",
    "team": "MIZ",
    "type": "Touchdown",
-   "text": "A. Hardy run for 3 yds, for a TD (O. Robbins KICK)",
+   "text": "Ahmad Hardy 3 Yd Run (Oliver Robbins Kick)",
    "home": 14,
    "away": 0
   },
@@ -71,7 +71,7 @@
    "clock": "3:20",
    "team": "MIZ",
    "type": "Touchdown",
-   "text": "M. Zollers pass to N. Montgomery for 79 yds, for a TD (O. Robbins KICK)",
+   "text": "Naeshaun Montgomery 79 Yd pass from Matt Zollers (Oliver Robbins Kick)",
    "home": 21,
    "away": 0
   },
@@ -80,7 +80,7 @@
    "clock": "0:07",
    "team": "BAY",
    "type": "Field Goal",
-   "text": "R. Armstrong 32 yd FG GOOD",
+   "text": "Rhett Armstrong 32 Yd Field Goal  ",
    "home": 21,
    "away": 3
   },
@@ -89,7 +89,7 @@
    "clock": "12:06",
    "team": "BAY",
    "type": "Touchdown",
-   "text": "R. Morris run for 5 yds, for a TD (R. Armstrong KICK)",
+   "text": "Ryelan Morris 5 Yd Run (Rhett Armstrong Kick)",
    "home": 21,
    "away": 10
   },
@@ -98,7 +98,7 @@
    "clock": "10:08",
    "team": "BAY",
    "type": "Touchdown",
-   "text": "M. Turner run for 10 yds, for a TD (Two-Point Conversion failed)",
+   "text": "Michael Turner 10 Yd Run (Two-Point Pass Conversion Failed)",
    "home": 21,
    "away": 16
   },
@@ -107,7 +107,7 @@
    "clock": "2:20",
    "team": "MIZ",
    "type": "Field Goal",
-   "text": "O. Robbins 25 yd FG GOOD",
+   "text": "Oliver Robbins 25 Yd Field Goal  ",
    "home": 24,
    "away": 16
   },
@@ -116,7 +116,7 @@
    "clock": "2:08",
    "team": "BAY",
    "type": "Touchdown",
-   "text": "R. Morris run for 75 yds, for a TD (Two-Point Conversion failed)",
+   "text": "Ryelan Morris 75 Yd Run (Two-Point Run Conversion Failed)",
    "home": 24,
    "away": 22
   },
@@ -125,7 +125,7 @@
    "clock": "13:47",
    "team": "MIZ",
    "type": "Touchdown",
-   "text": "M. Zollers pass to C. Lee for 17 yds, for a TD (O. Robbins KICK)",
+   "text": "Cayden Lee 17 Yd pass from Matt Zollers (Oliver Robbins Kick)",
    "home": 31,
    "away": 22
   },
@@ -134,7 +134,7 @@
    "clock": "1:01",
    "team": "BAY",
    "type": "Touchdown",
-   "text": "N. Bennett pass to L. Brown IV for 5 yds, for a TD (R. Armstrong KICK) (R. Armstrong PAT MISSED)",
+   "text": "Louis Brown IV 5 Yd pass from Nate Bennett (Rhett Armstrong PAT failed)",
    "home": 31,
    "away": 28
   }
@@ -179,7 +179,7 @@
    "team": "BAY",
    "q": 2,
    "start": "9:55",
-   "desc": "5 plays, -5 yards, 2:58",
+   "desc": "4 plays, -5 yards, 2:58",
    "result": "Punt"
   },
   {
@@ -193,7 +193,7 @@
    "team": "BAY",
    "q": 2,
    "start": "3:20",
-   "desc": "3 plays, -38 yards, 1:27",
+   "desc": "3 plays, 9 yards, 1:27",
    "result": "Punt"
   },
   {
@@ -249,7 +249,7 @@
    "team": "BAY",
    "q": 3,
    "start": "2:20",
-   "desc": "1 play, 74 yards, 0:12",
+   "desc": "1 play, 75 yards, 0:12",
    "result": "Touchdown"
   },
   {
@@ -284,7 +284,7 @@
    "team": "MIZ",
    "q": 4,
    "start": "7:20",
-   "desc": "5 plays, 24 yards, 3:29",
+   "desc": "5 plays, 25 yards, 3:29",
    "result": "Punt"
   },
   {
@@ -299,7 +299,7 @@
    "q": 4,
    "start": "1:01",
    "desc": "3 plays, -3 yards, 1:01",
-   "result": "End Of Quarter"
+   "result": "Punt"
   }
  ],
  "leaders": [
@@ -370,7 +370,7 @@
    "Rushing": "150",
    "Rushing Attempts": "23",
    "Yards per rush": "6.5",
-   "Penalties": "9-108",
+   "Penalties": "8-92",
    "Turnovers": "2",
    "Fumbles lost": "1",
    "Interceptions thrown": "1",
@@ -394,6 +394,13 @@
    "Possession": "32:26"
   }
  },
- "espn_headline": null,
+ "espn_headline": "Matt Zollers throws 3 TD passes as Missouri beats Baylor 31-28 in fight-filled Texas Bowl",
+ "recap": {
+  "headline": "Matt Zollers throws 3 TD passes as Missouri beats Baylor 31-28 in fight-filled Texas Bowl",
+  "source": "AP",
+  "published": "2027-01-01T04:35:31Z",
+  "type": "Recap",
+  "text": "HOUSTON -- \u2014 Matt Zollers threw for 286 yards and three touchdowns, leading Missouri to a 31-28 victory over Baylor in a fight-filled Texas Bowl on Thursday night. \r Nate Bennett threw a 5-yard touchdown pass to Louis Brown IV that cut Baylor's deficit to three with 1:01 remaining, and Cayden Lee easily recovered the ensuing onside kick for the Tigers (8-5). \r Lee took a knee with the ball but was tackled hard by Gavin Freeman anyway, triggering a bench-clearing brawl. Numerous punches were thrown, and it appeared Baylor\u2019s Micah Gifford kicked a Missouri player in the head. \r \u201cOne, (I) apologize for the way that ended,\u201d Missouri coach Eli Drinkwitz said. \u201cThat\u2019s not who we are. I apologize to Baylor. We shouldn\u2019t have done that. That being said, I am really, really proud of this football team for their grit and finding a way to finish.\u201d \r Four players from each team were ejected. \r \u201cOn behalf of our University, I would like to apologize to the University of Missouri as well as the Texas Bowl for how tonight\u2019s game ended,\u201d Baylor athletic director Doug McNamee said in a statement. \u201cThese individual actions do not reflect who we are as a university and the values we instill in our student-athletes. We will review video of the incident and take appropriate further disciplinary action as necessary.\u201d \r Zollers, who finished 18-of-25 passing, got his first start this season for Austin Simmons, who sat out after declaring for the NFL draft. Zollers had touchdown passes of 27 yards to DaMarion Fowlkes and 79 yards to Naeshaun Montgomery in the first half as the Tigers built a 21-0 lead in the second quarter. \r \u201cHe\u2019s clearly a very talented quarterback,\u201d Drinkwitz said of Zollers. \u201cI was constantly coaching him because I knew this is what he could be and what he will be moving forward. I am extremely proud of him.\u201d \r After the Bears (6-7) trimmed Missouri\u2019s lead to two, Zollers found Lee for a 17-yard TD pass with 13:47 left. \r Montgomery finished with four catches for 106 yards, and Lee had five receptions for 62 yards. Ahmad Hardy had a 3-yard rushing touchdown in the second quarter for Missouri, his first TD this season. \r Bennett was 28 of 34 for 262 yards and a touchdown. He started in place of DJ Lagway, who is entering the transfer portal. Ryelan Morris rushed for 109 yards and two touchdowns for Baylor. \r Morris had rushing touchdowns of 5 and 75 yards sandwiched around Michael Turner\u2019s 1-yard TD run in the third quarter, but Baylor failed at two-point attempts twice and could only get as close as 24-22. \r \u201cDisappointed with the outcome, clearly, but in so many ways, this is so emblematic of what our team is,\u201d Baylor interim coach Joe Klanderman said. \u201cWe were down 21-3, and we have all these things mounting and a lot of frustration, and we kept coming back. We kept swinging, kept fighting, kept clawing and scratching. \u2026 Ultimately, it\u2019s a game of making plays, and we gave up too many explosive plays on defense in the first half to give ourselves a chance.\u201d \r The takeaway\r Baylor: The Bears finished the season on a four-game losing streak. They went 2-4 under Klanderman after Dave Aranda was fired following a 4-3 start. \r Missouri: The Tigers opened 5-1 and rose as high as 13th in the AP poll. They were 18th in the initial College Football Playoff rankings, but finished the season 3-4. Missouri went 2-5 against ranked opponents this season. \r Up next\r Baylor: The Bears begin their first season under new coach Jeff Traylor at home against Incarnate Word on Sept. 4. They will be looking for a starting quarterback for the second straight season. \r Missouri: The Tigers will also need to find their starter at quarterback. Missouri opens next season with four straight home games, beginning against Florida Atlantic on Aug. 28."
+ },
  "slot": "B32"
 }

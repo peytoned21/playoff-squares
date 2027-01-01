@@ -257,16 +257,16 @@
  },
  "401874430": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2027-01-01T04:08:10+00:00",
+  "done": true,
+  "fetched": "2027-01-01T11:12:28+00:00",
   "post_at": 1798776490.6352358,
   "slot": "B31",
   "state": "post"
  },
  "401874431": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2027-01-01T04:08:10+00:00",
+  "done": true,
+  "fetched": "2027-01-01T11:12:28+00:00",
   "post_at": 1798776490.510751,
   "slot": "B32",
   "state": "post"
