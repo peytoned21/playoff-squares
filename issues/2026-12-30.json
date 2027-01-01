@@ -72,5 +72,11 @@
  ],
  "signoff": "That's it for today. Four bowls today, starting at noon, and three quarterfinals on Friday. Reply with complaints; they go straight to Peyton, who would like to discuss the third quarter.",
  "chat_included": true,
- "chat_line_count": 2
+ "chat_line_count": 2,
+ "sent_by_hand": true,
+ "sent": true,
+ "sent_at": "2026-12-31T13:01:08Z",
+ "held_reasons": [
+  "SKIP B27: play-by-play disagrees with the line score at quarter(s) 3; not locking"
+ ]
 }
