@@ -1,0 +1,85 @@
+{
+ "subject": "The commissioner needed one kick",
+ "preheader": "Plus: Casey's 0-7 paid three times in one game.",
+ "headline": "Baylor Misses an Extra Point, and Keith Beats Peyton to the Final",
+ "dek": "With 1:14 left in the Texas Bowl, Peyton's {9-1} needed a Baylor touchdown and a kick. Baylor scored. The kick missed, and the $19 final went to Keith, already in first.",
+ "tiles": [
+  [
+   "4",
+   "GAMES"
+  ],
+  [
+   "+$32",
+   "CASEY'S DAY"
+  ],
+  [
+   "$72",
+   "EACH QF FINAL TODAY"
+  ]
+ ],
+ "intro": "Happy new year. Rhett Armstrong made a 32-yarder before halftime and the kick after Baylor's first touchdown of the third. The one at 1:01 of the fourth, the one the commissioner needed, missed. Here's who got paid instead:",
+ "bullets": [
+  "**Keith** took the Texas Bowl final on {8-1!}, $19, one night after the $72 Fiesta final. Keith now leads by $27, and Keith's chance to finish first, by the race model, went from 15% to 20%.",
+  "**Casey** had the best day in the pool, $32, and climbed 11 places to 7th. Yesterday's issue picked {0-7} as Casey's best square of the day. It won the Sun Bowl's first quarter, half and third quarter, and {4-5!} won the Las Vegas Bowl final.",
+  "**Trey** won the Sun Bowl final on {0-0!}, $19, because SMU never scored. Add the Las Vegas third quarter and it's $22, fifth to third."
+ ],
+ "lead": {
+  "slot": "B32",
+  "title": "Houston: the Extra Point",
+  "paragraphs": [
+   "Cayden Lee's 17-yard catch at 13:47 of the fourth made it Baylor 22, Missouri 31, which was Adam's {2-1}. Then nobody scored for more than 12 minutes, and Adam climbed the whole way. With 2:26 left Adam was 75% for $19.",
+   "Baylor, down nine, drove anyway, 76 yards in all. The math got interesting near the goal line. A touchdown with the kick meant 29-31, {9-1}, which belongs to the commissioner. With 1:14 to go Peyton was 48%, the favorite, for Peyton's first final all season. A touchdown with a miss meant 28-31, {8-1}, Keith's, and Keith was under 3%.",
+   "Nate Bennett hit Louis Brown IV from 5 yards at 1:01. Rhett Armstrong, who had made a 32-yarder right before halftime, missed the extra point. 28-31, {8-1!}, Keith. Peyton, 46% moments before the touchdown, went to almost nothing in the time it takes to line up a kick. (Peyton has now gone five game days without a payout, and would like the record to show Peyton was the favorite.)",
+   "Missouri fell on the onside kick, and the last minute turned into a fight. The miss was the third straight Baylor touchdown without a point after. Ryelan Morris's 75-yard run at 2:08 of the third ended Jessica's {6-4}, 89% twelve seconds earlier. A kick meant 23-24, Nathan's {3-4}, and Nathan was 88%. Baylor went for two, failed, got a do-over from the 1 on a Missouri hold, and failed again: 22-24, {2-4!}, John Ta.",
+   "The half had its own late kick. Naeshaun Montgomery's 79-yard catch at 3:20 made it 0-21, and with 1:06 left Balin's {0-1} was 70%. Armstrong hit from 32 with 7 seconds to go: 3-21, {3-1!}, Nathan, $6. Remember the kicker."
+  ],
+  "chart": {
+   "people": [
+    "Keith",
+    "Adam",
+    "Peyton"
+   ],
+   "caption": "Chances at the $19 Texas Bowl final. Adam peaked at 75% with 2:26 left, Peyton at 48% with 1:14 left. Then the extra point at 1:01 missed, and Keith's line goes straight up."
+  },
+  "board": false
+ },
+ "play": {
+  "slot": "B32",
+  "moment": "FINAL",
+  "swing": 1,
+  "person": "Keith",
+  "card_text": "Nate Bennett finds Louis Brown IV from 5 yards with 1:01 left, and Baylor misses the extra point.",
+  "style": "team",
+  "placement": "lead",
+  "label": "THE MISS"
+ },
+ "games": {
+  "B30": "SMU 0, UCLA 30, and the zero did most of the work. Casey's {0-7} took the first quarter on Ty Dieffenbach's 5-yard run, the half on Jaivian Thomas's 3-yard run at 2:18, and the third on Mateen Bhaghani's 32-yarder at 3:06: $13 from one square. Bhaghani's 47-yarder at 11:49 of the fourth made it 30-0 and handed the final to Trey's {0-0!}. Casey needed one more UCLA touchdown and was 31% with 6:02 left, but UCLA was done scoring. It was the first shutout in a UCLA bowl game, and the Bruins' 11 wins are a program record.",
+  "B31": "Larry E. (Peyton's dad) was 75% for the half on {7-7} with USC up 17-7 and 44 seconds left. Then Joshua Dye ran 67 yards for a touchdown: 17-14 at 0:35, {7-4!}, Nathan. Bryce took the first quarter on {0-0!} when Caden Chittenden's 41-yarder at 1:04 took Casey from 49% to 1%. USC went back in front 24-21 at 6:53 of the third, and Deuce Alexander's 75-yard catch at 6:43 answered it, Trey's {4-8!}. Dye's 3-yard run at 9:34 of the fourth made it 24-35, Casey's {4-5!}, $19, and nobody scored again. Ole Miss won 35-24; Trinidad Chambliss threw for 345 yards.",
+  "B29": "Tony took the first quarter on {7-3!}. Larry I.'s {7-8!} won the half on John Hohl's 42-yarder with 1:36 left, Larry I.'s first payout since Dec. 26. Larry E. got the third on {5-8!} after a Nebraska fourth-down run that went nowhere at the Florida 25, which took Larry E. from 44% to 77%."
+ },
+ "heartbreak": {
+  "label": "Kevin, 71% with 3:13 left",
+  "text": "Until yesterday, Florida had won 133 straight games when up by double digits in a fourth quarter. Florida led Nebraska 18-8 with 4:37 to go. Jamal Rule's 2-yard run at 3:13 made it 18-15, Kevin's {8-5}, and Kevin was 71% to add $19; Gray Z. was next, at 12%. Florida went for it on its next drive and didn't get it. Nebraska took over, and Anthony Colandrea found Quinn Clark for a 35-yard touchdown at 1:16: 18-22, {8-2!}, Gray Z. Caleb Benning's strip sack of Aaron Philo at 0:27 settled it. (Brett was 53% at 5:30, back when 18-8 was Brett's {8-8}.)",
+  "chart": true,
+  "slot": "B29",
+  "moment": "FINAL",
+  "person": "Kevin",
+  "style": "gold"
+ },
+ "race_note": "Keith leads at $151, $27 ahead of Larry E. ($124), with Trey up to third at $94. Larry E. is second in the race model too, at 9% to finish first. Casey's day moved Casey from 2% to 4%. Peyton holds 24th. There's $1,043 still out there.",
+ "storylines": [
+  {
+   "label": "ELEVEN AND NONE",
+   "text": "Wednesday's issue counted nine payouts for Nathan, zero of them finals. Yesterday Nathan won two more halves, the Las Vegas Bowl's on Dye's run and the Texas Bowl's on Armstrong's field goal, $13 in all. Eleven payouts now. Still no final. (The 88% in Houston's third quarter would have made it twelve.) Only Keith has more payouts (13), and three of Keith's are finals. Nobody has more riding on today's games (about $23), and Nathan's {0-7} in the Cotton Bowl, about 2%, leads the way."
+  }
+ ],
+ "next_up": [
+  "**Noon, TNT/HBO Max:** Cotton Bowl quarterfinal, Iowa at Notre Dame. Quarters pay $12, the half $24, the final $72. John Th. (Peyton's father-in-law) holds {7-4}, about 3%, tied for the best final square anyone has today.",
+  "**4 p.m., ABC/ESPN:** Peach Bowl quarterfinal, BYU at Georgia. Keith also has {7-4} here, about 3%, which is not what the other 24 people wanted to hear.",
+  "**8 p.m., ESPN:** Rose Bowl quarterfinal, Texas at Wake Forest. Kevin has {7-4} too, about 3%, and $72 would more than cover what Nebraska took yesterday. Gray Z. has {0-7}, about 2%."
+ ],
+ "signoff": "That's it for today. The Cotton Bowl kicks off at noon. Peyton's best final square is {1-8} there, about 2%, and Peyton would settle for a kicker who makes them all.",
+ "sent": true,
+ "sent_at": "2027-01-01T11:32:20+00:00"
+}
