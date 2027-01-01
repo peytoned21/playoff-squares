@@ -964,8 +964,8 @@
       "bowl_full": "SERVPRO First Responder Bowl",
       "venue": "Dallas, TX",
       "date": "2027-01-02",
-      "kickoff_et": "15:30",
-      "tv": "ABC",
+      "kickoff_et": "16:00",
+      "tv": "ESPN",
       "espn_event_id": "401874433"
     },
     {
@@ -1081,9 +1081,9 @@
       "id": "QF-4",
       "round": 2,
       "bowl": "Rose Bowl (Prudential)",
-      "date": "2027-01-01",
-      "kickoff_et": "20:00",
-      "tv": "ESPN",
+      "date": "2027-01-02",
+      "kickoff_et": "16:00",
+      "tv": "ABC",
       "espn_event_id": "401874321",
       "from": [
         "4 Wake Forest",
