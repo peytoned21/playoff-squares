@@ -41,8 +41,8 @@
  },
  "401874320": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2027-01-02T08:36:14+00:00",
+  "done": true,
+  "fetched": "2027-01-02T11:12:06+00:00",
   "post_at": 1798836553.890403,
   "slot": "QF-3",
   "state": "post"
