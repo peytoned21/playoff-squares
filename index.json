@@ -42,15 +42,15 @@
  "401874320": {
   "detail": "Final",
   "done": false,
-  "fetched": "2027-01-02T01:44:07+00:00",
+  "fetched": "2027-01-02T08:36:14+00:00",
   "post_at": 1798836553.890403,
   "slot": "QF-3",
   "state": "post"
  },
  "401874342": {
   "detail": "Final",
-  "done": false,
-  "fetched": "2027-01-02T01:44:07+00:00",
+  "done": true,
+  "fetched": "2027-01-02T08:36:14+00:00",
   "post_at": 1798854247.0407426,
   "slot": "QF-1",
   "state": "post"
