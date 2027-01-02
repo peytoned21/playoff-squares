@@ -215,5 +215,17 @@
     "HALF": "Nathan",
     "Q3": "John Ta.",
     "FINAL": "Keith"
+  },
+  "QF-3": {
+    "Q1": "Gray Z.",
+    "HALF": "Balin",
+    "Q3": "Peyton",
+    "FINAL": "Tony"
+  },
+  "QF-1": {
+    "Q1": "Nathan",
+    "HALF": "Gray M.",
+    "Q3": "Gray Z.",
+    "FINAL": "Kellianne"
   }
 }
