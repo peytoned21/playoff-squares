@@ -1,0 +1,350 @@
+{
+ "id": "401874342",
+ "date": "2027-01-01T21:00Z",
+ "state": "post",
+ "status": "STATUS_FINAL",
+ "detail": "Final",
+ "home": {
+  "id": "61",
+  "name": "Georgia",
+  "nick": "Bulldogs",
+  "abbr": "UGA",
+  "color": "ba0c2f",
+  "score": 31,
+  "winner": true,
+  "record": "13-1",
+  "rank": null,
+  "ls": [
+   0,
+   17,
+   0,
+   14
+  ]
+ },
+ "away": {
+  "id": "252",
+  "name": "BYU",
+  "nick": "Cougars",
+  "abbr": "BYU",
+  "color": "0047ba",
+  "score": 15,
+  "winner": false,
+  "record": "11-3",
+  "rank": null,
+  "ls": [
+   0,
+   0,
+   7,
+   8
+  ]
+ },
+ "venue": "Mercedes-Benz Stadium",
+ "city": "Atlanta",
+ "attendance": 74628,
+ "weather": null,
+ "line": {
+  "details": "UGA -18.5",
+  "ou": 48.5,
+  "spread": -18.5
+ },
+ "scoring": [
+  {
+   "q": 2,
+   "clock": "14:48",
+   "team": "UGA",
+   "type": "Touchdown",
+   "text": "Ethan Barbour 0 Yd Return of Blocked Punt (Peyton Woodring Kick)",
+   "home": 7,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "5:19",
+   "team": "UGA",
+   "type": "Touchdown",
+   "text": "Isiah Canion 12 Yd pass from Gunner Stockton (Peyton Woodring Kick)",
+   "home": 14,
+   "away": 0
+  },
+  {
+   "q": 2,
+   "clock": "0:00",
+   "team": "UGA",
+   "type": "Field Goal",
+   "text": "Peyton Woodring 32 Yd Field Goal ",
+   "home": 17,
+   "away": 0
+  },
+  {
+   "q": 3,
+   "clock": "8:00",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "Bear Bachmeier 3 Yd Run (Matthias Dunn Kick)",
+   "home": 17,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "9:59",
+   "team": "UGA",
+   "type": "Touchdown",
+   "text": "Nate Frazier 8 Yd Run (Peyton Woodring Kick)",
+   "home": 24,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "2:30",
+   "team": "UGA",
+   "type": "Touchdown",
+   "text": "Ethan Barbour 1 Yd pass from Gunner Stockton (Peyton Woodring Kick)",
+   "home": 31,
+   "away": 7
+  },
+  {
+   "q": 4,
+   "clock": "1:11",
+   "team": "BYU",
+   "type": "Touchdown",
+   "text": "Kyler Kasper 4 Yd pass from Bear Bachmeier (Bear Bachmeier Pass to Walker Lyons for Two-Point Conversion)",
+   "home": 31,
+   "away": 15
+  }
+ ],
+ "drives": [
+  {
+   "team": "BYU",
+   "q": 1,
+   "start": "14:55",
+   "desc": "6 plays, 48 yards, 3:11",
+   "result": "Fumble"
+  },
+  {
+   "team": "UGA",
+   "q": 1,
+   "start": "11:37",
+   "desc": "5 plays, 30 yards, 2:15",
+   "result": "Interception"
+  },
+  {
+   "team": "BYU",
+   "q": 1,
+   "start": "9:22",
+   "desc": "5 plays, 19 yards, 2:09",
+   "result": "Interception"
+  },
+  {
+   "team": "UGA",
+   "q": 1,
+   "start": "7:13",
+   "desc": "8 plays, 31 yards, 4:52",
+   "result": "Downs"
+  },
+  {
+   "team": "BYU",
+   "q": 1,
+   "start": "2:21",
+   "desc": "5 plays, 15 yards, 2:40",
+   "result": "Punt Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 2,
+   "start": "14:48",
+   "desc": "5 plays, 15 yards, 2:07",
+   "result": "Punt"
+  },
+  {
+   "team": "UGA",
+   "q": 2,
+   "start": "12:34",
+   "desc": "13 plays, 85 yards, 7:22",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 2,
+   "start": "5:19",
+   "desc": "3 plays, 8 yards, 1:31",
+   "result": "Punt"
+  },
+  {
+   "team": "UGA",
+   "q": 2,
+   "start": "3:41",
+   "desc": "11 plays, 61 yards, 3:48",
+   "result": "Field Goal"
+  },
+  {
+   "team": "UGA",
+   "q": 3,
+   "start": "15:00",
+   "desc": "3 plays, 7 yards, 0:52",
+   "result": "Punt"
+  },
+  {
+   "team": "BYU",
+   "q": 3,
+   "start": "13:59",
+   "desc": "11 plays, 70 yards, 6:08",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UGA",
+   "q": 3,
+   "start": "8:00",
+   "desc": "4 plays, 11 yards, 2:27",
+   "result": "Punt"
+  },
+  {
+   "team": "BYU",
+   "q": 3,
+   "start": "5:22",
+   "desc": "3 plays, 7 yards, 1:59",
+   "result": "Punt"
+  },
+  {
+   "team": "UGA",
+   "q": 3,
+   "start": "3:21",
+   "desc": "15 plays, 78 yards, 8:35",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 4,
+   "start": "9:59",
+   "desc": "9 plays, 36 yards, 3:30",
+   "result": "Downs"
+  },
+  {
+   "team": "UGA",
+   "q": 4,
+   "start": "6:16",
+   "desc": "7 plays, 61 yards, 3:59",
+   "result": "Touchdown"
+  },
+  {
+   "team": "BYU",
+   "q": 4,
+   "start": "2:23",
+   "desc": "9 plays, 60 yards, 1:12",
+   "result": "Touchdown"
+  },
+  {
+   "team": "UGA",
+   "q": 4,
+   "start": "1:10",
+   "desc": "2 plays, 0 yards, 1:10",
+   "result": "End of Game"
+  }
+ ],
+ "leaders": [
+  {
+   "team": "UGA",
+   "cat": "Passing Yards",
+   "who": "Gunner Stockton",
+   "line": "18/27, 167 YDS, 2 TD, 1 INT"
+  },
+  {
+   "team": "UGA",
+   "cat": "Rushing Yards",
+   "who": "Nate Frazier",
+   "line": "19 CAR, 83 YDS, 1 TD"
+  },
+  {
+   "team": "UGA",
+   "cat": "Receiving Yards",
+   "who": "Isiah Canion",
+   "line": "5 REC, 44 YDS, 1 TD"
+  },
+  {
+   "team": "UGA",
+   "cat": "Sacks",
+   "who": "Justin Williams",
+   "line": "1"
+  },
+  {
+   "team": "UGA",
+   "cat": "Tackles",
+   "who": "KJ Bolden",
+   "line": "8"
+  },
+  {
+   "team": "BYU",
+   "cat": "Passing Yards",
+   "who": "Bear Bachmeier",
+   "line": "16/29, 133 YDS, 1 TD, 1 INT"
+  },
+  {
+   "team": "BYU",
+   "cat": "Rushing Yards",
+   "who": "Bear Bachmeier",
+   "line": "15 CAR, 71 YDS, 1 TD"
+  },
+  {
+   "team": "BYU",
+   "cat": "Receiving Yards",
+   "who": "Walker Lyons",
+   "line": "3 REC, 42 YDS"
+  },
+  {
+   "team": "BYU",
+   "cat": "Sacks",
+   "who": "Tausili Akana",
+   "line": "1"
+  },
+  {
+   "team": "BYU",
+   "cat": "Tackles",
+   "who": "Cade Uluave",
+   "line": "9"
+  }
+ ],
+ "stats": {
+  "BYU": {
+   "1st Downs": "18",
+   "3rd down efficiency": "5-12",
+   "4th down efficiency": "1-2",
+   "Total Yards": "257",
+   "Passing": "133",
+   "Comp/Att": "16/29",
+   "Yards per pass": "4.6",
+   "Rushing": "124",
+   "Rushing Attempts": "27",
+   "Yards per rush": "4.6",
+   "Penalties": "3-20",
+   "Turnovers": "2",
+   "Fumbles lost": "1",
+   "Interceptions thrown": "1",
+   "Possession": "24:39"
+  },
+  "UGA": {
+   "1st Downs": "21",
+   "3rd down efficiency": "7-12",
+   "4th down efficiency": "1-2",
+   "Total Yards": "369",
+   "Passing": "167",
+   "Comp/Att": "18/27",
+   "Yards per pass": "6.2",
+   "Rushing": "202",
+   "Rushing Attempts": "40",
+   "Yards per rush": "5.1",
+   "Penalties": "5-61",
+   "Turnovers": "1",
+   "Fumbles lost": "0",
+   "Interceptions thrown": "1",
+   "Possession": "35:21"
+  }
+ },
+ "espn_headline": "Stockton throws 2 touchdown passes as top seed Georgia rolls past BYU 31-15 in Peach quarterfinal",
+ "recap": {
+  "headline": "Stockton throws 2 touchdown passes as top seed Georgia rolls past BYU 31-15 in Peach quarterfinal",
+  "source": "AP",
+  "published": "2027-01-01T20:47:31Z",
+  "type": "Recap",
+  "text": "ATLANTA -- \u2014 Top seed Georgia provided evidence in its College Football Playoff opener that it's ready to make the championship run that eluded the Bulldogs the last two years. \r Chris Cole recovered a blocked punt in the end zone for Georgia's first points, Gunner Stockton passed for two touchdowns and the Bulldogs beat No. 8 seed BYU 31-15 in the Peach Bowl CFP quarterfinal on Friday. \r Georgia (13-1) advanced to the CFP semifinal in the Orange Bowl on Jan. 14. The Bulldogs broke a streak of falling in the quarterfinals each of the last two years following a first-round bye in the 12-team bracket. \r \u201cThis team has been different,\u201d coach Kirby Smart said. \u201cLet\u2019s be honest. The teams that lost those two quarterfinal games were great teams, they were SEC champions ... but we had a lot of tight ballgames. We had a young quarterback, too.\u201d \r This team hasn't had a lot of close games and has the advantage of being led by Stockton, who is in his third playoff. Since a 27-24 loss to Auburn on Oct. 17, Georgia is 7-0 and has outscored its opponents \u2014 including six ranked teams \u2014 279-74. \r Terrell Foster blocked Fuller Shurtz's punt from the BYU 21 and Cole's recovery for a touchdown on the second play of the second quarter gave Georgia momentum. \r \u201cThe blocked punt for a touchdown was really difficult,\u201d BYU coach Kalani Sitake said. \u201cIt\u2019s tough to spot the top-ranked team in the country any points.\u201d \r Stockton added a 12-yard touchdown pass to Isiah Canion as Georgia built a 17-0 lead. Bear Bachmeier gave BYU (11-3) its first points with a 3-yard scoring run in the third quarter. \r Georgia answered with a 15-play drive capped by Nate Frazier's 8-yard scoring run and Stockton's 2-yard touchdown pass to Ethan Barbour in the fourth quarter. \r Stockton completed 18 of 27 passes for 167 yards and two touchdowns with one interception. Frazier had 19 carries for 83 yards and a touchdown. \r \u201cIt means a lot,\u201d said Stockton of his first CFP win. \u201cThis team is very special.\u201d \r Georgia led 31-7 before Bachmeier's 4-yard touchdown pass to Kyler Kasper and 2-point conversion on a pass to Walker Lyons with 1:11 remaining. \r Bachmeier had 15 carries for 71 yards and completed 16 of 28 passes for 133 yards with one touchdown and one interception. \r BYU's first two possessions ended with turnovers. Lyons fumbled following a 24-yard catch. Cornerback Ellis Robinson IV forced the fumble which was recovered by Justin Williams. \r Georgia gave the ball back when Stockton's pass was deflected by Keanu Tanuvasa and intercepted by Cade Uluave. \r The Cougars, in the CFP for the first time, couldn't take advantage of the opportunity. BYU gave the ball back when Bachmeier rolled right before throwing a pass that was picked off by Rasean Dinkins, the safety who was arrested for speeding on Christmas. \r In his celebration, Dinkins held his hands behind his back in an apparent reference to the arrest. \r \u201cIt was in the moment,\u201d Dinkins said. \u201cIt was probably a dumb thing to do.\u201d \r Georgia entered the game with a streak of 34 consecutive wins when forcing two or more turnovers. Following a scoreless first quarter, the Bulldogs took control by scoring 17 points in the second quarter. \r Georgia held the ball for 35 minutes while compiling scoring clock-draining drives of 15, 11 and 13 plays. \r Cougars pride\r Uluave said he was proud to have played on BYU's first playoff team. \r \u201cI think overall we\u2019re just super proud and proud of the things that we did,\u201d Uluave said. \u201cWe did something that hasn't really been done before in BYU history. That's what we're proud of. ... Hopefully we'll just continue it next year.\u201d \r Georgia's home-state advantage\r Georgia enjoyed an expected advantage in the total of 74,628 fans while playing in Mercedes-Benz Stadium, about one hour from its campus. It was the Bulldogs' third game in the stadium this season and second consecutive postseason game, following a 34-17 win over Texas in the final Southeastern Conference championship game on Dec. 5. \r Injury update\r BYU was without starting right tackle Bott Mulitalo, who suffered a lower leg injury in the Cougars' 31-21 first-round win over Indiana. Defensive end Bodie Schoonover (leg) missed his second straight postseason game and backup wide receiver Reggie Frischknecht also was held out due to an injury. \r Georgia defensive tackle Elijah Griffin was helped off the field with an apparent right leg injury in the third quarter. Smart said he had no update on Griffin's injury. \r Up Next\r Georgia will play the winner of Saturday's Texas-Wake Forest Rose Bowl quarterfinal on Jan. 14 in the CFP semifinal Orange Bowl in Miami Gardens, Florida."
+ },
+ "slot": "QF-1"
+}
