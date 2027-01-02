@@ -1,0 +1,12 @@
+{
+ "day": "2027-01-01",
+ "subject": "Kellianne's $72, courtesy of BYU",
+ "dateline": "THE LAST DIGIT · SAT, JAN 2",
+ "held_at": "2027-01-02T11:29:11.981793+00:00",
+ "reasons": [
+  "Final check FAIL (MAJOR): A joke from a recent issue is repeated. It's in NEXT UP, in the First Responder Bowl line: \"(They're redrawn every game. Balin may disagree.)\" The 2026-12-30 issue, in its THE BOARD storyline, made the same joke. (Cut from the draft after the check; the draft has not been re-checked.)",
+  "Final check MINOR (renderer, not fixed): EVERYONE ELSE shows \"25. Peyton $21\"; facts.json standings has Peyton at dollars 21.5, which rounds to $22.",
+  "Final check MINOR (renderer, not fixed): the race table's change column shows an en dash for Trey.",
+  "Final check MINOR (renderer, not fixed): Kellianne's change in the race table shows up 5; her odds went from 0.0147 to 0.0595, about up 4."
+ ]
+}

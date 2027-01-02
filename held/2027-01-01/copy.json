@@ -1,0 +1,78 @@
+{
+ "subject": "Kellianne's $72, courtesy of BYU",
+ "preheader": "Plus: Tony won a final on a field goal, then lost a half to one.",
+ "headline": "Kellianne Was at 0.3% With 1:11 Left, Then BYU Went for Two",
+ "dek": "Keith held both squares Georgia's late touchdowns landed on and was 81% with 2:30 left. Jessica needed only an extra point. BYU threw for two instead: 15-31, {5-1!}, Kellianne. Tony took the other $72.",
+ "tiles": [
+  [
+   "2",
+   "QUARTERFINALS"
+  ],
+  [
+   "+$72",
+   "KELLIANNE AND TONY, EACH"
+  ],
+  [
+   "$804",
+   "LEFT TO WIN"
+  ]
+ ],
+ "intro": "Good morning. Both quarterfinals were decided as football games long before the end. Both $72 finals changed hands in the last three minutes anyway. The short version:",
+ "bullets": [
+  "**Kellianne** took the Peach Bowl final on {5-1!}, $72, because BYU threw for two with 1:11 left instead of kicking. 22nd to 4th.",
+  "**Tony** took the Cotton Bowl final on {1-4!}, $72, on Spencer Porath's 35-yarder at 2:01. 18th to 3rd.",
+  "Iowa went for two as well. Hank Brown's run at 2:19 of the second quarter gave **Balin** the Cotton Bowl half on {4-1!}, $24, from 1% a play earlier. A kick would have meant 13-21, Dustin's {3-1}, and Dustin had been 30%."
+ ],
+ "lead": {
+  "slot": "QF-1",
+  "title": "Atlanta: the Two-Pointer",
+  "paragraphs": [
+   "Friday's issue worried about Keith's {7-4} in the Peach Bowl. Fair worry. Nate Frazier scored from the 8 with 9:59 left: BYU 7, Georgia 24, {7-4}. Then Gunner Stockton hit Ethan Barbour for a short touchdown, 7-31, and the final slid over to {7-1}. Also Keith's. With 2:30 to go, the pool leader was 81%. (Owning both ends of the same blowout is the kind of luck that generates mail to the commissioner.)",
+   "BYU drove anyway. LJ Martin ran for 14 yards, Georgia added an unnecessary-roughness flag, and BYU sat at the Georgia 11. A touchdown and the kick meant 14-31, Jessica's {4-1}. With 1:24 left Jessica was 63%.",
+   "Bear Bachmeier hit Kyler Kasper from 4 yards at 1:11. BYU passed up the kick, and Bachmeier found Walker Lyons for two: 15-31, {5-1!}. Kellianne was about 0.3% before that play and 93% after it, and nobody scored again. So $72 goes to a Georgia grad, on a square that needed Georgia, up 24, to allow a touchdown and a two-pointer. Georgia moves on to face today's Rose Bowl winner."
+  ],
+  "chart": {
+   "people": [
+    "Kellianne",
+    "Keith",
+    "Jessica",
+    "Gray Z."
+   ],
+   "caption": "Chances at the $72 Peach Bowl final, and the two-point pass at 1:11."
+  },
+  "board": true
+ },
+ "games": {
+  "QF-3": "Notre Dame beat Iowa 34-21 behind 311 passing yards from CJ Carr. With 2:54 left the final was a three-way split: Trey's {1-1} 34%, Peyton's {1-8} 30%, Tony's {1-4} 22%. Notre Dame then scored a touchdown that didn't count (more below), and Porath kicked from 35 instead at 2:01: 21-34, {1-4!}, Tony, $72. Gray Z.'s {0-4!} won the first quarter, and Gray Z. added the Peach third quarter on {7-7!}, a $24 day and a climb from 9th to 6th."
+ },
+ "heartbreak": {
+  "label": "Tony, 58% with 1:07 left",
+  "text": "Isiah Canion's 12-yard catch at 5:19 of the second quarter made it 0-14, Tony's {0-4}, and with 1:07 left in the half Tony was 58% for $24. Georgia kept going, and Peyton Woodring's 32-yarder hit as the half ended: 0-17, {0-7!}, Gray M., for Gray M.'s first payout since Dec. 26. Tony's day in full: $72 won on a field goal in Arlington, then $24 lost to one in Atlanta.",
+  "chart": true,
+  "slot": "QF-1",
+  "moment": "HALF",
+  "person": "Tony",
+  "style": "line"
+ },
+ "race_note": "Tony now has the pool's second-best odds to finish first, 9%, behind Keith, whose odds fell from 21% to 14% even with the lead intact: $151, $27 clear of Larry E. (Peyton's dad). Kellianne went from 1% to 6% and sits fourth at $97. $804 is left.",
+ "storylines": [
+  {
+   "label": "TWELVE AND NONE",
+   "text": "Until yesterday, Georgia hadn't gone a whole first quarter without points all season. Then the Bulldogs went for it from the BYU 6 with 2:28 left in the first, Stockton was stopped for no gain, and Nathan's {0-0} went from 33% to 89%, $12. That's twelve payouts for Nathan, second only to Keith's 13, and zero finals. In Arlington, Porath's 40-yard miss with 2 seconds left in the half took Nathan from 32% to nothing."
+  },
+  {
+   "label": "THE COMMISSIONER'S DESK",
+   "text": "Friday's sign-off named {1-8} as Peyton's best final square in the Cotton Bowl. It paid the third quarter instead: Elijah Burress's 4-yard catch at 3:17 made it 21-28, {1-8!}, $12, the commissioner's first payout after five empty game days. It nearly paid $72 too. Nolan James Jr. caught a 14-yard score with 2:10 left, one kick from 21-38, and a holding flag took it back. (The flag was on the same receiver whose 50-yard catch in the first quarter had cost Nathan.) Then the field goal that paid Gray M. in Atlanta lifted Gray M. from 25th to 21st. Peyton, paid at last, fell from 24th to last."
+  }
+ ],
+ "next_up": [
+  "**Noon, ABC:** Citrus Bowl, Oklahoma at Wisconsin. Oklahoma by 1.5, 38.5 total, about 20-19: {0-9}, Larry I.'s.",
+  "**4 p.m., ABC:** Rose Bowl quarterfinal, Texas at Wake Forest, moved from last night. The $72 final's best odds belong to the two Johns, John Th. and John Ta., about 6% each.",
+  "**4 p.m., ESPN:** First Responder Bowl, Memphis at Louisiana Tech. Memphis by 13.5, about 34-21: {4-1}, Balin's.",
+  "**4:30 p.m., CW:** Arizona Bowl, Ohio at North Dakota State. NDSU by 10, about 17-27: {7-7}, Larry I. again.",
+  "**7:30 p.m., ABC:** Liberty Bowl, Iowa State at LSU. LSU by 6.5, about 24-30: {4-0}, Nathan's."
+ ],
+ "signoff": "That's it for today. Five games, the first at noon. Reply with complaints; Peyton, from last place, is in no position to argue.",
+ "chat_included": true,
+ "chat_line_count": 1
+}

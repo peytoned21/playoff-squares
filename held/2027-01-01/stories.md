@@ -1,0 +1,14 @@
+# Stories, Jan 1 (Cotton QF-3 Iowa 21 @ Notre Dame 34; Peach QF-1 BYU 15 @ Georgia 31)
+
+1. Peach final, $72: Keith held BOTH squares Georgia's late TDs landed on. Frazier 8-yd TD 9:59 = 7-24 {7-4} Keith (65% at 4:49); Barbour TD = 7-31 {7-1} Keith, 81% at 2:30. BYU drive, UGA unnecessary roughness at 1:28 flips it to Jessica {4-1} (needs BYU TD + kick), 63% at 1:24. Kasper 4-yd TD at 1:11, Bachmeier to Lyons for two: 15-31 {5-1}, Kellianne from ~0.3% to 93%. 22nd to 4th. Callback: Thursday's NEXT UP joked about Keith's {7-4}. LEAD.
+2. Cotton final, $72: Tony {1-4}. At 2:54 a three-way: Trey {1-1} 34%, Peyton {1-8} 30%, Tony 22%. N. James 14-yd TD wiped out by ND holding (a TD + kick = 21-38, Peyton's 1-8). Porath 35-yd FG at 2:01: 21-34, Tony. 18th to 3rd, race chance 3% to 9%. (Trey's model 79% right after the flag looks like an odds artifact; don't use it.)
+3. Two two-point conversions decided two payouts: Iowa's Hank Brown run at 2:19 gave Balin the Cotton half (1% to 72%; Dustin 30% to 0). BYU's two gave Kellianne the Peach final and cost Jessica.
+4. Tony's Peach half heartbreak: {0-4} at 0-14, 58% at 1:07; Stockton 20-yd pass at 1:00, Woodring 32-yd FG at the gun: 0-17, Gray M. {0-7}, $24, ending a 4-game-day drought. Tony lost $24 to a FG at the gun, then got $72 from one. HEARTBREAK (chart, line).
+5. Nathan: won Peach Q1 on {0-0} after Georgia's 4th-and-1 stop at the BYU 6 at 2:28 (33% to 89%); Georgia had scored in every first quarter this season until this one. 12 payouts, 0 finals. Cotton: 51% for Q1 on {0-7} at 6:29 until Gilbert's 50-yd catch; 32% for the half on {4-4} until Porath's 40-yd miss at 0:02. STORYLINE (callback to "Eleven and none").
+6. Peyton: Cotton Q3 on {1-8} (Burress 4-yd TD at 3:17, 28% to 83%), $12, ends a five-game-day drought (Thursday's lead). Same {1-8} was the square for an ND TD + kick in the fourth; the TD was called back for holding. Still 25th. Georgia's kicker is named Peyton (Woodring) and ran his NCAA record to 246 straight PATs; Thursday's signoff wished for a kicker who makes them all. STORYLINE.
+7. Gray Z.: two payouts, Cotton Q1 {0-4} (Walton 5-yd run at 5:26) and Peach Q3 {7-7} (Bachmeier 3-yd run at 8:00), $24 day, 9th to 6th.
+8. Race: Keith still leads at $151, $27 over Larry E.; Keith's chance to finish first 21% to 14%. $804 left. Tony third.
+9. Buhr's 53-yd FG (longest in Cotton Bowl history) moved the half from Gray Z. to John Th. Buffington pick-six tied it 21-21.
+10. Today: five games. Betting lines point Citrus ({0-9}) and Arizona ({7-7}) both at Larry I. Nathan has most riding (~$16). Rose Bowl moved to 4 p.m. today; two Johns lead the $72 final (~6% each). Winner plays Georgia Jan 14.
+
+Assignments: lead = #1 (chart Kellianne, Keith, Jessica, Gray Z.; board on). Heartbreak = #4 Tony (chart line). Cotton note = #2 with #3 Balin and #9. Storylines: #5 Nathan, #6 Peyton. Bullet stat: two two-point conversions. chat: see private notes.
